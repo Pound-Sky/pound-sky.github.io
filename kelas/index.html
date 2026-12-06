@@ -32,6 +32,7 @@ h1{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;letter-
 .stat b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:24px;line-height:1.1;color:var(--deep)}
 .stat span{font-size:11.5px;font-weight:600;color:#5e6c78}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tools .btn{flex:1}
 input[type=search],input[type=text],input[type=tel],input[type=password],select{font:inherit;font-size:16px;width:100%;min-width:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:#1f2d3a}
 .person{background:#fff;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 3px 10px rgba(20,30,40,.06);border-left:5px solid #c9d3dc}
 .person.hadir{border-left-color:#2e9e4f}
@@ -99,7 +100,7 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
         <div class="stat"><b id="sCek">0</b><span>Cek bayar</span></div>
       </div>
       <div class="tools">
-        <input type="search" id="cari" placeholder="Cari nama…" aria-label="Cari nama" style="flex:1">
+        <input type="search" id="cari" placeholder="Cari nama…" aria-label="Cari nama" style="flex:1 1 100%">
         <button type="button" class="btn ghost small" id="refresh">↻ Muat ulang</button>
         <button type="button" class="btn ghost small" id="copyWa">Salin nomor WA</button>
       </div>
