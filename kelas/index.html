@@ -99,6 +99,7 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
         <div class="stat"><b id="sMatras">0</b><span>Matras</span></div>
         <div class="stat"><b id="sCek">0</b><span>Cek bayar</span></div>
       </div>
+      <div class="err" id="warn" role="status" hidden></div>
       <div class="tools">
         <input type="search" id="cari" placeholder="Cari nama…" aria-label="Cari nama" style="flex:1 1 100%">
         <button type="button" class="btn ghost small" id="refresh">↻ Muat ulang</button>
@@ -224,8 +225,12 @@ $('cari').oninput = render;
 
 /* ---------- Roster ---------- */
 function stats() {
-  const p = S.data.people;
-  $('sDaftar').textContent = p.length;
+  const p = S.data.people, kuota = S.data.kuota, rip = S.data.ripstixPunya;
+  $('sDaftar').textContent = p.length + (kuota ? '/' + kuota : '');
+  const warn = [];
+  if (kuota && p.length > kuota) warn.push('Kuota penuh: ' + p.length + ' pendaftar, kuota ' + kuota + '.');
+  if (rip && p.length > rip) warn.push('Ripstix kurang: perlu pinjam ' + (p.length - rip) + ' pasang (punya ' + rip + ').');
+  $('warn').hidden = !warn.length; $('warn').textContent = '⚠️ ' + warn.join(' ');
   $('sHadir').textContent = p.filter(x => x.hadir === 'Ya').length;
   $('sMatras').textContent = p.filter(x => x.matras || x.matrasPakai).length + '/' + S.data.kuotaMatras;
   $('sCek').textContent = p.filter(x => x.statusBayar === 'Menunggu cek' || x.statusBayar === 'Belum bayar').length;
@@ -267,6 +272,7 @@ function card(p) {
   const setHadir = v => { const nv = p.hadir === v ? '' : v; save('hadir', nv, () => { p.hadir = nv; render(); }); };
   bYa.onclick = () => setHadir('Ya'); bNo.onclick = () => setHadir('Tidak');
   box.append(h('div', { class: 'att' }, bYa, bNo));
+  if (p.hadir === 'Ya' || p.hadir === 'Tidak') box.append(h('p', { class: 'muted', style: 'margin:4px 0 0;font-size:12px' }, 'Salah pilih? Ketuk tombol yang menyala sekali lagi untuk membatalkan, atau langsung ketuk pilihan yang benar.'));
 
   const rip = h('select', { 'aria-label': 'Nomor ripstix ' + txt(p.panggilan) });
   rip.append(h('option', { value: '' }, '–'));
