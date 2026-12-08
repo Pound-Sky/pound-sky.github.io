@@ -88,7 +88,8 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
   <section id="app" hidden>
     <div class="top">
       <div><small>POUND.SKY · ADMIN</small><h1 id="judul">Kelas Hari Ini</h1></div>
-      <button type="button" class="btn ghost small" id="logout">Keluar</button>
+      <div style="display:flex;gap:6px"><a class="btn ghost small" href="../keuangan/" style="text-decoration:none">Keuangan</a>
+      <button type="button" class="btn ghost small" id="logout">Keluar</button></div>
     </div>
     <div class="chips" id="classes" role="group" aria-label="Pilih kelas"></div>
     <div class="panel">
@@ -104,7 +105,9 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
         <input type="search" id="cari" placeholder="Cari nama…" aria-label="Cari nama" style="flex:1 1 100%">
         <button type="button" class="btn ghost small" id="refresh">↻ Muat ulang</button>
         <button type="button" class="btn ghost small" id="copyWa">Salin nomor WA</button>
+        <button type="button" class="btn small" id="catat" style="flex:1 1 100%">💰 Catat ke keuangan</button>
       </div>
+      <div id="catatHasil" hidden></div>
     </div>
     <div id="list"><p class="muted"><span class="spin"></span> Memuat…</p></div>
     <button type="button" class="btn fab" id="addOts">＋ Tambah OTS</button>
@@ -217,6 +220,7 @@ function load() {
     document.body.style.setProperty('--soft', SOFT[d.kelas.tema] || SOFT['Biru Langit']);
     $('judul').textContent = d.kelas.nama || 'Kelas ' + d.kelas.lokasi;
     $('info').textContent = tgl(d.kelas.tanggal) + ' · ' + d.kelas.jam + ' WIB · ' + d.kelas.lokasi;
+    $('catatHasil').hidden = true; renderCatat();
     render();
   }).catch(e => put($('list'), h('div', { class: 'err' }, e.message)));
 }
@@ -285,11 +289,20 @@ function card(p) {
   nos.forEach(no => rip.append(h('option', { value: no, selected: p.ripstix === no }, no + (used(no, p) ? ' (dipakai)' : ''))));
   rip.onchange = () => save('ripstix', rip.value, () => { p.ripstix = rip.value; render(); });
   const bayar = h('select', { 'aria-label': 'Status bayar ' + txt(p.panggilan) });
-  ['Menunggu cek', 'Lunas', 'Belum bayar', 'Pakai credit'].forEach(s => bayar.append(h('option', { selected: p.statusBayar === s }, s)));
+  ['Menunggu cek', 'Lunas', 'Belum bayar', 'Pakai credit', 'Harga khusus'].forEach(s => bayar.append(h('option', { selected: p.statusBayar === s }, s)));
   bayar.onchange = () => save('statusBayar', bayar.value, () => { p.statusBayar = bayar.value; render(); });
   box.append(h('div', { class: 'grid2' },
     h('div', {}, h('label', {}, 'Ripstix no.'), rip),
     h('div', {}, h('label', {}, 'Status bayar'), bayar)));
+  if (p.statusBayar === 'Harga khusus') {
+    const hk = h('input', { type: 'text', inputmode: 'numeric', value: p.hargaKhusus === '' || p.hargaKhusus == null ? '' : String(p.hargaKhusus), placeholder: 'contoh: 10000 (0 = gratis)', 'aria-label': 'Harga khusus ' + txt(p.panggilan) });
+    const al = h('input', { type: 'text', value: txt(p.alasanKhusus), placeholder: 'contoh: bantu admin, hadiah ulang tahun, undangan', 'aria-label': 'Alasan harga khusus ' + txt(p.panggilan) });
+    hk.onchange = () => save('hargaKhusus', hk.value.replace(/\D/g, ''), () => { p.hargaKhusus = hk.value.replace(/\D/g, ''); });
+    al.onchange = () => save('alasanKhusus', al.value, () => { p.alasanKhusus = al.value; });
+    box.append(h('div', { class: 'grid2' },
+      h('div', {}, h('label', {}, 'Harga yang dibayar (Rp)'), hk),
+      h('div', {}, h('label', {}, 'Alasan'), al)));
+  }
   if (!S.data.ripstix.length) box.append(h('p', { class: 'muted', style: 'margin:4px 0 0;font-size:12px' }, 'Daftar ripstix masih kosong. Isi tab Ripstix dulu supaya nomornya muncul di sini.'));
 
   const mt = h('input', { type: 'checkbox', checked: p.matrasPakai });
@@ -301,6 +314,25 @@ function card(p) {
   box.append(cat, status);
   return box;
 }
+function renderCatat() {
+  $('catat').textContent = S.data && S.data.tercatat ? '💰 Catat ulang ke keuangan' : '💰 Catat ke keuangan';
+}
+$('catat').onclick = () => {
+  if (!S.data) return;
+  const out = $('catatHasil');
+  $('catat').disabled = true; out.hidden = false;
+  put(out, h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Mencatat…'));
+  api('adminCloseClass', S.kelasId).then(r => {
+    S.data.tercatat = true; renderCatat();
+    put(out, h('div', { class: 'hello' },
+      h('div', {}, '✓ Tercatat di keuangan (' + r.baris + ' baris). Bisa dicatat ulang kalau ada data yang diubah.'),
+      h('div', { style: 'font-weight:400;margin-top:6px' },
+        'Hadir ' + r.hadir + ' · Pendapatan ' + rp(r.pendapatan) + ' · Beban kelas ' + rp(r.beban) + ' · Freebies ' + rp(Math.round(r.hppFreebies)),
+        h('br'), h('b', {}, 'Laba kelas ' + rp(Math.round(r.laba))),
+        r.freebies ? h('div', {}, 'Freebies dibagikan: ' + r.freebies) : null),
+      r.peringatan.length ? h('ul', { style: 'margin:6px 0 0;padding-left:18px;font-weight:400;color:#8c1d13' }, r.peringatan.map(w => h('li', {}, w))) : null));
+  }).catch(e => put(out, h('div', { class: 'err' }, e.message))).finally(() => { $('catat').disabled = false; });
+};
 $('copyWa').onclick = () => {
   const s = S.data ? S.data.people.map(p => (p.panggilan || p.nama) + ' ' + p.wa).join('\n') : '';
   if (navigator.clipboard) navigator.clipboard.writeText(s).then(() => { $('copyWa').textContent = 'Tersalin ✓'; setTimeout(() => { $('copyWa').textContent = 'Salin nomor WA'; }, 1500); });
