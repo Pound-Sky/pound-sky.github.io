@@ -245,9 +245,9 @@ function render() {
   if (!S.data.people.length) { put($('list'), h('div', { class: 'panel muted' }, 'Belum ada pendaftar untuk kelas ini. Peserta OTS bisa ditambah dengan tombol di bawah.')); return; }
   put($('list'), list.map(card));
 }
-// Ripstix borrowed from a friend: no number, any number of poses can have it.
-const PINJAM = 'Pinjaman';
-function used(no, except) { return no !== PINJAM && S.data.people.some(p => p !== except && p.ripstix === no); }
+// Ripstix without a number: borrowed from a friend, or the poses brought their own.
+const PINJAM = 'Pinjaman', BAWA = 'Bawa sendiri', TANPA_NOMOR = [PINJAM, BAWA];
+function used(no, except) { return !TANPA_NOMOR.includes(no) && S.data.people.some(p => p !== except && p.ripstix === no); }
 function card(p) {
   const status = h('div', { class: 'saved', 'aria-live': 'polite' });
   const save = (field, value, after) => {
@@ -280,7 +280,7 @@ function card(p) {
 
   const rip = h('select', { 'aria-label': 'Nomor ripstix ' + txt(p.panggilan) });
   rip.append(h('option', { value: '' }, '–'));
-  const nos = S.data.ripstix.map(r => r.no).concat(PINJAM);
+  const nos = S.data.ripstix.map(r => r.no).concat(TANPA_NOMOR);
   if (p.ripstix && !nos.includes(p.ripstix)) nos.unshift(p.ripstix);
   nos.forEach(no => rip.append(h('option', { value: no, selected: p.ripstix === no }, no + (used(no, p) ? ' (dipakai)' : ''))));
   rip.onchange = () => save('ripstix', rip.value, () => { p.ripstix = rip.value; render(); });
@@ -320,7 +320,7 @@ $('addOts').onclick = () => {
   $('oFound').hidden = true; $('oNew').hidden = true; $('oMore').hidden = true; $('oErr').hidden = true; $('oSimpan').disabled = true; S.found = null;
   put($('oMinum'), k.minuman.map(m => h('option', { value: m.nama }, m.nama + (m.tambahan ? ' (+' + rp(m.tambahan) + ')' : ''))));
   $('oMinumWrap').hidden = !k.minuman.length;
-  put($('oRip'), h('option', { value: '' }, '–'), S.data.ripstix.filter(r => !used(r.no)).map(r => h('option', { value: r.no }, r.no)), h('option', { value: PINJAM }, PINJAM));
+  put($('oRip'), h('option', { value: '' }, '–'), S.data.ripstix.filter(r => !used(r.no)).map(r => h('option', { value: r.no }, r.no)), TANPA_NOMOR.map(x => h('option', { value: x }, x)));
   $('oMatrasWrap').hidden = !k.matras; $('oMatras').checked = false; $('oMatrasTxt').textContent = 'Sewa matras (+' + rp(k.matras) + ')';
   otsTotal();
   dlg.showModal(); $('oWa').focus();
