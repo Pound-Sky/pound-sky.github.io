@@ -46,6 +46,9 @@ input[type=search],input[type=text],input[type=tel],input[type=password],select{
 .tag.ok{background:#e3f4e8;color:#1e6b34}
 .tag.bad{background:#fdecea;color:#8c1d13}
 .tag.ots{background:var(--deep);color:#fff}
+.tag.bday{background:#ffe3ef;color:#a01d5a}
+.person.ultah{background:linear-gradient(135deg,#fff0f6 0,#fff 55%);box-shadow:0 0 0 2px #f7a8c8,0 3px 10px rgba(20,30,40,.06)}
+.bdaybox{background:#fff0f6;color:#a01d5a;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
 .att{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .att button{font:inherit;font-weight:600;font-size:14px;padding:9px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:#1f2d3a}
 .att button.on.ya{background:#2e9e4f;border-color:#2e9e4f;color:#fff}
@@ -88,7 +91,8 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
   <section id="app" hidden>
     <div class="top">
       <div><small>POUND.SKY · ADMIN</small><h1 id="judul">Kelas Hari Ini</h1></div>
-      <div style="display:flex;gap:6px"><a class="btn ghost small" href="../keuangan/" style="text-decoration:none">Keuangan</a>
+      <div style="display:flex;gap:6px"><a class="btn ghost small" href="../peserta/" style="text-decoration:none">Peserta</a>
+      <a class="btn ghost small" href="../keuangan/" style="text-decoration:none">Keuangan</a>
       <button type="button" class="btn ghost small" id="logout">Keluar</button></div>
     </div>
     <div class="chips" id="classes" role="group" aria-label="Pilih kelas"></div>
@@ -101,6 +105,7 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
         <div class="stat"><b id="sCek">0</b><span>Cek bayar</span></div>
       </div>
       <div class="err" id="warn" role="status" hidden></div>
+      <div class="bdaybox" id="bday" hidden></div>
       <div class="tools">
         <input type="search" id="cari" placeholder="Cari nama…" aria-label="Cari nama" style="flex:1 1 100%">
         <button type="button" class="btn ghost small" id="refresh">↻ Muat ulang</button>
@@ -240,6 +245,15 @@ function stats() {
   $('sHadir').textContent = p.filter(x => x.hadir === 'Ya').length;
   $('sMatras').textContent = p.filter(x => x.matras || x.matrasPakai).length + '/' + S.data.kuotaMatras;
   $('sCek').textContent = p.filter(x => x.statusBayar === 'Menunggu cek' || x.statusBayar === 'Belum bayar').length;
+  const ultah = p.filter(x => x.ultah).sort((a, b) => a.ultah.selisih - b.ultah.selisih);
+  $('bday').hidden = !ultah.length;
+  $('bday').textContent = '🎂 Ulang tahun minggu ini: ' + ultah.map(x => txt(x.panggilan || x.nama) + ' (' + ultahText(x.ultah) + ')').join(', ');
+}
+/** "hari ini", "12 Des · 2 hari lagi", "8 Des · lewat 3 hari" (relative to the class date). */
+function ultahText(u) {
+  const [, m, d] = u.tgl.split('-').map(Number);
+  const when = u.selisih === 0 ? 'pas hari kelas' : u.selisih > 0 ? u.selisih + ' hari lagi' : 'lewat ' + (-u.selisih) + ' hari';
+  return d + ' ' + BLN[m - 1] + ' · ' + when;
 }
 function render() {
   stats();
@@ -259,13 +273,14 @@ function card(p) {
     api('adminUpdate', p.id, field, value).then(() => { status.textContent = 'Tersimpan ✓'; setTimeout(() => { if (status.textContent === 'Tersimpan ✓') status.textContent = ''; }, 1500); if (after) after(); })
       .catch(e => { status.className = 'saved err'; status.textContent = 'Gagal: ' + e.message; });
   };
-  const box = h('article', { class: 'person' + (p.hadir === 'Ya' ? ' hadir' : p.hadir === 'Tidak' ? ' absen' : '') });
+  const box = h('article', { class: 'person' + (p.hadir === 'Ya' ? ' hadir' : p.hadir === 'Tidak' ? ' absen' : '') + (p.ultah ? ' ultah' : '') });
   const bayarCls = p.statusBayar === 'Lunas' ? 'ok' : p.statusBayar === 'Menunggu cek' ? 'warn' : p.statusBayar === 'Belum bayar' ? 'bad' : '';
   box.append(
     h('div', { class: 'prow' },
-      h('div', {}, h('div', { class: 'pname' }, txt(p.panggilan) || txt(p.nama)), h('div', { class: 'pfull' }, txt(p.nama) + ' · ' + txt(p.pid))),
+      h('div', {}, h('div', { class: 'pname' }, (p.ultah ? '🎂 ' : '') + (txt(p.panggilan) || txt(p.nama))), h('div', { class: 'pfull' }, txt(p.nama) + ' · ' + txt(p.pid))),
       p.wa ? h('a', { class: 'btn ghost small', href: 'https://wa.me/62' + p.wa.replace(/\D/g, '').replace(/^0/, ''), target: '_blank', rel: 'noopener', 'aria-label': 'WhatsApp ' + txt(p.panggilan) }, 'WA') : null),
     h('div', { class: 'tags' },
+      p.ultah ? h('span', { class: 'tag bday' }, '🎂 Ultah ' + ultahText(p.ultah) + (p.ultah.umur ? ' · ' + p.ultah.umur + ' th' : '')) : null,
       p.sumber === 'OTS' ? h('span', { class: 'tag ots' }, 'OTS') : null,
       p.baru ? h('span', { class: 'tag' }, 'Member baru') : null,
       p.grup ? h('span', { class: 'tag' }, 'Berdua') : null,
