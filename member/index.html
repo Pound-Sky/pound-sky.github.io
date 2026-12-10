@@ -120,6 +120,12 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .laguPilih{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-weight:700;font-size:14px}
 .laguPilih span{flex:1;min-width:0}
 .laguField{position:relative}
+.mapsLink{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:13px;font-weight:700;color:var(--deep);text-decoration:none;margin-top:2px}
+.mapsLink span{white-space:nowrap}
+.mapsLink .arah{font-size:11px;background:var(--soft);border-radius:99px;padding:1px 8px}
+.mapsLink:hover{text-decoration:underline}
+.ajak .bubble{position:relative;background:#e7fbd9;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;color:#1f3a2a;max-height:190px;overflow-y:auto;margin-bottom:12px;box-shadow:0 2px 0 rgba(0,0,0,.05)}
+.ajak .btn.wa{color:#fff}
 .cuplik{background:#fff;border-radius:20px;padding:14px;margin:0 0 14px;box-shadow:0 6px 18px rgba(29,61,92,.08)}
 .cpHead{margin-bottom:10px}.cpHead h2{margin:0}.cpHead .muted{font-size:12.5px}
 .cpFrame{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#e3edf5;touch-action:pan-y}
@@ -593,6 +599,12 @@ window.LoyaltyCard = (function () {
         <input id="cari" type="search" placeholder="Ketik nama panggilan…" autocomplete="off">
         <div class="res" id="hasil"></div>
       </div>
+      <div class="panel ajak">
+        <h2>💌 Ajak bestie nge‑Pound</h2>
+        <p class="muted" style="margin:-4px 0 10px">Kirim jadwal minggu ini ke temanmu lewat WhatsApp. Pesannya sudah disiapkan, tinggal pilih kontak!</p>
+        <div class="bubble" id="ajakPesan">Menyiapkan pesan…</div>
+        <a class="btn wa" id="ajakBtn" target="_blank" rel="noopener">💬 Ajak lewat WhatsApp</a>
+      </div>
     </div>
   </section>
 
@@ -950,6 +962,17 @@ addEventListener('hashchange', () => { if (S.me) { rayakan(S.me); if (location.h
 /* ---------- Class photos in Riwayat ---------- */
 // Google's image server sends whole photos reliably (Drive's thumbnail link can cut big ones short)
 const driveFoto = (id, w) => 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + w;
+/** <img> of a Drive photo that tries again once, then falls back to Drive's own thumbnail link. */
+function fotoImg(id, w, attrs) {
+  const img = h('img', Object.assign({ src: driveFoto(id, w), alt: '' }, attrs || {}));
+  let coba = 0;
+  img.onerror = () => {
+    coba++;
+    if (coba === 1) setTimeout(() => { img.src = driveFoto(id, w) + '-rj'; }, 800 + Math.random() * 800);
+    else if (coba === 2) img.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + w;
+  };
+  return img;
+}
 let LIHAT = { ids: [], i: 0 };
 function bukaKenangan(x) {
   $('kenSub').textContent = tgl(x.tgl) + ' · ' + x.lokasi;
@@ -961,7 +984,7 @@ function bukaKenangan(x) {
     $('kenSemua').hidden = !ids.length; $('kenSemua').disabled = false;
     $('kenSemua').textContent = '⬇️ Simpan semua foto (' + ids.length + ')';
     $('kenList').replaceChildren(...(ids.length ? ids.map((id, i) => h('button', { type: 'button', 'aria-label': 'Lihat foto ' + (i + 1), onclick: () => lihatFoto(ids, i) },
-      h('img', { src: driveFoto(id, 400), alt: '', loading: 'lazy' }))) : [h('p', { class: 'muted', style: 'grid-column:1/-1' }, 'Belum ada foto.')]));
+      fotoImg(id, 400, { loading: 'lazy' }))) : [h('p', { class: 'muted', style: 'grid-column:1/-1' }, 'Belum ada foto.')]));
   }).catch(e => $('kenList').replaceChildren(h('p', { style: 'grid-column:1/-1' }, e.message.replace(/^SESI: /, ''))));
 }
 /* Save every photo of a class at once. Phones get the share sheet ("Simpan N gambar" to the gallery);
@@ -1291,7 +1314,7 @@ function renderBuka() {
       };
       return h('div', { class: 'kls' },
         h('div', { class: 'dt' }, h('b', {}, String(dd)), h('span', {}, BLN[m - 1].toUpperCase())),
-        h('div', {}, h('b', {}, c.nama || 'Kelas ' + c.lokasi), h('div', { class: 'muted' }, HARI[new Date(y, m - 1, dd).getDay()] + ' · ' + c.jam + ' WIB'), h('div', { class: 'muted' }, c.lokasi)),
+        h('div', {}, h('b', {}, c.nama || 'Kelas ' + c.lokasi), h('div', { class: 'muted' }, HARI[new Date(y, m - 1, dd).getDay()] + ' · ' + c.jam + ' WIB'), c.maps ? h('a', { class: 'mapsLink', href: c.maps, target: '_blank', rel: 'noopener', 'aria-label': 'Petunjuk arah ke ' + c.lokasi }, h('span', { class: 'nm' }, '📍 ' + c.lokasi), h('span', { class: 'arah' }, 'Arah ↗')) : h('div', { class: 'muted' }, c.lokasi)),
         b);
     }));
   });
@@ -1307,7 +1330,7 @@ function muatCuplikan() {
     if (!list || !list.length) return;
     CP.list = list;
     $('cpFrame').replaceChildren(...list.map((c, i) => h('figure', { class: 'cpSlide' + (i === 0 ? ' on' : '') },
-      h('img', { src: driveFoto(c.id, 900), alt: 'Kelas ' + c.lokasi + ' ' + tgl(c.tgl), loading: i < 2 ? 'eager' : 'lazy' }),
+      fotoImg(c.id, 480, { alt: 'Kelas ' + c.lokasi + ' ' + tgl(c.tgl), loading: i < 2 ? 'eager' : 'lazy', decoding: 'async' }),
       h('figcaption', {}, '📍 ' + c.lokasi + ' · ' + tgl(c.tgl)))));
     $('cpTitik').replaceChildren(...(list.length > 1 ? list.map((_, i) => h('button', { type: 'button', 'aria-label': 'Foto ' + (i + 1), class: i === 0 ? 'on' : '', onclick: () => cpKe(i) })) : []));
     $('cuplik').hidden = false;
@@ -1331,12 +1354,32 @@ $('cpAjak').onclick = () => {
   p.scrollIntoView({ behavior: 'smooth', block: 'start' });
   p.classList.remove('sorot'); void p.offsetWidth; p.classList.add('sorot');
 };
+/* ---------- Pound Buddy tab: invite a friend over WhatsApp with this week's classes ---------- */
+function pesanAjak(list) {
+  const form = 'https://pound-sky.github.io/', N = '\n';
+  if (!list || !list.length) return 'Bestie, ikut Pound yuk di Pound.Sky! 🥁✨' + N + N + 'Cek jadwal kelasnya di sini ya: ' + form + N + N + 'Yuk ikut yuk! 💙';
+  const baris = list.map((c, i) => {
+    const [y, m, d] = c.tanggal.split('-').map(Number);
+    return (i + 1) + '. ' + HARI[new Date(y, m - 1, d).getDay()] + ', ' + d + ' ' + BLN[m - 1] + ' · ' + c.jam + ' WIB' + N + '   📍 ' + c.lokasi + (c.maps ? N + '   🗺️ ' + c.maps : '');
+  });
+  return 'Bestie, ikut Pound yuk di Pound.Sky! 🥁✨' + N + 'Minggu ini jadwalnya ada ' + list.length + ' nih:' + N + N + baris.join(N + N) +
+    N + N + 'Daftarnya gampang, di sini ya: ' + form + N + N + 'Yuk ikut yuk! 💙';
+}
+function siapkanAjak() {
+  if (!JADWAL) JADWAL = api('getFormData').then(d => d.classes).catch(() => null);
+  JADWAL.then(list => {
+    const t = pesanAjak(list);
+    $('ajakPesan').textContent = t;
+    $('ajakBtn').href = 'https://wa.me/?text=' + encodeURIComponent(t);
+  });
+}
 function bukaTab(t) {
   document.querySelectorAll('.tabp').forEach(p => { p.hidden = p.dataset.tab !== t; });
   document.querySelectorAll('[data-go]').forEach(b => { if (b.dataset.go === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   sessionStorage.setItem('psTab', t); window.scrollTo(0, 0);
   if (t === 'teman') setTimeout(() => $('cari').focus(), 50);
   if (t === 'kelas' && S.token) muatCuplikan();
+  if (t === 'teman') siapkanAjak();
 }
 document.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => bukaTab(b.dataset.go); });
 bukaTab(sessionStorage.getItem('psTab') || 'profil');

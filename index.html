@@ -64,6 +64,9 @@ header{text-align:center}
 /* class info */
 .box{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:12px}
 .box h3{margin:0 0 6px;font-size:14px;font-weight:700}
+.lokBox{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lokBox h3{margin:0 0 2px}
+.lokBox .btn{width:auto;flex:none;margin:0;white-space:nowrap}
 .box ul{margin:0;padding-left:18px}
 .box li{margin:3px 0}
 .perks{background:var(--deep);color:#fff;border-radius:16px;padding:16px;position:relative;overflow:hidden}
@@ -332,6 +335,8 @@ function pickClass(c) {
   const info = $('classInfo');
   info.hidden = false;
   put(info,
+    c.maps ? h('div', { class: 'box lokBox' }, h('div', {}, h('h3', {}, '📍 Lokasi kelas'), h('span', {}, txt(c.lokasi))),
+      h('a', { class: 'btn small', href: c.maps, target: '_blank', rel: 'noopener' }, '🗺️ Petunjuk arah')) : null,
     perks.length ? h('div', { class: 'perks' }, h('h3', {}, '🎉 Bonus ikut kelas ini'), h('p', { class: 'lead' }, 'Sudah termasuk HTM ' + k(c.harga) + ', tanpa biaya tambahan'),
       perks.map(p => h('div', { class: 'perk' }, h('i', {}, p[0]), h('span', {}, p[1])))) : null,
     c.catatan ? h('div', { class: 'box' }, h('h3', {}, '📌 Catatan kelas'), txt(c.catatan)) : null,
@@ -571,6 +576,7 @@ function done(r) {
       h('p', { style: 'margin:2px 0 10px' }, p.hari + ', ' + p.d + ' ' + p.bulan + ' ' + p.y + ' · ' + txt(c.jam) + ' WIB · ' + txt(c.lokasi)),
       h('p', { class: 'muted', style: 'margin:0 0 12px' }, (r.total ? 'Admin akan mengecek bukti transfer kamu. Total: ' + rp(r.total) + '.' : S.people.some(isTamu) ? 'Pembayarannya diatur langsung dengan Pro Ninette. 💙' : 'Kelas ini gratis dari loyalty card kamu. 🎉') + ' Pengingat dikirim ke email kamu sebelum kelas.'),
       h('a', { class: 'btn big', href: r.calendarUrl, target: '_blank', rel: 'noopener' }, '📅 Simpan ke Calendar'),
+      c.maps ? h('a', { class: 'btn big', href: c.maps, target: '_blank', rel: 'noopener', style: 'margin-top:8px;background:#fff;color:#2f7fc1;border:2px solid #2f7fc1' }, '🗺️ Petunjuk arah ke ' + txt(c.lokasi)) : null,
       h('p', { class: 'muted', style: 'margin:14px 0 0' }, 'Jangan lupa bawa KTP/SIM ya! 🥁')),
     // After registering, not before: the member page is a separate page
     h('a', { class: 'btn big', href: 'https://pound-sky.github.io/member/', style: 'margin-top:12px;background:#fff;color:#2f7fc1;border:2px solid #2f7fc1' }, '💳 Lihat loyalty card kamu'));
