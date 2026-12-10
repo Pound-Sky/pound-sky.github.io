@@ -314,7 +314,8 @@ function renderCards() {
       h('span', { class: 'date' }, h('span', { class: 'd' }, p.d), h('span', { class: 'm' }, p.m)),
       h('span', {}, h('span', { class: 'cname' }, c.jenis === 'Event' ? h('span', { class: 'tag', style: 'margin:0 6px 0 0' }, 'EVENT') : null, className(c)),
         h('span', { class: 'cmeta' }, '🗓️ ' + p.hari + ', ' + txt(c.jam) + ' WIB'),
-        h('span', { class: 'cmeta' }, '📍 ' + txt(c.lokasi))),
+        h('span', { class: 'cmeta' }, '📍 ' + txt(c.lokasi)),
+        c.pro && c.pro.length ? h('span', { class: 'cmeta' }, '✦ bersama ' + c.pro.map(p => txt(p.nama)).join(c.pro.length > 2 ? ', ' : ' & ')) : null),
       h('span', { class: 'price' }, h('small', {}, 'HTM'), h('b', {}, k(c.harga)), c.sisa != null ? h('em', {}, penuh ? 'PENUH' : 'sisa ' + c.sisa) : null));
   }));
 }

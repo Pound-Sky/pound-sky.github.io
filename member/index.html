@@ -120,6 +120,26 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .laguPilih{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-weight:700;font-size:14px}
 .laguPilih span{flex:1;min-width:0}
 .laguField{position:relative}
+.proRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.proIt{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;background:none;border:0;padding:2px 0;font:inherit;color:var(--ink);cursor:pointer;text-align:center}
+.proIt b{font-size:12.5px;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
+.proIt small{display:block;width:100%;font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
+.proIt small.bs{color:#b5651d}
+.proRg{position:relative;display:inline-block;padding:3px;border-radius:50%;background:conic-gradient(from 200deg,#7cc4ef,#b9a7f5,#ffb7d2,#ffd76a,#7cc4ef)}
+.proRg .av{border-width:2px;box-shadow:none}
+.proRg .pin{position:absolute;right:-4px;bottom:-2px;background:#fff;border-radius:99px;font-size:12px;padding:1px 4px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.proKet{font-size:12px;margin:10px 0 0}
+.oleh{display:flex;align-items:center;gap:6px;margin-top:5px}
+.oleh small{flex:1;min-width:0;line-height:1.35;text-wrap:pretty}
+.oleh .st{display:flex}
+.oleh .st .av{margin-left:-7px;border-width:2px;box-shadow:0 0 0 1.5px #ffd76a;font-size:10px}
+.oleh .st .av:first-child{margin-left:0}
+.oleh small{font-size:12px;color:var(--muted);font-weight:600}
+.oleh .link{display:inline;width:auto;margin:0;padding:0;font-size:12px;font-weight:800;color:var(--ink);white-space:nowrap;vertical-align:baseline}
+.proDlg{background:transparent;box-shadow:none;width:min(420px,calc(100% - 20px))}
+.proDlg>.dlg{padding:0;background:transparent}
+.proTutup{display:block;margin:10px auto 0;width:auto;background:#fff}
+.kreditPro{color:inherit;font:inherit;font-weight:700;text-decoration:underline}
 .mapsLink{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:13px;font-weight:700;color:var(--deep);text-decoration:none;margin-top:2px}
 .mapsLink span{white-space:nowrap}
 .mapsLink .arah{font-size:11px;background:var(--soft);border-radius:99px;padding:1px 8px}
@@ -536,7 +556,7 @@ window.LoyaltyCard = (function () {
       </div>
     </div>
     <p class="muted" style="text-align:center">Belum pernah ikut kelas? <a href="../">Daftar kelas di sini</a></p>
-    <p class="kredit">Kelas Pound<sup>®</sup> bersama Pro Ninette · <a href="https://poundfit.com/" target="_blank" rel="noopener">Tentang Pound →</a></p>
+    <p class="kredit">Kelas Pound<sup>®</sup> bersama <button type="button" class="link kreditPro" data-pro="PRO-001">Pro Ninette</button> · <a href="https://poundfit.com/" target="_blank" rel="noopener">Tentang Pound →</a></p>
   </section>
 
   <!-- Signed in: four menus, picked in the bottom bar -->
@@ -565,7 +585,7 @@ window.LoyaltyCard = (function () {
         <button class="btn ghost" id="installBtn" type="button" hidden>📲 Pasang aplikasi di HP</button>
         <button class="btn out" id="keluar" type="button">🚪 Keluar dari perangkat ini</button>
       </div>
-      <p class="kredit">Kelas Pound<sup>®</sup> bersama Pro Ninette · <a href="https://poundfit.com/" target="_blank" rel="noopener">Tentang Pound →</a></p>
+      <p class="kredit">Kelas Pound<sup>®</sup> bersama <button type="button" class="link kreditPro" data-pro="PRO-001">Pro Ninette</button> · <a href="https://poundfit.com/" target="_blank" rel="noopener">Tentang Pound →</a></p>
     </div>
     <div class="tabp" data-tab="kelas" hidden>
       <header class="tabh"><span class="tabIc" aria-hidden="true">🥁</span><h1>Kelasku</h1><p class="lead">Pilih jadwal terbangmu berikutnya dan kenang keseruannya</p></header>
@@ -595,6 +615,11 @@ window.LoyaltyCard = (function () {
     </div>
     <div class="tabp" data-tab="teman" hidden>
       <header class="tabh"><span class="tabIc" aria-hidden="true">👯</span><h1>Pound Buddy</h1><p class="lead">Cari, intip profil, dan kasih 💙 ke sesama poses</p></header>
+      <div class="panel proPanel" id="proPanel" hidden>
+        <h2>✦ Pound Pro &amp; Bestie</h2>
+        <div class="proRow" id="proRow"></div>
+        <p class="muted proKet" id="proKet" hidden>💛 = Bestie Pound.Sky, Pro dari komunitas lain yang collab bareng kita.</p>
+      </div>
       <div class="panel">
         <input id="cari" type="search" placeholder="Ketik nama panggilan…" autocomplete="off">
         <div class="res" id="hasil"></div>
@@ -673,6 +698,9 @@ window.LoyaltyCard = (function () {
   </div>
 </dialog>
 
+<dialog id="proDlg" class="proDlg" aria-label="Profil Pound Pro">
+  <div class="dlg" id="proBody"></div>
+</dialog>
 <dialog id="pfDlg" aria-label="Profil poses">
   <div class="dlg pf" id="pfBody"></div>
 </dialog>
@@ -1314,11 +1342,55 @@ function renderBuka() {
       };
       return h('div', { class: 'kls' },
         h('div', { class: 'dt' }, h('b', {}, String(dd)), h('span', {}, BLN[m - 1].toUpperCase())),
-        h('div', {}, h('b', {}, c.nama || 'Kelas ' + c.lokasi), h('div', { class: 'muted' }, HARI[new Date(y, m - 1, dd).getDay()] + ' · ' + c.jam + ' WIB'), c.maps ? h('a', { class: 'mapsLink', href: c.maps, target: '_blank', rel: 'noopener', 'aria-label': 'Petunjuk arah ke ' + c.lokasi }, h('span', { class: 'nm' }, '📍 ' + c.lokasi), h('span', { class: 'arah' }, 'Arah ↗')) : h('div', { class: 'muted' }, c.lokasi)),
+        h('div', {}, h('b', {}, c.nama || 'Kelas ' + c.lokasi), h('div', { class: 'muted' }, HARI[new Date(y, m - 1, dd).getDay()] + ' · ' + c.jam + ' WIB'), c.maps ? h('a', { class: 'mapsLink', href: c.maps, target: '_blank', rel: 'noopener', 'aria-label': 'Petunjuk arah ke ' + c.lokasi }, h('span', { class: 'nm' }, '📍 ' + c.lokasi), h('span', { class: 'arah' }, 'Arah ↗')) : h('div', { class: 'muted' }, c.lokasi),
+          olehPro(c.pro)),
         b);
     }));
   });
 }
+
+/* ---------- Pound Pro: row in Pound Buddy, "bersama Pro …" on classes, profile pop-up ---------- */
+let PROS = null;
+function muatPro() {
+  if (!PROS) PROS = api('proList').catch(() => null);
+  return PROS;
+}
+function proAv(p, size) {
+  return p && p.foto ? h('img', { class: 'av', src: p.foto, alt: '', style: 'width:' + size + 'px;height:' + size + 'px' }) : avatar('', (p ? p.nama : '?').replace(/^pro\s+/i, ''), size);
+}
+function renderProRow() {
+  muatPro().then(list => {
+    if (!list || !list.length) return;
+    $('proRow').replaceChildren(...list.map(p => h('button', { type: 'button', class: 'proIt', onclick: () => bukaPro(p.id) },
+      h('span', { class: 'proRg' }, proAv(p, 60), p.jenis === 'Bestie' ? h('span', { class: 'pin' }, '💛') : null),
+      h('b', {}, p.nama), h('small', { class: p.jenis === 'Bestie' ? 'bs' : '' }, p.jenis === 'Bestie' ? ['💛 Bestie', h('br'), p.brand] : 'Pound.Sky'))));
+    $('proKet').hidden = !list.some(p => p.jenis === 'Bestie');
+    $('proPanel').hidden = false;
+  });
+}
+/** "bersama Pro Ninette" (or several Pros) under a class; tap to open their profile. */
+function olehPro(pro) {
+  if (!pro || !pro.length) return null;
+  const box = h('div', { class: 'oleh' });
+  muatPro().then(list => {
+    const foto = {}; (list || []).forEach(p => { foto[p.id] = p; });
+    box.replaceChildren(h('span', { class: 'st' }, pro.slice(0, 3).map(p => proAv(foto[p.id] || p, 24))),
+      h('small', {}, 'bersama ', pro.length === 1 ? h('button', { type: 'button', class: 'link', onclick: () => bukaPro(pro[0].id) }, pro[0].nama)
+        : pro.map((p, i) => [i ? (i === pro.length - 1 ? ' & ' : ', ') : '', h('button', { type: 'button', class: 'link', onclick: () => bukaPro(p.id) }, p.nama)])));
+  });
+  return box;
+}
+function bukaPro(id) {
+  $('proBody').replaceChildren(h('p', { class: 'muted', style: 'background:#fff;border-radius:20px;padding:20px;text-align:center' }, h('span', { class: 'spin' }), ' Memuat profil…'));
+  $('proDlg').showModal();
+  api('proProfil', id).then(p => {
+    $('proBody').replaceChildren(window.proKartu(p, { daftar: k => {
+      localStorage.setItem('psDaftar', JSON.stringify({ kelas: k.id, wa: S.me && S.me.wa, t: Date.now() }));
+      location.href = '../';
+    } }), h('button', { class: 'btn ghost proTutup', type: 'button', onclick: () => $('proDlg').close() }, 'Tutup'));
+  }).catch(e => $('proBody').replaceChildren(h('p', { style: 'background:#fff;border-radius:20px;padding:20px' }, e.message), h('button', { class: 'btn ghost proTutup', type: 'button', onclick: () => $('proDlg').close() }, 'Tutup')));
+}
+document.querySelectorAll('.kreditPro').forEach(b => { b.onclick = () => bukaPro(b.dataset.pro); });
 
 /* ---------- Menus ---------- */
 /* ---------- Kelas tab: highlights slideshow (one random photo per class, rotating) ---------- */
@@ -1379,7 +1451,7 @@ function bukaTab(t) {
   sessionStorage.setItem('psTab', t); window.scrollTo(0, 0);
   if (t === 'teman') setTimeout(() => $('cari').focus(), 50);
   if (t === 'kelas' && S.token) muatCuplikan();
-  if (t === 'teman') siapkanAjak();
+  if (t === 'teman') { siapkanAjak(); renderProRow(); }
 }
 document.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => bukaTab(b.dataset.go); });
 bukaTab(sessionStorage.getItem('psTab') || 'profil');
@@ -1494,6 +1566,157 @@ dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
     new MutationObserver(() => { if (!d.open) d._touched = false; }).observe(d, { attributes: true, attributeFilter: ['open'] });
   }
   document.querySelectorAll('dialog').forEach(enhance);
+})();
+</script>
+
+<!-- Pound Pro profile card. build-web.py puts this before </body> of the member page and the Pro page.
+     proKartu(p, opt) returns the card; opt.daftar(kelas) handles the "Daftar" buttons. Every Pro gets the same design. -->
+<style>
+.pk{background:#fff;border-radius:24px;overflow:hidden;color:#1d3d5c;text-align:center}
+.pk *{box-sizing:border-box}
+.pk .pkCover{height:112px;position:relative;background:linear-gradient(135deg,#7cc4ef 0%,#b9a7f5 55%,#ffb7d2 100%)}
+.pk .pkCover::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.55) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.5) 0 2px,transparent 3px),radial-gradient(circle at 85% 20%,rgba(255,255,255,.6) 0 1.5px,transparent 2.5px),radial-gradient(circle at 40% 75%,rgba(255,255,255,.45) 0 1.5px,transparent 2.5px)}
+.pk .pkLogo{position:absolute;left:12px;top:12px;z-index:1;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);border-radius:99px;padding:3px 10px 3px 3px;font-size:11px;font-weight:800;max-width:70%}
+.pk .pkLogo img,.pk .pkLogo i{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;background:#eef6fc}
+.pk .pkLogo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk .pkRing{width:112px;height:112px;border-radius:50%;padding:4px;margin:-58px auto 0;position:relative;z-index:1;background:conic-gradient(from 200deg,#7cc4ef,#b9a7f5,#ffb7d2,#ffd76a,#7cc4ef)}
+.pk .pkRing>*{width:100%;height:100%;border-radius:50%;border:4px solid #fff;object-fit:cover;display:grid;place-items:center;background:#eef6fc;font-weight:800;font-size:38px;color:#1d3d5c}
+.pk .pkBody{padding:8px 16px 18px}
+.pk .pkNama{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:28px;margin:6px 0 0;line-height:1.1;text-wrap:balance}
+.pk .pkChip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#7a4b00;background:linear-gradient(135deg,#fff1c2,#ffd76a);box-shadow:0 3px 10px rgba(245,182,49,.35);text-transform:uppercase}
+.pk .pkQuote{font-style:italic;margin:10px auto 0;max-width:28ch;font-size:14px;text-wrap:pretty}
+.pk .pkTags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.pk .pkTags span{background:#eef6fc;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+.pk .pkBtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.pk .pkBtns a{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:800;white-space:nowrap;text-decoration:none;color:#1d3d5c;background:#fff;border:1.5px solid #d5e3ee}
+.pk .pkBtns a.wa{background:#25d366;border-color:#25d366;color:#fff}
+.pk .pkStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:14px}
+.pk .pkStats div{background:#f1f7e8;border-radius:14px;padding:9px 4px}
+.pk .pkStats b{display:block;font-size:20px;line-height:1.1}
+.pk .pkStats span{font-size:11px;color:#5e7489}
+.pk .pkSec{text-align:left;margin-top:16px}
+.pk .pkSec h3{font-size:15px;margin:0 0 8px}
+.pk .pkSlide{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#dde8f1;touch-action:pan-y}
+.pk .pkSlide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease}
+.pk .pkSlide img.on{opacity:1}
+.pk .pkDots{display:flex;gap:5px;justify-content:center;margin-top:8px}
+.pk .pkDots i{width:7px;height:7px;border-radius:99px;background:#cfdeea;transition:width .3s}
+.pk .pkDots i.on{width:20px;background:#2f7fc1}
+.pk .pkList{background:#fff;border:1.5px solid #e3edf5;border-radius:14px;padding:2px 12px}
+.pk .pkKls{display:flex;gap:10px;align-items:center;padding:9px 0}
+.pk .pkKls+.pkKls{border-top:1px solid #edf2f6}
+.pk .pkDt{width:44px;flex:none;text-align:center;background:#f1f7e8;border-radius:10px;padding:4px 0}
+.pk .pkDt b{display:block;font-size:17px;line-height:1.1}.pk .pkDt span{font-size:10px;font-weight:700;color:#5e7489}
+.pk .pkKls .t{flex:1;min-width:0;font-size:13px}.pk .pkKls .t b{display:block;font-size:13.5px}
+.pk .pkKls .lewat{color:#5e7489}
+.pk .pkArah{font-size:11px;background:#eef6fc;border-radius:99px;padding:1px 8px;font-weight:700;color:#2f7fc1;white-space:nowrap;text-decoration:none}
+.pk .pkDaftar{background:#b7e04a;color:#1d3d5c;border:0;border-radius:10px;padding:7px 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;flex:none}
+.pk .pkBox{background:#eef6fc;border-radius:14px;padding:12px 14px;font-size:13.5px;text-wrap:pretty;white-space:pre-line}
+.pk .pkRow{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:13.5px}
+.pk .pkRow+.pkRow{border-top:1px solid #dfeaf3}
+.pk .pkRow .ic{font-size:20px;width:26px;text-align:center}
+.pk .pkRow small{display:block;color:#5e7489;font-size:11.5px;font-weight:600}
+.pk .pkBestie{margin-top:14px;text-align:left;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#fff6db,#ffe9f1);font-size:13.5px;text-wrap:pretty}
+.pk .pkBestie b.h{display:block;font-size:14.5px;margin-bottom:2px}
+.pk .pkBestie .ajak{display:block;margin-top:8px;background:#fff;border-radius:12px;padding:8px 10px;font-size:13px}
+.pk .pkBestie .pkDaftar{margin-top:6px}
+.pk .nw{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.pk .pkSlide img{transition:none}}
+</style>
+<script>
+(function () {
+  var HR = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  var BL = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  function el(tag, attrs) {
+    var e = document.createElement(tag), k;
+    for (k in attrs || {}) { if (attrs[k] == null || attrs[k] === false) continue; if (k === 'onclick') e.onclick = attrs[k]; else e.setAttribute(k, attrs[k]); }
+    for (var i = 2; i < arguments.length; i++) [].concat(arguments[i]).forEach(function (c) {
+      if (c == null || c === false || c === '') return;
+      e.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+    });
+    return e;
+  }
+  function tglParts(iso) { var p = iso.split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2]); return { d: p[2], m: BL[p[1] - 1], hari: HR[d.getDay()] }; }
+  function foto(id, w) { return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + w; }
+  function img(id, w, cls) {
+    var i = el('img', { src: foto(id, w), alt: '', class: cls || null, decoding: 'async' }), coba = 0;
+    i.onerror = function () { coba++; if (coba === 1) setTimeout(function () { i.src = foto(id, w) + '-rj'; }, 900); else if (coba === 2) i.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + w; };
+    return i;
+  }
+  function kelasRow(k, opt, lewat) {
+    var t = tglParts(k.tgl);
+    return el('div', { class: 'pkKls' },
+      el('div', { class: 'pkDt' }, el('b', {}, String(t.d)), el('span', {}, t.m.toUpperCase())),
+      el('div', { class: 't' + (lewat ? ' lewat' : '') }, el('b', {}, k.nama || 'Kelas ' + k.lokasi),
+        lewat ? k.lokasi : [t.hari + ' · ', el('span', { class: 'nw' }, k.jam + ' WIB'), el('br'), '📍 ' + k.lokasi + ' ',
+          k.maps ? el('a', { class: 'pkArah', href: k.maps, target: '_blank', rel: 'noopener' }, 'Arah ↗') : null]),
+      !lewat && opt.daftar ? el('button', { type: 'button', class: 'pkDaftar', onclick: function () { opt.daftar(k); } }, 'Daftar') : null);
+  }
+  function slideshow(ids) {
+    var box = el('div', { class: 'pkSlide' }), dots = el('div', { class: 'pkDots' }), i = 0, t = null;
+    var imgs = ids.map(function (id, n) { var x = img(id, 640, n === 0 ? 'on' : null); box.appendChild(x); dots.appendChild(el('i', { class: n === 0 ? 'on' : null })); return x; });
+    function ke(n) {
+      i = (n + ids.length) % ids.length;
+      imgs.forEach(function (x, j) { x.classList.toggle('on', j === i); });
+      [].forEach.call(dots.children, function (d, j) { d.classList.toggle('on', j === i); });
+      jalan();
+    }
+    function jalan() { clearTimeout(t); if (ids.length > 1) t = setTimeout(function () { if (box.isConnected) ke(i + 1); }, 4500); }
+    var x0 = null;
+    box.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
+    box.addEventListener('pointerup', function (e) { if (x0 == null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) ke(i + (dx > 0 ? -1 : 1)); });
+    jalan();
+    return [box, ids.length > 1 ? dots : null];
+  }
+  window.PRO_GAYA_DEFAULT = [];
+  window.proKartu = function (p, opt) {
+    opt = opt || {};
+    var bestie = p.jenis === 'Bestie', depan = (p.nama || '?').replace(/^pro\s+/i, '').charAt(0).toUpperCase();
+    var kini = (p.jadwal || []), nanti = kini[0];
+    var stats = [];
+    if (p.kelas) stats.push(el('div', {}, el('b', {}, String(p.kelas)), el('span', {}, bestie ? 'collab bareng' : 'kelas dipimpin')));
+    if (p.poses) stats.push(el('div', {}, el('b', {}, String(p.poses)), el('span', {}, bestie ? 'poses Pound.Sky' : 'poses diajar')));
+    if (p.sejak) stats.push(el('div', {}, el('b', {}, String(p.sejak)), el('span', {}, 'Pound Pro sejak')));
+    var bestieBox = null;
+    if (bestie) {
+      var ajak;
+      if (nanti) {
+        var tt = tglParts(nanti.tgl);
+        ajak = el('span', { class: 'ajak' }, '🎉 Yuk, ikut keseruan collab kita di ', el('b', {}, nanti.nama || 'kelas ' + nanti.lokasi), ', ',
+          el('span', { class: 'nw' }, tt.hari + ' ' + tt.d + ' ' + tt.m), ' di ' + nanti.lokasi + '!',
+          opt.daftar ? [el('br'), el('button', { type: 'button', class: 'pkDaftar', onclick: function () { opt.daftar(nanti); } }, 'Ikut kelasnya')] : null);
+      } else {
+        ajak = el('span', { class: 'ajak' }, '🌈 Semoga Pound.Sky bisa secepatnya collab lagi bareng ', el('span', { class: 'nw' }, p.brand), ', ya!');
+      }
+      bestieBox = el('div', { class: 'pkBestie' },
+        el('b', { class: 'h' }, '💛 Bestie Pound.Sky dari ', el('span', { class: 'nw' }, p.brand)),
+        (p.collab && p.collab.length ? p.nama + ' pernah collab bareng Pound.Sky. Makasih udah bikin kelas kita makin seru! 🤝' : 'Senang banget bisa collab bareng ' + p.nama + '! 🤝'),
+        ajak);
+    }
+    var ig = (p.ig || '').replace(/^@/, '');
+    var info = [];
+    if (p.lagu) info.push(el('div', { class: 'pkRow' }, el('span', { class: 'ic' }, '🎵'), el('div', {}, el('small', {}, 'Lagu andalan'), el('b', {}, p.lagu))));
+    if (p.ngajar) info.push(el('div', { class: 'pkRow' }, el('span', { class: 'ic' }, '📍'), el('div', {}, el('small', {}, 'Ngajar di'), el('b', {}, p.ngajar))));
+    return el('div', { class: 'pk' },
+      el('div', { class: 'pkCover' }, el('span', { class: 'pkLogo' }, p.logo ? el('img', { src: p.logo, alt: '' }) : el('i', {}, bestie ? '💛' : '☁️'), el('span', {}, p.brand))),
+      el('div', { class: 'pkRing' }, p.foto ? el('img', { src: p.foto, alt: 'Foto ' + p.nama }) : el('span', {}, depan)),
+      el('div', { class: 'pkBody' },
+        el('h2', { class: 'pkNama' }, p.nama),
+        el('span', { class: 'pkChip' }, '✦ Pound Pro · ' + p.brand),
+        p.kalimat ? el('p', { class: 'pkQuote' }, '“' + p.kalimat + '”') : null,
+        p.gaya && p.gaya.length ? el('div', { class: 'pkTags' }, p.gaya.map(function (g) { return el('span', {}, g); })) : null,
+        (ig || p.wa) ? el('div', { class: 'pkBtns' },
+          ig ? el('a', { href: 'https://instagram.com/' + encodeURIComponent(ig), target: '_blank', rel: 'noopener' }, '📷 @' + ig) : null,
+          p.wa ? el('a', { class: 'wa', href: 'https://wa.me/62' + p.wa.replace(/^0/, '') + '?text=' + encodeURIComponent('Halo ' + p.nama + '! Aku lihat profilmu di Pound.Sky, mau tanya soal kelas privat dong 😊'), target: '_blank', rel: 'noopener' }, '💬 Kelas privat') : null) : null,
+        bestieBox,
+        stats.length ? el('div', { class: 'pkStats' }, stats) : null,
+        p.momen && p.momen.length ? el('div', { class: 'pkSec' }, el('h3', {}, '📸 Momen kebanggaan'), slideshow(p.momen)) : null,
+        kini.length ? el('div', { class: 'pkSec' }, el('h3', {}, bestie ? '🤝 Collab bareng Pound.Sky' : '🗓️ Jadwal ngajar'),
+          el('div', { class: 'pkList' }, kini.map(function (k) { return kelasRow(k, opt, false); }), bestie ? (p.collab || []).map(function (k) { return kelasRow(k, opt, true); }) : null))
+          : bestie && p.collab && p.collab.length ? el('div', { class: 'pkSec' }, el('h3', {}, '🤝 Collab bareng Pound.Sky'), el('div', { class: 'pkList' }, p.collab.map(function (k) { return kelasRow(k, opt, true); }))) : null,
+        p.cerita ? el('div', { class: 'pkSec' }, el('h3', {}, '💬 Cerita ' + p.nama), el('div', { class: 'pkBox' }, p.cerita)) : null,
+        info.length ? el('div', { class: 'pkSec' }, el('div', { class: 'pkBox' }, info)) : null));
+  };
 })();
 </script>
 

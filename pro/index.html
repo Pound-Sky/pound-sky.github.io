@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../logo.webp">
+<title>Ruang Pro · Pound.Sky</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d3d5c;--deep:#2f7fc1;--soft:#eef6fc;--line:#d5e3ee;--muted:#5e7489}
+*{box-sizing:border-box}
+html,body{margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:linear-gradient(180deg,#1b2a4a 0%,#2a3f6b 100%) fixed;color:var(--ink);font:400 15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;min-height:100vh}
+main{max-width:560px;margin:auto;padding:18px 14px 60px}
+p,small,label,li,.muted{text-wrap:pretty}
+h1,h2,h3{text-wrap:balance}
+.head{text-align:center;color:#fff;margin:6px 0 16px}
+.head img{width:72px;height:72px;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.head small{display:block;font-weight:800;letter-spacing:.24em;font-size:12px;margin-top:8px;opacity:.85}
+.head h1{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:34px;margin:2px 0 0;line-height:1.1}
+.head p{margin:4px auto 0;max-width:32ch;opacity:.85;font-size:14px}
+.panel{background:#fff;border-radius:20px;padding:16px;margin:0 0 14px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.panel h2{font-size:17px;margin:0 0 10px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 16px;cursor:pointer;background:var(--deep);color:#fff;width:100%;display:block;text-align:center;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--deep)}
+.btn.small{width:auto;display:inline-block;padding:7px 12px;font-size:13px}
+.btn:disabled{opacity:.55}
+.field{margin-top:12px;position:relative}
+.field>label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:4px}
+.field>label em{font-style:normal;font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 8px;flex:none}
+em.w{background:#ffe3e3;color:#a12b2b}em.o{background:#eef3f7;color:#5e7489}
+input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fbfdff;color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--deep);box-shadow:0 0 0 3px rgba(47,127,193,.15)}
+input[readonly]{background:#f1f5f9;color:var(--muted)}
+textarea{min-height:90px;resize:vertical}
+.hint{font-size:12px;color:var(--muted);margin:4px 0 0}
+.muted{color:var(--muted);font-size:13.5px}
+.err{background:#fdecea;color:#8c1d13;border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
+.ok{background:#e3f4e8;color:#1e6b34;border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
+.pin{text-align:center;letter-spacing:.4em;font-size:20px}
+.gambar{display:flex;gap:14px;align-items:center}
+.gambar .pv{width:76px;height:76px;border-radius:50%;flex:none;background:var(--soft) center/cover;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.12);display:grid;place-items:center;font-size:26px}
+.gambar .pv.logo{border-radius:18px}
+.gambar .aksi{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.link{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--deep);text-decoration:underline;cursor:pointer}
+.gaya{display:flex;flex-wrap:wrap;gap:6px}
+.gaya button{font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .1s}
+.gaya button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.gaya button:active{transform:scale(.95)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:600;cursor:pointer}
+.check input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--deep)}
+.laguHasil{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:#fff;border:1.5px solid var(--line);border-radius:14px;box-shadow:0 12px 28px rgba(29,61,92,.18);max-height:216px;overflow-y:auto;padding:4px 6px}
+.laguHasil:empty{display:none}
+.laguHasil button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #edf2f6;padding:9px 4px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.laguHasil button:last-child{border-bottom:0}
+.laguPilih{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px}
+.laguPilih span{flex:1;min-width:0}
+.momen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.momen .m{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#dde8f1}
+.momen .m img{width:100%;height:100%;object-fit:cover;display:block}
+.momen .m .no{position:absolute;left:6px;top:6px;background:rgba(255,255,255,.92);border-radius:99px;font-size:11px;font-weight:800;padding:0 7px}
+.momen .m .ak{position:absolute;right:4px;bottom:4px;display:flex;gap:4px}
+.momen .m .ak button{width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.95);cursor:pointer;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.momen label.add{aspect-ratio:1;border-radius:12px;border:2px dashed #b6c4d3;display:grid;place-items:center;text-align:center;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;background:#fbfdff;padding:6px}
+.momen label.add b{display:block;font-size:24px;line-height:1}
+.save{position:sticky;bottom:12px;z-index:4;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.spin{display:inline-block;width:15px;height:15px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px}
+@keyframes s{to{transform:rotate(360deg)}}
+dialog{border:0;border-radius:24px;padding:0;width:min(420px,calc(100% - 20px));max-height:calc(100% - 20px);background:transparent}
+dialog::backdrop{background:rgba(10,20,30,.55)}
+.dlg{position:relative}
+.dlg .tutup{display:block;margin:10px auto 0;width:auto;padding:9px 18px}
+.bawah{display:flex;gap:8px;justify-content:center;margin-top:16px}
+.bawah .btn{width:auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="head"><img src="../logo.webp" alt="Logo Pound.Sky"><small>POUND.SKY</small><h1>Ruang Pro</h1><p id="headSub">Tempat para Pound Pro mengatur profilnya</p></div>
+
+  <!-- Invite: confirm number + make PIN -->
+  <section id="undang" class="panel" hidden>
+    <h2 id="undangJudul">Hai, Pro!</h2>
+    <p class="muted" style="margin:-4px 0 4px">Konfirmasi nomor WhatsApp kamu, lalu buat PIN 6 angka. PIN ini dipakai untuk masuk ke Ruang Pro berikutnya.</p>
+    <div class="field"><label for="uWa">Nomor WhatsApp</label><input id="uWa" inputmode="tel" autocomplete="tel" placeholder="081234567890"></div>
+    <div class="field"><label for="uPin">Buat PIN (6 angka)</label><input id="uPin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+    <div class="field"><label for="uPin2">Ulangi PIN</label><input id="uPin2" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+    <button class="btn" id="uBtn" type="button" style="margin-top:14px">Buat PIN & masuk ✨</button>
+    <div class="err" id="uErr" hidden></div>
+  </section>
+
+  <!-- Sign in -->
+  <section id="masuk" class="panel" hidden>
+    <h2>Masuk Ruang Pro</h2>
+    <div class="field"><label for="mWa">Nomor WhatsApp</label><input id="mWa" inputmode="tel" autocomplete="tel" placeholder="081234567890"></div>
+    <div class="field"><label for="mPin">PIN</label><input id="mPin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
+    <button class="btn" id="mBtn" type="button" style="margin-top:14px">Masuk</button>
+    <div class="err" id="mErr" hidden></div>
+    <p class="hint" style="text-align:center;margin-top:12px">Belum punya akses atau lupa PIN? Minta link undangan pribadi ke Pro Ninette, ya. 💙</p>
+  </section>
+
+  <p id="loading" style="text-align:center;color:#fff" hidden><span class="spin"></span> Memuat…</p>
+
+  <!-- Profile editor -->
+  <section id="app" hidden>
+    <div class="panel">
+      <h2>📷 Foto & logo</h2>
+      <div class="gambar"><span class="pv" id="pvFoto"></span><div class="aksi">
+        <b style="font-size:13.5px">Foto profil <em class="w" style="font-style:normal;font-size:10.5px;padding:1px 8px;border-radius:99px">Wajib</em></b>
+        <label class="btn small" style="cursor:pointer">Ganti foto<input type="file" id="fFoto" accept="image/*" hidden></label></div></div>
+      <div class="gambar" style="margin-top:14px"><span class="pv logo" id="pvLogo"></span><div class="aksi">
+        <b style="font-size:13.5px">Logo komunitas <em class="o" style="font-style:normal;font-size:10.5px;padding:1px 8px;border-radius:99px">Opsional</em></b>
+        <label class="btn small ghost" style="cursor:pointer">Pilih logo<input type="file" id="fLogo" accept="image/*" hidden></label>
+        <button type="button" class="link" id="hapusLogo" hidden>Hapus logo</button></div></div>
+      <p class="hint" id="gambarInfo"></p>
+    </div>
+
+    <div class="panel">
+      <h2>✦ Profil Pro kamu</h2>
+      <div class="field"><label for="fNama">Nama panggung <em class="w">Wajib</em></label><input id="fNama" maxlength="30" placeholder="Contoh: Pro Dita"></div>
+      <div class="field"><label for="fBrand">Nama komunitas <em class="w">Wajib</em></label><input id="fBrand" maxlength="40"><p class="hint" id="brandHint"></p></div>
+      <div class="field"><label for="fIg">Instagram <em class="w">Wajib</em></label><input id="fIg" maxlength="40" placeholder="@username" autocomplete="off"></div>
+      <div class="field"><label for="fKalimat">Kalimat andalan <em class="o">Opsional</em></label><input id="fKalimat" maxlength="80" placeholder="Contoh: Sweat, smile, repeat! ✨"></div>
+      <div class="field"><label>Gaya ngajar <em class="o">Opsional · pilih maks 3</em></label><div class="gaya" id="gaya"></div><p class="hint" id="gayaN"></p></div>
+      <div class="field"><label for="fSejak">Pound Pro sejak <em class="o">Opsional</em></label><input id="fSejak" inputmode="numeric" maxlength="4" placeholder="Contoh: 2023"></div>
+      <div class="field"><label for="fCerita">Cerita singkat <em class="o">Opsional</em></label><textarea id="fCerita" maxlength="300" placeholder="Kenapa kamu suka ngajar Pound?"></textarea><p class="hint" id="ceritaN">0/300</p></div>
+      <div class="field"><label for="fLagu">Lagu andalan <em class="o">Opsional</em></label>
+        <div class="laguPilih" id="laguPilih" hidden><span id="laguTxt"></span><button type="button" class="link" id="laguHapus" aria-label="Hapus lagu">✕</button></div>
+        <input id="fLagu" type="search" placeholder="Cari judul atau penyanyi…" autocomplete="off"><div class="laguHasil" id="laguHasil"></div></div>
+      <div class="field"><label for="fNgajar">Ngajar di <em class="o">Opsional</em></label><input id="fNgajar" maxlength="60" placeholder="Contoh: Bandung · Cimahi"></div>
+      <div class="field"><label class="check" style="font-weight:600"><input type="checkbox" id="fWa"><span>Tampilkan tombol WhatsApp untuk kelas privat <span class="muted" id="waNo"></span></span></label></div>
+    </div>
+
+    <div class="panel">
+      <h2>📸 Momen kebanggaan</h2>
+      <p class="muted" style="margin:-4px 0 10px" id="momenInfo">Foto terbaikmu saat ngajar. Foto pertama tampil paling depan.</p>
+      <div class="momen" id="momen"></div>
+      <p class="hint" id="momenProg" hidden></p>
+    </div>
+
+    <div class="err" id="sErr" hidden></div>
+    <div class="ok" id="sOk" hidden>Profil tersimpan! ✨</div>
+    <button class="btn save" id="simpan" type="button">Simpan profil</button>
+    <div class="bawah"><button class="btn ghost" type="button" id="lihat">👀 Lihat profilku</button><button class="btn ghost" type="button" id="keluar">Keluar</button></div>
+  </section>
+</main>
+
+<dialog id="pratinjau" aria-label="Pratinjau profil"><div class="dlg"><div id="kartuPro"></div><button class="btn tutup" type="button" onclick="this.closest('dialog').close()">Tutup</button></div></dialog>
+
+<script>
+window.POUND_API = 'https://script.google.com/macros/s/AKfycbym-CJkjd1uZvY1mi3eGNnJHnL4nTl1sLPn-GU3h-FrkeQALnT_MB_ZwrdSWff4BXIJ/exec';
+const API_URL = window.POUND_API || '';
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) e[k] = v; else e.setAttribute(k, v); }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false && c !== '') e.append(c instanceof Node ? c : String(c));
+  return e;
+}
+const S = { token: localStorage.getItem('psPro') || '', d: null, gaya: [], lagu: '', laguList: null, undangan: '' };
+function api(fn, ...args) {
+  return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
+    .then(r => r.json(), () => { throw new Error('Koneksi gagal. Cek internet lalu coba lagi.'); })
+    .then(j => {
+      if (j.ok) return j.result;
+      if (/^SESI:/.test(j.error)) { localStorage.removeItem('psPro'); S.token = ''; tampilkan('masuk'); }
+      throw new Error(String(j.error).replace(/^SESI: /, ''));
+    });
+}
+function tampilkan(id) { ['undang', 'masuk', 'app', 'loading'].forEach(x => { $(x).hidden = x !== id; }); }
+function busy(b, on, txt) { b.disabled = on; if (on) { b.dataset.t = b.textContent; b.replaceChildren(h('span', { class: 'spin' }), ' ' + (txt || 'Menyimpan…')); } else if (b.dataset.t) b.textContent = b.dataset.t; }
+const err = (id, m) => { $(id).hidden = !m; $(id).textContent = m || ''; };
+
+/* ---------- Invite and sign-in ---------- */
+function mulai() {
+  const m = location.hash.match(/undangan=([\w-]+)/);
+  if (m) {
+    S.undangan = m[1]; tampilkan('loading');
+    api('proCekUndangan', S.undangan).then(r => {
+      $('undangJudul').textContent = 'Hai, ' + r.nama + '! ' + (r.jenis === 'Bestie' ? '💛' : '💙');
+      tampilkan('undang'); $('uWa').focus();
+    }).catch(e => { tampilkan('masuk'); err('mErr', e.message); });
+    return;
+  }
+  if (S.token) { tampilkan('loading'); api('proMe', S.token).then(isi).catch(e => { if (S.token) { tampilkan('masuk'); err('mErr', e.message); } }); }
+  else tampilkan('masuk');
+}
+$('uBtn').onclick = () => {
+  err('uErr');
+  if ($('uPin').value !== $('uPin2').value) return err('uErr', 'PIN dan ulangi PIN belum sama.');
+  busy($('uBtn'), true, 'Membuat PIN…');
+  api('proBuatPin', S.undangan, $('uWa').value, $('uPin').value).then(r => {
+    history.replaceState(null, '', location.pathname);
+    S.token = r.token; localStorage.setItem('psPro', r.token); isi(r.data);
+  }).catch(e => err('uErr', e.message)).finally(() => busy($('uBtn'), false));
+};
+$('mBtn').onclick = () => {
+  err('mErr'); busy($('mBtn'), true, 'Masuk…');
+  api('proLogin', $('mWa').value, $('mPin').value).then(r => { S.token = r.token; localStorage.setItem('psPro', r.token); isi(r.data); })
+    .catch(e => err('mErr', e.message)).finally(() => busy($('mBtn'), false));
+};
+$('mPin').onkeydown = e => { if (e.key === 'Enter') $('mBtn').click(); };
+$('keluar').onclick = () => { api('proLogout', S.token).catch(() => {}); localStorage.removeItem('psPro'); S.token = ''; $('mPin').value = ''; tampilkan('masuk'); };
+
+/* ---------- Editor ---------- */
+function isi(d) {
+  S.d = d; const p = d.profil;
+  $('headSub').textContent = 'Hai, ' + p.nama + '! Atur profilmu di sini, ya ' + (p.jenis === 'Bestie' ? '💛' : '💙');
+  $('fNama').value = p.nama; $('fIg').value = p.ig || ''; $('fKalimat').value = p.kalimat || ''; $('fSejak').value = p.sejak || '';
+  $('fCerita').value = p.cerita || ''; $('ceritaN').textContent = $('fCerita').value.length + '/300'; $('fNgajar').value = p.ngajar || '';
+  $('fWa').checked = !!d.waPrivat; $('waNo').textContent = '(' + d.wa + ')';
+  const ps = p.jenis === 'Pound.Sky';
+  $('fBrand').value = p.brand; $('fBrand').readOnly = ps;
+  $('brandHint').textContent = ps ? 'Kamu Pro Pound.Sky, jadi chip-mu bertuliskan ✦ POUND PRO · POUND.SKY.' : 'Tampil di chip profilmu: ✦ POUND PRO · ' + (p.brand || 'NAMA KOMUNITAS').toUpperCase();
+  S.gaya = (p.gaya || []).slice(); renderGaya(d.gayaPilihan);
+  setLagu(p.lagu || '');
+  renderGambar(); renderMomen();
+  tampilkan('app');
+}
+function renderGambar() {
+  const p = S.d.profil;
+  $('pvFoto').style.backgroundImage = p.foto ? 'url("' + p.foto + '")' : ''; $('pvFoto').textContent = p.foto ? '' : '🙂';
+  $('pvLogo').style.backgroundImage = p.logo ? 'url("' + p.logo + '")' : ''; $('pvLogo').textContent = p.logo ? '' : '🏷️';
+  $('hapusLogo').hidden = !p.logo;
+}
+function renderGaya(list) {
+  $('gaya').replaceChildren(...list.map(g => h('button', { type: 'button', 'aria-pressed': String(S.gaya.includes(g)), onclick: e => {
+    const i = S.gaya.indexOf(g);
+    if (i >= 0) S.gaya.splice(i, 1); else if (S.gaya.length < 3) S.gaya.push(g); else { $('gayaN').textContent = 'Maksimal 3. Lepas satu dulu, ya 😊'; return; }
+    renderGaya(list);
+  } }, g)));
+  $('gayaN').textContent = S.gaya.length + ' dari 3 dipilih';
+}
+$('fCerita').oninput = () => { $('ceritaN').textContent = $('fCerita').value.length + '/300'; };
+$('fBrand').oninput = () => { $('brandHint').textContent = 'Tampil di chip profilmu: ✦ POUND PRO · ' + ($('fBrand').value.trim() || 'NAMA KOMUNITAS').toUpperCase(); };
+
+/* Favourite song: floating list under the search box */
+function setLagu(v) { S.lagu = v; $('laguPilih').hidden = !v; $('laguTxt').textContent = v ? '🎵 ' + v : ''; $('fLagu').hidden = !!v; $('fLagu').value = ''; $('laguHasil').replaceChildren(); }
+$('fLagu').onfocus = () => { if (!S.laguList) S.laguList = api('proTracks', S.token).catch(() => []); };
+$('fLagu').oninput = () => {
+  const q = $('fLagu').value.trim().toLowerCase();
+  if (!S.laguList) S.laguList = api('proTracks', S.token).catch(() => []);
+  S.laguList.then(list => {
+    const hit = q ? list.filter(x => x.toLowerCase().includes(q)).slice(0, 40) : [];
+    $('laguHasil').replaceChildren(...(q && !hit.length ? [h('p', { class: 'muted', style: 'margin:8px 6px' }, 'Lagu tidak ada di daftar Poundtracks.')] : hit.map(x => h('button', { type: 'button', onclick: () => setLagu(x) }, x))));
+  });
+};
+$('laguHapus').onclick = () => { setLagu(''); $('fLagu').focus(); };
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.field')) $('laguHasil').replaceChildren(); });
+
+/* Pictures: profile photo and logo are small squares kept in the sheet; "momen" photos go to Drive */
+function gambarKecil(file, size, type) {
+  return new Promise((ok, no) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = c.height = size;
+      const s = Math.min(img.width, img.height), x = c.getContext('2d');
+      if (type === 'image/png') x.clearRect(0, 0, size, size); else { x.fillStyle = '#fff'; x.fillRect(0, 0, size, size); }
+      x.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      let q = 0.85, out = c.toDataURL(type, q);
+      while (type === 'image/jpeg' && out.length > 45000 && q > 0.4) { q -= 0.1; out = c.toDataURL(type, q); }
+      ok(out);
+    };
+    img.onerror = () => no(new Error('Gambar tidak bisa dibuka. Coba gambar lain.'));
+    img.src = url;
+  });
+}
+function gambarBesar(file) {
+  return new Promise((ok, no) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+    };
+    img.onerror = () => no(new Error('Foto tidak bisa dibuka.'));
+    img.src = url;
+  });
+}
+function simpanGambar(jenis, file, size, type) {
+  $('gambarInfo').textContent = 'Menyimpan…';
+  return (file ? gambarKecil(file, size, type) : Promise.resolve('')).then(v => api('proSimpanGambar', S.token, jenis, v))
+    .then(d => { S.d.profil.foto = d.profil.foto; S.d.profil.logo = d.profil.logo; renderGambar(); $('gambarInfo').textContent = 'Tersimpan ✓'; })
+    .catch(e => { $('gambarInfo').textContent = e.message; });
+}
+$('fFoto').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) simpanGambar('foto', f, 360, 'image/jpeg'); };
+$('fLogo').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) simpanGambar('logo', f, 160, f.type === 'image/png' ? 'image/png' : 'image/jpeg'); };
+$('hapusLogo').onclick = () => simpanGambar('logo', null);
+
+function renderMomen() {
+  const ids = S.d.profil.momen || [], maks = S.d.maksMomen;
+  $('momenInfo').textContent = 'Foto terbaikmu saat ngajar, maksimal ' + maks + '. Foto pertama tampil paling depan.';
+  $('momen').replaceChildren(...ids.map((id, i) => h('div', { class: 'm' },
+    h('img', { src: 'https://lh3.googleusercontent.com/d/' + id + '=w300', alt: '' }), h('span', { class: 'no' }, String(i + 1)),
+    h('span', { class: 'ak' }, i > 0 ? h('button', { type: 'button', 'aria-label': 'Majukan foto', onclick: () => ubahMomen('proUrutMomen', id) }, '⬅️') : null,
+      h('button', { type: 'button', 'aria-label': 'Hapus foto', onclick: () => { if (confirm('Hapus foto ini?')) ubahMomen('proHapusMomen', id); } }, '🗑️')))),
+    ids.length < maks ? h('label', { class: 'add' }, h('span', {}, h('b', {}, '＋'), 'Tambah foto'), h('input', { type: 'file', accept: 'image/*', multiple: '', hidden: '', onchange: e => tambahMomen([...e.target.files]) })) : null);
+}
+function ubahMomen(fn, id) {
+  $('momenProg').hidden = false; $('momenProg').textContent = 'Menyimpan…';
+  api(fn, S.token, id).then(d => { S.d.profil.momen = d.profil.momen; renderMomen(); $('momenProg').hidden = true; }).catch(e => { $('momenProg').textContent = e.message; });
+}
+async function tambahMomen(files) {
+  const sisa = S.d.maksMomen - (S.d.profil.momen || []).length;
+  files = files.slice(0, sisa);
+  $('momenProg').hidden = false;
+  try {
+    for (let i = 0; i < files.length; i++) {
+      $('momenProg').textContent = 'Mengunggah foto ' + (i + 1) + ' dari ' + files.length + '…';
+      const d = await api('proTambahMomen', S.token, { type: 'image/jpeg', data: await gambarBesar(files[i]) });
+      S.d.profil.momen = d.profil.momen; renderMomen();
+    }
+    $('momenProg').textContent = 'Foto tersimpan ✓';
+  } catch (e) { $('momenProg').textContent = e.message; }
+}
+
+$('simpan').onclick = () => {
+  err('sErr'); $('sOk').hidden = true; busy($('simpan'), true);
+  api('proSimpan', S.token, { nama: $('fNama').value, brand: $('fBrand').value, ig: $('fIg').value, kalimat: $('fKalimat').value, gaya: S.gaya,
+    sejak: $('fSejak').value, cerita: $('fCerita').value, lagu: S.lagu, ngajar: $('fNgajar').value, waPrivat: $('fWa').checked, adaFoto: !!S.d.profil.foto })
+    .then(d => { const m = S.d.profil.momen; isi(d); S.d.profil.momen = d.profil.momen || m; $('sOk').hidden = false; setTimeout(() => { $('sOk').hidden = true; }, 3000); })
+    .catch(e => err('sErr', e.message)).finally(() => busy($('simpan'), false));
+};
+$('lihat').onclick = () => { $('kartuPro').replaceChildren(window.proKartu(S.d.profil, {})); $('pratinjau').showModal(); };
+$('pratinjau').addEventListener('click', e => { if (e.target === $('pratinjau')) $('pratinjau').close(); });
+
+if (!API_URL) { tampilkan('masuk'); err('mErr', 'Halaman ini belum tersambung ke server.'); } else mulai();
+</script>
+<!-- Pound Pro profile card. build-web.py puts this before </body> of the member page and the Pro page.
+     proKartu(p, opt) returns the card; opt.daftar(kelas) handles the "Daftar" buttons. Every Pro gets the same design. -->
+<style>
+.pk{background:#fff;border-radius:24px;overflow:hidden;color:#1d3d5c;text-align:center}
+.pk *{box-sizing:border-box}
+.pk .pkCover{height:112px;position:relative;background:linear-gradient(135deg,#7cc4ef 0%,#b9a7f5 55%,#ffb7d2 100%)}
+.pk .pkCover::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.55) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.5) 0 2px,transparent 3px),radial-gradient(circle at 85% 20%,rgba(255,255,255,.6) 0 1.5px,transparent 2.5px),radial-gradient(circle at 40% 75%,rgba(255,255,255,.45) 0 1.5px,transparent 2.5px)}
+.pk .pkLogo{position:absolute;left:12px;top:12px;z-index:1;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);border-radius:99px;padding:3px 10px 3px 3px;font-size:11px;font-weight:800;max-width:70%}
+.pk .pkLogo img,.pk .pkLogo i{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;background:#eef6fc}
+.pk .pkLogo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk .pkRing{width:112px;height:112px;border-radius:50%;padding:4px;margin:-58px auto 0;position:relative;z-index:1;background:conic-gradient(from 200deg,#7cc4ef,#b9a7f5,#ffb7d2,#ffd76a,#7cc4ef)}
+.pk .pkRing>*{width:100%;height:100%;border-radius:50%;border:4px solid #fff;object-fit:cover;display:grid;place-items:center;background:#eef6fc;font-weight:800;font-size:38px;color:#1d3d5c}
+.pk .pkBody{padding:8px 16px 18px}
+.pk .pkNama{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:28px;margin:6px 0 0;line-height:1.1;text-wrap:balance}
+.pk .pkChip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#7a4b00;background:linear-gradient(135deg,#fff1c2,#ffd76a);box-shadow:0 3px 10px rgba(245,182,49,.35);text-transform:uppercase}
+.pk .pkQuote{font-style:italic;margin:10px auto 0;max-width:28ch;font-size:14px;text-wrap:pretty}
+.pk .pkTags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.pk .pkTags span{background:#eef6fc;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+.pk .pkBtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.pk .pkBtns a{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:800;white-space:nowrap;text-decoration:none;color:#1d3d5c;background:#fff;border:1.5px solid #d5e3ee}
+.pk .pkBtns a.wa{background:#25d366;border-color:#25d366;color:#fff}
+.pk .pkStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:14px}
+.pk .pkStats div{background:#f1f7e8;border-radius:14px;padding:9px 4px}
+.pk .pkStats b{display:block;font-size:20px;line-height:1.1}
+.pk .pkStats span{font-size:11px;color:#5e7489}
+.pk .pkSec{text-align:left;margin-top:16px}
+.pk .pkSec h3{font-size:15px;margin:0 0 8px}
+.pk .pkSlide{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#dde8f1;touch-action:pan-y}
+.pk .pkSlide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease}
+.pk .pkSlide img.on{opacity:1}
+.pk .pkDots{display:flex;gap:5px;justify-content:center;margin-top:8px}
+.pk .pkDots i{width:7px;height:7px;border-radius:99px;background:#cfdeea;transition:width .3s}
+.pk .pkDots i.on{width:20px;background:#2f7fc1}
+.pk .pkList{background:#fff;border:1.5px solid #e3edf5;border-radius:14px;padding:2px 12px}
+.pk .pkKls{display:flex;gap:10px;align-items:center;padding:9px 0}
+.pk .pkKls+.pkKls{border-top:1px solid #edf2f6}
+.pk .pkDt{width:44px;flex:none;text-align:center;background:#f1f7e8;border-radius:10px;padding:4px 0}
+.pk .pkDt b{display:block;font-size:17px;line-height:1.1}.pk .pkDt span{font-size:10px;font-weight:700;color:#5e7489}
+.pk .pkKls .t{flex:1;min-width:0;font-size:13px}.pk .pkKls .t b{display:block;font-size:13.5px}
+.pk .pkKls .lewat{color:#5e7489}
+.pk .pkArah{font-size:11px;background:#eef6fc;border-radius:99px;padding:1px 8px;font-weight:700;color:#2f7fc1;white-space:nowrap;text-decoration:none}
+.pk .pkDaftar{background:#b7e04a;color:#1d3d5c;border:0;border-radius:10px;padding:7px 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;flex:none}
+.pk .pkBox{background:#eef6fc;border-radius:14px;padding:12px 14px;font-size:13.5px;text-wrap:pretty;white-space:pre-line}
+.pk .pkRow{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:13.5px}
+.pk .pkRow+.pkRow{border-top:1px solid #dfeaf3}
+.pk .pkRow .ic{font-size:20px;width:26px;text-align:center}
+.pk .pkRow small{display:block;color:#5e7489;font-size:11.5px;font-weight:600}
+.pk .pkBestie{margin-top:14px;text-align:left;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#fff6db,#ffe9f1);font-size:13.5px;text-wrap:pretty}
+.pk .pkBestie b.h{display:block;font-size:14.5px;margin-bottom:2px}
+.pk .pkBestie .ajak{display:block;margin-top:8px;background:#fff;border-radius:12px;padding:8px 10px;font-size:13px}
+.pk .pkBestie .pkDaftar{margin-top:6px}
+.pk .nw{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.pk .pkSlide img{transition:none}}
+</style>
+<script>
+(function () {
+  var HR = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  var BL = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  function el(tag, attrs) {
+    var e = document.createElement(tag), k;
+    for (k in attrs || {}) { if (attrs[k] == null || attrs[k] === false) continue; if (k === 'onclick') e.onclick = attrs[k]; else e.setAttribute(k, attrs[k]); }
+    for (var i = 2; i < arguments.length; i++) [].concat(arguments[i]).forEach(function (c) {
+      if (c == null || c === false || c === '') return;
+      e.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+    });
+    return e;
+  }
+  function tglParts(iso) { var p = iso.split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2]); return { d: p[2], m: BL[p[1] - 1], hari: HR[d.getDay()] }; }
+  function foto(id, w) { return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + w; }
+  function img(id, w, cls) {
+    var i = el('img', { src: foto(id, w), alt: '', class: cls || null, decoding: 'async' }), coba = 0;
+    i.onerror = function () { coba++; if (coba === 1) setTimeout(function () { i.src = foto(id, w) + '-rj'; }, 900); else if (coba === 2) i.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + w; };
+    return i;
+  }
+  function kelasRow(k, opt, lewat) {
+    var t = tglParts(k.tgl);
+    return el('div', { class: 'pkKls' },
+      el('div', { class: 'pkDt' }, el('b', {}, String(t.d)), el('span', {}, t.m.toUpperCase())),
+      el('div', { class: 't' + (lewat ? ' lewat' : '') }, el('b', {}, k.nama || 'Kelas ' + k.lokasi),
+        lewat ? k.lokasi : [t.hari + ' · ', el('span', { class: 'nw' }, k.jam + ' WIB'), el('br'), '📍 ' + k.lokasi + ' ',
+          k.maps ? el('a', { class: 'pkArah', href: k.maps, target: '_blank', rel: 'noopener' }, 'Arah ↗') : null]),
+      !lewat && opt.daftar ? el('button', { type: 'button', class: 'pkDaftar', onclick: function () { opt.daftar(k); } }, 'Daftar') : null);
+  }
+  function slideshow(ids) {
+    var box = el('div', { class: 'pkSlide' }), dots = el('div', { class: 'pkDots' }), i = 0, t = null;
+    var imgs = ids.map(function (id, n) { var x = img(id, 640, n === 0 ? 'on' : null); box.appendChild(x); dots.appendChild(el('i', { class: n === 0 ? 'on' : null })); return x; });
+    function ke(n) {
+      i = (n + ids.length) % ids.length;
+      imgs.forEach(function (x, j) { x.classList.toggle('on', j === i); });
+      [].forEach.call(dots.children, function (d, j) { d.classList.toggle('on', j === i); });
+      jalan();
+    }
+    function jalan() { clearTimeout(t); if (ids.length > 1) t = setTimeout(function () { if (box.isConnected) ke(i + 1); }, 4500); }
+    var x0 = null;
+    box.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
+    box.addEventListener('pointerup', function (e) { if (x0 == null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) ke(i + (dx > 0 ? -1 : 1)); });
+    jalan();
+    return [box, ids.length > 1 ? dots : null];
+  }
+  window.PRO_GAYA_DEFAULT = [];
+  window.proKartu = function (p, opt) {
+    opt = opt || {};
+    var bestie = p.jenis === 'Bestie', depan = (p.nama || '?').replace(/^pro\s+/i, '').charAt(0).toUpperCase();
+    var kini = (p.jadwal || []), nanti = kini[0];
+    var stats = [];
+    if (p.kelas) stats.push(el('div', {}, el('b', {}, String(p.kelas)), el('span', {}, bestie ? 'collab bareng' : 'kelas dipimpin')));
+    if (p.poses) stats.push(el('div', {}, el('b', {}, String(p.poses)), el('span', {}, bestie ? 'poses Pound.Sky' : 'poses diajar')));
+    if (p.sejak) stats.push(el('div', {}, el('b', {}, String(p.sejak)), el('span', {}, 'Pound Pro sejak')));
+    var bestieBox = null;
+    if (bestie) {
+      var ajak;
+      if (nanti) {
+        var tt = tglParts(nanti.tgl);
+        ajak = el('span', { class: 'ajak' }, '🎉 Yuk, ikut keseruan collab kita di ', el('b', {}, nanti.nama || 'kelas ' + nanti.lokasi), ', ',
+          el('span', { class: 'nw' }, tt.hari + ' ' + tt.d + ' ' + tt.m), ' di ' + nanti.lokasi + '!',
+          opt.daftar ? [el('br'), el('button', { type: 'button', class: 'pkDaftar', onclick: function () { opt.daftar(nanti); } }, 'Ikut kelasnya')] : null);
+      } else {
+        ajak = el('span', { class: 'ajak' }, '🌈 Semoga Pound.Sky bisa secepatnya collab lagi bareng ', el('span', { class: 'nw' }, p.brand), ', ya!');
+      }
+      bestieBox = el('div', { class: 'pkBestie' },
+        el('b', { class: 'h' }, '💛 Bestie Pound.Sky dari ', el('span', { class: 'nw' }, p.brand)),
+        (p.collab && p.collab.length ? p.nama + ' pernah collab bareng Pound.Sky. Makasih udah bikin kelas kita makin seru! 🤝' : 'Senang banget bisa collab bareng ' + p.nama + '! 🤝'),
+        ajak);
+    }
+    var ig = (p.ig || '').replace(/^@/, '');
+    var info = [];
+    if (p.lagu) info.push(el('div', { class: 'pkRow' }, el('span', { class: 'ic' }, '🎵'), el('div', {}, el('small', {}, 'Lagu andalan'), el('b', {}, p.lagu))));
+    if (p.ngajar) info.push(el('div', { class: 'pkRow' }, el('span', { class: 'ic' }, '📍'), el('div', {}, el('small', {}, 'Ngajar di'), el('b', {}, p.ngajar))));
+    return el('div', { class: 'pk' },
+      el('div', { class: 'pkCover' }, el('span', { class: 'pkLogo' }, p.logo ? el('img', { src: p.logo, alt: '' }) : el('i', {}, bestie ? '💛' : '☁️'), el('span', {}, p.brand))),
+      el('div', { class: 'pkRing' }, p.foto ? el('img', { src: p.foto, alt: 'Foto ' + p.nama }) : el('span', {}, depan)),
+      el('div', { class: 'pkBody' },
+        el('h2', { class: 'pkNama' }, p.nama),
+        el('span', { class: 'pkChip' }, '✦ Pound Pro · ' + p.brand),
+        p.kalimat ? el('p', { class: 'pkQuote' }, '“' + p.kalimat + '”') : null,
+        p.gaya && p.gaya.length ? el('div', { class: 'pkTags' }, p.gaya.map(function (g) { return el('span', {}, g); })) : null,
+        (ig || p.wa) ? el('div', { class: 'pkBtns' },
+          ig ? el('a', { href: 'https://instagram.com/' + encodeURIComponent(ig), target: '_blank', rel: 'noopener' }, '📷 @' + ig) : null,
+          p.wa ? el('a', { class: 'wa', href: 'https://wa.me/62' + p.wa.replace(/^0/, '') + '?text=' + encodeURIComponent('Halo ' + p.nama + '! Aku lihat profilmu di Pound.Sky, mau tanya soal kelas privat dong 😊'), target: '_blank', rel: 'noopener' }, '💬 Kelas privat') : null) : null,
+        bestieBox,
+        stats.length ? el('div', { class: 'pkStats' }, stats) : null,
+        p.momen && p.momen.length ? el('div', { class: 'pkSec' }, el('h3', {}, '📸 Momen kebanggaan'), slideshow(p.momen)) : null,
+        kini.length ? el('div', { class: 'pkSec' }, el('h3', {}, bestie ? '🤝 Collab bareng Pound.Sky' : '🗓️ Jadwal ngajar'),
+          el('div', { class: 'pkList' }, kini.map(function (k) { return kelasRow(k, opt, false); }), bestie ? (p.collab || []).map(function (k) { return kelasRow(k, opt, true); }) : null))
+          : bestie && p.collab && p.collab.length ? el('div', { class: 'pkSec' }, el('h3', {}, '🤝 Collab bareng Pound.Sky'), el('div', { class: 'pkList' }, p.collab.map(function (k) { return kelasRow(k, opt, true); }))) : null,
+        p.cerita ? el('div', { class: 'pkSec' }, el('h3', {}, '💬 Cerita ' + p.nama), el('div', { class: 'pkBox' }, p.cerita)) : null,
+        info.length ? el('div', { class: 'pkSec' }, el('div', { class: 'pkBox' }, info)) : null));
+  };
+})();
+</script>
+
+</body>
+</html>
