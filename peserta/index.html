@@ -375,6 +375,7 @@ window.LoyaltyCard = (function () {
     <div class="field"><label for="fIg">Instagram</label><input type="text" id="fIg" placeholder="@username" autocomplete="off"><div class="hint" id="hIg"></div></div>
     <div class="field"><label for="fEmail">Email</label><input type="email" id="fEmail" autocomplete="off"><div class="hint" id="hEmail"></div></div>
     <div class="field" id="catatanWrap"><label for="fCatatan">Catatan</label><textarea id="fCatatan"></textarea></div>
+    <label class="check"><input type="checkbox" id="fTamu"><span>💙 Tamu Ninette: daftar lewat form tanpa transfer, harganya Ninette tentukan di halaman Kelas (tanpa promo loyalty)</span></label>
     <label class="check" id="periksaWrap"><input type="checkbox" id="fPeriksa"><span>Sudah dicek, hapus tanda "<span id="periksaTxt"></span>"</span></label>
     <div class="row" style="margin-top:12px;flex-wrap:wrap" id="dWaBtns"></div>
     <div id="dCard" style="margin-top:14px"></div>
@@ -496,7 +497,8 @@ const FILTERS = [
   ['ultah', '🎂 Ultah bulan ini', p => !!p.ultah],
   ['lama', 'Lama tidak datang', p => p.lama],
   ['baru', 'Baru 1x ikut', p => p.baru],
-  ['setia', 'Setia (5x+)', p => p.hadir >= 5]
+  ['setia', 'Setia (5x+)', p => p.hadir >= 5],
+  ['tamu', '💙 Tamu Ninette', p => p.tamu]
 ];
 function render() {
   const ultahMinggu = S.list.filter(p => p.ultah === 'minggu').length;
@@ -533,6 +535,7 @@ function card(p) {
     h('div', { class: 'tags' },
       p.ultah ? h('span', { class: 'tag bday' }, '🎂 ' + tgl(p.lahir, false) + (p.ultah === 'minggu' ? ' · minggu ini' : '')) : null,
       p.baru ? h('span', { class: 'tag new' }, 'Baru') : null,
+      p.tamu ? h('span', { class: 'tag', style: 'background:#e3f0fb;color:#1d5a8f' }, '💙 Tamu Ninette') : null,
       p.terakhir ? h('span', { class: 'tag' + (p.lama ? ' warn' : '') }, (p.terakhir > S.today ? 'Sudah daftar ' : 'Terakhir ') + tgl(p.terakhir) + (p.lama ? ' · ' + p.absen + ' hari' : '')) : null,
       p.masalah.length ? h('span', { class: 'tag bad' }, '⚠ ' + p.masalah.length + ' perlu dicek') : null,
       p.kurang.length ? h('span', { class: 'tag warn' }, 'Kurang: ' + p.kurang.join(', ')) : h('span', { class: 'tag ok' }, 'Data lengkap')));
@@ -549,7 +552,7 @@ function openEdit(p) {
   S.edit = p;
   $('dTitle').textContent = p ? (p.panggilan || p.nama) : 'Tambah poses';
   $('dId').textContent = p ? p.id : 'Baru'; $('dId').hidden = false;
-  $('fNama').value = p ? p.nama : ''; $('fNamaOk').checked = !!(p && p.namaOk); $('fPanggilan').value = p ? p.panggilan : '';
+  $('fNama').value = p ? p.nama : ''; $('fNamaOk').checked = !!(p && p.namaOk); $('fTamu').checked = !!(p && p.tamu); $('fPanggilan').value = p ? p.panggilan : '';
   $('fLahir').value = p ? p.lahir : ''; $('fWa').value = p ? p.wa : '';
   $('fIg').value = p ? p.ig : ''; $('fEmail').value = p ? p.email : '';
   $('fCatatan').value = p ? p.catatan : ''; $('catatanWrap').hidden = !p;
@@ -596,7 +599,7 @@ $('dBatal').onclick = () => dlg.close();
 $('addBtn').onclick = () => openEdit(null);
 $('dSimpan').onclick = () => {
   const o = { nama: $('fNama').value, panggilan: $('fPanggilan').value, lahir: $('fLahir').value, wa: $('fWa').value,
-    ig: $('fIg').value, email: $('fEmail').value.trim(), namaOk: $('fNamaOk').checked, catatan: $('fCatatan').value, periksaBeres: $('fPeriksa').checked };
+    ig: $('fIg').value, email: $('fEmail').value.trim(), namaOk: $('fNamaOk').checked, tamu: $('fTamu').checked, catatan: $('fCatatan').value, periksaBeres: $('fPeriksa').checked };
   if (!o.nama.trim()) return fail('Nama lengkap wajib diisi.');
   if (!S.edit && (!o.panggilan.trim() || !o.wa.trim())) return fail('Untuk poses baru, isi nama, nama panggilan, dan WhatsApp.');
   $('dSimpan').disabled = true; $('dErr').hidden = true;

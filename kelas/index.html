@@ -58,6 +58,17 @@ input[type=search],input[type=text],input[type=tel],input[type=password],select{
 .newname.datang{background:#e3f4e8}
 .person.flash{animation:fl 1.4s ease}
 @keyframes fl{0%,60%{box-shadow:0 0 0 4px #f0a500}100%{box-shadow:0 3px 10px rgba(20,30,40,.06)}}
+.tag.tamu{background:#e3f0fb;color:#1d5a8f}
+.tamubox{background:#eef6fc;border-radius:12px;padding:10px 12px;margin-top:10px}
+.tamubox b{display:block;color:#1d5a8f;margin-bottom:6px}
+.tamubtn{display:flex;flex-wrap:wrap;gap:6px}
+.tamubtn .btn.on{box-shadow:0 0 0 3px #f0a500}
+.tbsec{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.tbsec h3{margin:0 0 4px;font-size:15px}
+.tbsum{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:12px}
+.tbsum .big{font-family:Anton,sans-serif;font-size:24px;color:var(--deep)}
+.tbsum table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.tbsum td{padding:3px 4px;border-top:1px solid var(--line);vertical-align:top}
 .drinkbox{background:#eef6fc;color:#1d3d5c;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}
 .drinkbox ul{margin:6px 0;padding-left:18px}
 .drinkbox .btn{margin-top:4px}
@@ -220,7 +231,7 @@ body:has(#login:not([hidden])){padding-left:0}
         <input type="search" id="cari" placeholder="Cari nama…" aria-label="Cari nama" style="flex:1 1 100%">
         <button type="button" class="btn ghost small" id="refresh">↻ Muat ulang</button>
         <button type="button" class="btn ghost small" id="copyWa">Salin nomor WA</button>
-        <button type="button" class="btn small" id="catat" style="flex:1 1 100%">💰 Catat ke keuangan</button>
+        <button type="button" class="btn small" id="catat" style="flex:1 1 100%">📒 Tutup buku kelas ini</button>
       </div>
       <div id="catatHasil" hidden></div>
     </div>
@@ -233,9 +244,22 @@ body:has(#login:not([hidden])){padding-left:0}
 <dialog id="lamaDlg" aria-labelledby="lamaTitle">
   <div class="dlg">
     <h2 id="lamaTitle">Kelas sebelumnya</h2>
-    <p class="muted" style="margin:0">Kelas yang belum beres juga tampil di deretan atas sampai dicatat.</p>
+    <p class="muted" style="margin:0">Kelas yang belum beres tetap tampil di deretan atas sampai tutup buku.</p>
     <div id="lamaList"></div>
     <button type="button" class="btn ghost" style="width:100%;margin-top:14px" onclick="this.closest('dialog').close()">Tutup</button>
+  </div>
+</dialog>
+
+<dialog id="tbDlg" aria-labelledby="tbTitle">
+  <div class="dlg">
+    <h2 id="tbTitle">📒 Tutup buku</h2>
+    <div id="tbBody"></div>
+    <div id="tbSum" class="tbsum" hidden></div>
+    <div id="tbOut"></div>
+    <div class="row" style="margin-top:14px">
+      <button type="button" class="btn ghost" style="flex:1" onclick="this.closest('dialog').close()">Tutup</button>
+      <button type="button" class="btn" style="flex:2" id="tbSimpan" disabled>✓ Tutup buku</button>
+    </div>
   </div>
 </dialog>
 
@@ -386,11 +410,11 @@ function stats() {
   if (kuota && p.length > kuota) warn.push('Kuota penuh: ' + p.length + ' pendaftar, kuota ' + kuota + '.');
   if (rip && p.length > rip) warn.push('Ripstix kurang: perlu pinjam ' + (p.length - rip) + ' pasang (punya ' + rip + ').');
   const pinjam = p.filter(x => x.ripstix === PINJAM).length;
-  if (pinjam) warn.push('Ripstix pinjaman dipakai ' + pinjam + ' pasang. Catat sewanya di tab Transaksi (kategori Sewa ripstix pinjaman).');
+  if (pinjam) warn.push('Ripstix pinjaman dipakai ' + pinjam + ' pasang. Sewanya ikut tercatat saat tutup buku.');
   $('warn').hidden = !warn.length; $('warn').textContent = '⚠️ ' + warn.join(' ');
   $('sHadir').textContent = p.filter(x => x.hadir === 'Ya').length;
   $('sMatras').textContent = p.filter(x => x.matras || x.matrasPakai).length + '/' + S.data.kuotaMatras;
-  $('sCek').textContent = p.filter(x => x.statusBayar === 'Menunggu cek' || x.statusBayar === 'Belum bayar').length;
+  $('sCek').textContent = p.filter(x => x.statusBayar === 'Menunggu cek' || x.statusBayar === 'Belum bayar' || x.statusBayar === 'Diatur Ninette').length;
   const hadiah = p.filter(x => x.loyalty && x.loyalty.hadiah);
   $('reward').hidden = !hadiah.length;
   $('reward').textContent = '🎁 Hadiah loyalty card kelas ini: ' + hadiah.map(x => txt(x.panggilan || x.nama) + ' (' + x.loyalty.hadiah + ')').join(', ') +
@@ -400,21 +424,52 @@ function stats() {
   $('bday').hidden = !ultah.length;
   $('bday').textContent = '🎂 Ulang tahun minggu ini: ' + ultah.map(x => txt(x.panggilan || x.nama) + ' (' + ultahText(x.ultah) + ')').join(', ');
 }
-/** Drinks to order from the venue: everyone registered except those marked "Tidak datang". */
+/**
+ * Drinks to order from the venue. Venues paid per registrant (Mubar) get the list in the morning:
+ * everyone counts, even no-shows, and later registrations (OTS) are shown as additions.
+ * Venues paid per poses who came (KFC) order after class: no-shows are left out.
+ */
 function renderDrinks() {
-  const c = {}; let orang = 0;
-  S.data.people.forEach(p => { if (p.hadir === 'Tidak') return; orang++; const m = txt(p.minuman).trim(); if (m) c[m] = (c[m] || 0) + 1; });
+  const k = S.data.kelas, perHadir = !!(k.minumVenue && k.minumVenue.perHadir);
+  const setor = new Date(k.tanggal + 'T09:00:00+07:00').getTime();
+  const ikut = S.data.people.filter(p => perHadir ? p.hadir !== 'Tidak' : true);
+  const late = p => !perHadir && (p.sumber === 'OTS' || (p.waktu && new Date(p.waktu).getTime() > setor));
+  const hitung = list => { const c = {}; list.forEach(p => { const m = txt(p.minuman).trim(); if (m) c[m] = (c[m] || 0) + 1; }); return c; };
+  const c = hitung(ikut), tambah = hitung(ikut.filter(late));
   const item = Object.keys(c).sort((a, b) => c[b] - c[a]), total = item.reduce((a, n) => a + c[n], 0);
   const box = $('drinks');
   box.hidden = !total;
   if (!total) return;
-  const k = S.data.kelas, [y, m, d] = k.tanggal.split('-');
-  const NL = String.fromCharCode(10);
+  const [y, m, d] = k.tanggal.split('-'), NL = String.fromCharCode(10);
   const teks = 'Pesanan Pound.Sky ' + d + '/' + m + '/' + y + ' jam ' + k.jam + ':' + NL + item.map(n => '- ' + n + ': ' + c[n]).join(NL) + NL + 'Total ' + total + ' gelas';
   const btn = h('button', { type: 'button', class: 'btn ghost small' }, '📋 Salin pesanan untuk venue');
   btn.onclick = () => navigator.clipboard && navigator.clipboard.writeText(teks).then(() => { btn.textContent = 'Tersalin ✓'; setTimeout(() => { btn.textContent = '📋 Salin pesanan untuk venue'; }, 1500); });
+  const tItem = Object.keys(tambah);
   put(box, h('b', {}, '🥤 Pesanan minuman: ' + total + ' gelas'), h('ul', {}, item.map(n => h('li', {}, n + ': ', h('b', {}, String(c[n]))))),
-    h('div', { class: 'muted', style: 'font-size:12px' }, 'Dari ' + orang + ' pendaftar (yang ditandai Tidak datang tidak dihitung). Jam 9 pagi di hari kelas, rekap ini juga dikirim ke email.'), btn);
+    tItem.length ? h('div', { class: 'hello', style: 'margin:4px 0 6px;font-size:13px' }, '➕ Tambahan setelah setor pagi: ' + tItem.map(n => n + ' ' + tambah[n]).join(', ')) : null,
+    h('div', { class: 'muted', style: 'font-size:12px' }, perHadir
+      ? 'Dipesan setelah kelas, sesuai yang hadir. Yang ditandai Tidak datang tidak dihitung.'
+      : 'Disetor pagi hari: semua pendaftar dihitung, termasuk yang nanti tidak datang. Rekap dikirim ke email jam 9 pagi.'), btn);
+}
+/** Ninette's guest: one tap sets the price (free, drink only, normal) or a custom price. */
+function tamuBox(p) {
+  const k = S.data.kelas, minum = k.minumVenue && k.minumVenue.harga;
+  const pilih = [['Gratis', 0, 'Tamu Ninette: gratis']]
+    .concat(minum ? [['Bayar minum saja (' + rp(minum) + ')', minum, 'Tamu Ninette: bayar minum saja']] : [])
+    .concat([['Harga normal (' + rp(p.tagihan) + ')', p.tagihan, 'Tamu Ninette: harga normal'], ['Harga khusus…', '', 'Tamu Ninette']]);
+  const status = h('span', { class: 'saved', role: 'status' });
+  const btns = pilih.map(([label, harga, alasan]) => {
+    const on = p.statusBayar === 'Harga khusus' && txt(p.alasanKhusus) === alasan && (harga === '' || String(p.hargaKhusus) === String(harga));
+    const b = h('button', { type: 'button', class: 'btn small' + (on ? ' on' : ' ghost') }, label);
+    b.onclick = () => {
+      status.textContent = 'Menyimpan…';
+      api('adminHargaKhusus', p.id, harga, alasan).then(() => {
+        p.statusBayar = 'Harga khusus'; p.hargaKhusus = harga; p.alasanKhusus = alasan; render();
+      }).catch(e => { status.textContent = 'Gagal: ' + e.message; });
+    };
+    return b;
+  });
+  return h('div', { class: 'tamubox' }, h('b', {}, '💙 Tamu Ninette: berapa yang dibayar?'), h('div', { class: 'tamubtn' }, btns), status);
 }
 /** "hari ini", "12 Des · 2 hari lagi", "8 Des · lewat 3 hari" (relative to the class date). */
 function ultahText(u) {
@@ -470,6 +525,7 @@ function card(p) {
       p.ultah ? h('span', { class: 'tag bday' }, '🎂 Ultah ' + ultahText(p.ultah) + (p.ultah.umur ? ' · ' + p.ultah.umur + ' th' : '')) : null,
       p.sumber === 'OTS' ? h('span', { class: 'tag ots' }, 'OTS') : null,
       p.baru ? h('span', { class: 'tag ots' }, '🎉 Member baru') : null,
+      p.tamu ? h('span', { class: 'tag tamu' }, '💙 Tamu Ninette') : null,
       p.grup ? h('span', { class: 'tag' }, 'Berdua') : null,
       p.minuman ? h('span', { class: 'tag' }, '🥤 ' + p.minuman) : null,
       p.matras ? h('span', { class: 'tag warn' }, 'Sewa matras') : null,
@@ -491,7 +547,8 @@ function card(p) {
   nos.forEach(no => rip.append(h('option', { value: no, selected: p.ripstix === no }, no + (used(no, p) ? ' (dipakai)' : ''))));
   rip.onchange = () => save('ripstix', rip.value, () => { p.ripstix = rip.value; render(); });
   const bayar = h('select', { 'aria-label': 'Status bayar ' + txt(p.panggilan) });
-  ['Menunggu cek', 'Lunas', 'Belum bayar', 'Pakai credit', 'Harga khusus'].forEach(s => bayar.append(h('option', { selected: p.statusBayar === s }, s)));
+  ['Menunggu cek', 'Lunas', 'Belum bayar', 'Pakai credit', 'Harga khusus'].concat(p.statusBayar === 'Diatur Ninette' ? ['Diatur Ninette'] : [])
+    .forEach(s => bayar.append(h('option', { selected: p.statusBayar === s }, s)));
   bayar.onchange = () => {
     const v = bayar.value;
     // One transfer pays for both people in a "berdua" booking, so the partner gets the same status.
@@ -506,14 +563,27 @@ function card(p) {
   box.append(h('div', { class: 'grid2' },
     h('div', {}, h('label', {}, 'Ripstix no.'), rip),
     h('div', {}, h('label', {}, 'Status bayar'), bayar)));
+  if (p.tamu || p.statusBayar === 'Diatur Ninette') box.append(tamuBox(p));
   if (p.statusBayar === 'Harga khusus') {
     const hk = h('input', { type: 'text', inputmode: 'numeric', value: p.hargaKhusus === '' || p.hargaKhusus == null ? '' : String(p.hargaKhusus), placeholder: 'contoh: 10000 (0 = gratis)', 'aria-label': 'Harga khusus ' + txt(p.panggilan) });
     const al = h('input', { type: 'text', value: txt(p.alasanKhusus), placeholder: 'contoh: bantu admin, hadiah ulang tahun, undangan', 'aria-label': 'Alasan harga khusus ' + txt(p.panggilan) });
     hk.onchange = () => save('hargaKhusus', hk.value.replace(/\D/g, ''), () => { p.hargaKhusus = hk.value.replace(/\D/g, ''); });
     al.onchange = () => save('alasanKhusus', al.value, () => { p.alasanKhusus = al.value; });
+    // Discount helper: "20" → 20% off the normal bill
+    const pct = h('input', { type: 'text', inputmode: 'numeric', placeholder: 'contoh: 20', 'aria-label': 'Diskon persen ' + txt(p.panggilan) });
+    pct.onchange = () => {
+      const n = Math.min(100, Math.max(0, Number(pct.value.replace(/[^\d.]/g, '')) || 0));
+      hk.value = String(Math.round(p.tagihan * (100 - n) / 100));
+      hk.onchange();
+    };
+    const mtd = h('select', { 'aria-label': 'Cara bayar ' + txt(p.panggilan) },
+      [['Tunai', 'Cash'], ['Transfer', 'Transfer']].map(([v, l]) => h('option', { value: v, selected: (p.metode === 'Transfer') === (v === 'Transfer') }, l)));
+    mtd.onchange = () => save('metode', mtd.value, () => { p.metode = mtd.value; });
     box.append(h('div', { class: 'grid2' },
       h('div', {}, h('label', {}, 'Harga yang dibayar (Rp)'), hk),
-      h('div', {}, h('label', {}, 'Alasan'), al)));
+      h('div', {}, h('label', {}, 'Alasan'), al),
+      h('div', {}, h('label', {}, 'Atau diskon % dari ' + rp(p.tagihan)), pct),
+      h('div', {}, h('label', {}, 'Dibayar dengan'), mtd)));
   }
   if (!S.data.ripstix.length) box.append(h('p', { class: 'muted', style: 'margin:4px 0 0;font-size:12px' }, 'Daftar ripstix masih kosong. Isi tab Ripstix dulu supaya nomornya muncul di sini.'));
 
@@ -521,12 +591,11 @@ function card(p) {
   // A mat rented on the spot (not booked in the form) is paid separately, in cash or by transfer
   const sewa = S.data.kelas.matras;
   const bm = h('select', { 'aria-label': 'Bayar sewa matras ' + txt(p.panggilan) },
-    [['', 'Pilih cara bayar…'], ['Cash', 'Cash'], ['Transfer', 'Transfer'], ['Belum bayar', 'Belum bayar'], ['Gratis', 'Gratis (tidak ditagih)']]
-      .map(([v, l]) => h('option', { value: v, selected: txt(p.bayarMatras) === v }, l)));
+    [['Cash', 'Cash'], ['Transfer', 'Transfer']].map(([v, l]) => h('option', { value: v, selected: (txt(p.bayarMatras) || 'Cash') === v }, l)));
   bm.onchange = () => save('bayarMatras', bm.value, () => { p.bayarMatras = bm.value; });
   const bmRow = h('div', { style: 'margin:4px 0 0 28px' }, h('label', {}, 'Sewa matras di tempat ' + (sewa ? rp(sewa) : '') + ', dibayar:'), bm);
   bmRow.hidden = !(p.matrasPakai && !p.matras && sewa);
-  mt.onchange = () => save('matrasPakai', mt.checked, () => { p.matrasPakai = mt.checked; bmRow.hidden = !(p.matrasPakai && !p.matras && sewa); stats(); });
+  mt.onchange = () => save('matrasPakai', mt.checked, () => { p.matrasPakai = mt.checked; bmRow.hidden = !(p.matrasPakai && !p.matras && sewa); stats(); renderDrinks(); });
   box.append(h('label', { class: 'check' }, mt, h('span', {}, 'Pakai matras Ninette', p.matras ? h('span', { class: 'muted' }, ' (sudah sewa & bayar saat daftar)') : null)), bmRow);
   if (p.bukti) box.append(h('div', { style: 'margin-top:6px' }, h('a', { href: p.bukti, target: '_blank', rel: 'noopener' }, '📎 Lihat bukti transfer')));
   const cat = h('input', { type: 'text', value: txt(p.catatan), placeholder: 'Catatan (opsional)', 'aria-label': 'Catatan ' + txt(p.panggilan), style: 'margin-top:8px' });
@@ -534,25 +603,75 @@ function card(p) {
   box.append(cat, status);
   return box;
 }
+/* ---------- Tutup buku ---------- */
+const TB = { r: null, timer: 0 };
 function renderCatat() {
-  $('catat').textContent = S.data && S.data.tercatat ? '💰 Catat ulang ke keuangan' : '💰 Catat ke keuangan';
+  $('catat').textContent = S.data && S.data.tercatat ? '📒 Lihat / ubah tutup buku' : '📒 Tutup buku kelas ini';
 }
 $('catat').onclick = () => {
   if (!S.data) return;
-  const out = $('catatHasil');
-  $('catat').disabled = true; out.hidden = false;
-  put(out, h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Mencatat…'));
-  api('adminCloseClass', S.kelasId).then(r => {
-    S.data.tercatat = true; renderCatat();
-    put(out, h('div', { class: 'hello' },
-      h('div', {}, '✓ Tercatat di keuangan (' + r.baris + ' baris). Bisa dicatat ulang kalau ada data yang diubah.'),
-      h('div', { style: 'font-weight:400;margin-top:6px' },
-        'Hadir ' + r.hadir + ' · Pendapatan ' + rp(r.pendapatan) + ' · Beban kelas ' + rp(r.beban) + ' · Freebies ' + rp(Math.round(r.hppFreebies)),
-        h('br'), h('b', {}, 'Laba kelas ' + rp(Math.round(r.laba))),
-        r.freebies ? h('div', {}, 'Freebies dibagikan: ' + r.freebies) : null),
-      r.peringatan.length ? h('ul', { style: 'margin:6px 0 0;padding-left:18px;font-weight:400;color:#8c1d13' }, r.peringatan.map(w => h('li', {}, w))) : null));
-  }).catch(e => put(out, h('div', { class: 'err' }, e.message))).finally(() => { $('catat').disabled = false; });
+  TB.r = null; put($('tbOut')); $('tbSum').hidden = true;
+  $('tbTitle').textContent = '📒 Tutup buku · ' + tgl(S.data.kelas.tanggal) + ' · ' + S.data.kelas.lokasi;
+  $('tbDlg').showModal();
+  tbHitung(false);
 };
+function tbOpts() {
+  const fb = {};
+  document.querySelectorAll('#tbBody [data-fb]').forEach(i => { fb[i.dataset.fb] = i.value; });
+  const v = id => ($(id) ? $(id).value : '');
+  return { minum: { qty: v('tbQty'), harga: v('tbHarga').replace(/\D/g, ''), catatan: v('tbMinumCat') },
+    freebies: fb, catatanFreebies: v('tbFbCat'), catatan: v('tbCat') };
+}
+function tbHitung(simpan) {
+  const first = !TB.r;
+  if (first) put($('tbBody'), h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Menghitung…'));
+  $('tbSimpan').disabled = true;
+  if (simpan) put($('tbOut'), h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Menyimpan ke keuangan…'));
+  return api('adminCloseClass', S.kelasId, first ? null : tbOpts(), !!simpan).then(r => {
+    TB.r = r;
+    if (first) tbForm(r);
+    tbSum(r);
+    $('tbSimpan').disabled = !!r.blokir.length;
+    if (simpan) {
+      S.data.tercatat = true; renderCatat();
+      put($('tbOut'), h('div', { class: 'hello' }, '✓ Tutup buku tersimpan. Kelas ini akan hilang dari deretan atas dan tetap bisa dibuka lewat 🗂 Kelas sebelumnya.'));
+      api('adminClasses').then(c => { S.classes = c.classes; S.lama = c.lama || []; renderClasses(); }).catch(() => {});
+    }
+  }).catch(e => put($('tbOut'), h('div', { class: 'err' }, e.message)));
+}
+function tbLater() { clearTimeout(TB.timer); TB.timer = setTimeout(() => tbHitung(false), 600); }
+function tbForm(r) {
+  const inp = (id, val, extra) => { const i = h('input', Object.assign({ type: 'text', id: id, value: val == null ? '' : String(val) }, extra || {})); i.oninput = tbLater; return i; };
+  const fld = (label, el, hint) => h('div', { class: 'field' }, h('label', { for: el.id || null }, label), el, hint ? h('div', { class: 'muted', style: 'font-size:12px' }, hint) : null);
+  const m = r.minum;
+  put($('tbBody'),
+    r.tutup ? h('div', { class: 'hello' }, '✓ Sudah tutup buku ' + r.tutup.waktu + '. Kalau ada yang diubah, tekan Tutup buku lagi: catatan lama diganti.') : null,
+    h('section', { class: 'tbsec' }, h('h3', {}, '1. Kehadiran & pembayaran'),
+      r.blokir.length ? h('div', { class: 'err' }, r.blokir.join(' '), h('div', { style: 'font-weight:400' }, 'Tutup dulu jendela ini, bereskan di kartu poses, lalu buka lagi.'))
+        : h('p', { style: 'margin:0' }, '✓ Hadir ' + r.hadir + ' dari ' + r.daftar + ' pendaftar. Semua sudah ditandai.')),
+    h('section', { class: 'tbsec' }, h('h3', {}, '2. 🥤 Minuman wajib venue'),
+      h('div', { class: 'grid2' },
+        fld('Jumlah gelas', inp('tbQty', m.qty, { inputmode: 'numeric' }), 'Hitungan sistem: ' + m.auto + (m.perHadir ? ' (yang hadir)' : ' (semua pendaftar)')),
+        fld('Harga per gelas hari ini', inp('tbHarga', m.harga, { inputmode: 'numeric' }), m.hargaBiasa ? 'Biasanya ' + rp(m.hargaBiasa) + '. Ubah kalau naik atau ada diskon.' : 'Belum ada harga di Pengaturan Keuangan.')),
+      fld('Catatan minuman (opsional)', inp('tbMinumCat', m.catatan, { placeholder: 'contoh: diskon dari kafe' }))),
+    h('section', { class: 'tbsec' }, h('h3', {}, '3. 🎁 Freebies yang keluar'),
+      r.freebiesItem.length ? h('div', { class: 'grid2' }, r.freebiesItem.map(x => fld(x.nama, inp('tbFb-' + x.nama, x.qty, { inputmode: 'numeric', 'data-fb': x.nama }), 'Hitungan sistem: ' + x.auto + ' (semua yang hadir)')))
+        : h('p', { class: 'muted', style: 'margin:0' }, 'Kelas ini tidak membagikan freebies dari stok.'),
+      r.freebiesItem.length ? fld('Catatan freebies (opsional)', inp('tbFbCat', r.catatanFreebies, { placeholder: 'contoh: 1 orang tidak mau stiker' })) : null),
+    h('section', { class: 'tbsec' }, h('h3', {}, '4. 📝 Catatan penutup (opsional)'), inp('tbCat', r.catatan, { placeholder: 'contoh: hujan, banyak yang telat' })));
+}
+function tbSum(r) {
+  const box = $('tbSum');
+  box.hidden = false;
+  put(box, h('div', {}, 'Laba bersih kelas'), h('div', { class: 'big' }, rp(Math.round(r.laba))),
+    h('div', { style: 'font-size:13px' }, 'Pendapatan ' + rp(r.pendapatan) + ' · Beban kelas ' + rp(r.beban) + ' · Freebies ' + rp(Math.round(r.hppFreebies))),
+    r.freebies ? h('div', { style: 'font-size:13px' }, 'Freebies dibagikan: ' + r.freebies) : null,
+    r.peringatan.length ? h('ul', { style: 'margin:6px 0 0;padding-left:18px;color:#8c1d13;font-size:13px' }, r.peringatan.map(w => h('li', {}, w))) : null,
+    h('details', { style: 'margin-top:6px' }, h('summary', { style: 'cursor:pointer;font-size:13px;font-weight:600' }, 'Rincian ' + r.baris + ' baris keuangan'),
+      h('table', {}, r.rincian.map(t => h('tr', {}, h('td', {}, t.kategori, h('div', { class: 'muted', style: 'font-size:11px' }, txt(t.nama) + (t.ket ? ' · ' + t.ket : ''))),
+        h('td', { style: 'text-align:right;white-space:nowrap' }, (t.kelompok === 'Pendapatan' ? '+' : t.kelompok === 'Beban kelas' ? '−' : '') + rp(t.tagihan)))))));
+}
+$('tbSimpan').onclick = () => tbHitung(true);
 $('copyWa').onclick = () => {
   const s = S.data ? S.data.people.map(p => (p.panggilan || p.nama) + ' ' + p.wa).join('\n') : '';
   if (navigator.clipboard) navigator.clipboard.writeText(s).then(() => { $('copyWa').textContent = 'Tersalin ✓'; setTimeout(() => { $('copyWa').textContent = 'Salin nomor WA'; }, 1500); });
