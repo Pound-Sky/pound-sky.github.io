@@ -143,9 +143,9 @@ body:has(#login:not([hidden])){padding-left:0}
 .tags.one::-webkit-scrollbar{display:none}
 .tags.one .tag{flex:none;white-space:nowrap}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-/* PC: one comfortable column, a bit wider than on a phone. CSS only. */
+/* PC: wide page, one card per line; each page lays its card out side by side (see the page CSS). */
 @media (min-width:1100px){
-  main{max-width:860px!important;padding-left:24px!important;padding-right:24px!important}
+  main{max-width:1120px!important;padding-left:28px!important;padding-right:28px!important}
 }
 </style>
 <div class="snav-bar">
@@ -487,7 +487,7 @@ $('addBtn').onclick = () => {
   setJenis('keluar');
   dlg.showModal(); $('fNominal').focus();
 };
-$('fBatal').onclick = () => dlg.close();
+$('fBatal').onclick = () => dlgTryClose(dlg);
 $('fSimpan').onclick = () => {
   const nominal = $('fNominal').value.replace(/\D/g, '');
   const err = m => { $('fErr').hidden = false; $('fErr').textContent = m; };
@@ -507,5 +507,69 @@ if (!API_URL) showLogin('Halaman ini belum tersambung ke Apps Script.');
 else if (PIN) load().then(() => { $('app').hidden = false; }).catch(e => showLogin(e.message));
 else showLogin();
 </script>
+<!-- Shared pop-up behaviour, put before </body> by build-web.py:
+     a ✕ button at the top, tap outside to close, and a warning first when something was typed and not saved.
+     A page calls dlgClean(dialog) after saving, and dlgTouch(dialog) for changes that are not form fields. -->
+<style>
+dialog{position:fixed}
+.dx{position:absolute;top:10px;right:10px;z-index:5;width:34px;height:34px;border-radius:50%;border:0;background:#eef1f4;color:#33404c;font:700 16px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.dx:hover{background:#dfe5ea}
+dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
+#psConfirm{width:min(360px,calc(100% - 32px));border:0;border-radius:18px;padding:0}
+#psConfirm .in{padding:18px}
+#psConfirm h2{margin:0 0 6px;font-size:17px;padding:0;font-family:inherit;text-transform:none;color:#1f2d3a}
+#psConfirm p{margin:0 0 14px;color:#5e6c78;font-size:14px}
+#psConfirm .row2{display:flex;gap:8px}
+#psConfirm button{flex:1;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #d5e3ee;background:#fff;color:#1f2d3a;cursor:pointer}
+#psConfirm button.tutup{background:#c0392b;border-color:#c0392b;color:#fff}
+</style>
+<script>
+(function () {
+  // Fields that count as "something was filled in" (search boxes do not)
+  const FIELD = 'input:not([type=search]):not([type=file]):not([type=hidden]):not([data-nodirty]),select:not([data-nodirty]),textarea:not([data-nodirty])';
+  const cf = document.createElement('dialog');
+  cf.id = 'psConfirm';
+  cf.innerHTML = '<div class="in"><h2>Tutup tanpa menyimpan?</h2><p>Isian di sini belum disimpan dan akan hilang.</p>' +
+    '<div class="row2"><button type="button" data-a="stay">Lanjut isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
+  document.body.append(cf);
+  let target = null;
+  cf.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]');
+    if (!b) return;
+    cf.close();
+    if (b.dataset.a === 'close' && target) { target._touched = false; target.close(); }
+    target = null;
+  });
+  function tryClose(d) {
+    if (d._touched) { target = d; cf.showModal(); } else d.close();
+  }
+  window.dlgClean = d => { if (d) d._touched = false; };
+  window.dlgTouch = d => { if (d) d._touched = true; };
+  window.dlgTryClose = tryClose;
+  function enhance(d) {
+    if (d._enh || d === cf) return;
+    d._enh = true;
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'dx'; x.setAttribute('aria-label', 'Tutup'); x.textContent = '✕';
+    x.onclick = () => tryClose(d);
+    d.prepend(x);
+    // Only typing or picking by the user counts, not fields the page fills in itself
+    const mark = e => { if (e.isTrusted && e.target.matches && e.target.matches(FIELD)) d._touched = true; };
+    d.addEventListener('input', mark);
+    d.addEventListener('change', mark);
+    // A click on the dark area outside lands on the dialog element itself
+    d.addEventListener('pointerdown', e => { d._down = e.target === d; });
+    d.addEventListener('click', e => {
+      if (e.target !== d || !d._down) return;
+      const r = d.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) tryClose(d);
+    });
+    d.addEventListener('cancel', e => { if (d._touched) { e.preventDefault(); tryClose(d); } });
+    new MutationObserver(() => { if (!d.open) d._touched = false; }).observe(d, { attributes: true, attributeFilter: ['open'] });
+  }
+  document.querySelectorAll('dialog').forEach(enhance);
+})();
+</script>
+
 </body>
 </html>

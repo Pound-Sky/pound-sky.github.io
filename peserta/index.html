@@ -39,15 +39,24 @@ h1{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;letter-
 .tools{display:flex;gap:8px;margin-top:10px}
 input,select,textarea{font:inherit;font-size:16px;width:100%;min-width:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:#1f2d3a}
 textarea{min-height:64px;resize:vertical}
-.person{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:0;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 3px 10px rgba(20,30,40,.06);border-left:5px solid #c9d3dc;cursor:pointer}
+.person{width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:0;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 3px 10px rgba(20,30,40,.06);border-left:5px solid #c9d3dc;cursor:pointer}
 .person.lengkap{border-left-color:#2e9e4f}
 .person.kurang{border-left-color:#f0a500}
 .person.cek{border-left-color:#c0392b}
 .prow{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .pname{font-weight:700;font-size:16px;line-height:1.25}
 .pfull{font-size:12.5px;color:#5e6c78}
-.pnum{font-family:Anton,sans-serif;font-size:22px;line-height:1;color:var(--deep);text-align:right}
-.pnum small{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-size:10.5px;font-weight:600;color:#5e6c78}
+.person{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"info num" "tags num";column-gap:12px;align-items:center}
+.pinfo{grid-area:info;min-width:0}
+.person>.tags{grid-area:tags;min-width:0}
+/* Attendance count: a small tile, same size on every card */
+.pnum{grid-area:num;width:58px;padding:7px 0 6px;border-radius:12px;background:var(--soft,#eef6fc);text-align:center;line-height:1}
+.pnum b{display:block;font-size:20px;font-weight:800;color:var(--deep)}
+.pnum small{display:block;margin-top:3px;font-size:10.5px;font-weight:700;color:#5e6c78;letter-spacing:.02em}
+@media (min-width:1100px){
+  .person{grid-template-columns:minmax(220px,1fr) minmax(0,1.6fr) auto;grid-template-areas:"info tags num";column-gap:18px;padding:12px 16px}
+  .person>.tags{margin-top:0}
+}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .tag{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#eef1f4;color:#44515d}
 .tag.warn{background:#fff3cd;color:#7a5b00}
@@ -143,9 +152,9 @@ body:has(#login:not([hidden])){padding-left:0}
 .tags.one::-webkit-scrollbar{display:none}
 .tags.one .tag{flex:none;white-space:nowrap}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-/* PC: one comfortable column, a bit wider than on a phone. CSS only. */
+/* PC: wide page, one card per line; each page lays its card out side by side (see the page CSS). */
 @media (min-width:1100px){
-  main{max-width:860px!important;padding-left:24px!important;padding-right:24px!important}
+  main{max-width:1120px!important;padding-left:28px!important;padding-right:28px!important}
 }
 </style>
 <div class="snav-bar">
@@ -571,10 +580,9 @@ $('urut').onchange = render;
 function card(p) {
   const cls = p.masalah.length ? 'cek' : p.kurang.length ? 'kurang' : 'lengkap';
   return h('button', { type: 'button', class: 'person ' + cls, onclick: () => openEdit(p) },
-    h('div', { class: 'prow' },
-      h('div', { class: 'ell' }, h('div', { class: 'pname ell' }, p.panggilan || p.nama),
-        h('div', { class: 'pfull ell' }, p.nama + ' · ' + p.id + (p.wa ? ' · ' + p.wa : ''))),
-      h('div', { class: 'pnum', title: 'Hadir terkonfirmasi' }, p.hadir, h('small', {}, 'hadir'))),
+    h('div', { class: 'pinfo' }, h('div', { class: 'pname ell' }, p.panggilan || p.nama),
+      h('div', { class: 'pfull ell' }, p.nama + ' · ' + p.id + (p.wa ? ' · ' + p.wa : ''))),
+    h('div', { class: 'pnum', title: 'Hadir terkonfirmasi' }, h('b', {}, String(p.hadir)), h('small', {}, 'HADIR')),
     // One line of tags, most important first; the full list of missing data is in the detail
     h('div', { class: 'tags one' },
       p.masalah.length ? h('span', { class: 'tag bad' }, '⚠ ' + p.masalah.length + ' perlu dicek') : null,
@@ -640,7 +648,7 @@ function check() {
 }
 ['fNama', 'fWa', 'fEmail', 'fIg'].forEach(id => { $(id).oninput = check; });
 $('fNamaOk').onchange = check;
-$('dBatal').onclick = () => dlg.close();
+$('dBatal').onclick = () => dlgTryClose(dlg);
 $('addBtn').onclick = () => openEdit(null);
 $('dSimpan').onclick = () => {
   const o = { nama: $('fNama').value, panggilan: $('fPanggilan').value, lahir: $('fLahir').value, wa: $('fWa').value,
@@ -666,5 +674,69 @@ if (!API_URL) showLogin('Halaman ini belum tersambung ke Apps Script.');
 else if (PIN) load().catch(e => { if ($('app').hidden || /PIN/.test(e.message)) showLogin(e.message); });
 else showLogin();
 </script>
+<!-- Shared pop-up behaviour, put before </body> by build-web.py:
+     a ✕ button at the top, tap outside to close, and a warning first when something was typed and not saved.
+     A page calls dlgClean(dialog) after saving, and dlgTouch(dialog) for changes that are not form fields. -->
+<style>
+dialog{position:fixed}
+.dx{position:absolute;top:10px;right:10px;z-index:5;width:34px;height:34px;border-radius:50%;border:0;background:#eef1f4;color:#33404c;font:700 16px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.dx:hover{background:#dfe5ea}
+dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
+#psConfirm{width:min(360px,calc(100% - 32px));border:0;border-radius:18px;padding:0}
+#psConfirm .in{padding:18px}
+#psConfirm h2{margin:0 0 6px;font-size:17px;padding:0;font-family:inherit;text-transform:none;color:#1f2d3a}
+#psConfirm p{margin:0 0 14px;color:#5e6c78;font-size:14px}
+#psConfirm .row2{display:flex;gap:8px}
+#psConfirm button{flex:1;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #d5e3ee;background:#fff;color:#1f2d3a;cursor:pointer}
+#psConfirm button.tutup{background:#c0392b;border-color:#c0392b;color:#fff}
+</style>
+<script>
+(function () {
+  // Fields that count as "something was filled in" (search boxes do not)
+  const FIELD = 'input:not([type=search]):not([type=file]):not([type=hidden]):not([data-nodirty]),select:not([data-nodirty]),textarea:not([data-nodirty])';
+  const cf = document.createElement('dialog');
+  cf.id = 'psConfirm';
+  cf.innerHTML = '<div class="in"><h2>Tutup tanpa menyimpan?</h2><p>Isian di sini belum disimpan dan akan hilang.</p>' +
+    '<div class="row2"><button type="button" data-a="stay">Lanjut isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
+  document.body.append(cf);
+  let target = null;
+  cf.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]');
+    if (!b) return;
+    cf.close();
+    if (b.dataset.a === 'close' && target) { target._touched = false; target.close(); }
+    target = null;
+  });
+  function tryClose(d) {
+    if (d._touched) { target = d; cf.showModal(); } else d.close();
+  }
+  window.dlgClean = d => { if (d) d._touched = false; };
+  window.dlgTouch = d => { if (d) d._touched = true; };
+  window.dlgTryClose = tryClose;
+  function enhance(d) {
+    if (d._enh || d === cf) return;
+    d._enh = true;
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'dx'; x.setAttribute('aria-label', 'Tutup'); x.textContent = '✕';
+    x.onclick = () => tryClose(d);
+    d.prepend(x);
+    // Only typing or picking by the user counts, not fields the page fills in itself
+    const mark = e => { if (e.isTrusted && e.target.matches && e.target.matches(FIELD)) d._touched = true; };
+    d.addEventListener('input', mark);
+    d.addEventListener('change', mark);
+    // A click on the dark area outside lands on the dialog element itself
+    d.addEventListener('pointerdown', e => { d._down = e.target === d; });
+    d.addEventListener('click', e => {
+      if (e.target !== d || !d._down) return;
+      const r = d.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) tryClose(d);
+    });
+    d.addEventListener('cancel', e => { if (d._touched) { e.preventDefault(); tryClose(d); } });
+    new MutationObserver(() => { if (!d.open) d._touched = false; }).observe(d, { attributes: true, attributeFilter: ['open'] });
+  }
+  document.querySelectorAll('dialog').forEach(enhance);
+})();
+</script>
+
 </body>
 </html>

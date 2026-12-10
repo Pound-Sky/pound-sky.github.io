@@ -59,7 +59,14 @@ ul.list li:last-child{border-bottom:0}
 .kls .dt{width:50px;text-align:center;background:var(--soft);border-radius:10px;padding:5px 0;line-height:1.1}
 .kls .dt b{display:block;font-size:19px;color:var(--deep)}
 .kls .dt span{font-size:11px;font-weight:700;color:var(--muted)}
-.install{background:#fff;border-radius:14px;padding:10px 12px;margin:14px 0 0;display:flex;gap:10px;align-items:center;box-shadow:0 4px 12px rgba(29,61,92,.08);font-size:13.5px}
+.install{background:#fff;border-radius:16px;padding:12px;margin:14px 0 0;display:flex;gap:10px;align-items:center;box-shadow:0 6px 18px rgba(29,61,92,.08);font-size:13px;color:var(--ink)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);box-shadow:0 -4px 18px rgba(29,61,92,.12);backdrop-filter:blur(6px)}
+.tabbar button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;border-radius:12px;padding:6px 2px;font:inherit;font-size:11.5px;font-weight:700;color:#7b8a98;cursor:pointer}
+.tabbar button span{font-size:20px;line-height:1.1;filter:grayscale(.6);opacity:.75}
+.tabbar button[aria-current=page]{color:var(--deep);background:var(--soft)}
+.tabbar button[aria-current=page] span{filter:none;opacity:1}
+body.in main{padding-bottom:96px;padding-top:12px}
+.tabh{margin-top:6px}
 .install img{width:40px;height:40px;border-radius:10px}
 .btn.wa{background:#25d366}
 .av{border-radius:50%;object-fit:cover;background:var(--soft);color:var(--deep);display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.12)}
@@ -255,12 +262,10 @@ window.LoyaltyCard = (function () {
 </script>
 
 <main>
-  <header>
+  <header id="brandHead">
     <img class="logo" src="../logo.webp" alt="Logo Pound.Sky">
     <p class="brand">POUND.SKY</p><p class="tagline">Sky High, Rock Harder!</p>
   </header>
-  <div class="install" id="install" hidden><img src="../icon-180.png" alt=""><div style="flex:1" id="installTxt">Pasang Pound.Sky di HP biar tinggal ketuk ikonnya.</div><button class="btn small" id="installBtn" type="button">📲 Pasang</button></div>
-
   <!-- Sign in -->
   <section id="masuk" hidden>
     <h1>Member Area</h1>
@@ -301,54 +306,69 @@ window.LoyaltyCard = (function () {
     <p class="muted" style="text-align:center">Belum pernah ikut kelas? <a href="../">Daftar kelas di sini</a></p>
   </section>
 
-  <!-- Signed in -->
+  <!-- Signed in: four menus, picked in the bottom bar -->
   <section id="akun" hidden>
-    <div class="me"><span id="myAv"></span><h1 id="halo">Halo!</h1><p class="lead" id="sub" style="margin:0"></p>
-      <span id="myBadge"></span>
-      <div class="acts"><button class="btn small ghost" id="editBtn" type="button">✏️ Edit profil</button></div></div>
-    <div class="panel">
-      <div id="kartu"></div>
-      <div class="reward" id="reward" hidden></div>
-      <div class="stats">
-        <div class="stat"><b id="stHadir">0</b><span>kelas dihadiri</span></div>
-        <div class="stat"><b id="stStempel">0/10</b><span>stempel kartu ini</span></div>
-        <div class="stat"><b id="stNanti">0</b><span>kelas terdaftar</span></div>
+    <div class="tabp" data-tab="profil">
+      <div class="me"><span id="myAv"></span><h1 id="halo">Halo!</h1>
+        <p class="lead" id="sejak" style="margin:0"></p>
+        <span id="myBadge"></span>
+        <div class="acts"><button class="btn small ghost" id="editBtn" type="button">✏️ Edit profil</button></div></div>
+      <div class="panel">
+        <div id="kartu"></div>
+        <div class="reward" id="reward" hidden></div>
+        <div class="stats">
+          <div class="stat"><b id="stHadir">0</b><span>kelas dihadiri</span></div>
+          <div class="stat"><b id="stStempel">0/10</b><span>stempel kartu ini</span></div>
+          <div class="stat"><b id="stLencana">0/9</b><span>lencana</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>🏅 Lencana kamu</h2>
+        <div id="myBadges"></div>
+        <p class="muted" id="bInfo" style="margin:8px 0 0">Ketuk lencana untuk melihat namanya.</p>
+      </div>
+      <div class="install" id="install" hidden><img src="../icon-180.png" alt=""><div style="flex:1"><b style="display:block">Pasang di HP</b><span id="installTxt">Buka Pound.Sky langsung dari ikon di layar HP, layar penuh.</span></div>
+        <button class="btn small" id="installBtn" type="button">Pasang</button><button class="link" id="installNo" type="button" aria-label="Sembunyikan">✕</button></div>
+      <p style="text-align:center"><button class="link" id="keluar" type="button">Keluar dari perangkat ini</button></p>
+    </div>
+    <div class="tabp" data-tab="kelas" hidden>
+      <h1 class="tabh">Kelas</h1>
+      <div class="panel">
+        <h2>🥁 Ikut kelas</h2>
+        <p class="muted" style="margin:-4px 0 6px">Pilih kelas, nomor kamu langsung terisi di form. Tinggal pilih minuman, matras, dan bayar.</p>
+        <div id="buka"><p class="muted"><span class="spin"></span> Memuat jadwal…</p></div>
+      </div>
+      <div class="panel">
+        <h2>Riwayat kelas</h2>
+        <ul class="list" id="riwayat"></ul>
       </div>
     </div>
-    <div class="panel">
-      <h2>🏅 Lencana kamu</h2>
-      <div id="myBadges"></div>
-      <p class="muted" id="bInfo" style="margin:8px 0 0">Ketuk lencana untuk melihat namanya.</p>
+    <div class="tabp" data-tab="board" hidden>
+      <h1 class="tabh">☁️ Sky High Board</h1>
+      <p class="lead">Poses yang paling sering nge-Pound bareng Pound.Sky</p>
+      <div class="panel">
+        <ol class="lb" id="lb"><li class="muted">Memuat…</li></ol>
+        <p class="muted" id="lbMe" style="margin:8px 0 0"></p>
+      </div>
     </div>
-    <div class="panel">
-      <h2>Kelas kamu berikutnya</h2>
-      <ul class="list" id="nanti"></ul>
+    <div class="tabp" data-tab="teman" hidden>
+      <h1 class="tabh">🔍 Cari teman</h1>
+      <p class="lead">Lihat profil sesama poses Pound.Sky</p>
+      <div class="panel">
+        <input id="cari" type="search" placeholder="Ketik nama panggilan…" autocomplete="off">
+        <div class="res" id="hasil"></div>
+      </div>
     </div>
-    <div class="panel">
-      <h2>🥁 Ikut kelas</h2>
-      <p class="muted" style="margin:-4px 0 6px">Pilih kelas, nomor kamu langsung terisi di form. Tinggal pilih minuman, matras, dan bayar.</p>
-      <div id="buka"><p class="muted"><span class="spin"></span> Memuat jadwal…</p></div>
-    </div>
-    <div class="panel">
-      <h2 style="font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:22px;margin:0">☁️ Sky High Board</h2>
-      <p class="muted" style="margin:0 0 10px">Poses yang paling sering nge-Pound bareng Pound.Sky</p>
-      <ol class="lb" id="lb"><li class="muted">Memuat…</li></ol>
-      <p class="muted" id="lbMe" style="margin:8px 0 0"></p>
-    </div>
-    <div class="panel">
-      <h2>🔍 Cari poses</h2>
-      <input id="cari" type="search" placeholder="Ketik nama panggilan…" autocomplete="off">
-      <div class="res" id="hasil"></div>
-    </div>
-    <div class="panel">
-      <h2>Riwayat kelas</h2>
-      <ul class="list" id="riwayat"></ul>
-    </div>
-    <p style="text-align:center"><button class="link" id="keluar" type="button">Keluar dari perangkat ini</button></p>
   </section>
 
   <p id="loading" style="text-align:center;margin-top:30px"><span class="spin"></span> Memuat…</p>
 </main>
+<nav class="tabbar" id="tabbar" hidden aria-label="Menu member">
+  <button type="button" data-go="profil" aria-current="page"><span>👤</span>Profil</button>
+  <button type="button" data-go="kelas"><span>🥁</span>Kelas</button>
+  <button type="button" data-go="board"><span>☁️</span>Board</button>
+  <button type="button" data-go="teman"><span>🔍</span>Teman</button>
+</nav>
 
 <dialog id="edDlg" aria-labelledby="edT">
   <div class="dlg">
@@ -368,7 +388,7 @@ window.LoyaltyCard = (function () {
     <label class="check"><input type="checkbox" id="fTampil"><span>Tampilkan aku di Sky High Board dan pencarian. Yang terlihat hanya foto, nama panggilan, dan jumlah kelas.</span></label>
     <label class="check"><input type="checkbox" id="fTampilIg"><span>Tampilkan Instagram-ku di profil</span></label>
     <div class="err" id="edErr" role="alert" hidden></div>
-    <div class="foot"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" id="edSave" type="button">Simpan</button></div>
+    <div class="foot"><button class="btn ghost" type="button" onclick="dlgTryClose(this.closest('dialog'))">Batal</button><button class="btn" id="edSave" type="button">Simpan</button></div>
   </div>
 </dialog>
 
@@ -439,6 +459,7 @@ function step(id) {
 function busy(btn, on) { btn.disabled = on; if (on) { btn.dataset.t = btn.textContent; btn.textContent = 'Sebentar…'; } else if (btn.dataset.t) btn.textContent = btn.dataset.t; }
 function showMasuk() {
   $('loading').hidden = true; $('akun').hidden = true; $('masuk').hidden = false;
+  $('brandHead').hidden = false; $('tabbar').hidden = true; document.body.classList.remove('in');
   if (!$('wa').value) $('wa').value = localStorage.getItem('psWa') || ''; // number used in the form on this device
   step('sWa');
 }
@@ -504,20 +525,17 @@ function masuk(r) {
 /* ---------- Account ---------- */
 function tampil(d) {
   $('loading').hidden = true; $('masuk').hidden = true; $('akun').hidden = false;
+  $('brandHead').hidden = true; $('tabbar').hidden = false; document.body.classList.add('in');
   $('halo').textContent = 'Halo, ' + (d.panggilan || d.nama.split(' ')[0]) + '!';
-  $('sub').textContent = d.id + (d.sejak ? ' · ☁️ terbang bareng Pound.Sky sejak ' + tgl(d.sejak) : '');
+  $('sejak').textContent = d.sejak ? '☁️ Terbang bareng Pound.Sky sejak ' + tgl(d.sejak) : '';
   LoyaltyCard.render($('kartu'), { nama: d.nama, cards: d.kartu });
   const k = d.kartu[d.kartu.length - 1];
   $('stHadir').textContent = d.hadir;
   $('stStempel').textContent = (k && k.status === 'Aktif' ? k.stempel.length : 0) + '/10';
-  $('stNanti').textContent = d.nanti.length;
+  $('stLencana').textContent = (lencana(d.hadir).i + 1) + '/' + BADGES.length;
   const b = d.berikut;
   $('reward').hidden = !(b && b.hadiah);
   if (b && b.hadiah) $('reward').textContent = '🎁 ' + (d.nanti.length ? 'Kelas berikutnya (' + tgl(d.nanti[0].tgl) + ')' : 'Kelas berikutnya yang kamu ikuti') + ' adalah kelas ke-' + b.ke + ' di kartumu: ' + b.hadiah + '!';
-  const bayarTag = s => s === 'Lunas' ? h('span', { class: 'tag ok' }, 'Lunas') : s === 'Menunggu cek' ? h('span', { class: 'tag warn' }, 'Pembayaran dicek') : s === 'Belum bayar' ? h('span', { class: 'tag no' }, 'Belum bayar') : s ? h('span', { class: 'tag' }, s) : null;
-  $('nanti').replaceChildren(...(d.nanti.length ? d.nanti.map(x => h('li', {},
-    h('div', {}, h('b', {}, tgl(x.tgl, true) + (x.jam ? ' · ' + x.jam : '')), h('div', { class: 'muted' }, x.nama || x.lokasi)), bayarTag(x.bayar)))
-    : [h('li', { class: 'muted' }, 'Belum ada kelas yang kamu daftar. Yuk ikut kelas berikutnya!')]));
   S.me = d; renderBuka(); renderKomunitas();
   $('myAv').replaceChildren(avatar(d.profil && d.profil.foto, d.panggilan || d.nama, 84));
   $('myBadge').replaceChildren(...[badgeChip(d.hadir)].filter(Boolean));
@@ -608,13 +626,13 @@ $('fFoto').onchange = () => {
     c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 192, 192);
     let q = 0.85, url = c.toDataURL('image/jpeg', q);
     while (url.length > 44000 && q > 0.4) { q -= 0.1; url = c.toDataURL('image/jpeg', q); }
-    FOTO = url; $('edAv').replaceChildren(avatar(url, '', 72)); URL.revokeObjectURL(img.src);
+    FOTO = url; dlgTouch($('edDlg')); $('edAv').replaceChildren(avatar(url, '', 72)); URL.revokeObjectURL(img.src);
   };
   img.onerror = () => { $('edErr').hidden = false; $('edErr').textContent = 'Foto tidak bisa dibuka. Coba foto lain.'; };
   img.src = URL.createObjectURL(f);
   $('fFoto').value = '';
 };
-$('hapusFoto').onclick = () => { FOTO = ''; $('edAv').replaceChildren(avatar('', $('fPanggilan').value, 72)); };
+$('hapusFoto').onclick = () => { FOTO = ''; dlgTouch($('edDlg')); $('edAv').replaceChildren(avatar('', $('fPanggilan').value, 72)); };
 $('edSave').onclick = () => {
   const o = { panggilan: $('fPanggilan').value.trim(), lahir: $('fLahir').value, ig: $('fIg').value.trim(), tampil: $('fTampil').checked, tampilIg: $('fTampilIg').checked };
   if (!o.panggilan) { $('edErr').hidden = false; $('edErr').textContent = 'Isi nama panggilan.'; return; }
@@ -707,15 +725,27 @@ function renderBuka() {
   });
 }
 
+/* ---------- Menus ---------- */
+function bukaTab(t) {
+  document.querySelectorAll('.tabp').forEach(p => { p.hidden = p.dataset.tab !== t; });
+  document.querySelectorAll('[data-go]').forEach(b => { if (b.dataset.go === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  sessionStorage.setItem('psTab', t); window.scrollTo(0, 0);
+  if (t === 'teman') setTimeout(() => $('cari').focus(), 50);
+}
+document.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => bukaTab(b.dataset.go); });
+bukaTab(sessionStorage.getItem('psTab') || 'profil');
+
 /* ---------- Install on the phone (home-screen icon, full screen) ---------- */
 let installEvt = null;
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (!standalone) $('install').hidden = false; });
-if (iOS && !standalone) {
+const tolak = () => localStorage.getItem('psNoInstall') === '1';
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (!standalone && !tolak()) $('install').hidden = false; });
+$('installNo').onclick = () => { localStorage.setItem('psNoInstall', '1'); $('install').hidden = true; };
+if (iOS && !standalone && !tolak()) {
   $('install').hidden = false;
-  $('installTxt').textContent = 'Pasang di iPhone: ketuk tombol Bagikan (kotak dengan panah ⬆️) di Safari, lalu pilih "Tambah ke Layar Utama".';
+  $('installTxt').textContent = 'Di Safari, ketuk Bagikan (kotak dengan panah ⬆️), lalu pilih "Tambah ke Layar Utama".';
   $('installBtn').hidden = true;
 }
 $('installBtn').onclick = () => {
@@ -740,5 +770,69 @@ else if (S.token) {
     .catch(e => { if (/^SESI/.test(e.message)) { localStorage.removeItem('psMember'); localStorage.removeItem('psMemberData'); showMasuk(); } else if (!$('akun').hidden) { /* keep last data */ } else { showMasuk(); msg(e.message); } });
 } else showMasuk();
 </script>
+<!-- Shared pop-up behaviour, put before </body> by build-web.py:
+     a ✕ button at the top, tap outside to close, and a warning first when something was typed and not saved.
+     A page calls dlgClean(dialog) after saving, and dlgTouch(dialog) for changes that are not form fields. -->
+<style>
+dialog{position:fixed}
+.dx{position:absolute;top:10px;right:10px;z-index:5;width:34px;height:34px;border-radius:50%;border:0;background:#eef1f4;color:#33404c;font:700 16px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.dx:hover{background:#dfe5ea}
+dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
+#psConfirm{width:min(360px,calc(100% - 32px));border:0;border-radius:18px;padding:0}
+#psConfirm .in{padding:18px}
+#psConfirm h2{margin:0 0 6px;font-size:17px;padding:0;font-family:inherit;text-transform:none;color:#1f2d3a}
+#psConfirm p{margin:0 0 14px;color:#5e6c78;font-size:14px}
+#psConfirm .row2{display:flex;gap:8px}
+#psConfirm button{flex:1;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #d5e3ee;background:#fff;color:#1f2d3a;cursor:pointer}
+#psConfirm button.tutup{background:#c0392b;border-color:#c0392b;color:#fff}
+</style>
+<script>
+(function () {
+  // Fields that count as "something was filled in" (search boxes do not)
+  const FIELD = 'input:not([type=search]):not([type=file]):not([type=hidden]):not([data-nodirty]),select:not([data-nodirty]),textarea:not([data-nodirty])';
+  const cf = document.createElement('dialog');
+  cf.id = 'psConfirm';
+  cf.innerHTML = '<div class="in"><h2>Tutup tanpa menyimpan?</h2><p>Isian di sini belum disimpan dan akan hilang.</p>' +
+    '<div class="row2"><button type="button" data-a="stay">Lanjut isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
+  document.body.append(cf);
+  let target = null;
+  cf.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]');
+    if (!b) return;
+    cf.close();
+    if (b.dataset.a === 'close' && target) { target._touched = false; target.close(); }
+    target = null;
+  });
+  function tryClose(d) {
+    if (d._touched) { target = d; cf.showModal(); } else d.close();
+  }
+  window.dlgClean = d => { if (d) d._touched = false; };
+  window.dlgTouch = d => { if (d) d._touched = true; };
+  window.dlgTryClose = tryClose;
+  function enhance(d) {
+    if (d._enh || d === cf) return;
+    d._enh = true;
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'dx'; x.setAttribute('aria-label', 'Tutup'); x.textContent = '✕';
+    x.onclick = () => tryClose(d);
+    d.prepend(x);
+    // Only typing or picking by the user counts, not fields the page fills in itself
+    const mark = e => { if (e.isTrusted && e.target.matches && e.target.matches(FIELD)) d._touched = true; };
+    d.addEventListener('input', mark);
+    d.addEventListener('change', mark);
+    // A click on the dark area outside lands on the dialog element itself
+    d.addEventListener('pointerdown', e => { d._down = e.target === d; });
+    d.addEventListener('click', e => {
+      if (e.target !== d || !d._down) return;
+      const r = d.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) tryClose(d);
+    });
+    d.addEventListener('cancel', e => { if (d._touched) { e.preventDefault(); tryClose(d); } });
+    new MutationObserver(() => { if (!d.open) d._touched = false; }).observe(d, { attributes: true, attributeFilter: ['open'] });
+  }
+  document.querySelectorAll('dialog').forEach(enhance);
+})();
+</script>
+
 </body>
 </html>
