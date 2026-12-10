@@ -67,6 +67,9 @@ ul.list li:last-child{border-bottom:0}
 .tabbar button[aria-current=page] span{filter:none;opacity:1}
 body.in main{padding-bottom:96px;padding-top:12px}
 .tabh{margin-top:6px}
+.tabp:not([hidden]){animation:tabIn .28s ease both}
+@keyframes tabIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tabp:not([hidden]){animation:none}}
 .install img{width:40px;height:40px;border-radius:10px}
 .btn.wa{background:#25d366}
 .av{border-radius:50%;object-fit:cover;background:var(--soft);color:var(--deep);display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.12)}
@@ -78,8 +81,17 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .dlg{padding:18px}
 .dlg h2{font-size:18px}
 .foot{display:flex;gap:8px;margin-top:14px}
+.ubah{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:10px 12px;margin:-2px 0 14px;text-decoration:none;color:var(--ink);font-size:13px}
+.ubah b{color:var(--deep);font-size:14px}
+.pfName{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:28px;margin:10px 0 0;padding:0 40px!important;text-align:center;width:100%}
+.igChip{display:inline-flex;align-items:center;gap:4px;margin:6px 4px 0;min-height:32px;box-sizing:border-box;vertical-align:top;font-size:13px;font-weight:700;color:var(--deep);text-decoration:none;background:var(--soft);border-radius:99px;padding:3px 12px}
+.pf .bchip{vertical-align:top;margin:6px 4px 0;min-height:32px;box-sizing:border-box}
+.pfStats .stat{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:68px}
+.pfStats .stat b{line-height:1.2}
+.pfStats .stat b.kecil{font-size:15px;line-height:1.6;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px;margin:8px 0}
-.check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--btn)}
+.check input{width:18px;height:18px;flex:none;padding:0;margin:2px 0 0;accent-color:var(--btn)}
+.check span{font-size:13.5px;font-weight:500}
 .tabs{display:flex;gap:6px;margin-bottom:8px}
 .tabs button{flex:1;font:inherit;font-weight:700;font-size:13.5px;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
@@ -320,7 +332,7 @@ window.LoyaltyCard = (function () {
         <p class="muted" style="margin-top:0">Nomor <b class="waTxt2"></b> · <button class="link" type="button" data-back>ganti</button></p>
         <p id="kodeInfo" style="margin-top:0"></p>
         <button class="btn" id="kirimBtn" type="button">Kirim kode ke email</button>
-        <a class="btn wa" id="waNinette" target="_blank" rel="noopener" hidden>💬 Chat Ninette untuk update data</a>
+        <a class="btn wa" id="waNinette" target="_blank" rel="noopener" hidden>💬 Chat Pro Ninette untuk update data</a>
         <div id="kodeForm" hidden>
           <div class="field" style="margin-top:14px"><label for="kode">Kode dari email</label><input id="kode" class="pin" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
           <div class="field"><label for="pin1">Buat PIN baru (6 angka)</label><input id="pin1" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
@@ -420,13 +432,11 @@ window.LoyaltyCard = (function () {
     </div>
     <div class="field"><label for="fPanggilan">Nama panggilan</label><input id="fPanggilan" maxlength="30"></div>
     <div class="field"><label for="fLahir">Tanggal lahir</label><input id="fLahir" type="date"></div>
-    <div class="field"><label for="fIg">Instagram</label><input id="fIg" placeholder="@username" autocomplete="off"></div>
-    <p class="muted" style="margin:-4px 0 10px">Nama lengkap, nomor WA, dan email (<span id="fEmail"></span>) hanya bisa diubah lewat Ninette.</p>
+    <div class="field"><label for="fIg">Instagram</label><input id="fIg" placeholder="@username" autocomplete="off">
+      <label class="check" style="margin:8px 0 0"><input type="checkbox" id="fTampilIg"><span>Tampilkan Instagram di profilku</span></label></div>
+    <a class="ubah" id="ubahData" target="_blank" rel="noopener"><span>Ubah nama lengkap, nomor WA, dan email?</span><b>💬 Hubungi Pro Ninette</b></a>
     <label>Tema tampilan</label>
     <div class="tema" id="tema" role="group" aria-label="Pilih tema" style="justify-content:flex-start;margin:4px 0 12px"></div>
-    <label>Privasi</label>
-    <label class="check"><input type="checkbox" id="fTampil"><span>Tampilkan aku di Sky High Board dan pencarian. Yang terlihat hanya foto, nama panggilan, dan jumlah kelas.</span></label>
-    <label class="check"><input type="checkbox" id="fTampilIg"><span>Tampilkan Instagram-ku di profil</span></label>
     <div class="err" id="edErr" role="alert" hidden></div>
     <div class="foot"><button class="btn ghost" type="button" onclick="dlgTryClose(this.closest('dialog'))">Batal</button><button class="btn" id="edSave" type="button">Simpan</button></div>
   </div>
@@ -522,10 +532,10 @@ document.querySelectorAll('[data-back]').forEach(b => { b.onclick = () => { msg(
 function kodeStep(lupa) {
   step('sKode'); $('kodeForm').hidden = true; $('kirimBtn').hidden = false; $('waNinette').hidden = true;
   if (!S.email) {
-    $('kodeInfo').textContent = 'Email kamu belum tercatat di Pound.Sky. Demi keamanan, email hanya bisa ditambahkan oleh Ninette. Chat Ninette dulu, setelah emailnya dicatat kamu bisa buat PIN di sini.';
+    $('kodeInfo').textContent = 'Email kamu belum tercatat di Pound.Sky. Demi keamanan, email hanya bisa ditambahkan oleh Pro Ninette. Chat Pro Ninette dulu, setelah emailnya dicatat kamu bisa buat PIN di sini.';
     $('kirimBtn').hidden = true;
     const wa = String(S.waAdmin || '').replace(/\D/g, '').replace(/^0/, '').replace(/^62/, '');
-    const teks = 'Halo Ninette! Aku mau update data diri untuk Member Pound.Sky 💙' + NL + NL + 'Nomor WA: ' + S.wa + NL + 'Email: ';
+    const teks = 'Halo Pro Ninette! Aku mau update data diri untuk Member Pound.Sky 💙' + NL + NL + 'Nomor WA: ' + S.wa + NL + 'Email: ';
     $('waNinette').href = 'https://wa.me/62' + wa + '?text=' + encodeURIComponent(teks);
     $('waNinette').hidden = !wa; return;
   }
@@ -663,8 +673,10 @@ $('editBtn').onclick = () => {
   FOTO = null;
   $('edAv').replaceChildren(avatar(p.foto, d.panggilan || d.nama, 72));
   $('fPanggilan').value = d.panggilan || ''; $('fLahir').value = d.lahir || ''; $('fIg').value = d.ig || '';
-  $('fEmail').textContent = d.email || 'belum ada';
-  $('fTampil').checked = p.tampil !== false; $('fTampilIg').checked = !!p.tampilIg;
+  { const wa = String(d.waAdmin || S.waAdmin || '085179546220').replace(/\D/g, '').replace(/^0/, '').replace(/^62/, '');
+    const t = 'Halo Pro Ninette! Aku mau ubah data diri di Member Pound.Sky 💙' + NL + NL + 'Nama: ' + d.nama + NL + 'Yang mau diubah: ';
+    $('ubahData').href = 'https://wa.me/62' + wa + '?text=' + encodeURIComponent(t); }
+  $('fTampilIg').checked = !!p.tampilIg;
   $('fLahir').max = new Date().toISOString().slice(0, 10);
   $('edErr').hidden = true;
   renderTema();
@@ -688,7 +700,7 @@ $('fFoto').onchange = () => {
 };
 $('hapusFoto').onclick = () => { FOTO = ''; dlgTouch($('edDlg')); $('edAv').replaceChildren(avatar('', $('fPanggilan').value, 72)); };
 $('edSave').onclick = () => {
-  const o = { panggilan: $('fPanggilan').value.trim(), lahir: $('fLahir').value, ig: $('fIg').value.trim(), tampil: $('fTampil').checked, tampilIg: $('fTampilIg').checked };
+  const o = { panggilan: $('fPanggilan').value.trim(), lahir: $('fLahir').value, ig: $('fIg').value.trim(), tampil: true, tampilIg: $('fTampilIg').checked };
   if (!o.panggilan) { $('edErr').hidden = false; $('edErr').textContent = 'Isi nama panggilan.'; return; }
   busy($('edSave'), true); $('edErr').hidden = true;
   (FOTO !== null ? api('memberSavePhoto', S.token, FOTO) : Promise.resolve())
@@ -740,14 +752,14 @@ function bukaProfil(id) {
   $('pfDlg').showModal();
   api('memberProfile', S.token, id).then(p => {
     const l = lencana(p.hadir);
-    $('pfBody').replaceChildren(...[avatar(p.foto, p.panggilan, 104), h('h2', { style: 'font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:28px' }, p.panggilan),
+    $('pfBody').replaceChildren(...[avatar(p.foto, p.panggilan, 104), h('h2', { class: 'pfName' }, p.panggilan),
+      p.ig ? h('a', { class: 'igChip', href: 'https://instagram.com/' + p.ig.replace(/^@/, ''), target: '_blank', rel: 'noopener' }, '📷 ' + (p.ig[0] === '@' ? p.ig : '@' + p.ig)) : null,
       badgeChip(p.hadir),
       h('p', { class: 'muted', style: 'margin:6px 0 0' }, p.sejak ? '☁️ Terbang bareng Pound.Sky sejak ' + tgl(p.sejak) : ''),
-      h('div', { class: 'stats' }, h('div', { class: 'stat' }, h('b', {}, String(p.hadir)), h('span', {}, 'kelas dihadiri')),
+      h('div', { class: 'stats pfStats' }, h('div', { class: 'stat' }, h('b', {}, String(p.hadir)), h('span', {}, 'kelas dihadiri')),
         h('div', { class: 'stat' }, h('b', {}, (l.i + 1) + '/' + BADGES.length), h('span', {}, 'lencana')),
-        h('div', { class: 'stat' }, h('b', { style: 'font-size:15px' }, p.favorit || '–'), h('span', {}, 'tempat favorit'))),
+        h('div', { class: 'stat' }, h('b', { class: 'kecil' }, p.favorit || '–'), h('span', {}, 'paling sering di'))),
       badgeBlock(p.hadir),
-      p.ig ? h('a', { class: 'btn ghost', style: 'margin-top:12px', href: 'https://instagram.com/' + p.ig.replace(/^@/, ''), target: '_blank', rel: 'noopener' }, 'Instagram ' + p.ig) : null,
       h('button', { class: 'btn', type: 'button', style: 'margin-top:10px', onclick: () => $('pfDlg').close() }, 'Tutup')].flat().filter(Boolean));
   }).catch(e => $('pfBody').replaceChildren(h('p', {}, e.message.replace(/^SESI: /, '')), h('button', { class: 'btn', type: 'button', onclick: () => $('pfDlg').close() }, 'Tutup')));
 }
@@ -829,6 +841,17 @@ else if (S.token) {
      A page calls dlgClean(dialog) after saving, and dlgTouch(dialog) for changes that are not form fields. -->
 <style>
 dialog{position:fixed}
+/* Pop-ups glide in and out instead of jumping */
+dialog{opacity:0;transform:translateY(18px) scale(.96);transition:opacity .2s ease,transform .32s cubic-bezier(.2,1.1,.3,1),overlay .32s allow-discrete,display .32s allow-discrete}
+dialog[open]{opacity:1;transform:none}
+@starting-style{dialog[open]{opacity:0;transform:translateY(18px) scale(.96)}}
+dialog::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0);transition:background-color .25s ease,backdrop-filter .25s ease,overlay .32s allow-discrete,display .32s allow-discrete}
+dialog[open]::backdrop{background-color:rgba(15,28,40,.42)!important;backdrop-filter:blur(2px)}
+@starting-style{dialog[open]::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0)}}
+/* Buttons give a small press, so a tap feels answered */
+button,.btn,a.btn,.tile{transition:transform .12s ease,background-color .15s,box-shadow .15s,opacity .15s}
+button:active:not(:disabled),.btn:active,.tile:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){dialog,dialog::backdrop,button,.btn,.tile{transition:none!important}dialog{transform:none}}
 .dx{position:absolute;top:10px;right:10px;z-index:5;width:34px;height:34px;border-radius:50%;border:0;background:#eef1f4;color:#33404c;font:700 16px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .dx:hover{background:#dfe5ea}
 dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}

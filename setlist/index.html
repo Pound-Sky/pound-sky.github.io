@@ -600,6 +600,17 @@ else showLogin();
      A page calls dlgClean(dialog) after saving, and dlgTouch(dialog) for changes that are not form fields. -->
 <style>
 dialog{position:fixed}
+/* Pop-ups glide in and out instead of jumping */
+dialog{opacity:0;transform:translateY(18px) scale(.96);transition:opacity .2s ease,transform .32s cubic-bezier(.2,1.1,.3,1),overlay .32s allow-discrete,display .32s allow-discrete}
+dialog[open]{opacity:1;transform:none}
+@starting-style{dialog[open]{opacity:0;transform:translateY(18px) scale(.96)}}
+dialog::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0);transition:background-color .25s ease,backdrop-filter .25s ease,overlay .32s allow-discrete,display .32s allow-discrete}
+dialog[open]::backdrop{background-color:rgba(15,28,40,.42)!important;backdrop-filter:blur(2px)}
+@starting-style{dialog[open]::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0)}}
+/* Buttons give a small press, so a tap feels answered */
+button,.btn,a.btn,.tile{transition:transform .12s ease,background-color .15s,box-shadow .15s,opacity .15s}
+button:active:not(:disabled),.btn:active,.tile:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){dialog,dialog::backdrop,button,.btn,.tile{transition:none!important}dialog{transform:none}}
 .dx{position:absolute;top:10px;right:10px;z-index:5;width:34px;height:34px;border-radius:50%;border:0;background:#eef1f4;color:#33404c;font:700 16px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .dx:hover{background:#dfe5ea}
 dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}

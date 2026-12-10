@@ -389,7 +389,7 @@ function personBlock(i) {
   if (L && L.status === 'invalid') wrap.append(h('div', { class: 'err' }, L.msg || 'Nomor WhatsApp belum benar.'));
   if (L && L.status === 'found') {
     wrap.append(h('div', { class: 'member' }, h('small', {}, 'MEMBER POUND.SKY ✓'), h('b', {}, 'Halo, ' + (txt(L.panggilan) || 'poses') + '! 👋'), h('span', {}, 'Selamat datang kembali. Data kamu sudah tersimpan.')));
-    if (L.tamu) wrap.append(h('div', { class: 'loyal', style: 'background:#e3f0fb;color:#1d3d5c' }, '💙 Kamu tamu Ninette. Pembayarannya nanti diatur Ninette, jadi tidak perlu transfer sekarang.'));
+    if (L.tamu) wrap.append(h('div', { class: 'loyal', style: 'background:#e3f0fb;color:#1d3d5c' }, '💙 Kamu tamu Pro Ninette. Pembayarannya nanti diatur Pro Ninette, jadi tidak perlu transfer sekarang.'));
     if (L.loyalty) wrap.append(h('div', { class: 'loyal' }, '🎁 Kelas ini jadi kelas ke-' + L.loyalty.ke + ' di loyalty card kamu: ' +
       (L.loyalty.hadiah === 'FREE POUND' ? 'FREE POUND! Harga kelasnya gratis.' : 'diskon 50% untuk harga kelasnya!')));
     if (L.missing.length) {
@@ -475,7 +475,7 @@ function renderBill() {
     const d = discount(st);
     if (d) rows.push(['🎁 Loyalty card ' + st.lookup.loyalty.hadiah + who, -d]);
     // Ninette's guest: their part is settled with Ninette at class, nothing to transfer now
-    if (isTamu(st)) rows.push(['💙 Tamu Ninette, diatur Ninette' + who, -((S.mode === 2 ? c.hargaBerdua / 2 : c.harga) + (m ? m.tambahan : 0) + (st.matras && c.matras ? c.matras : 0))]);
+    if (isTamu(st)) rows.push(['💙 Tamu Pro Ninette' + who, -((S.mode === 2 ? c.hargaBerdua / 2 : c.harga) + (m ? m.tambahan : 0) + (st.matras && c.matras ? c.matras : 0))]);
   }
   put($('bill'), ...rows.map(r => h('tr', {}, h('td', {}, r[0]), h('td', {}, r[1] < 0 ? '−' + rp(-r[1]) : rp(r[1])))));
   const total = rows.reduce((a, r) => a + r[1], 0);
@@ -569,7 +569,7 @@ function done(r) {
       h('p', { style: 'margin:0;font-weight:600' }, '✅ Pendaftaran diterima'),
       h('p', { class: 'cname', style: 'margin:8px 0 0' }, className(c)),
       h('p', { style: 'margin:2px 0 10px' }, p.hari + ', ' + p.d + ' ' + p.bulan + ' ' + p.y + ' · ' + txt(c.jam) + ' WIB · ' + txt(c.lokasi)),
-      h('p', { class: 'muted', style: 'margin:0 0 12px' }, (r.total ? 'Admin akan mengecek bukti transfer kamu. Total: ' + rp(r.total) + '.' : S.people.some(isTamu) ? 'Pembayarannya diatur langsung dengan Ninette. 💙' : 'Kelas ini gratis dari loyalty card kamu. 🎉') + ' Pengingat dikirim ke email kamu sebelum kelas.'),
+      h('p', { class: 'muted', style: 'margin:0 0 12px' }, (r.total ? 'Admin akan mengecek bukti transfer kamu. Total: ' + rp(r.total) + '.' : S.people.some(isTamu) ? 'Pembayarannya diatur langsung dengan Pro Ninette. 💙' : 'Kelas ini gratis dari loyalty card kamu. 🎉') + ' Pengingat dikirim ke email kamu sebelum kelas.'),
       h('a', { class: 'btn big', href: r.calendarUrl, target: '_blank', rel: 'noopener' }, '📅 Simpan ke Calendar'),
       h('p', { class: 'muted', style: 'margin:14px 0 0' }, 'Jangan lupa bawa KTP/SIM ya! 🥁')),
     // After registering, not before: the member page is a separate page
