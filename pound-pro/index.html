@@ -301,7 +301,7 @@ function undang(p) {
 }
 
 if (!API_URL) showLogin('Halaman ini belum tersambung ke Apps Script.');
-else if (PIN) load().then(() => { $('app').hidden = false; $('tambah').hidden = false; }).catch(e => showLogin(e.message));
+else if (PIN) { $('app').hidden = false; $('tambah').hidden = false; load().catch(e => showLogin(e.message)); }
 else showLogin();
 </script>
 <!-- Shared pop-up behaviour, put before </body> by build-web.py:
