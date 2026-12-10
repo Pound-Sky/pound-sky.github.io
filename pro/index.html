@@ -494,6 +494,7 @@ if (!API_URL) { tampilkan('masuk'); msg('Halaman ini belum tersambung ke server.
     var stats = [];
     if (p.kelas) stats.push(el('div', {}, el('b', {}, String(p.kelas)), el('span', {}, bestie ? 'collab bareng' : 'kelas dipimpin')));
     if (p.poses) stats.push(el('div', {}, el('b', {}, String(p.poses)), el('span', {}, bestie ? 'poses Pound.Sky' : 'poses diajar')));
+    if (p.ikut) stats.push(el('div', {}, el('b', {}, String(p.ikut)), el('span', {}, 'kelas nge‑Pound bareng')));
     if (p.sejak) stats.push(el('div', {}, el('b', {}, String(p.sejak)), el('span', {}, 'Pound Pro sejak')));
     var bestieBox = null;
     if (bestie) {

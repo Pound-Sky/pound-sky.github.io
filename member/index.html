@@ -141,6 +141,8 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .proTutup{display:block;margin:10px auto 0;width:auto;background:#fff}
 .proIkut{margin-top:4px;font-size:12px;font-weight:700;color:#a8651a;background:#fff6db;border-radius:8px;padding:2px 8px;display:inline-block;text-wrap:pretty}
 .proIkut .link{display:inline;width:auto;margin:0;padding:0;font-size:12px;font-weight:800;color:#a8651a}
+.proChipMe{display:flex;flex-direction:column;align-items:center;align-self:center;width:auto;max-width:100%;gap:1px;margin-top:10px;padding:7px 18px;line-height:1.3;border-radius:99px;font-size:12.5px;font-weight:800;letter-spacing:.03em;color:#7a4b00;background:linear-gradient(135deg,#fff1c2,#ffd76a);box-shadow:0 3px 10px rgba(245,182,49,.35);text-decoration:none;text-transform:uppercase}
+.proChipMe span{text-transform:none;font-size:11.5px;font-weight:700;opacity:.85}
 .kreditPro{color:inherit;font:inherit;font-weight:700;text-decoration:underline}
 .mapsLink{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:13px;font-weight:700;color:var(--deep);text-decoration:none;margin-top:2px}
 .mapsLink span{white-space:nowrap}
@@ -567,7 +569,8 @@ window.LoyaltyCard = (function () {
       <div class="me"><span id="myAv" class="avWrap"></span><h1 id="halo">Halo!</h1>
         <p class="bio" id="myBio" hidden></p>
         <p class="lead" id="sejak" style="margin:0"></p>
-        <span id="myBadge"></span></div>
+        <span id="myBadge"></span>
+        <a class="proChipMe" id="proChip" href="../pro/" hidden></a></div>
       <div id="ultah" hidden></div>
       <div class="reward" id="reward" hidden></div>
       <div class="tiles">
@@ -845,16 +848,23 @@ function tampil(d) {
   $('loading').hidden = true; $('masuk').hidden = true; $('akun').hidden = false;
   $('brandHead').hidden = true; $('tabbar').hidden = false; document.body.classList.add('in');
   $('halo').textContent = 'Halo, ' + (d.panggilan || d.nama.split(' ')[0]) + '!';
-  $('ruangPro').hidden = !d.pro;
+  // A Pound Pro sees their Pro face here; their profile is edited in Ruang Pro (top chip + bottom button)
+  const pro = d.pro;
+  $('ruangPro').hidden = !pro; $('editBtn').hidden = !!pro; $('proChip').hidden = !pro;
+  if (pro) {
+    $('halo').textContent = 'Halo, ' + pro.nama + '!';
+    $('proChip').replaceChildren('✦ Pound Pro · ' + pro.brand, h('span', {}, 'Atur profil di Ruang Pro →'));
+  }
   $('sejak').textContent = d.sejak ? '☁️ Terbang bareng Pound.Sky sejak ' + tgl(d.sejak) : '';
   const pr = d.profil || {};
   rayakan(d);
-  $('myBio').hidden = !pr.bio; $('myBio').textContent = pr.bio ? '“' + pr.bio + '”' : '';
+  $('myBio').hidden = !pr.bio || !!pro; $('myBio').textContent = pr.bio ? '“' + pr.bio + '”' : '';
   const akhir = (d.riwayat || []).filter(x => x.hadir === 'Ya' && x.tgl).sort((a, b) => (a.tgl < b.tgl ? 1 : -1))[0];
-  $('myInfo').replaceChildren(...infoRows(pr.lagu, akhir, true, d.bareng || []));
+  $('myInfo').replaceChildren(...infoRows(pro ? pro.lagu : pr.lagu, akhir, true, d.bareng || []));
   const k = d.kartu[d.kartu.length - 1];
   $('stHadir').textContent = d.hadir;
-  $('stSuka').textContent = d.disukai || 0;
+  $('stSuka').textContent = pro ? pro.kelas : d.disukai || 0;
+  $('stSuka').nextElementSibling.textContent = pro ? (pro.jenis === 'Bestie' ? '🤝 collab' : '✦ kelas ngajar') : '💙 disukai';
   const n = k && k.status === 'Aktif' ? k.stempel.length : 0;
   $('miniKartu').replaceChildren(h('i', {}, h('span', {}, 'LOYALTY '), h('span', {}, 'CARD')),
     h('span', { class: 'dots' }, Array.from({ length: 10 }, (_, i) => h('u', { class: (i < n ? 'on ' : '') + (i === 4 ? 'r5' : i === 9 ? 'r10' : '') }))));
@@ -870,7 +880,7 @@ function tampil(d) {
   if (b && b.hadiah) $('reward').textContent = '🎁 ' + (d.nanti.length ? 'Kelas berikutnya (' + tgl(d.nanti[0].tgl) + ')' : 'Kelas berikutnya yang kamu ikuti') + ' adalah kelas ke-' + b.ke + ' di kartumu: ' + b.hadiah + '!';
   S.me = d; renderBuka(); renderKomunitas();
   if (!document.querySelector('.tabp[data-tab=kelas]').hidden) setTimeout(muatCuplikan, 0);
-  $('myAv').replaceChildren(avatar(d.profil && d.profil.foto, d.panggilan || d.nama, 84));
+  $('myAv').replaceChildren(avatar(pro ? pro.foto : d.profil && d.profil.foto, pro ? pro.nama.replace(/^pro\s+/i, '') : d.panggilan || d.nama, 84));
   $('myBadge').replaceChildren(...[badgeChip(d.hadir)].filter(Boolean));
   $('myBadges').replaceChildren(...badgeBlock(d.hadir));
   $('riwayat').replaceChildren(...(d.riwayat.length ? d.riwayat.map(x => h('li', {},
@@ -1091,7 +1101,7 @@ function geser(el, cb) {
 function bukaBareng(list) {
   $('bgList').replaceChildren(...list.map(m => {
     const isi = [avatar(m.foto, m.panggilan, 36), h('b', {}, m.panggilan), h('span', { class: 'n' }, m.n + ' kelas bareng')];
-    return h('li', {}, m.member ? h('button', { type: 'button', onclick: () => { $('barengDlg').close(); bukaProfil(m.id); } }, ...isi) : isi);
+    return h('li', {}, m.member ? h('button', { type: 'button', onclick: () => { $('barengDlg').close(); if (m.pro) bukaPro(m.pro); else bukaProfil(m.id); } }, ...isi) : isi);
   }));
   $('barengDlg').showModal();
 }
@@ -1143,6 +1153,7 @@ $('kartuTile').onclick = () => {
 };
 $('lencanaTile').onclick = () => { $('bInfo').textContent = 'Ketuk lencana untuk melihat namanya.'; $('lencanaDlg').showModal(); };
 $('editBtn').onclick = () => {
+  if (S.me && S.me.pro) { location.href = '../pro/'; return; }
   const d = S.me, p = d.profil || {};
   FOTO = null;
   $('edAv').replaceChildren(avatar(p.foto, d.panggilan || d.nama, 72));
@@ -1202,7 +1213,7 @@ function renderKomunitas() {
       const l = lencana(m.n);
       const li = h('li', { class: m.id === S.me.id ? 'saya' : '' }, h('span', { class: 'rk' }, ['🥇', '🥈', '🥉'][i] || String(i + 1)),
         avatar(m.foto, m.panggilan, 40),
-        h('span', { class: 'who' }, h('span', { class: 'nm', style: 'display:block' }, m.panggilan + (m.id === S.me.id ? ' (kamu)' : '') + (m.ultah ? ' 🎂' : '')),
+        h('span', { class: 'who' }, h('span', { class: 'nm', style: 'display:block' }, m.panggilan + (m.pro ? ' ✦' : '') + (m.id === S.me.id ? ' (kamu)' : '') + (m.ultah ? ' 🎂' : '')),
           l.b ? h('span', { class: 'bmini' }, svgEl(badgeSvg(l.b, l.i)), l.b.nama) : null),
         h('span', { class: 'n' }, m.n + ' kelas'));
       li.onclick = () => bukaProfil(m.id);
@@ -1210,7 +1221,9 @@ function renderKomunitas() {
     }) : [h('li', { class: 'muted' }, 'Belum ada data. Ikut kelas dan jadi yang pertama!')]));
     const pos = k.posSemua;
     $('lbMe').replaceChildren(posisiku(pos, k));
-    S.orang = k.orang; cari();
+    S.orang = k.orang; S.proOf = {};
+    k.orang.concat(k.semua).forEach(m => { if (m.pro) S.proOf[m.id] = m.pro; });
+    cari();
   });
 }
 /** Top 3 on a podium: 2nd · 1st · 3rd, with a crown and a soft sparkle. Needs at least 3 poses. */
@@ -1221,7 +1234,7 @@ function renderPodium(top) {
   const pd = (m, r) => {
     const b = h('button', { type: 'button', class: 'pd pd' + r + (m.id === S.me.id ? ' saya' : ''), onclick: () => bukaProfil(m.id), 'aria-label': 'Juara ' + r + ': ' + m.panggilan },
       h('span', { class: 'avBox' }, r === 1 ? h('span', { class: 'mahkota' }, '👑') : null, avatar(m.foto, m.panggilan, r === 1 ? 72 : 58)),
-      h('span', { class: 'nm' }, m.panggilan + (m.ultah ? ' 🎂' : '')), h('span', { class: 'pdN' }, m.n + ' kelas'),
+      h('span', { class: 'nm' }, m.panggilan + (m.pro ? ' ✦' : '') + (m.ultah ? ' 🎂' : '')), h('span', { class: 'pdN' }, m.n + ' kelas'),
       h('span', { class: 'blok' }, String(r), r === 1 ? [h('span', { class: 'kilap', style: 'top:14px;left:16%' }, '✦'), h('span', { class: 'kilap', style: 'top:44px;right:14%;animation-delay:.9s' }, '✦'), h('span', { class: 'kilap', style: 'bottom:12px;left:30%;animation-delay:1.5s' }, '✧')] : null));
     return b;
   };
@@ -1243,7 +1256,7 @@ function cari() {
   const r = (S.orang || []).filter(m => m.panggilan.toLowerCase().includes(q)).slice(0, 20);
   $('hasil').replaceChildren(...(r.length ? r.map(m => {
     const l = lencana(m.hadir);
-    const b = h('button', { type: 'button' }, avatar('', m.panggilan, 34), h('span', { style: 'flex:1;min-width:0' }, h('b', { style: 'display:block' }, m.panggilan + (m.ultah ? ' 🎂' : '')),
+    const b = h('button', { type: 'button' }, avatar('', m.panggilan, 34), h('span', { style: 'flex:1;min-width:0' }, h('b', { style: 'display:block' }, m.panggilan + (m.pro ? ' ✦' : '') + (m.ultah ? ' 🎂' : '')),
       l.b ? h('span', { class: 'muted', style: 'font-size:12px' }, l.b.nama) : null), h('span', { class: 'muted' }, m.hadir + ' kelas'));
     b.onclick = () => bukaProfil(m.id);
     return b;
@@ -1300,9 +1313,11 @@ function semburHati(el) {
 }
 function bukaProfil(id) {
   if (id === S.me.id) { $('editBtn').click(); return; }
+  if (S.proOf && S.proOf[id]) { bukaPro(S.proOf[id]); return; }
   $('pfBody').replaceChildren(h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat…'));
   $('pfDlg').showModal();
   api('memberProfile', S.token, id).then(p => {
+    if (p.pro) { $('pfDlg').close(); bukaPro(p.pro); return; }
     const l = lencana(p.hadir);
     $('pfBody').replaceChildren(...[avatar(p.foto, p.panggilan, 104), h('h2', { class: 'pfName' }, p.panggilan),
       p.ultah && !p.bolehUcap ? h('div', { class: 'ultahChip' }, '🎂 Hari ini ulang tahun!') : null,
@@ -1681,6 +1696,7 @@ dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
     var stats = [];
     if (p.kelas) stats.push(el('div', {}, el('b', {}, String(p.kelas)), el('span', {}, bestie ? 'collab bareng' : 'kelas dipimpin')));
     if (p.poses) stats.push(el('div', {}, el('b', {}, String(p.poses)), el('span', {}, bestie ? 'poses Pound.Sky' : 'poses diajar')));
+    if (p.ikut) stats.push(el('div', {}, el('b', {}, String(p.ikut)), el('span', {}, 'kelas nge‑Pound bareng')));
     if (p.sejak) stats.push(el('div', {}, el('b', {}, String(p.sejak)), el('span', {}, 'Pound Pro sejak')));
     var bestieBox = null;
     if (bestie) {
