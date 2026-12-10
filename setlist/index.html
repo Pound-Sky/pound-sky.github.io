@@ -71,6 +71,12 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
 .check input{width:18px;height:18px;flex:none;accent-color:var(--deep)}
 .foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .foot .btn{flex:1}
+.baru{background:#fff3cd;color:#5c4300;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px}
+.baru b{display:block;font-size:15px;margin-bottom:2px}
+.baru .row{margin-top:8px;flex-wrap:wrap}
+.radio{display:flex;gap:6px}
+.radio label{flex:1;display:flex;gap:6px;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:10px;padding:8px;font-weight:600;cursor:pointer}
+.radio input{accent-color:var(--deep)}
 .login{max-width:360px;margin:12vh auto 0;text-align:center}
 .login h1{font-size:30px;margin-bottom:6px}
 .spin{display:inline-block;width:15px;height:15px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px}
@@ -195,8 +201,9 @@ body:has(#login:not([hidden])){padding-left:0}
   <section id="app" hidden>
     <div class="top">
       <div><small>POUND.SKY · ADMIN</small><h1>Setlist</h1></div>
-      <button type="button" class="btn" id="newBtn">＋ Setlist baru</button>
+      <div class="row"><button type="button" class="btn ghost" id="trackBtn">🎶 Tambah lagu</button><button type="button" class="btn" id="newBtn">＋ Setlist baru</button></div>
     </div>
+    <div class="baru" id="baru" hidden></div>
     <div class="panel">
       <input type="search" id="cari" placeholder="Cari judul setlist atau lagu…" aria-label="Cari setlist">
       <p class="muted" id="count" aria-live="polite" style="margin:8px 0 0"></p>
@@ -208,6 +215,8 @@ body:has(#login:not([hidden])){padding-left:0}
 <dialog id="ed" class="wide" aria-labelledby="edTitle">
   <div class="dlg">
     <h2 id="edTitle">Setlist baru</h2>
+    <div class="field" id="untukWrap"><label for="fUntuk">Untuk kelas (judul terisi otomatis: lokasi + tanggal)</label><select id="fUntuk"></select>
+      <label class="check" id="pasangWrap" hidden><input type="checkbox" id="fPasang" checked><span>Sekalian jadikan setlist kelas ini</span></label></div>
     <div class="field"><label for="fNama">Judul setlist</label><input type="text" id="fNama" maxlength="80" placeholder="contoh: Rock Sunday Desember"></div>
     <div class="field"><label>Pola kelas</label>
       <div class="seg" role="group" aria-label="Pola kelas"><button type="button" data-pola="A" aria-pressed="true">Pola A</button><button type="button" data-pola="B" aria-pressed="false">Pola B</button></div>
@@ -239,6 +248,27 @@ body:has(#login:not([hidden])){padding-left:0}
     <div class="foot">
       <button type="button" class="btn ghost" id="pkSkip">Kosongkan (lewati slot ini)</button>
       <button type="button" class="btn ghost" onclick="$('pk').close()">Batal</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="tk" aria-labelledby="tkTitle">
+  <div class="dlg">
+    <h2 id="tkTitle">Tambah lagu</h2>
+    <p class="muted" style="margin:0">Untuk lagu baru dari website resmi (rilis tiap tanggal 16). Semua kolom wajib diisi.</p>
+    <div class="field"><label for="tJudul">Judul lagu</label><input type="text" id="tJudul" maxlength="120"></div>
+    <div class="field"><label for="tPenyanyi">Penyanyi</label><input type="text" id="tPenyanyi" maxlength="120"></div>
+    <div class="row" style="align-items:flex-start">
+      <div class="field" style="flex:1"><label for="tPosisi">Posisi</label><select id="tPosisi"></select></div>
+      <div class="field" style="flex:1" id="tLevelWrap"><label for="tLevel">Level</label><select id="tLevel"></select></div>
+    </div>
+    <div class="field"><label>Training track?</label>
+      <div class="radio" role="radiogroup" aria-label="Training track"><label><input type="radio" name="tTrain" value="Ya">Ya</label><label><input type="radio" name="tTrain" value="Tidak">Tidak</label></div></div>
+    <div class="err" id="tkErr" role="alert" hidden></div>
+    <div class="okmsg" id="tkOk" role="status" hidden></div>
+    <div class="foot">
+      <button type="button" class="btn ghost" onclick="$('tk').close()">Tutup</button>
+      <button type="button" class="btn" id="tkSave">Simpan lagu</button>
     </div>
   </div>
 </dialog>
@@ -308,7 +338,8 @@ if ($('logout')) $('logout').onclick = () => { localStorage.removeItem('psPin');
 /* ---------- Data ---------- */
 function load() {
   return api('adminSetlist').then(r => {
-    S.sets = r.sets; S.slots = r.slots; S.tracks = r.tracks; S.kelas = r.kelas;
+    S.sets = r.sets; S.slots = r.slots; S.tracks = r.tracks; S.kelas = r.kelas; S.posisi = r.posisi || {}; S.laguBaru = r.laguBaru;
+    renderBaru();
     S.byLagu = {}; r.tracks.forEach(t => { S.byLagu[t.lagu] = t; });
     render();
   });
@@ -346,6 +377,10 @@ function openEd(s) {
   $('edTitle').textContent = s ? 'Ubah setlist' : 'Setlist baru';
   $('fNama').value = S.ed.nama; $('fSpot').value = S.ed.spotify; $('fCat').value = S.ed.catatan;
   $('delBtn').hidden = !s;
+  $('untukWrap').hidden = !!s;
+  put($('fUntuk'), h('option', { value: '' }, '– Pilih kelas (opsional) –'), S.kelas.filter(k => k.tanggal >= new Date().toISOString().slice(0, 10))
+    .map(k => h('option', { value: k.id }, tgl(k.tanggal, true) + ' · ' + k.jam + ' · ' + k.lokasi)));
+  $('pasangWrap').hidden = true; S.autoNama = '';
   $('edErr').hidden = true; $('edOk').hidden = true;
   spotBtn(); renderPola(); renderSlots();
   $('ed').showModal();
@@ -411,10 +446,12 @@ $('saveBtn').onclick = () => {
   $('saveBtn').disabled = true; edMsg('', 'Menyimpan…');
   api('adminSaveSetlist', S.ed).then(r => {
     S.ed.id = r.id;
-    return load().then(() => {
+    const k = !$('untukWrap').hidden && $('fUntuk').value && $('fPasang').checked ? $('fUntuk').value : '';
+    return (k ? api('adminUseSetlist', r.id, k) : Promise.resolve()).then(load).then(() => {
+      $('untukWrap').hidden = true;
       const s = S.sets.find(x => x.id === r.id);
       if (s) { $('delBtn').hidden = false; $('edTitle').textContent = 'Ubah setlist'; }
-      edMsg('', '✓ Tersimpan.');
+      edMsg('', '✓ Tersimpan.' + (k ? ' Sudah jadi setlist kelas ' + $('fUntuk').selectedOptions[0].textContent + '.' : ''));
     });
   }).catch(e => edMsg(e.message)).finally(() => { $('saveBtn').disabled = false; });
 };
@@ -425,6 +462,60 @@ $('delYes').onclick = () => {
     .catch(e => { $('delDlg').close(); edMsg(e.message); }).finally(() => { $('delYes').disabled = false; });
 };
 $('newBtn').onclick = () => openEd(null);
+
+/* Title from the class: first word of the location + ddmmyy, e.g. "KFC 111226" (Ninette's Spotify naming) */
+function autoNama(k) {
+  const [y, m, d] = k.tanggal.split('-');
+  return k.lokasi.trim().split(/\s+/)[0] + ' ' + d + m + y.slice(2);
+}
+$('fUntuk').onchange = () => {
+  const k = S.kelas.find(x => x.id === $('fUntuk').value);
+  $('pasangWrap').hidden = !k;
+  if (k && (!$('fNama').value.trim() || $('fNama').value === S.autoNama)) { S.autoNama = autoNama(k); $('fNama').value = S.autoNama; }
+};
+
+/* ---------- New songs (released on the 16th) ---------- */
+function renderBaru() {
+  const l = S.laguBaru, box = $('baru');
+  box.hidden = !l || l.sudah;
+  if (box.hidden) return;
+  const add = h('button', { type: 'button', class: 'btn small' }, '🎶 Tambah lagu baru');
+  add.onclick = openTrack;
+  const ok = h('button', { type: 'button', class: 'btn ghost small' }, '✓ Semua lagu baru sudah masuk');
+  ok.onclick = () => { ok.disabled = true; api('adminLaguBaruOk').then(() => { l.sudah = true; renderBaru(); }).catch(e => { ok.disabled = false; alert(e.message); }); };
+  put(box, h('b', {}, '🆕 Lagu baru POUND rilis tanggal ' + tgl(l.mulai)),
+    'Website resmi biasanya menambah 3 lagu tiap tanggal 16. Masukkan semua lagu barunya dengan detail lengkap supaya bisa dipilih di setlist. ',
+    'Sudah ditambahkan sejak ' + tgl(l.mulai) + ': ', h('strong', {}, l.jumlah + ' lagu'), '.',
+    h('div', { class: 'row' }, add, ok));
+}
+function openTrack() {
+  ['tJudul', 'tPenyanyi'].forEach(id => { $(id).value = ''; });
+  document.querySelectorAll('input[name=tTrain]').forEach(r => { r.checked = false; });
+  put($('tPosisi'), h('option', { value: '' }, 'Pilih…'), Object.keys(S.posisi).map(p => h('option', { value: p }, p)));
+  levelOpts();
+  $('tkErr').hidden = true; $('tkOk').hidden = true;
+  $('tk').showModal(); $('tJudul').focus();
+}
+function levelOpts() {
+  const lv = S.posisi[$('tPosisi').value] || [];
+  $('tLevelWrap').hidden = !lv.length;
+  put($('tLevel'), h('option', { value: '' }, 'Pilih…'), lv.map(x => h('option', { value: x }, 'Level ' + x)));
+}
+$('tPosisi').onchange = levelOpts;
+$('trackBtn').onclick = openTrack;
+$('tkSave').onclick = () => {
+  const tr = document.querySelector('input[name=tTrain]:checked');
+  const o = { judul: $('tJudul').value.trim(), penyanyi: $('tPenyanyi').value.trim(), posisi: $('tPosisi').value, level: $('tLevel').value, training: tr ? tr.value : '' };
+  const lv = S.posisi[o.posisi] || [];
+  const salah = !o.judul ? 'Isi judul lagu.' : !o.penyanyi ? 'Isi nama penyanyi.' : !o.posisi ? 'Pilih posisi lagu.' : lv.length && !o.level ? 'Pilih level lagu.' : !o.training ? 'Pilih apakah ini training track.' : '';
+  $('tkOk').hidden = true;
+  if (salah) { $('tkErr').hidden = false; $('tkErr').textContent = salah; return; }
+  $('tkErr').hidden = true; $('tkSave').disabled = true;
+  api('adminAddTrack', o).then(r => load().then(() => {
+    $('tkOk').hidden = false; $('tkOk').textContent = '✓ "' + r.lagu + '" ditambahkan. Isi lagu berikutnya, atau tekan Tutup.';
+    ['tJudul', 'tPenyanyi'].forEach(id => { $(id).value = ''; }); $('tJudul').focus();
+  })).catch(e => { $('tkErr').hidden = false; $('tkErr').textContent = e.message; }).finally(() => { $('tkSave').disabled = false; });
+};
 
 /* ---------- Start ---------- */
 if (!API_URL) showLogin('Halaman ini belum tersambung ke Apps Script.');
