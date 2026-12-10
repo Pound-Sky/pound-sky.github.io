@@ -505,7 +505,7 @@ function masuk(r) {
 function tampil(d) {
   $('loading').hidden = true; $('masuk').hidden = true; $('akun').hidden = false;
   $('halo').textContent = 'Halo, ' + (d.panggilan || d.nama.split(' ')[0]) + '!';
-  $('sub').textContent = d.id + (d.sejak ? ' · poses sejak ' + tgl(d.sejak) : '');
+  $('sub').textContent = d.id + (d.sejak ? ' · gabung Pound.Sky sejak ' + tgl(d.sejak) : '');
   LoyaltyCard.render($('kartu'), { nama: d.nama, cards: d.kartu });
   const k = d.kartu[d.kartu.length - 1];
   $('stHadir').textContent = d.hadir;
@@ -670,7 +670,7 @@ function bukaProfil(id) {
     const l = lencana(p.hadir);
     $('pfBody').replaceChildren(...[avatar(p.foto, p.panggilan, 104), h('h2', { style: 'font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:28px' }, p.panggilan),
       badgeChip(p.hadir),
-      h('p', { class: 'muted', style: 'margin:6px 0 0' }, p.sejak ? 'Poses sejak ' + tgl(p.sejak) : ''),
+      h('p', { class: 'muted', style: 'margin:6px 0 0' }, p.sejak ? 'Gabung Pound.Sky sejak ' + tgl(p.sejak) : ''),
       h('div', { class: 'stats' }, h('div', { class: 'stat' }, h('b', {}, String(p.hadir)), h('span', {}, 'kelas dihadiri')),
         h('div', { class: 'stat' }, h('b', {}, (l.i + 1) + '/' + BADGES.length), h('span', {}, 'lencana')),
         h('div', { class: 'stat' }, h('b', { style: 'font-size:15px' }, p.favorit || '–'), h('span', {}, 'tempat favorit'))),
