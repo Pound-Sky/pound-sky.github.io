@@ -225,7 +225,9 @@ body:has(#login:not([hidden])){padding-left:0}
       <div class="row"><input type="url" id="fSpot" placeholder="https://open.spotify.com/playlist/…" style="flex:1"><a class="btn spot small" id="fSpotOpen" target="_blank" rel="noopener" hidden>Buka</a></div>
       <div class="muted" style="font-size:12px;margin-top:3px">Di Spotify: buka playlist → ⋯ → Bagikan → Salin link.</div>
     </div>
+    <div class="field"><label for="fAwal">🔥 Pemanasan (lagu bebas pilihan Ninette, sebelum warm up)</label><input type="text" id="fAwal" maxlength="200" placeholder="Judul – Penyanyi, boleh kosong"></div>
     <div class="field"><label>Lagu per slot <span style="font-weight:500">(yang kosong berarti dilewati)</span></label><ul class="slots" id="slots"></ul></div>
+    <div class="field"><label for="fAkhir">🧊 Pendinginan (lagu bebas pilihan Ninette, setelah cool down)</label><input type="text" id="fAkhir" maxlength="200" placeholder="Judul – Penyanyi, boleh kosong"></div>
     <div class="field"><label for="fCat">Catatan (opsional)</label><textarea id="fCat" maxlength="300" placeholder="contoh: cocok untuk kelas pagi, energinya tinggi"></textarea></div>
     <p class="muted" style="font-size:12px;margin:10px 0 0">Setlist dipilih untuk tiap kelas di halaman Kelas.</p>
     <div class="err" id="edErr" role="alert" hidden></div>
@@ -347,7 +349,7 @@ function load() {
 const slotLabel = (i, pola) => (S.slots[i] ? S.slots[i][pola].label : '');
 function render() {
   const q = $('cari').value.trim().toLowerCase();
-  const list = S.sets.filter(s => !q || (s.nama + ' ' + s.lagu.join(' ')).toLowerCase().includes(q));
+  const list = S.sets.filter(s => !q || (s.nama + ' ' + s.lagu.join(' ') + ' ' + (s.awal || '') + ' ' + (s.akhir || '')).toLowerCase().includes(q));
   $('count').textContent = S.sets.length ? list.length + ' dari ' + S.sets.length + ' setlist' : '';
   if (!S.sets.length) { put($('list'), h('div', { class: 'panel muted' }, 'Belum ada setlist. Tekan "＋ Setlist baru" untuk membuat yang pertama.')); return; }
   put($('list'), list.map(card));
@@ -362,7 +364,9 @@ function card(s) {
     h('div', { class: 'tags' }, h('span', { class: 'tag pola' }, 'Pola ' + s.pola),
       s.dipakai.slice(0, 4).map(u => h('span', { class: 'tag' }, '▶ ' + tgl(u.tgl) + ' · ' + u.lokasi.split(' ')[0])),
       s.dipakai.length > 4 ? h('span', { class: 'tag' }, '+' + (s.dipakai.length - 4) + ' kelas') : null),
+    s.awal ? h('div', { class: 'meta', style: 'margin-top:8px;color:#1f2d3a' }, '🔥 Pemanasan: ' + s.awal) : null,
     h('ol', {}, s.lagu.map((l, i) => h('li', { class: l ? '' : 'skip' }, l || '(dilewati) ' + slotLabel(i, s.pola)))),
+    s.akhir ? h('div', { class: 'meta', style: 'margin-top:4px;color:#1f2d3a' }, '🧊 Pendinginan: ' + s.akhir) : null,
     s.catatan ? h('p', { class: 'muted', style: 'margin:6px 0 0' }, '📝 ' + s.catatan) : null,
     h('div', { class: 'acts' },
       s.spotify ? h('a', { class: 'btn spot small', href: s.spotify, target: '_blank', rel: 'noopener' }, '🎧 Buka di Spotify') : h('span', { class: 'muted' }, 'Belum ada link Spotify'),
@@ -372,8 +376,9 @@ $('cari').oninput = render;
 
 /* ---------- Editor ---------- */
 function openEd(s) {
-  S.ed = s ? { id: s.id, nama: s.nama, pola: s.pola, spotify: s.spotify, lagu: s.lagu.slice(), catatan: s.catatan }
-    : { id: '', nama: '', pola: 'A', spotify: '', lagu: Array(S.slots.length || 12).fill(''), catatan: '' };
+  S.ed = s ? { id: s.id, nama: s.nama, pola: s.pola, spotify: s.spotify, lagu: s.lagu.slice(), catatan: s.catatan, awal: s.awal || '', akhir: s.akhir || '' }
+    : { id: '', nama: '', pola: 'A', spotify: '', lagu: Array(S.slots.length || 12).fill(''), catatan: '', awal: '', akhir: '' };
+  $('fAwal').value = S.ed.awal; $('fAkhir').value = S.ed.akhir;
   $('edTitle').textContent = s ? 'Ubah setlist' : 'Setlist baru';
   $('fNama').value = S.ed.nama; $('fSpot').value = S.ed.spotify; $('fCat').value = S.ed.catatan;
   $('delBtn').hidden = !s;
@@ -441,8 +446,9 @@ function edMsg(err, ok) {
 }
 $('saveBtn').onclick = () => {
   S.ed.nama = $('fNama').value.trim(); S.ed.spotify = $('fSpot').value.trim(); S.ed.catatan = $('fCat').value.trim();
+  S.ed.awal = $('fAwal').value.trim(); S.ed.akhir = $('fAkhir').value.trim();
   if (!S.ed.nama) { edMsg('Isi judul setlist dulu.'); $('fNama').focus(); return; }
-  if (!S.ed.lagu.some(String)) { edMsg('Pilih minimal satu lagu.'); return; }
+  if (!S.ed.lagu.some(String) && !S.ed.awal && !S.ed.akhir) { edMsg('Pilih minimal satu lagu.'); return; }
   $('saveBtn').disabled = true; edMsg('', 'Menyimpan…');
   api('adminSaveSetlist', S.ed).then(r => {
     S.ed.id = r.id;
