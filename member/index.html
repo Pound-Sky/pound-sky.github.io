@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../logo.webp">
+<title>Member · Pound.Sky</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d3d5c;--deep:#2f7fc1;--soft:#eef6fc;--line:#d5e3ee;--muted:#5e7489}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#e6f4fc 0%,#c9e6f7 100%) fixed;color:var(--ink);font:400 15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:26px 16px 60px}
+header{text-align:center}
+.logo{width:92px;height:92px;border-radius:50%;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.16);object-fit:contain}
+.brand{font-weight:800;letter-spacing:.3em;margin:10px 0 0;font-size:18px}
+.tagline{font-family:"Patrick Hand",cursive;font-size:21px;margin:0;color:var(--deep)}
+h1{font-family:Anton,sans-serif;text-transform:uppercase;font-weight:400;font-size:30px;line-height:1.1;margin:22px 0 4px;text-align:center}
+.lead{text-align:center;color:var(--muted);margin:0 0 16px}
+.panel{background:#fff;border-radius:18px;padding:18px;box-shadow:0 6px 18px rgba(29,61,92,.08);margin:14px 0}
+label{display:block;font-weight:600;font-size:13.5px;margin:0 0 5px}
+input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus{outline:3px solid #b9dcf5;border-color:var(--deep)}
+input.pin{letter-spacing:.5em;text-align:center;font-weight:700}
+.field{margin:0 0 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;font:inherit;font-weight:700;font-size:16px;padding:13px;border-radius:12px;border:0;background:var(--deep);color:#fff;cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--line)}
+.btn.small{width:auto;font-size:13.5px;padding:8px 14px}
+.link{background:none;border:0;color:var(--deep);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:6px 0}
+.err{background:#fdecea;color:#8c1d13;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+.ok{background:#e3f4e8;color:#1e6b34;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+.muted{color:var(--muted);font-size:13.5px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--soft);border-radius:12px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--deep)}
+.stat span{font-size:11.5px;color:var(--muted)}
+h2{font-size:16px;margin:0 0 10px}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+ul.list li:last-child{border-bottom:0}
+.tag{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:#eef1f4;color:#44515d;white-space:nowrap;align-self:center}
+.tag.ok{background:#e3f4e8;color:#1e6b34}.tag.no{background:#fdecea;color:#8c1d13}.tag.warn{background:#fff3cd;color:#7a5b00}
+.reward{background:linear-gradient(135deg,#fff7d6,#fff);border:2px solid #f0a500;border-radius:14px;padding:10px 12px;margin-top:12px;font-weight:600}
+.spin{display:inline-block;width:16px;height:16px;border:2.5px solid #b9dcf5;border-top-color:var(--deep);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<!-- Loyalty e-card, modelled on Desain/Loyalty Card. build-web.py inserts this at the LOYALTY placeholder.
+     Use: LoyaltyCard.render(element, { nama: 'Mega', cards: [...] }); cards come from loyaltyCards_ in Peserta.gs -->
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=PT+Sans:wght@700&display=swap" rel="stylesheet">
+<style>
+.lc{--cream:#f8f1e5;--green:#7ed957;--blue:#2a6db5;--bar:#bde59b;width:100%;max-width:520px;margin:0 auto;font-family:"PT Sans","Plus Jakarta Sans",sans-serif}
+.lc-stack{position:relative;padding:0 0 14px 0}
+.lc-stack[data-behind="1"]{padding-bottom:22px}
+.lc-stack[data-behind="2"]{padding-bottom:30px}
+.lc-ghost{position:absolute;left:0;right:0;top:0;aspect-ratio:7/4;border-radius:22px;background:#efe5d3;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.lc-wrap{container-type:inline-size;position:relative;z-index:2;perspective:1400px}
+.lc-flip{position:relative;width:100%;aspect-ratio:7/4;transition:transform .6s cubic-bezier(.3,1.2,.4,1);transform-style:preserve-3d;cursor:pointer}
+.lc-flip.back{transform:rotateY(180deg)}
+.lc-face{position:absolute;inset:0;border-radius:4.5cqw;background:var(--cream);box-shadow:0 10px 26px rgba(30,40,50,.18);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.lc-face.name{transform:rotateY(180deg)}
+.lc-title{position:absolute;left:0;right:0;text-align:center;font-family:"Bowlby One",Anton,sans-serif;font-size:9.4cqw;line-height:1;letter-spacing:.01em}
+.lc-title .g{color:var(--green)}.lc-title .b{color:var(--blue)}
+.lc-sub{position:absolute;top:31%;left:0;right:0;text-align:center;font-weight:700;font-size:3.05cqw;letter-spacing:.09em;color:#4b4b4b}
+.lc-grid{position:absolute;left:15.6%;right:16%;top:39.5%;display:grid;grid-template-columns:repeat(5,1fr);row-gap:2.2cqw;column-gap:1.4cqw}
+.lc-slot{position:relative;aspect-ratio:1;border-radius:50%;background:#dcdcdc;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:700;font-size:3cqw;line-height:1.05}
+.lc-slot svg{width:82%;height:auto}
+.lc-slot.r5{background:var(--green)}.lc-slot.r10{background:var(--blue)}
+.lc-slot.on{background:#fff;box-shadow:0 0 0 .5cqw var(--blue) inset;animation:lc-stamp .45s cubic-bezier(.2,1.6,.4,1) both}
+.lc-slot.on img{width:86%;height:86%;object-fit:contain;border-radius:50%}
+.lc-slot.r5.on{box-shadow:0 0 0 .7cqw var(--green) inset}.lc-slot.r10.on{box-shadow:0 0 0 .7cqw var(--blue) inset}
+.lc-slot .tag{position:absolute;bottom:-1cqw;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:1.9cqw;padding:.3cqw 1.2cqw;border-radius:99px;color:#fff;background:var(--blue)}
+.lc-slot.r5 .tag{background:#3e9b23}
+@keyframes lc-stamp{0%{transform:scale(1.6) rotate(var(--rot,0deg));opacity:0}100%{transform:scale(1) rotate(var(--rot,0deg));opacity:1}}
+.lc-logo{position:absolute;left:50%;top:20.5%;width:23.5%;transform:translateX(-50%)}
+.lc-tag{position:absolute;top:64%;left:0;right:0;text-align:center;color:#6cc544;font-weight:700;font-size:3.2cqw}
+.lc-lbl{position:absolute;top:73.5%;width:40.5%;text-align:center;color:var(--blue);font-weight:700;font-size:4cqw}
+.lc-bar{position:absolute;top:81.5%;width:40.5%;height:8.4%;background:var(--bar);display:flex;align-items:center;justify-content:center;color:#24461a;font-weight:700;font-size:3.3cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 1.5cqw}
+.lc-l{left:5.7%}.lc-r{left:53.9%}
+.lc-deco{position:absolute;pointer-events:none}
+.lc-status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.lc-status span{transform:rotate(-12deg);font-family:"Bowlby One",Anton,sans-serif;font-size:7cqw;padding:1cqw 4cqw;border:.8cqw solid;border-radius:2cqw;background:rgba(248,241,229,.82)}
+.lc-status.full span{color:#3e9b23;border-color:#3e9b23}
+.lc-status.exp span{color:#b0473b;border-color:#b0473b}
+.lc-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font:600 13px/1.3 "Plus Jakarta Sans",sans-serif;color:#5e6c78}
+.lc-nav button{font:inherit;font-size:18px;width:38px;height:38px;border-radius:50%;border:1.5px solid #dbe5ee;background:#fff;color:#1f2d3a;cursor:pointer}
+.lc-nav button:disabled{opacity:.3;cursor:default}
+.lc-nav button:focus-visible,.lc-flip:focus-visible{outline:3px solid #f0a500;outline-offset:3px}
+.lc-info{text-align:center;flex:1}
+.lc-info b{display:block;color:#1f2d3a;font-size:14px}
+@media (prefers-reduced-motion:reduce){.lc-flip{transition:none}.lc-slot.on{animation:none}}
+</style>
+<script>
+window.LoyaltyCard = (function () {
+  var SLOTS = 10, LOGO = '../logo.webp';
+  var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  function tgl(iso) { if (!iso) return ''; var p = iso.split('-').map(Number); return p[2] + ' ' + BLN[p[1] - 1] + ' ' + p[0]; }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var CLOUD = '<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M30 62c-14 0-24-8-24-19 0-10 8-17 18-17 2-11 12-19 24-19 9 0 17 4 21 11 4-2 8-3 12-3 12 0 21 8 22 18 8 2 13 8 13 15 0 9-8 14-18 14z" fill="#efefef" stroke="#8f8f8f" stroke-width="2"/></svg>';
+  // Squiggles, stars and confetti in the same spots as the printed card
+  var DECO_STAMP =
+    '<svg class="lc-deco" style="left:10%;top:15%;width:4.5%" viewBox="0 0 40 60"><path d="M28 6c-12-6-22 6-10 12 12 6 2 18-8 12-8-5-2 14 8 8 10-6 4 20-8 16" fill="none" stroke="#ef5b5b" stroke-width="5" stroke-linecap="round"/></svg>' +
+    '<svg class="lc-deco" style="left:84.5%;top:6%;width:9%" viewBox="0 0 80 80"><path d="M8 12c16-10 40-4 30 16-8 16 22 10 28 28 4 12-6 18-14 14" fill="none" stroke="#f5a623" stroke-width="7" stroke-linecap="round"/></svg>' +
+    '<svg class="lc-deco" style="left:9.5%;top:43%;width:6%" viewBox="0 0 50 50"><path d="M25 3l6 14 15 2-11 10 3 15-13-8-13 8 3-15L4 19l15-2z" fill="#f5a623"/></svg>' +
+    '<svg class="lc-deco" style="left:84.5%;top:52%;width:7%" viewBox="0 0 60 50"><g fill="#ef5b5b"><path d="M14 18l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M40 4l2.5 5 5.5 1-4 4 1 5.5-5-2.5-5 2.5 1-5.5-4-4 5.5-1z"/><path d="M48 30l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></g></svg>' +
+    '<svg class="lc-deco" style="left:10.5%;top:79%;width:7%" viewBox="0 0 60 60"><path d="M14 8c-10 14 2 30 18 22 12-6 0-20-8-10-8 10 10 26 26 18" fill="none" stroke="#2a6db5" stroke-width="7" stroke-linecap="round"/></svg>' +
+    '<svg class="lc-deco" style="left:83.5%;top:74%;width:6%" viewBox="0 0 50 60"><path d="M30 6c10 12 6 30-8 30-10 0-8-14 2-12 10 2 6 18-12 22" fill="none" stroke="#2c9c8f" stroke-width="6" stroke-linecap="round"/></svg>';
+
+  function stampFace(card) {
+    var f = el('div', 'lc-face stamp');
+    f.innerHTML = DECO_STAMP + '<div class="lc-title" style="top:14%"><span class="g">LOYALTY</span> <span class="b">CARD</span></div>' +
+      '<div class="lc-sub">COLLECT THE STAMP AND GET A FREE POUND!</div>';
+    var grid = el('div', 'lc-grid');
+    // Printed order: row 1 = slots 1-4 + 50% OFF (5), row 2 = slots 6-9 + FREE POUND (10)
+    for (var i = 1; i <= SLOTS; i++) {
+      var s = card ? card.stempel[i - 1] : null;
+      var reward = i === 5 ? 'r5' : i === 10 ? 'r10' : '';
+      var slot = el('div', 'lc-slot ' + reward + (s ? ' on' : ''));
+      if (s) {
+        slot.style.setProperty('--rot', ((i * 37) % 15 - 7) + 'deg');
+        slot.style.animationDelay = (i * 0.05) + 's';
+        slot.title = 'Kelas ke-' + i + ': ' + tgl(s.tgl) + (s.lokasi ? ' · ' + s.lokasi : '');
+        slot.innerHTML = '<img src="' + LOGO + '" alt="">' + (reward ? '<span class="tag">' + (i === 5 ? '50% OFF ✓' : 'FREE ✓') + '</span>' : '');
+      } else {
+        slot.title = 'Kelas ke-' + i + (reward ? ' · ' + (i === 5 ? '50% OFF' : 'FREE POUND') : '');
+        slot.innerHTML = i === 5 ? '50%<br>OFF' : i === 10 ? 'FREE<br>POUND' : CLOUD;
+      }
+      slot.setAttribute('role', 'img');
+      slot.setAttribute('aria-label', slot.title + (s ? ' (sudah)' : ' (belum)'));
+      grid.appendChild(slot);
+    }
+    f.appendChild(grid);
+    if (card && card.status !== 'Aktif') f.appendChild(el('div', 'lc-status ' + (card.status === 'Penuh' ? 'full' : 'exp'), '<span>' + (card.status === 'Penuh' ? 'PENUH 🎉' : 'KEDALUWARSA') + '</span>'));
+    return f;
+  }
+  function nameFace(card, nama) {
+    var f = el('div', 'lc-face name');
+    f.innerHTML = '<div class="lc-title" style="top:7.5%"><span class="g">LOYALTY</span> <span class="b">CARD</span></div>' +
+      '<img class="lc-logo" src="' + LOGO + '" alt="Pound.Sky">' +
+      '<div class="lc-tag">“Sky High, Rock Harder”</div>' +
+      '<div class="lc-lbl lc-l">Name:</div><div class="lc-lbl lc-r">Valid Until:</div>' +
+      '<div class="lc-bar lc-l">' + esc(nama) + '</div><div class="lc-bar lc-r">' + (card ? tgl(card.berlaku) : '—') + '</div>';
+    return f;
+  }
+
+  function render(root, data) {
+    var cards = (data && data.cards) || [];
+    var idx = Math.max(0, cards.length - 1);
+    root.innerHTML = '';
+    var box = el('div', 'lc');
+    var stack = el('div', 'lc-stack');
+    var wrap = el('div', 'lc-wrap');
+    var flip = el('div', 'lc-flip');
+    flip.tabIndex = 0;
+    flip.setAttribute('role', 'button');
+    flip.setAttribute('aria-label', 'Loyalty card, ketuk untuk membalik');
+    wrap.appendChild(flip);
+    var nav = el('div', 'lc-nav');
+    var prev = el('button', null, '‹'), next = el('button', null, '›'), info = el('div', 'lc-info');
+    prev.type = next.type = 'button';
+    prev.setAttribute('aria-label', 'Kartu sebelumnya'); next.setAttribute('aria-label', 'Kartu berikutnya');
+    nav.append(prev, info, next);
+
+    function draw() {
+      var card = cards[idx] || null;
+      flip.classList.remove('back');
+      flip.replaceChildren(stampFace(card), nameFace(card, data.nama));
+      var behind = Math.min(2, idx);
+      stack.setAttribute('data-behind', String(behind));
+      stack.querySelectorAll('.lc-ghost').forEach(function (g) { g.remove(); });
+      for (var b = behind; b >= 1; b--) {
+        var g = el('div', 'lc-ghost');
+        g.style.transform = 'translateY(' + (b * 9) + 'px) scale(' + (1 - b * 0.04) + ')';
+        stack.insertBefore(g, wrap);
+      }
+      var n = card ? card.stempel.length : 0;
+      var sisa = card && card.status === 'Aktif' ? (n < 5 ? (5 - n) + ' kelas lagi ke 50% OFF' : (10 - n) + ' kelas lagi ke FREE POUND') : '';
+      info.innerHTML = cards.length
+        ? '<b>Kartu ' + (idx + 1) + ' dari ' + cards.length + (card.status === 'Aktif' ? ' · aktif' : card.status === 'Penuh' ? ' · penuh 🎉' : ' · kedaluwarsa') + '</b>' +
+          n + '/10 stempel' + (sisa ? ' · ' + sisa : '') + ' · ketuk kartu untuk membalik'
+        : '<b>Belum ada stempel</b>Kartu mulai di kelas pertama yang dihadiri';
+      prev.disabled = idx <= 0; next.disabled = idx >= cards.length - 1;
+    }
+    flip.onclick = function () { flip.classList.toggle('back'); };
+    flip.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip.classList.toggle('back'); } };
+    prev.onclick = function () { if (idx > 0) { idx--; draw(); } };
+    next.onclick = function () { if (idx < cards.length - 1) { idx++; draw(); } };
+    stack.appendChild(wrap);
+    box.append(stack, nav);
+    root.appendChild(box);
+    draw();
+  }
+  return { render: render };
+})();
+</script>
+
+<main>
+  <header>
+    <img class="logo" src="../logo.webp" alt="Logo Pound.Sky">
+    <p class="brand">POUND.SKY</p><p class="tagline">Sky High, Rock Harder!</p>
+  </header>
+
+  <!-- Sign in -->
+  <section id="masuk" hidden>
+    <h1>Member Area</h1>
+    <p class="lead">Lihat loyalty card dan riwayat kelasmu.</p>
+    <div class="panel">
+      <div class="err" id="mErr" role="alert" hidden></div>
+      <div class="ok" id="mOk" role="status" hidden></div>
+      <div id="sWa">
+        <div class="field"><label for="wa">Nomor WhatsApp</label><input id="wa" type="tel" inputmode="numeric" autocomplete="tel" placeholder="081234567890"></div>
+        <button class="btn" id="waBtn" type="button">Lanjut</button>
+      </div>
+      <div id="sPin" hidden>
+        <p class="muted" style="margin-top:0">Nomor <b id="waTxt"></b> · <button class="link" type="button" data-back>ganti</button></p>
+        <div class="field"><label for="pin">PIN (6 angka)</label><input id="pin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
+        <button class="btn" id="pinBtn" type="button">Masuk</button>
+        <p style="text-align:center;margin:10px 0 0"><button class="link" id="lupa" type="button">Lupa PIN?</button></p>
+      </div>
+      <div id="sKode" hidden>
+        <p class="muted" style="margin-top:0">Nomor <b class="waTxt2"></b> · <button class="link" type="button" data-back>ganti</button></p>
+        <p id="kodeInfo" style="margin-top:0"></p>
+        <button class="btn" id="kirimBtn" type="button">Kirim kode ke email</button>
+        <div id="kodeForm" hidden>
+          <div class="field" style="margin-top:14px"><label for="kode">Kode dari email</label><input id="kode" class="pin" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+          <div class="field"><label for="pin1">Buat PIN baru (6 angka)</label><input id="pin1" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+          <div class="field"><label for="pin2">Ulangi PIN</label><input id="pin2" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+          <button class="btn" id="setBtn" type="button">Simpan PIN &amp; masuk</button>
+          <p style="text-align:center;margin:10px 0 0"><button class="link" id="ulangKirim" type="button">Kirim ulang kode</button></p>
+        </div>
+      </div>
+    </div>
+    <p class="muted" style="text-align:center">Belum pernah ikut kelas? <a href="../">Daftar kelas di sini</a></p>
+  </section>
+
+  <!-- Signed in -->
+  <section id="akun" hidden>
+    <h1 id="halo">Halo!</h1>
+    <p class="lead" id="sub"></p>
+    <div class="panel">
+      <div id="kartu"></div>
+      <div class="reward" id="reward" hidden></div>
+      <div class="stats">
+        <div class="stat"><b id="stHadir">0</b><span>kelas dihadiri</span></div>
+        <div class="stat"><b id="stStempel">0/10</b><span>stempel kartu ini</span></div>
+        <div class="stat"><b id="stNanti">0</b><span>kelas terdaftar</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="row" style="margin-bottom:10px"><h2 style="margin:0">Kelas yang akan datang</h2><a class="btn small" href="../">+ Daftar</a></div>
+      <ul class="list" id="nanti"></ul>
+    </div>
+    <div class="panel">
+      <h2>Riwayat kelas</h2>
+      <ul class="list" id="riwayat"></ul>
+    </div>
+    <p style="text-align:center"><button class="link" id="keluar" type="button">Keluar dari perangkat ini</button></p>
+  </section>
+
+  <p id="loading" style="text-align:center;margin-top:30px"><span class="spin"></span> Memuat…</p>
+</main>
+<script>
+window.POUND_API = 'https://script.google.com/macros/s/AKfycbym-CJkjd1uZvY1mi3eGNnJHnL4nTl1sLPn-GU3h-FrkeQALnT_MB_ZwrdSWff4BXIJ/exec';
+const API_URL = window.POUND_API || '';
+const $ = id => document.getElementById(id);
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+function tgl(iso, hari) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return (hari ? HARI[new Date(y, m - 1, d).getDay()] + ', ' : '') + d + ' ' + BLN[m - 1] + ' ' + y;
+}
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => { if (v != null) e.setAttribute(k, v); });
+  kids.flat().forEach(k => { if (k != null && k !== false) e.append(k); });
+  return e;
+}
+function api(fn, ...args) {
+  return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
+    .then(r => r.json(), () => { throw new Error('Koneksi gagal. Cek internet lalu coba lagi.'); })
+    .then(j => { if (j.ok) return j.result; throw new Error(j.error); });
+}
+const S = { wa: '', token: localStorage.getItem('psMember') || '' };
+
+/* ---------- Sign in ---------- */
+function msg(err, ok) {
+  $('mErr').hidden = !err; $('mErr').textContent = err ? String(err).replace(/^SESI: /, '') : '';
+  $('mOk').hidden = !ok; $('mOk').textContent = ok || '';
+}
+function step(id) {
+  ['sWa', 'sPin', 'sKode'].forEach(s => { $(s).hidden = s !== id; });
+  $('waTxt').textContent = S.wa; document.querySelectorAll('.waTxt2').forEach(e => { e.textContent = S.wa; });
+  const f = { sWa: 'wa', sPin: 'pin' }[id]; if (f) setTimeout(() => $(f).focus(), 50);
+}
+function busy(btn, on) { btn.disabled = on; if (on) { btn.dataset.t = btn.textContent; btn.textContent = 'Sebentar…'; } else if (btn.dataset.t) btn.textContent = btn.dataset.t; }
+function showMasuk() { $('loading').hidden = true; $('akun').hidden = true; $('masuk').hidden = false; step('sWa'); }
+
+$('waBtn').onclick = () => {
+  S.wa = $('wa').value.replace(/\D/g, '').replace(/^62/, '0').replace(/^8/, '08');
+  msg(); busy($('waBtn'), true);
+  api('memberStart', S.wa).then(r => {
+    S.email = r.email;
+    if (r.punyaPin) step('sPin'); else kodeStep(false);
+  }).catch(e => msg(e.message)).finally(() => busy($('waBtn'), false));
+};
+$('wa').onkeydown = e => { if (e.key === 'Enter') $('waBtn').click(); };
+document.querySelectorAll('[data-back]').forEach(b => { b.onclick = () => { msg(); step('sWa'); }; });
+
+function kodeStep(lupa) {
+  step('sKode'); $('kodeForm').hidden = true; $('kirimBtn').hidden = false;
+  if (!S.email) {
+    $('kodeInfo').textContent = 'Email kamu belum tercatat di Pound.Sky, jadi kode belum bisa dikirim. Kirim email kamu ke Ninette lewat WhatsApp, lalu coba lagi.';
+    $('kirimBtn').hidden = true; return;
+  }
+  $('kodeInfo').textContent = (lupa ? 'Buat PIN baru. ' : 'Kamu belum punya PIN. ') +
+    'Supaya aman, kami kirim kode ke email kamu (' + S.email + '). Hanya pemilik email ini yang bisa membuat PIN.';
+}
+$('lupa').onclick = () => { msg(); kodeStep(true); };
+function kirim(btn) {
+  msg(); busy(btn, true);
+  return api('memberSendCode', S.wa).then(r => {
+    msg('', 'Kode sudah dikirim ke ' + r.email + '. Cek juga folder Spam/Promosi.');
+    $('kirimBtn').hidden = true; $('kodeForm').hidden = false; $('kode').focus();
+  }).catch(e => msg(e.message)).finally(() => busy(btn, false));
+}
+$('kirimBtn').onclick = () => kirim($('kirimBtn'));
+$('ulangKirim').onclick = () => kirim($('ulangKirim'));
+$('setBtn').onclick = () => {
+  const p1 = $('pin1').value, p2 = $('pin2').value;
+  if (!/^\d{6}$/.test($('kode').value.trim())) return msg('Isi kode 6 angka dari email.');
+  if (!/^\d{6}$/.test(p1)) return msg('PIN harus 6 angka.');
+  if (p1 !== p2) return msg('Kedua PIN belum sama.');
+  msg(); busy($('setBtn'), true);
+  api('memberSetPin', S.wa, $('kode').value.trim(), p1).then(masuk).catch(e => msg(e.message)).finally(() => busy($('setBtn'), false));
+};
+$('pinBtn').onclick = () => {
+  if (!/^\d{6}$/.test($('pin').value)) return msg('PIN harus 6 angka.');
+  msg(); busy($('pinBtn'), true);
+  api('memberLogin', S.wa, $('pin').value).then(masuk).catch(e => { msg(e.message); $('pin').value = ''; $('pin').focus(); }).finally(() => busy($('pinBtn'), false));
+};
+$('pin').onkeydown = e => { if (e.key === 'Enter') $('pinBtn').click(); };
+function masuk(r) {
+  S.token = r.token; localStorage.setItem('psMember', r.token);
+  ['pin', 'pin1', 'pin2', 'kode'].forEach(id => { $(id).value = ''; });
+  tampil(r.data);
+}
+
+/* ---------- Account ---------- */
+function tampil(d) {
+  $('loading').hidden = true; $('masuk').hidden = true; $('akun').hidden = false;
+  $('halo').textContent = 'Halo, ' + (d.panggilan || d.nama.split(' ')[0]) + '!';
+  $('sub').textContent = d.id + (d.sejak ? ' · poses sejak ' + tgl(d.sejak) : '');
+  LoyaltyCard.render($('kartu'), { nama: d.nama, cards: d.kartu });
+  const k = d.kartu[d.kartu.length - 1];
+  $('stHadir').textContent = d.hadir;
+  $('stStempel').textContent = (k && k.status === 'Aktif' ? k.stempel.length : 0) + '/10';
+  $('stNanti').textContent = d.nanti.length;
+  const b = d.berikut;
+  $('reward').hidden = !(b && b.hadiah);
+  if (b && b.hadiah) $('reward').textContent = '🎁 ' + (d.nanti.length ? 'Kelas berikutnya (' + tgl(d.nanti[0].tgl) + ')' : 'Kelas berikutnya yang kamu ikuti') + ' adalah kelas ke-' + b.ke + ' di kartumu: ' + b.hadiah + '!';
+  const bayarTag = s => s === 'Lunas' ? h('span', { class: 'tag ok' }, 'Lunas') : s === 'Menunggu cek' ? h('span', { class: 'tag warn' }, 'Pembayaran dicek') : s === 'Belum bayar' ? h('span', { class: 'tag no' }, 'Belum bayar') : s ? h('span', { class: 'tag' }, s) : null;
+  $('nanti').replaceChildren(...(d.nanti.length ? d.nanti.map(x => h('li', {},
+    h('div', {}, h('b', {}, tgl(x.tgl, true) + (x.jam ? ' · ' + x.jam : '')), h('div', { class: 'muted' }, x.nama || x.lokasi)), bayarTag(x.bayar)))
+    : [h('li', { class: 'muted' }, 'Belum ada kelas yang kamu daftar. Yuk ikut kelas berikutnya!')]));
+  $('riwayat').replaceChildren(...(d.riwayat.length ? d.riwayat.map(x => h('li', {},
+    h('div', {}, h('b', {}, tgl(x.tgl)), h('div', { class: 'muted' }, x.lokasi)),
+    x.hadir === 'Ya' ? h('span', { class: 'tag ok' }, '✓ Hadir') : x.hadir === 'Tidak' ? h('span', { class: 'tag no' }, 'Tidak hadir') : h('span', { class: 'tag' }, 'Belum dicatat')))
+    : [h('li', { class: 'muted' }, 'Belum ada riwayat kelas.')]));
+}
+$('keluar').onclick = () => {
+  api('memberLogout', S.token).catch(() => {});
+  localStorage.removeItem('psMember'); localStorage.removeItem('psMemberData'); S.token = '';
+  showMasuk();
+};
+
+/* ---------- Start: last data at once, then fresh ---------- */
+if (!API_URL) { $('loading').textContent = 'Halaman belum tersambung.'; }
+else if (S.token) {
+  try { const c = JSON.parse(localStorage.getItem('psMemberData') || 'null'); if (c) tampil(c); } catch (e) { /* ignore */ }
+  api('memberMe', S.token).then(d => { localStorage.setItem('psMemberData', JSON.stringify(d)); tampil(d); })
+    .catch(e => { if (/^SESI/.test(e.message)) { localStorage.removeItem('psMember'); localStorage.removeItem('psMemberData'); showMasuk(); } else if (!$('akun').hidden) { /* keep last data */ } else { showMasuk(); msg(e.message); } });
+} else showMasuk();
+</script>
+</body>
+</html>
