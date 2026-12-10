@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#2f7fc1">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pound.Sky">
 <link rel="icon" href="../logo.webp">
 <title>Member · Pound.Sky</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,6 +50,14 @@ ul.list li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;bor
 ul.list li:last-child{border-bottom:0}
 .tag{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:#eef1f4;color:#44515d;white-space:nowrap;align-self:center}
 .tag.ok{background:#e3f4e8;color:#1e6b34}.tag.no{background:#fdecea;color:#8c1d13}.tag.warn{background:#fff3cd;color:#7a5b00}
+.kls{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.kls:last-child{border-bottom:0}
+.kls .dt{width:50px;text-align:center;background:var(--soft);border-radius:10px;padding:5px 0;line-height:1.1}
+.kls .dt b{display:block;font-size:19px;color:var(--deep)}
+.kls .dt span{font-size:11px;font-weight:700;color:var(--muted)}
+.install{background:#fff;border-radius:14px;padding:10px 12px;margin:14px 0 0;display:flex;gap:10px;align-items:center;box-shadow:0 4px 12px rgba(29,61,92,.08);font-size:13.5px}
+.install img{width:40px;height:40px;border-radius:10px}
+.btn.wa{background:#25d366}
 .reward{background:linear-gradient(135deg,#fff7d6,#fff);border:2px solid #f0a500;border-radius:14px;padding:10px 12px;margin-top:12px;font-weight:600}
 .spin{display:inline-block;width:16px;height:16px;border:2.5px solid #b9dcf5;border-top-color:var(--deep);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -207,6 +220,7 @@ window.LoyaltyCard = (function () {
     <img class="logo" src="../logo.webp" alt="Logo Pound.Sky">
     <p class="brand">POUND.SKY</p><p class="tagline">Sky High, Rock Harder!</p>
   </header>
+  <div class="install" id="install" hidden><img src="../icon-180.png" alt=""><div style="flex:1" id="installTxt">Pasang Pound.Sky di HP biar tinggal ketuk ikonnya.</div><button class="btn small" id="installBtn" type="button">📲 Pasang</button></div>
 
   <!-- Sign in -->
   <section id="masuk" hidden>
@@ -229,6 +243,7 @@ window.LoyaltyCard = (function () {
         <p class="muted" style="margin-top:0">Nomor <b class="waTxt2"></b> · <button class="link" type="button" data-back>ganti</button></p>
         <p id="kodeInfo" style="margin-top:0"></p>
         <button class="btn" id="kirimBtn" type="button">Kirim kode ke email</button>
+        <a class="btn wa" id="waNinette" target="_blank" rel="noopener" hidden>💬 Chat Ninette untuk update data</a>
         <div id="kodeForm" hidden>
           <div class="field" style="margin-top:14px"><label for="kode">Kode dari email</label><input id="kode" class="pin" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
           <div class="field"><label for="pin1">Buat PIN baru (6 angka)</label><input id="pin1" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
@@ -255,8 +270,13 @@ window.LoyaltyCard = (function () {
       </div>
     </div>
     <div class="panel">
-      <div class="row" style="margin-bottom:10px"><h2 style="margin:0">Kelas yang akan datang</h2><a class="btn small" href="../">+ Daftar</a></div>
+      <h2>Kelas kamu berikutnya</h2>
       <ul class="list" id="nanti"></ul>
+    </div>
+    <div class="panel">
+      <h2>🥁 Ikut kelas</h2>
+      <p class="muted" style="margin:-4px 0 6px">Pilih kelas, nomor kamu langsung terisi di form. Tinggal pilih minuman, matras, dan bayar.</p>
+      <div id="buka"><p class="muted"><span class="spin"></span> Memuat jadwal…</p></div>
     </div>
     <div class="panel">
       <h2>Riwayat kelas</h2>
@@ -288,6 +308,7 @@ function api(fn, ...args) {
     .then(r => r.json(), () => { throw new Error('Koneksi gagal. Cek internet lalu coba lagi.'); })
     .then(j => { if (j.ok) return j.result; throw new Error(j.error); });
 }
+const NL = String.fromCharCode(10);
 const S = { wa: '', token: localStorage.getItem('psMember') || '' };
 
 /* ---------- Sign in ---------- */
@@ -301,13 +322,17 @@ function step(id) {
   const f = { sWa: 'wa', sPin: 'pin' }[id]; if (f) setTimeout(() => $(f).focus(), 50);
 }
 function busy(btn, on) { btn.disabled = on; if (on) { btn.dataset.t = btn.textContent; btn.textContent = 'Sebentar…'; } else if (btn.dataset.t) btn.textContent = btn.dataset.t; }
-function showMasuk() { $('loading').hidden = true; $('akun').hidden = true; $('masuk').hidden = false; step('sWa'); }
+function showMasuk() {
+  $('loading').hidden = true; $('akun').hidden = true; $('masuk').hidden = false;
+  if (!$('wa').value) $('wa').value = localStorage.getItem('psWa') || ''; // number used in the form on this device
+  step('sWa');
+}
 
 $('waBtn').onclick = () => {
   S.wa = $('wa').value.replace(/\D/g, '').replace(/^62/, '0').replace(/^8/, '08');
   msg(); busy($('waBtn'), true);
   api('memberStart', S.wa).then(r => {
-    S.email = r.email;
+    S.email = r.email; S.waAdmin = r.waAdmin;
     if (r.punyaPin) step('sPin'); else kodeStep(false);
   }).catch(e => msg(e.message)).finally(() => busy($('waBtn'), false));
 };
@@ -315,10 +340,14 @@ $('wa').onkeydown = e => { if (e.key === 'Enter') $('waBtn').click(); };
 document.querySelectorAll('[data-back]').forEach(b => { b.onclick = () => { msg(); step('sWa'); }; });
 
 function kodeStep(lupa) {
-  step('sKode'); $('kodeForm').hidden = true; $('kirimBtn').hidden = false;
+  step('sKode'); $('kodeForm').hidden = true; $('kirimBtn').hidden = false; $('waNinette').hidden = true;
   if (!S.email) {
-    $('kodeInfo').textContent = 'Email kamu belum tercatat di Pound.Sky, jadi kode belum bisa dikirim. Kirim email kamu ke Ninette lewat WhatsApp, lalu coba lagi.';
-    $('kirimBtn').hidden = true; return;
+    $('kodeInfo').textContent = 'Email kamu belum tercatat di Pound.Sky. Demi keamanan, email hanya bisa ditambahkan oleh Ninette. Chat Ninette dulu, setelah emailnya dicatat kamu bisa buat PIN di sini.';
+    $('kirimBtn').hidden = true;
+    const wa = String(S.waAdmin || '').replace(/\D/g, '').replace(/^0/, '').replace(/^62/, '');
+    const teks = 'Halo Ninette! Aku mau update data diri untuk Member Pound.Sky 💙' + NL + NL + 'Nomor WA: ' + S.wa + NL + 'Email: ';
+    $('waNinette').href = 'https://wa.me/62' + wa + '?text=' + encodeURIComponent(teks);
+    $('waNinette').hidden = !wa; return;
   }
   $('kodeInfo').textContent = (lupa ? 'Buat PIN baru. ' : 'Kamu belum punya PIN. ') +
     'Supaya aman, kami kirim kode ke email kamu (' + S.email + '). Hanya pemilik email ini yang bisa membuat PIN.';
@@ -370,11 +399,57 @@ function tampil(d) {
   $('nanti').replaceChildren(...(d.nanti.length ? d.nanti.map(x => h('li', {},
     h('div', {}, h('b', {}, tgl(x.tgl, true) + (x.jam ? ' · ' + x.jam : '')), h('div', { class: 'muted' }, x.nama || x.lokasi)), bayarTag(x.bayar)))
     : [h('li', { class: 'muted' }, 'Belum ada kelas yang kamu daftar. Yuk ikut kelas berikutnya!')]));
+  S.me = d; renderBuka();
   $('riwayat').replaceChildren(...(d.riwayat.length ? d.riwayat.map(x => h('li', {},
     h('div', {}, h('b', {}, tgl(x.tgl)), h('div', { class: 'muted' }, x.lokasi)),
     x.hadir === 'Ya' ? h('span', { class: 'tag ok' }, '✓ Hadir') : x.hadir === 'Tidak' ? h('span', { class: 'tag no' }, 'Tidak hadir') : h('span', { class: 'tag' }, 'Belum dicatat')))
     : [h('li', { class: 'muted' }, 'Belum ada riwayat kelas.')]));
 }
+/* ---------- Open classes: pick one, the form opens with it chosen and the number filled in ---------- */
+let JADWAL = null;
+function renderBuka() {
+  if (!JADWAL) {
+    JADWAL = api('getFormData').then(d => d.classes).catch(() => null);
+  }
+  JADWAL.then(list => {
+    if (!list) { $('buka').replaceChildren(h('p', { class: 'muted' }, 'Jadwal belum bisa dimuat. '), h('a', { class: 'btn ghost', href: '../' }, 'Buka form pendaftaran')); return; }
+    const sudah = new Set((S.me.nanti || []).map(x => x.kelasId));
+    if (!list.length) { $('buka').replaceChildren(h('p', { class: 'muted' }, 'Belum ada kelas yang dibuka. Pantau Instagram Pound.Sky ya!')); return; }
+    $('buka').replaceChildren(...list.map(c => {
+      const [y, m, dd] = c.tanggal.split('-').map(Number);
+      const penuh = c.sisa === 0, ikut = sudah.has(c.id);
+      const b = h('button', { type: 'button', class: 'btn small' + (ikut || penuh ? ' ghost' : '') }, ikut ? '✓ Terdaftar' : penuh ? 'Penuh' : 'Daftar');
+      b.disabled = ikut || penuh;
+      b.onclick = () => {
+        localStorage.setItem('psDaftar', JSON.stringify({ kelas: c.id, wa: S.me.wa, t: Date.now() }));
+        location.href = '../';
+      };
+      return h('div', { class: 'kls' },
+        h('div', { class: 'dt' }, h('b', {}, String(dd)), h('span', {}, BLN[m - 1].toUpperCase())),
+        h('div', {}, h('b', {}, c.nama || 'Kelas ' + c.lokasi), h('div', { class: 'muted' }, HARI[new Date(y, m - 1, dd).getDay()] + ' · ' + c.jam + ' WIB · ' + c.lokasi)),
+        b);
+    }));
+  });
+}
+
+/* ---------- Install on the phone (home-screen icon, full screen) ---------- */
+let installEvt = null;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (!standalone) $('install').hidden = false; });
+if (iOS && !standalone) {
+  $('install').hidden = false;
+  $('installTxt').textContent = 'Pasang di iPhone: ketuk tombol Bagikan (kotak dengan panah ⬆️) di Safari, lalu pilih "Tambah ke Layar Utama".';
+  $('installBtn').hidden = true;
+}
+$('installBtn').onclick = () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  installEvt.userChoice.finally(() => { installEvt = null; $('install').hidden = true; });
+};
+addEventListener('appinstalled', () => { $('install').hidden = true; });
+
 $('keluar').onclick = () => {
   api('memberLogout', S.token).catch(() => {});
   localStorage.removeItem('psMember'); localStorage.removeItem('psMemberData'); S.token = '';
