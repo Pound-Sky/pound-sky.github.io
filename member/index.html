@@ -102,12 +102,14 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .kredit{text-align:center;font-size:12px;opacity:.8;margin:14px 0 4px;color:var(--onbg)}
 .kredit a{color:inherit;font-weight:700}
 .avWrap{position:relative;display:inline-block}
-.ultah{position:relative;overflow:hidden;margin:16px 0 0;border-radius:20px;padding:18px 16px 16px;text-align:center;color:#5a2a00;
+.ultah{position:relative;overflow:hidden;margin:14px 0 0;border-radius:20px;padding:18px 18px 16px;text-align:center;color:#5a2a00;
   background:linear-gradient(135deg,#ffe58f,#ffc6d9 55%,#c9e7ff);box-shadow:0 10px 24px rgba(240,120,150,.25);animation:ultahIn .7s cubic-bezier(.2,1.4,.4,1) both}
 .ultah .kue{font-size:44px;line-height:1;display:inline-block;animation:goyang 1.6s ease-in-out infinite}
 .ultah h2{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:26px;margin:6px 0 4px;color:#7a1f45}
-.ultah p{margin:0;font-size:14px;font-weight:600;line-height:1.45}
-.ultah .ttd{margin-top:8px;font-style:italic;font-weight:700;color:#7a1f45}
+.ultah .isi{margin:0 auto;max-width:30ch;font-size:14.5px;font-weight:600;line-height:1.55;text-wrap:pretty}
+.ultah .ttd{margin:12px auto 0;padding-top:10px;border-top:1.5px dashed rgba(122,31,69,.3);max-width:200px;color:#7a1f45;font-size:13px}
+.ultah .ttd span{display:block;font-style:italic;opacity:.85}
+.ultah .ttd b{display:block;font-size:16px}
 .topi{position:absolute;top:-22px;left:50%;transform:translateX(-10%) rotate(18deg);font-size:34px;pointer-events:none}
 .ultahChip{display:inline-block;margin:6px 0 0;background:linear-gradient(90deg,#ffe58f,#ffc6d9);color:#7a1f45;border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:700}
 .konfeti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
@@ -384,11 +386,11 @@ window.LoyaltyCard = (function () {
   <!-- Signed in: four menus, picked in the bottom bar -->
   <section id="akun" hidden>
     <div class="tabp" data-tab="profil">
-      <div class="ultah" id="ultah" hidden></div>
       <div class="me"><span id="myAv" class="avWrap"></span><h1 id="halo">Halo!</h1>
         <p class="bio" id="myBio" hidden></p>
         <p class="lead" id="sejak" style="margin:0"></p>
         <span id="myBadge"></span></div>
+      <div class="ultah" id="ultah" hidden></div>
       <div class="reward" id="reward" hidden></div>
       <div class="tiles">
         <button class="tile" id="kartuTile" type="button" aria-label="Buka loyalty card">
@@ -716,8 +718,8 @@ function rayakan(d) {
   if (!ultah) return;
   const nama = d.panggilan || d.nama.split(' ')[0];
   $('ultah').replaceChildren(h('span', { class: 'kue' }, '🎂'), h('h2', {}, 'Happy birthday, ' + nama + '!'),
-    h('p', {}, 'Semoga makin sehat, makin bahagia, dan makin sky high tahun ini. Terima kasih sudah terbang bareng Pound.Sky, kamu berarti banget buat kami 💙'),
-    h('p', { class: 'ttd' }, '— Pro Ninette & poses Pound.Sky'));
+    h('p', { class: 'isi' }, 'Semoga sehat selalu, makin bahagia, dan makin sky high di umur yang baru. Terima kasih sudah terbang bareng Pound.Sky.'),
+    h('div', { class: 'ttd' }, h('span', {}, 'Peluk hangat,'), h('b', {}, 'Pro Ninette 💙')));
   setTimeout(() => { if (!$('myAv').querySelector('.topi')) $('myAv').append(h('span', { class: 'topi', 'aria-hidden': 'true' }, '🥳')); }, 0);
   const kunci = 'psKonfeti' + d.hariIni;
   if (sessionStorage.getItem(kunci)) return;
