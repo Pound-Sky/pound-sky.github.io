@@ -225,9 +225,10 @@ body:has(#login:not([hidden])){padding-left:0}
       <div class="row"><input type="url" id="fSpot" placeholder="https://open.spotify.com/playlist/…" style="flex:1"><a class="btn spot small" id="fSpotOpen" target="_blank" rel="noopener" hidden>Buka</a></div>
       <div class="muted" style="font-size:12px;margin-top:3px">Di Spotify: buka playlist → ⋯ → Bagikan → Salin link.</div>
     </div>
-    <div class="field"><label for="fAwal">🔥 Pemanasan (lagu bebas pilihan Ninette, sebelum warm up)</label><input type="text" id="fAwal" maxlength="200" placeholder="Judul – Penyanyi, boleh kosong"></div>
+    <div class="field"><label for="fAwal">🎧 Lagu pembuka (bebas, sebelum warm up, tanpa ripstix)</label><input type="text" id="fAwal" maxlength="200" list="dlBebas" placeholder="Cukup judul lagunya, boleh kosong"></div>
     <div class="field"><label>Lagu per slot <span style="font-weight:500">(yang kosong berarti dilewati)</span></label><ul class="slots" id="slots"></ul></div>
-    <div class="field"><label for="fAkhir">🧊 Pendinginan (lagu bebas pilihan Ninette, setelah cool down)</label><input type="text" id="fAkhir" maxlength="200" placeholder="Judul – Penyanyi, boleh kosong"></div>
+    <div class="field"><label for="fAkhir">🎧 Lagu penutup (bebas, setelah cool down)</label><input type="text" id="fAkhir" maxlength="200" list="dlBebas" placeholder="Cukup judul lagunya, boleh kosong"></div>
+    <datalist id="dlBebas"></datalist>
     <div class="field"><label for="fCat">Catatan (opsional)</label><textarea id="fCat" maxlength="300" placeholder="contoh: cocok untuk kelas pagi, energinya tinggi"></textarea></div>
     <p class="muted" style="font-size:12px;margin:10px 0 0">Setlist dipilih untuk tiap kelas di halaman Kelas.</p>
     <div class="err" id="edErr" role="alert" hidden></div>
@@ -245,7 +246,7 @@ body:has(#login:not([hidden])){padding-left:0}
     <h2 id="pkTitle">Pilih lagu</h2>
     <p class="muted" id="pkSub" style="margin:0"></p>
     <input type="search" id="pkCari" placeholder="Cari judul atau penyanyi…" aria-label="Cari lagu" style="margin-top:8px">
-    <label class="check"><input type="checkbox" id="pkAll"><span>Tampilkan semua lagu (bukan hanya kategori slot ini)</span></label>
+    <label class="check"><input type="checkbox" id="pkAll"><span>Tampilkan semua jenis lagu</span></label>
     <ul class="songs" id="pkList"></ul>
     <div class="foot">
       <button type="button" class="btn ghost" id="pkSkip">Kosongkan (lewati slot ini)</button>
@@ -257,15 +258,15 @@ body:has(#login:not([hidden])){padding-left:0}
 <dialog id="tk" aria-labelledby="tkTitle">
   <div class="dlg">
     <h2 id="tkTitle">Tambah lagu</h2>
-    <p class="muted" style="margin:0">Untuk lagu baru dari website resmi (rilis tiap tanggal 16). Semua kolom wajib diisi.</p>
+    <p class="muted" style="margin:0">Untuk lagu resmi POUND: rilis bulanan tanggal 16, Band Practice, atau Master Class. Semua kolom wajib diisi.</p>
     <div class="field"><label for="tJudul">Judul lagu</label><input type="text" id="tJudul" maxlength="120"></div>
     <div class="field"><label for="tPenyanyi">Penyanyi</label><input type="text" id="tPenyanyi" maxlength="120"></div>
     <div class="row" style="align-items:flex-start">
       <div class="field" style="flex:1"><label for="tPosisi">Posisi</label><select id="tPosisi"></select></div>
       <div class="field" style="flex:1" id="tLevelWrap"><label for="tLevel">Level</label><select id="tLevel"></select></div>
     </div>
-    <div class="field"><label>Training track?</label>
-      <div class="radio" role="radiogroup" aria-label="Training track"><label><input type="radio" name="tTrain" value="Ya">Ya</label><label><input type="radio" name="tTrain" value="Tidak">Tidak</label></div></div>
+    <div class="field"><label for="tSumber">Sumber lagu</label><select id="tSumber"></select>
+      <div class="muted" style="font-size:12px;margin-top:3px">Band Practice dan Master Class: lagu yang boleh dipakai setelah Ninette ikut kelas itu.</div></div>
     <div class="err" id="tkErr" role="alert" hidden></div>
     <div class="okmsg" id="tkOk" role="status" hidden></div>
     <div class="foot">
@@ -340,7 +341,7 @@ if ($('logout')) $('logout').onclick = () => { localStorage.removeItem('psPin');
 /* ---------- Data ---------- */
 function load() {
   return api('adminSetlist').then(r => {
-    S.sets = r.sets; S.slots = r.slots; S.tracks = r.tracks; S.kelas = r.kelas; S.posisi = r.posisi || {}; S.laguBaru = r.laguBaru;
+    S.sets = r.sets; S.slots = r.slots; S.tracks = r.tracks; S.kelas = r.kelas; S.posisi = r.posisi || {}; S.sumber = r.sumber || []; S.laguBaru = r.laguBaru;
     renderBaru();
     S.byLagu = {}; r.tracks.forEach(t => { S.byLagu[t.lagu] = t; });
     render();
@@ -364,9 +365,9 @@ function card(s) {
     h('div', { class: 'tags' }, h('span', { class: 'tag pola' }, 'Pola ' + s.pola),
       s.dipakai.slice(0, 4).map(u => h('span', { class: 'tag' }, '▶ ' + tgl(u.tgl) + ' · ' + u.lokasi.split(' ')[0])),
       s.dipakai.length > 4 ? h('span', { class: 'tag' }, '+' + (s.dipakai.length - 4) + ' kelas') : null),
-    s.awal ? h('div', { class: 'meta', style: 'margin-top:8px;color:#1f2d3a' }, '🔥 Pemanasan: ' + s.awal) : null,
+    s.awal ? h('div', { class: 'meta', style: 'margin-top:8px;color:#1f2d3a' }, '🎧 Pembuka: ' + s.awal) : null,
     h('ol', {}, s.lagu.map((l, i) => h('li', { class: l ? '' : 'skip' }, l || '(dilewati) ' + slotLabel(i, s.pola)))),
-    s.akhir ? h('div', { class: 'meta', style: 'margin-top:4px;color:#1f2d3a' }, '🧊 Pendinginan: ' + s.akhir) : null,
+    s.akhir ? h('div', { class: 'meta', style: 'margin-top:4px;color:#1f2d3a' }, '🎧 Penutup: ' + s.akhir) : null,
     s.catatan ? h('p', { class: 'muted', style: 'margin:6px 0 0' }, '📝 ' + s.catatan) : null,
     h('div', { class: 'acts' },
       s.spotify ? h('a', { class: 'btn spot small', href: s.spotify, target: '_blank', rel: 'noopener' }, '🎧 Buka di Spotify') : h('span', { class: 'muted' }, 'Belum ada link Spotify'),
@@ -379,6 +380,8 @@ function openEd(s) {
   S.ed = s ? { id: s.id, nama: s.nama, pola: s.pola, spotify: s.spotify, lagu: s.lagu.slice(), catatan: s.catatan, awal: s.awal || '', akhir: s.akhir || '' }
     : { id: '', nama: '', pola: 'A', spotify: '', lagu: Array(S.slots.length || 12).fill(''), catatan: '', awal: '', akhir: '' };
   $('fAwal').value = S.ed.awal; $('fAkhir').value = S.ed.akhir;
+  // Free songs used before, so Ninette can pick one again with one tap
+  put($('dlBebas'), Array.from(new Set(S.sets.flatMap(x => [x.awal, x.akhir]).filter(Boolean))).sort().map(v => h('option', { value: v })));
   $('edTitle').textContent = s ? 'Ubah setlist' : 'Setlist baru';
   $('fNama').value = S.ed.nama; $('fSpot').value = S.ed.spotify; $('fCat').value = S.ed.catatan;
   $('delBtn').hidden = !s;
@@ -400,7 +403,8 @@ function renderSlots() {
   put($('slots'), S.ed.lagu.map((l, i) => {
     const t = S.byLagu[l];
     const b = h('button', { type: 'button', class: 'slotbtn' + (l ? '' : ' empty'), 'aria-label': 'Slot ' + (i + 1) + ': ' + (l || 'kosong') },
-      h('small', {}, slotLabel(i, S.ed.pola) + (t && t.training ? ' · 🎓 training track' : '') + (dup[l] > 1 ? ' · ⚠️ lagu ini dipakai dua kali' : '')), h('span', {}, l || 'Kosong (dilewati)'));
+      h('small', {}, slotLabel(i, S.ed.pola) + (t && !S.slots[i][S.ed.pola].keys.includes(t.key) ? ' · lagu ' + t.key.replace('|', t.key.split('|')[1] ? ' L' : '').trim() : '') +
+        (t && t.training ? ' · 🎓 training track' : '') + (dup[l] > 1 ? ' · ⚠️ lagu ini dipakai dua kali' : '')), h('span', {}, l || 'Kosong (dilewati)'));
     b.onclick = () => openPicker(i);
     const x = h('button', { type: 'button', class: 'clear', 'aria-label': 'Kosongkan slot ' + (i + 1), title: 'Kosongkan' }, '✕');
     x.hidden = !l;
@@ -420,15 +424,20 @@ function openPicker(i) {
 }
 function renderPicker() {
   const keys = S.slots[S.slot] ? S.slots[S.slot][S.ed.pola].keys : [];
+  // Only the type is fixed (SET, LUNGE, ...); Ninette chooses the level. The slot's own level comes first.
+  const jenis = keys.map(k => k.split('|')[0]);
+  const jenisOf = t => t.key.split('|')[0];
   const q = $('pkCari').value.trim().toLowerCase();
   const all = $('pkAll').checked || !keys.length;
   const cur = S.ed.lagu[S.slot];
-  const list = S.tracks.filter(t => (all || keys.includes(t.key)) && (!q || t.lagu.toLowerCase().includes(q)));
-  $('pkSub').textContent = list.length + ' lagu' + (all ? ' (semua kategori)' : '');
+  const list = S.tracks.filter(t => (all || jenis.includes(jenisOf(t))) && (!q || t.lagu.toLowerCase().includes(q)))
+    .sort((a, b) => (keys.includes(b.key) ? 1 : 0) - (keys.includes(a.key) ? 1 : 0));
+  $('pkSub').textContent = list.length + ' lagu' + (all ? ' (semua jenis)' : ' · semua level boleh, level ' + keys.map(k => k.split('|')[1]).filter(Boolean).join('/') + ' di atas');
   put($('pkList'), list.length ? list.map(t => {
     const di = S.ed.lagu.findIndex((l, j) => j !== S.slot && l === t.lagu);
     const b = h('button', { type: 'button', class: 'song' + (t.lagu === cur ? ' on' : '') },
-      h('b', {}, t.judul), h('small', {}, t.penyanyi + (all ? ' · ' + t.key.replace('|', ' ').trim() : '') + (t.training ? ' · 🎓 training' : '') +
+      h('b', {}, t.judul), h('small', {}, t.penyanyi + ' · ' + t.key.replace('|', t.key.split('|')[1] ? ' L' : '').trim() + (t.training ? ' · 🎓 training' : '') +
+        (t.sumber && t.sumber !== 'Rilis bulanan' && t.sumber !== 'Training' ? ' · 🎸 ' + t.sumber : '') +
         (t.main ? ' · dimainkan ' + t.main + 'x' + (t.terakhir ? ', terakhir ' + tgl(t.terakhir) : '') : ' · belum pernah dimainkan') +
         (di >= 0 ? ' · sudah di slot ' + (di + 1) : '')));
     b.onclick = () => { S.ed.lagu[S.slot] = t.lagu; $('pk').close(); renderSlots(); };
@@ -496,7 +505,8 @@ function renderBaru() {
 }
 function openTrack() {
   ['tJudul', 'tPenyanyi'].forEach(id => { $(id).value = ''; });
-  document.querySelectorAll('input[name=tTrain]').forEach(r => { r.checked = false; });
+  put($('tSumber'), h('option', { value: '' }, 'Pilih…'), (S.sumber || []).map(x => h('option', { value: x }, x === 'Training' ? 'Training (lagu lisensi)' : x)));
+  if (S.laguBaru && !S.laguBaru.sudah) $('tSumber').value = 'Rilis bulanan';
   put($('tPosisi'), h('option', { value: '' }, 'Pilih…'), Object.keys(S.posisi).map(p => h('option', { value: p }, p)));
   levelOpts();
   $('tkErr').hidden = true; $('tkOk').hidden = true;
@@ -510,10 +520,9 @@ function levelOpts() {
 $('tPosisi').onchange = levelOpts;
 $('trackBtn').onclick = openTrack;
 $('tkSave').onclick = () => {
-  const tr = document.querySelector('input[name=tTrain]:checked');
-  const o = { judul: $('tJudul').value.trim(), penyanyi: $('tPenyanyi').value.trim(), posisi: $('tPosisi').value, level: $('tLevel').value, training: tr ? tr.value : '' };
+  const o = { judul: $('tJudul').value.trim(), penyanyi: $('tPenyanyi').value.trim(), posisi: $('tPosisi').value, level: $('tLevel').value, sumber: $('tSumber').value };
   const lv = S.posisi[o.posisi] || [];
-  const salah = !o.judul ? 'Isi judul lagu.' : !o.penyanyi ? 'Isi nama penyanyi.' : !o.posisi ? 'Pilih posisi lagu.' : lv.length && !o.level ? 'Pilih level lagu.' : !o.training ? 'Pilih apakah ini training track.' : '';
+  const salah = !o.judul ? 'Isi judul lagu.' : !o.penyanyi ? 'Isi nama penyanyi.' : !o.posisi ? 'Pilih posisi lagu.' : lv.length && !o.level ? 'Pilih level lagu.' : !o.sumber ? 'Pilih sumber lagunya.' : '';
   $('tkOk').hidden = true;
   if (salah) { $('tkErr').hidden = false; $('tkErr').textContent = salah; return; }
   $('tkErr').hidden = true; $('tkSave').disabled = true;
