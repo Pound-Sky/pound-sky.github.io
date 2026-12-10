@@ -211,12 +211,12 @@ body:has(#login:not([hidden])){padding-left:0}
 .lc-wrap{container-type:inline-size;position:relative;z-index:2;perspective:1400px}
 .lc-flip{position:relative;width:100%;aspect-ratio:7/4;transition:transform .6s cubic-bezier(.3,1.2,.4,1);transform-style:preserve-3d;cursor:pointer}
 .lc-flip.back{transform:rotateY(180deg)}
-.lc-face{position:absolute;inset:0;border-radius:4.5cqw;background:var(--cream);box-shadow:0 10px 26px rgba(30,40,50,.18);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.lc-face.name{transform:rotateY(180deg)}
-.lc-title{position:absolute;left:0;right:0;text-align:center;font-family:"Bowlby One",Anton,sans-serif;font-size:9.4cqw;line-height:1;letter-spacing:.01em}
+.lc-face{position:absolute;inset:0;border-radius:4.5cqw;background:var(--cream);box-shadow:0 10px 26px rgba(30,40,50,.18);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;padding:4.6cqw 6cqw 4cqw}
+.lc-face.name{transform:rotateY(180deg);justify-content:space-between}
+.lc-title{position:relative;z-index:1;text-align:center;font-family:"Bowlby One",Anton,sans-serif;font-size:7.6cqw;line-height:1;letter-spacing:.01em;white-space:nowrap}
 .lc-title .g{color:var(--green)}.lc-title .b{color:var(--blue)}
-.lc-sub{position:absolute;top:31%;left:0;right:0;text-align:center;font-weight:700;font-size:3.05cqw;letter-spacing:.09em;color:#4b4b4b}
-.lc-grid{position:absolute;left:15.6%;right:16%;top:39.5%;display:grid;grid-template-columns:repeat(5,1fr);row-gap:2.2cqw;column-gap:1.4cqw}
+.lc-sub{position:relative;z-index:1;margin-top:1.4cqw;text-align:center;font-weight:700;font-size:2.5cqw;letter-spacing:.08em;color:#5a5a5a;white-space:nowrap}
+.lc-grid{position:relative;z-index:1;width:74%;margin:auto 0;display:grid;grid-template-columns:repeat(5,1fr);row-gap:3.4cqw;column-gap:2.2cqw}
 .lc-slot{position:relative;aspect-ratio:1;border-radius:50%;background:#dcdcdc;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:700;font-size:3cqw;line-height:1.05}
 .lc-slot svg{width:82%;height:auto}
 .lc-slot.r5{background:var(--green)}.lc-slot.r10{background:var(--blue)}
@@ -226,11 +226,12 @@ body:has(#login:not([hidden])){padding-left:0}
 .lc-slot .tag{position:absolute;bottom:-1cqw;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:1.9cqw;padding:.3cqw 1.2cqw;border-radius:99px;color:#fff;background:var(--blue)}
 .lc-slot.r5 .tag{background:#3e9b23}
 @keyframes lc-stamp{0%{transform:scale(1.6) rotate(var(--rot,0deg));opacity:0}100%{transform:scale(1) rotate(var(--rot,0deg));opacity:1}}
-.lc-logo{position:absolute;left:50%;top:20.5%;width:23.5%;transform:translateX(-50%)}
-.lc-tag{position:absolute;top:64%;left:0;right:0;text-align:center;color:#6cc544;font-weight:700;font-size:3.2cqw}
-.lc-lbl{position:absolute;top:73.5%;width:40.5%;text-align:center;color:var(--blue);font-weight:700;font-size:4cqw}
-.lc-bar{position:absolute;top:81.5%;width:40.5%;height:8.4%;background:var(--bar);display:flex;align-items:center;justify-content:center;color:#24461a;font-weight:700;font-size:3.3cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 1.5cqw}
-.lc-l{left:5.7%}.lc-r{left:53.9%}
+.lc-logo{position:relative;z-index:1;height:19cqw;width:19cqw;object-fit:contain}
+.lc-tag{position:relative;z-index:1;color:#5aae37;font-weight:700;font-size:3cqw;font-style:italic}
+.lc-who{position:relative;z-index:1;width:100%;display:grid;grid-template-columns:1.4fr 1fr;gap:3cqw}
+.lc-who div{min-width:0;text-align:center}
+.lc-lbl{color:var(--blue);font-weight:700;font-size:2.8cqw;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.8cqw}
+.lc-bar{background:var(--bar);border-radius:1.6cqw;padding:1.4cqw 2cqw;color:#24461a;font-weight:700;font-size:3.6cqw;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lc-deco{position:absolute;pointer-events:none}
 .lc-status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .lc-status span{transform:rotate(-12deg);font-family:"Bowlby One",Anton,sans-serif;font-size:7cqw;padding:1cqw 4cqw;border:.8cqw solid;border-radius:2cqw;background:rgba(248,241,229,.82)}
@@ -254,16 +255,19 @@ window.LoyaltyCard = (function () {
   var CLOUD = '<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M30 62c-14 0-24-8-24-19 0-10 8-17 18-17 2-11 12-19 24-19 9 0 17 4 21 11 4-2 8-3 12-3 12 0 21 8 22 18 8 2 13 8 13 15 0 9-8 14-18 14z" fill="#efefef" stroke="#8f8f8f" stroke-width="2"/></svg>';
   // Squiggles, stars and confetti in the same spots as the printed card
   var DECO_STAMP =
-    '<svg class="lc-deco" style="left:10%;top:15%;width:4.5%" viewBox="0 0 40 60"><path d="M28 6c-12-6-22 6-10 12 12 6 2 18-8 12-8-5-2 14 8 8 10-6 4 20-8 16" fill="none" stroke="#ef5b5b" stroke-width="5" stroke-linecap="round"/></svg>' +
-    '<svg class="lc-deco" style="left:84.5%;top:6%;width:9%" viewBox="0 0 80 80"><path d="M8 12c16-10 40-4 30 16-8 16 22 10 28 28 4 12-6 18-14 14" fill="none" stroke="#f5a623" stroke-width="7" stroke-linecap="round"/></svg>' +
-    '<svg class="lc-deco" style="left:9.5%;top:43%;width:6%" viewBox="0 0 50 50"><path d="M25 3l6 14 15 2-11 10 3 15-13-8-13 8 3-15L4 19l15-2z" fill="#f5a623"/></svg>' +
-    '<svg class="lc-deco" style="left:84.5%;top:52%;width:7%" viewBox="0 0 60 50"><g fill="#ef5b5b"><path d="M14 18l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M40 4l2.5 5 5.5 1-4 4 1 5.5-5-2.5-5 2.5 1-5.5-4-4 5.5-1z"/><path d="M48 30l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></g></svg>' +
-    '<svg class="lc-deco" style="left:10.5%;top:79%;width:7%" viewBox="0 0 60 60"><path d="M14 8c-10 14 2 30 18 22 12-6 0-20-8-10-8 10 10 26 26 18" fill="none" stroke="#2a6db5" stroke-width="7" stroke-linecap="round"/></svg>' +
-    '<svg class="lc-deco" style="left:83.5%;top:74%;width:6%" viewBox="0 0 50 60"><path d="M30 6c10 12 6 30-8 30-10 0-8-14 2-12 10 2 6 18-12 22" fill="none" stroke="#2c9c8f" stroke-width="6" stroke-linecap="round"/></svg>';
+    '<svg class="lc-deco" style="left:3.5%;top:7%;width:4.2%" viewBox="0 0 40 60"><path d="M28 6c-12-6-22 6-10 12 12 6 2 18-8 12-8-5-2 14 8 8 10-6 4 20-8 16" fill="none" stroke="#ef5b5b" stroke-width="5" stroke-linecap="round"/></svg>' +
+    '<svg class="lc-deco" style="right:3%;top:5%;width:7%" viewBox="0 0 80 80"><path d="M8 12c16-10 40-4 30 16-8 16 22 10 28 28 4 12-6 18-14 14" fill="none" stroke="#f5a623" stroke-width="7" stroke-linecap="round"/></svg>' +
+    '<svg class="lc-deco" style="left:4%;top:46%;width:5%" viewBox="0 0 50 50"><path d="M25 3l6 14 15 2-11 10 3 15-13-8-13 8 3-15L4 19l15-2z" fill="#f5a623"/></svg>' +
+    '<svg class="lc-deco" style="right:3.5%;top:44%;width:5.5%" viewBox="0 0 60 50"><g fill="#ef5b5b"><path d="M14 18l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M40 4l2.5 5 5.5 1-4 4 1 5.5-5-2.5-5 2.5 1-5.5-4-4 5.5-1z"/><path d="M48 30l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></g></svg>' +
+    '<svg class="lc-deco" style="left:4%;bottom:6%;width:5.5%" viewBox="0 0 60 60"><path d="M14 8c-10 14 2 30 18 22 12-6 0-20-8-10-8 10 10 26 26 18" fill="none" stroke="#2a6db5" stroke-width="7" stroke-linecap="round"/></svg>' +
+    '<svg class="lc-deco" style="right:4%;bottom:6%;width:4.5%" viewBox="0 0 50 60"><path d="M30 6c10 12 6 30-8 30-10 0-8-14 2-12 10 2 6 18-12 22" fill="none" stroke="#2c9c8f" stroke-width="6" stroke-linecap="round"/></svg>';
+  var DECO_NAME =
+    '<svg class="lc-deco" style="left:5%;top:30%;width:6%" viewBox="0 0 50 50"><path d="M25 3l6 14 15 2-11 10 3 15-13-8-13 8 3-15L4 19l15-2z" fill="#f5a623"/></svg>' +
+    '<svg class="lc-deco" style="right:5%;top:28%;width:7%" viewBox="0 0 80 80"><path d="M8 12c16-10 40-4 30 16-8 16 22 10 28 28 4 12-6 18-14 14" fill="none" stroke="#ef5b5b" stroke-width="7" stroke-linecap="round"/></svg>';
 
   function stampFace(card) {
     var f = el('div', 'lc-face stamp');
-    f.innerHTML = DECO_STAMP + '<div class="lc-title" style="top:14%"><span class="g">LOYALTY</span> <span class="b">CARD</span></div>' +
+    f.innerHTML = DECO_STAMP + '<div class="lc-title"><span class="g">LOYALTY</span> <span class="b">CARD</span></div>' +
       '<div class="lc-sub">COLLECT THE STAMP AND GET A FREE POUND!</div>';
     var grid = el('div', 'lc-grid');
     // Printed order: row 1 = slots 1-4 + 50% OFF (5), row 2 = slots 6-9 + FREE POUND (10)
@@ -290,11 +294,11 @@ window.LoyaltyCard = (function () {
   }
   function nameFace(card, nama) {
     var f = el('div', 'lc-face name');
-    f.innerHTML = '<div class="lc-title" style="top:7.5%"><span class="g">LOYALTY</span> <span class="b">CARD</span></div>' +
+    f.innerHTML = DECO_NAME + '<div class="lc-title"><span class="g">LOYALTY</span> <span class="b">CARD</span></div>' +
       '<img class="lc-logo" src="' + LOGO + '" alt="Pound.Sky">' +
       '<div class="lc-tag">“Sky High, Rock Harder”</div>' +
-      '<div class="lc-lbl lc-l">Name:</div><div class="lc-lbl lc-r">Valid Until:</div>' +
-      '<div class="lc-bar lc-l">' + esc(nama) + '</div><div class="lc-bar lc-r">' + (card ? tgl(card.berlaku) : '—') + '</div>';
+      '<div class="lc-who"><div><div class="lc-lbl">Name</div><div class="lc-bar">' + esc(nama) + '</div></div>' +
+      '<div><div class="lc-lbl">Valid until</div><div class="lc-bar">' + (card ? tgl(card.berlaku) : '—') + '</div></div></div>';
     return f;
   }
 
@@ -619,7 +623,7 @@ function openEdit(p) {
   ] : null);
   $('dHist').hidden = !p;
   $('dCard').hidden = !(p && p.kartu);
-  if (p && p.kartu) LoyaltyCard.render($('dCard'), { nama: p.nama, cards: p.kartu });
+  if (p && p.kartu) LoyaltyCard.render($('dCard'), { nama: p.panggilan || p.nama.split(' ')[0], cards: p.kartu });
   if (p) {
     const r = p.riwayat;
     put($('dHist'), h('div', {}, h('b', {}, p.kelas + ' kelas terdaftar · ' + p.hadir + ' hadir'),
