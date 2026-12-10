@@ -139,7 +139,7 @@ body:has(#login:not([hidden])){padding-left:0}
   <a class="snav-head" href="../admin/" title="Menu utama" style="color:inherit;text-decoration:none"><img src="../logo.webp" alt="Logo Pound.Sky"><div class="snav-brand"><b>Pound.Sky</b><small>ADMIN</small></div></a>
   <button type="button" class="snav-toggle" id="snavToggle" aria-label="Kecilkan menu" aria-expanded="true">«</button>
   <ul>
-    <li><a class="snav-item" data-page="kelas" href="../kelas/" title="Kelas Hari Ini"><span class="ic">🥁</span><span class="lbl">Kelas Hari Ini</span></a></li>
+    <li><a class="snav-item" data-page="kelas" href="../kelas/" title="Kelas"><span class="ic">🥁</span><span class="lbl">Kelas</span></a></li>
     <li><a class="snav-item" data-page="peserta" href="../peserta/" title="Database Peserta"><span class="ic">👥</span><span class="lbl">Database Peserta</span></a></li>
     <li><a class="snav-item" data-page="keuangan" href="../keuangan/" title="Keuangan"><span class="ic">💰</span><span class="lbl">Keuangan</span></a></li>
     <li class="snav-sep">SEGERA HADIR</li>
@@ -344,7 +344,7 @@ function stat(label, n, cls) { return h('div', { class: 'stat' }, h('span', {}, 
 
 function vKelas() {
   const d = S.d;
-  if (!d.kelas.length) return h('div', { class: 'panel muted' }, 'Belum ada kelas yang dicatat. Setelah kelas selesai, tekan "Catat ke keuangan" di halaman Kelas Hari Ini.');
+  if (!d.kelas.length) return h('div', { class: 'panel muted' }, 'Belum ada kelas yang dicatat. Setelah kelas selesai, tekan "Catat ke keuangan" di halaman Kelas.');
   return h('div', { class: 'panel' },
     h('p', { class: 'muted', style: 'margin-top:0' }, 'Laba kelas = pendapatan − beban kelas (minuman venue, sewa ripstix, dll.) − freebies yang dibagikan. Ketuk kelas untuk melihat rinciannya.'),
     d.kelas.map(k => {
@@ -398,7 +398,7 @@ function txList(list) {
       open ? h('div', { class: 'detail' },
         row('No. transaksi', t.no), row('Kelompok', t.kelompok), t.tglKelas ? row('Kelas', tgl(t.tglKelas) + ' · ' + t.lokasi) : null,
         row('Tagihan', rp(t.tagihan)), row('Dibayar', rp(t.dibayar)), t.metode ? row('Metode', t.metode) : null, t.ket ? row('Keterangan', t.ket) : null,
-        t.manual ? delBtn(t) : h('p', { class: 'muted', style: 'margin:6px 0 0' }, 'Dicatat otomatis dari kelas. Untuk mengubah, ubah data di Kelas Hari Ini lalu tekan "Catat ulang ke keuangan".')) : null
+        t.manual ? delBtn(t) : h('p', { class: 'muted', style: 'margin:6px 0 0' }, 'Dicatat otomatis dari kelas. Untuk mengubah, ubah data di halaman Kelas lalu tekan "Catat ulang ke keuangan".')) : null
     ];
   });
 }

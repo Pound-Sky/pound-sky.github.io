@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="../logo.webp">
-<title>Kelas Hari Ini · Pound.Sky</title>
+<title>Kelas · Pound.Sky</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -152,7 +152,7 @@ body:has(#login:not([hidden])){padding-left:0}
   <a class="snav-head" href="../admin/" title="Menu utama" style="color:inherit;text-decoration:none"><img src="../logo.webp" alt="Logo Pound.Sky"><div class="snav-brand"><b>Pound.Sky</b><small>ADMIN</small></div></a>
   <button type="button" class="snav-toggle" id="snavToggle" aria-label="Kecilkan menu" aria-expanded="true">«</button>
   <ul>
-    <li><a class="snav-item" data-page="kelas" href="../kelas/" title="Kelas Hari Ini"><span class="ic">🥁</span><span class="lbl">Kelas Hari Ini</span></a></li>
+    <li><a class="snav-item" data-page="kelas" href="../kelas/" title="Kelas"><span class="ic">🥁</span><span class="lbl">Kelas</span></a></li>
     <li><a class="snav-item" data-page="peserta" href="../peserta/" title="Database Peserta"><span class="ic">👥</span><span class="lbl">Database Peserta</span></a></li>
     <li><a class="snav-item" data-page="keuangan" href="../keuangan/" title="Keuangan"><span class="ic">💰</span><span class="lbl">Keuangan</span></a></li>
     <li class="snav-sep">SEGERA HADIR</li>
@@ -187,7 +187,7 @@ body:has(#login:not([hidden])){padding-left:0}
 
 <main>
   <section id="login" class="login" hidden>
-    <h1>Kelas Hari Ini</h1>
+    <h1>Kelas</h1>
     <p class="muted">Khusus Ninette. Masukkan PIN admin.</p>
     <input type="password" id="pin" inputmode="numeric" autocomplete="current-password" placeholder="PIN" aria-label="PIN admin" style="text-align:center;letter-spacing:.3em">
     <button type="button" class="btn" id="loginBtn" style="width:100%;margin-top:10px">Masuk</button>
@@ -196,7 +196,7 @@ body:has(#login:not([hidden])){padding-left:0}
 
   <section id="app" hidden>
     <div class="top">
-      <div><small>POUND.SKY · ADMIN</small><h1 id="judul">Kelas Hari Ini</h1></div>
+      <div><small>POUND.SKY · ADMIN</small><h1 id="judul">Kelas</h1></div>
     </div>
     <div class="chips" id="classes" role="group" aria-label="Pilih kelas"></div>
     <div class="panel">
@@ -321,6 +321,12 @@ $('pin').onkeydown = e => { if (e.key === 'Enter') login(); };
 $('logout').onclick = () => { localStorage.removeItem('psPin'); PIN = ''; $('pin').value = ''; showLogin(); };
 
 /* ---------- Classes ---------- */
+/** "HARI INI · ", "BESOK · ", "3 HARI LAGI · " or "SUDAH LEWAT · " before the class date. */
+function kapan(iso) {
+  const n = new Date(), today = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+  const [y, m, d] = iso.split('-').map(Number), diff = Math.round((Date.UTC(y, m - 1, d) - today) / 86400000);
+  return (diff === 0 ? 'HARI INI' : diff === 1 ? 'BESOK' : diff > 1 ? diff + ' HARI LAGI' : 'SUDAH LEWAT') + ' · ';
+}
 function renderClasses() {
   // A class opened from "Kelas sebelumnya" gets a chip too while it is selected.
   const extra = S.kelasId && !S.classes.some(c => c.id === S.kelasId) ? (S.lama || []).filter(c => c.id === S.kelasId) : [];
@@ -357,7 +363,7 @@ function load() {
     document.body.style.setProperty('--deep', DEEP[d.kelas.tema] || DEEP['Biru Langit']);
     document.body.style.setProperty('--soft', SOFT[d.kelas.tema] || SOFT['Biru Langit']);
     $('judul').textContent = d.kelas.nama || 'Kelas ' + d.kelas.lokasi;
-    $('info').textContent = tgl(d.kelas.tanggal) + ' · ' + d.kelas.jam + ' WIB · ' + d.kelas.lokasi;
+    $('info').textContent = kapan(d.kelas.tanggal) + tgl(d.kelas.tanggal) + ' · ' + d.kelas.jam + ' WIB · ' + d.kelas.lokasi;
     $('catatHasil').hidden = true; renderCatat();
     render();
   }).catch(e => put($('list'), h('div', { class: 'err' }, e.message)));

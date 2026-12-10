@@ -108,8 +108,15 @@ function showMenu(r) {
   $('sub').textContent = (jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang' : jam < 18 ? 'Selamat sore' : 'Selamat malam') + '. Mau buka apa?';
   const next = (r.classes || []).find(c => c.id === r.pilih);
   const belum = (r.classes || []).filter(c => c.lewat && c.belum && c.belum.length).length;
+  // The tile says when the next class is: today, tomorrow, or later
+  let label = 'Kelas';
+  if (next) {
+    const n = new Date(), [y, m, d] = next.tanggal.split('-').map(Number);
+    const diff = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000);
+    label = diff === 0 ? 'Kelas Hari Ini' : diff === 1 ? 'Kelas Besok' : diff > 1 ? 'Kelas Berikutnya' : 'Kelas';
+  }
   const items = [
-    { ic: '🥁', label: 'Kelas Hari Ini', main: true, href: '../kelas/',
+    { ic: '🥁', label: label, main: true, href: '../kelas/',
       desc: (next ? tgl(next.tanggal) + ' · ' + next.lokasi + ' · ' + next.terdaftar + ' pendaftar' : 'Belum ada kelas minggu ini') + (belum ? ' · ⚠️ ' + belum + ' kelas belum beres' : '') },
     { ic: '👥', label: 'Database Peserta', href: '../peserta/', desc: 'Data poses, ulang tahun, chat WA' },
     { ic: '💰', label: 'Keuangan', href: '../keuangan/', desc: 'Pemasukan, pengeluaran, stok' },
