@@ -351,10 +351,9 @@ window.LoyaltyCard = (function () {
       <div class="stats one"><div class="stat"><b id="stHadir">0</b><span>kelas dihadiri</span></div>
         <div class="stat"><b id="stBulan">0</b><span>bulan aktif</span></div>
         <div class="stat"><b id="stLencana">0/9</b><span>lencana</span></div></div>
-      <div class="install" id="install" hidden><img src="../icon-180.png" alt=""><div style="flex:1"><b style="display:block">Pasang di HP</b><span id="installTxt">Buka Pound.Sky langsung dari ikon di layar HP, layar penuh.</span></div>
-        <button class="btn small" id="installBtn" type="button">Pasang</button><button class="link" id="installNo" type="button" aria-label="Sembunyikan">✕</button></div>
       <div class="bawah">
         <button class="btn ghost" id="editBtn" type="button">✏️ Edit profil</button>
+        <button class="btn ghost" id="installBtn" type="button" hidden>📲 Pasang aplikasi di HP</button>
         <button class="btn out" id="keluar" type="button">🚪 Keluar dari perangkat ini</button>
       </div>
     </div>
@@ -397,6 +396,12 @@ window.LoyaltyCard = (function () {
   <button type="button" data-go="teman"><span>🔍</span>Teman</button>
 </nav>
 
+<dialog id="pasangDlg" aria-labelledby="psT">
+  <div class="dlg"><h2 id="psT">📲 Pasang di HP</h2>
+    <p>Setelah dipasang, Pound.Sky muncul sebagai ikon di layar HP dan terbuka layar penuh, seperti aplikasi.</p>
+    <ol id="pasangLangkah" style="padding-left:20px;margin:0 0 14px"></ol>
+    <button class="btn" type="button" onclick="this.closest('dialog').close()">Oke</button></div>
+</dialog>
 <dialog id="kartuDlg" class="pop" aria-label="Loyalty card">
   <div class="dlg"><h2>🎫 Loyalty card</h2><div id="kartu"></div></div>
 </dialog>
@@ -789,20 +794,20 @@ let installEvt = null;
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
-const tolak = () => localStorage.getItem('psNoInstall') === '1';
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (!standalone && !tolak()) $('install').hidden = false; });
-$('installNo').onclick = () => { localStorage.setItem('psNoInstall', '1'); $('install').hidden = true; };
-if (iOS && !standalone && !tolak()) {
-  $('install').hidden = false;
-  $('installTxt').textContent = 'Di Safari, ketuk Bagikan (kotak dengan panah ⬆️), lalu pilih "Tambah ke Layar Utama".';
-  $('installBtn').hidden = true;
-}
+const mobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+// The button stays (never dismissed for good), so a poses can install whenever they want
+function cekPasang() { $('installBtn').hidden = standalone || !(installEvt || mobile); }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; cekPasang(); });
+cekPasang();
 $('installBtn').onclick = () => {
-  if (!installEvt) return;
-  installEvt.prompt();
-  installEvt.userChoice.finally(() => { installEvt = null; $('install').hidden = true; });
+  if (installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; cekPasang(); }); return; }
+  const L = iOS
+    ? ['Buka halaman ini di <b>Safari</b>.', 'Ketuk tombol <b>Bagikan</b> (kotak dengan panah ⬆️) di bawah layar.', 'Pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.']
+    : ['Buka halaman ini di <b>Chrome</b>.', 'Ketuk menu <b>⋮</b> di pojok kanan atas.', 'Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.'];
+  $('pasangLangkah').innerHTML = L.map(x => '<li>' + x + '</li>').join('');
+  $('pasangDlg').showModal();
 };
-addEventListener('appinstalled', () => { $('install').hidden = true; });
+addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
 
 $('keluar').onclick = () => {
   api('memberLogout', S.token).catch(() => {});
