@@ -514,14 +514,15 @@ $('copyWa').onclick = () => {
 const dlg = $('otsDlg');
 function otsTotal() {
   const k = S.data.kelas, m = k.minuman.find(x => x.nama === $('oMinum').value);
-  const t = k.hargaOts + (m ? m.tambahan : 0) + ($('oMatras').checked ? k.matras : 0);
-  $('oTotal').textContent = 'Tagihan OTS: ' + rp(t) + ' (HTM OTS ' + rp(k.hargaOts) + ')';
+  const l = S.loyalty, diskon = !l ? 0 : l.hadiah === 'FREE POUND' ? k.hargaOts : l.hadiah === '50% OFF' ? Math.round(k.hargaOts / 2) : 0;
+  const t = k.hargaOts - diskon + (m ? m.tambahan : 0) + ($('oMatras').checked ? k.matras : 0);
+  $('oTotal').textContent = 'Tagihan OTS: ' + rp(t) + ' (HTM OTS ' + rp(k.hargaOts) + (diskon ? ', loyalty ' + l.hadiah + ' −' + rp(diskon) : '') + ')';
 }
 $('addOts').onclick = () => {
   if (!S.data) return;
   const k = S.data.kelas;
   ['oWa', 'oNama', 'oPanggilan', 'oIg'].forEach(id => { $(id).value = ''; });
-  $('oFound').hidden = true; $('oNew').hidden = true; $('oMore').hidden = true; $('oErr').hidden = true; $('oSimpan').disabled = true; S.found = null;
+  $('oFound').hidden = true; $('oNew').hidden = true; $('oMore').hidden = true; $('oErr').hidden = true; $('oSimpan').disabled = true; S.found = null; S.loyalty = null;
   put($('oMinum'), k.minuman.map(m => h('option', { value: m.nama }, m.nama + (m.tambahan ? ' (+' + rp(m.tambahan) + ')' : ''))));
   $('oMinumWrap').hidden = !k.minuman.length;
   put($('oRip'), h('option', { value: '' }, '–'), S.data.ripstix.filter(r => !used(r.no)).map(r => h('option', { value: r.no }, r.no)), TANPA_NOMOR.map(x => h('option', { value: x }, x)));
@@ -534,13 +535,15 @@ $('oBatal').onclick = () => dlg.close();
 $('oCek').onclick = () => {
   $('oErr').hidden = true;
   $('oCek').disabled = true;
-  fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: 'lookupPoses', args: [$('oWa').value] }) }).then(r => r.json()).then(j => {
+  fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: 'lookupPoses', args: [$('oWa').value, S.kelasId] }) }).then(r => r.json()).then(j => {
     if (!j.ok) throw new Error(j.error);
     const r = j.result;
     if (r.status === 'invalid') throw new Error('Nomor WhatsApp belum benar.');
     S.found = r.status === 'found';
     $('oFound').hidden = !S.found; $('oNew').hidden = S.found;
-    if (S.found) $('oFound').textContent = '✓ Member: ' + r.panggilan;
+    S.loyalty = S.found ? r.loyalty || null : null;
+    if (S.found) $('oFound').textContent = '✓ Member: ' + r.panggilan + (S.loyalty ? ' · 🎁 kelas ke-' + S.loyalty.ke + ' (' + S.loyalty.hadiah + ')' : '');
+    otsTotal();
     $('oMore').hidden = false; $('oSimpan').disabled = false;
     if (!S.found) $('oNama').focus();
   }).catch(e => { $('oErr').hidden = false; $('oErr').textContent = e.message; }).finally(() => { $('oCek').disabled = false; });

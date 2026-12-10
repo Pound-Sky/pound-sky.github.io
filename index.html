@@ -73,6 +73,7 @@ header{text-align:center}
 .must span{font-size:13.5px}
 .sisa{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--deep);color:#fff;margin-left:4px;white-space:nowrap}
 .sisa.habis{background:#c0392b}
+.loyal{margin-top:10px;border-radius:12px;padding:10px 12px;background:#fff6dc;color:#5c4300;font-weight:600;font-size:14px}
 .member{border-radius:14px;padding:14px;margin-top:12px;background:var(--deep);color:#fff;position:relative;overflow:hidden}
 .member small{display:block;font-size:11px;letter-spacing:.14em;font-weight:700;opacity:.9}
 .member b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:22px;letter-spacing:.02em;margin:2px 0}
@@ -305,6 +306,8 @@ function renderCards() {
 }
 
 function pickClass(c) {
+  // The loyalty reward depends on the class date, so a number checked for another class is checked again.
+  S.people.forEach(st => { if (st.lookup && st.lookup.kelasId && st.lookup.kelasId !== c.id) st.lookup = null; });
   S.kelas = c;
   applyTheme(c.tema);
   renderCards();
@@ -375,6 +378,8 @@ function personBlock(i) {
   if (L && L.status === 'invalid') wrap.append(h('div', { class: 'err' }, L.msg || 'Nomor WhatsApp belum benar.'));
   if (L && L.status === 'found') {
     wrap.append(h('div', { class: 'member' }, h('small', {}, 'MEMBER POUND.SKY ✓'), h('b', {}, 'Halo, ' + (txt(L.panggilan) || 'poses') + '! 👋'), h('span', {}, 'Selamat datang kembali. Data kamu sudah tersimpan.')));
+    if (L.loyalty) wrap.append(h('div', { class: 'loyal' }, '🎁 Kelas ini jadi kelas ke-' + L.loyalty.ke + ' di loyalty card kamu: ' +
+      (L.loyalty.hadiah === 'FREE POUND' ? 'FREE POUND! Harga kelasnya gratis.' : 'diskon 50% untuk harga kelasnya!')));
     if (L.missing.length) {
       wrap.append(h('p', { class: 'hint', style: 'margin-top:10px' }, 'Lengkapi data ini sekali saja ya. Pendaftaran berikutnya tidak perlu lagi.'));
       L.missing.forEach(f => wrap.append(field(i, f)));
@@ -442,7 +447,7 @@ function check(i) {
   const other = S.people[1 - i];
   if (S.mode === 2 && other.wa && norm(other.wa) === norm(st.wa)) { st.lookup = { status: 'invalid', msg: 'Nomor orang pertama dan kedua tidak boleh sama.' }; renderPeople(); return; }
   st.checking = true; st.lookup = null; renderPeople();
-  api('lookupPoses', st.wa).then(r => { st.lookup = r; }).catch(e => showErr(e.message || 'Gagal mengecek nomor.'))
+  api('lookupPoses', st.wa, S.kelas.id).then(r => { r.kelasId = S.kelas.id; st.lookup = r; }).catch(e => showErr(e.message || 'Gagal mengecek nomor.'))
     .finally(() => { st.checking = false; renderPeople(); });
 }
 
@@ -455,9 +460,22 @@ function renderBill() {
     const m = c.minuman.find(x => x.nama === st.minuman);
     if (m && m.tambahan) rows.push([m.nama + who, m.tambahan]);
     if (st.matras && c.matras) rows.push(['Sewa matras' + who, c.matras]);
+    const d = discount(st);
+    if (d) rows.push(['🎁 Loyalty card ' + st.lookup.loyalty.hadiah + who, -d]);
   }
-  put($('bill'), ...rows.map(r => h('tr', {}, h('td', {}, r[0]), h('td', {}, rp(r[1])))));
-  $('total').textContent = k(rows.reduce((a, r) => a + r[1], 0));
+  put($('bill'), ...rows.map(r => h('tr', {}, h('td', {}, r[0]), h('td', {}, r[1] < 0 ? '−' + rp(-r[1]) : rp(r[1])))));
+  const total = rows.reduce((a, r) => a + r[1], 0);
+  $('total').textContent = total ? k(total) : 'GRATIS';
+  S.total = total;
+  // Nothing to pay (e.g. a FREE POUND): no bank details or proof of transfer
+  document.querySelectorAll('.bank, label[for=bukti], #drop').forEach(e => { e.hidden = !total; });
+}
+/** Same rule as the server: 50% OFF halves the class price, FREE POUND removes it (drinks and mats still count). */
+function discount(st) {
+  const l = st.lookup && st.lookup.status === 'found' && st.lookup.kelasId === S.kelas.id && st.lookup.loyalty;
+  if (!l) return 0;
+  const dasar = S.mode === 2 ? S.kelas.hargaBerdua / 2 : S.kelas.harga;
+  return l.hadiah === 'FREE POUND' ? dasar : l.hadiah === '50% OFF' ? Math.round(dasar / 2) : 0;
 }
 
 /* ---------- Upload ---------- */
@@ -511,7 +529,7 @@ function validate() {
     }
     if (c.minuman.length && !st.minuman) return ['Pilih minuman' + who + '.', $('people')];
   }
-  if (!S.file) return ['Upload bukti transfer dulu ya.', $('drop')];
+  if (!S.file && S.total !== 0) return ['Upload bukti transfer dulu ya.', $('drop')];
   if (!$('agree').checked) return ['Centang persetujuan dulu ya.', $('agree')];
   return null;
 }
@@ -521,7 +539,7 @@ $('submit').onclick = () => {
   const payload = {
     kelasId: S.kelas.id, berdua: S.mode === 2,
     orang: S.people.slice(0, S.mode).map(st => ({ wa: st.wa, nama: st.nama, panggilan: st.panggilan, ig: st.ig, lahir: st.lahir, email: st.email, minuman: st.minuman || '', matras: !!st.matras, pernahIkut: !!st.pernahIkut })),
-    bukti: { name: S.file.name, type: S.file.type, data: S.file.data }
+    bukti: S.file ? { name: S.file.name, type: S.file.type, data: S.file.data } : null
   };
   const b = $('submit'); b.disabled = true; b.replaceChildren(h('span', { class: 'spin' }), ' Mengirim…');
   api('submitRegistration', payload).then(done).catch(e => { showErr(e.message || 'Pendaftaran gagal. Coba lagi.'); b.disabled = false; b.textContent = 'Daftar sekarang'; });
@@ -536,7 +554,7 @@ function done(r) {
       h('p', { style: 'margin:0;font-weight:600' }, '✅ Pendaftaran diterima'),
       h('p', { class: 'cname', style: 'margin:8px 0 0' }, className(c)),
       h('p', { style: 'margin:2px 0 10px' }, p.hari + ', ' + p.d + ' ' + p.bulan + ' ' + p.y + ' · ' + txt(c.jam) + ' WIB · ' + txt(c.lokasi)),
-      h('p', { class: 'muted', style: 'margin:0 0 12px' }, 'Admin akan mengecek bukti transfer kamu. Total: ' + rp(r.total) + '. Pengingat dikirim ke email kamu sebelum kelas.'),
+      h('p', { class: 'muted', style: 'margin:0 0 12px' }, (r.total ? 'Admin akan mengecek bukti transfer kamu. Total: ' + rp(r.total) + '.' : 'Kelas ini gratis dari loyalty card kamu. 🎉') + ' Pengingat dikirim ke email kamu sebelum kelas.'),
       h('a', { class: 'btn big', href: r.calendarUrl, target: '_blank', rel: 'noopener' }, '📅 Simpan ke Calendar'),
       h('p', { class: 'muted', style: 'margin:14px 0 0' }, 'Jangan lupa bawa KTP/SIM ya! 🥁')));
   window.scrollTo({ top: 0, behavior: 'smooth' });
