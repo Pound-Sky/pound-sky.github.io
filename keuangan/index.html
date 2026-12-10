@@ -131,6 +131,14 @@ body:has(#login:not([hidden])){padding-left:0}
   body.nav-open .snav-backdrop{display:block;position:fixed;inset:0;z-index:25;background:rgba(10,20,30,.45)}
 }
 @media print{.snav,.snav-bar,.snav-backdrop{display:none!important}body{padding-left:0!important}}
+/* Data shown from the last visit while fresh data loads: readable, but not clickable until it is current */
+#list.stale{opacity:.55;pointer-events:none;transition:opacity .2s}
+.stalebar{font-size:12.5px;color:#5e6c78;margin:6px 0}
+/* Tags stay on one line so every card has the same height; swipe sideways to see the rest */
+.tags.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.tags.one::-webkit-scrollbar{display:none}
+.tags.one .tag{flex:none;white-space:nowrap}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 /* PC: one comfortable column, a bit wider than on a phone. CSS only. */
 @media (min-width:1100px){
   main{max-width:860px!important;padding-left:24px!important;padding-right:24px!important}

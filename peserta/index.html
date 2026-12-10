@@ -131,6 +131,14 @@ body:has(#login:not([hidden])){padding-left:0}
   body.nav-open .snav-backdrop{display:block;position:fixed;inset:0;z-index:25;background:rgba(10,20,30,.45)}
 }
 @media print{.snav,.snav-bar,.snav-backdrop{display:none!important}body{padding-left:0!important}}
+/* Data shown from the last visit while fresh data loads: readable, but not clickable until it is current */
+#list.stale{opacity:.55;pointer-events:none;transition:opacity .2s}
+.stalebar{font-size:12.5px;color:#5e6c78;margin:6px 0}
+/* Tags stay on one line so every card has the same height; swipe sideways to see the rest */
+.tags.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.tags.one::-webkit-scrollbar{display:none}
+.tags.one .tag{flex:none;white-space:nowrap}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 /* PC: one comfortable column, a bit wider than on a phone. CSS only. */
 @media (min-width:1100px){
   main{max-width:860px!important;padding-left:24px!important;padding-right:24px!important}
@@ -419,10 +427,36 @@ function api(fn, ...args) {
     .then(r => r.json(), () => { throw new Error('Koneksi gagal. Cek internet lalu coba lagi.'); })
     .then(j => {
       if (j.ok) return j.result;
-      if (/PIN/.test(j.error)) { localStorage.removeItem('psPin'); showLogin(j.error); }
+      if (/PIN/.test(j.error)) { localStorage.removeItem('psPin'); clearCache(); showLogin(j.error); }
       throw new Error(j.error);
     });
 }
+
+/* Last good answer per request, kept on this device: the page shows it at once, then refreshes (Apps Script needs ~3 s) */
+const CKEY = 'psC:', CSEEN = new Set();
+function cached(fn, args, use) {
+  const key = CKEY + fn + ':' + JSON.stringify(args);
+  let c = null;
+  // Only the first load of this page uses the saved copy; reloads after a change wait for the fresh data
+  if (!CSEEN.has(key)) { CSEEN.add(key); try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { c = null; } }
+  const list = $('list');
+  if (c) { use(c, true); list.classList.add('stale'); staleBar(true); }
+  return api(fn, ...args).then(r => {
+    try { localStorage.setItem(key, JSON.stringify(r)); } catch (e) { /* storage full: just skip the cache */ }
+    list.classList.remove('stale'); staleBar(false); use(r, false); return r;
+  }, e => {
+    list.classList.remove('stale');
+    if (c) { staleBar(true); $('staleBar').textContent = '⚠️ Belum bisa memperbarui (' + e.message + '). Yang tampil adalah data terakhir.'; } else staleBar(false);
+    throw e;
+  });
+}
+function staleBar(on) {
+  let b = document.getElementById('staleBar');
+  if (!b) { b = h('div', { id: 'staleBar', class: 'stalebar', role: 'status' }); $('list').before(b); }
+  b.textContent = on ? '⟳ Menampilkan data terakhir, sedang memperbarui…' : '';
+  b.hidden = !on;
+}
+function clearCache() { Object.keys(localStorage).filter(k => k.startsWith(CKEY)).forEach(k => localStorage.removeItem(k)); }
 
 /* ---------- Login ---------- */
 function showLogin(msg) {
@@ -440,7 +474,7 @@ function login() {
 }
 $('loginBtn').onclick = login;
 $('pin').onkeydown = e => { if (e.key === 'Enter') login(); };
-$('logout').onclick = () => { localStorage.removeItem('psPin'); PIN = ''; $('pin').value = ''; showLogin(); };
+$('logout').onclick = () => { localStorage.removeItem('psPin'); clearCache(); PIN = ''; $('pin').value = ''; showLogin(); };
 
 /* ---------- Checks ---------- */
 const waOk = wa => /^08\d{8,11}$/.test(wa);
@@ -487,7 +521,8 @@ function ultah(lahir) {
 
 /* ---------- Data ---------- */
 function load() {
-  return api('adminPeserta').then(d => {
+  return cached('adminPeserta', [], d => {
+    $('app').hidden = false; $('login').hidden = true;
     S.today = d.hariIni;
     S.list = d.peserta;
     S.list.forEach(enrich);
@@ -533,16 +568,18 @@ function card(p) {
   const cls = p.masalah.length ? 'cek' : p.kurang.length ? 'kurang' : 'lengkap';
   return h('button', { type: 'button', class: 'person ' + cls, onclick: () => openEdit(p) },
     h('div', { class: 'prow' },
-      h('div', {}, h('div', { class: 'pname' }, p.panggilan || p.nama),
-        h('div', { class: 'pfull' }, p.nama + ' · ' + p.id + (p.wa ? ' · ' + p.wa : ''))),
+      h('div', { class: 'ell' }, h('div', { class: 'pname ell' }, p.panggilan || p.nama),
+        h('div', { class: 'pfull ell' }, p.nama + ' · ' + p.id + (p.wa ? ' · ' + p.wa : ''))),
       h('div', { class: 'pnum', title: 'Hadir terkonfirmasi' }, p.hadir, h('small', {}, 'hadir'))),
-    h('div', { class: 'tags' },
+    // One line of tags, most important first; the full list of missing data is in the detail
+    h('div', { class: 'tags one' },
+      p.masalah.length ? h('span', { class: 'tag bad' }, '⚠ ' + p.masalah.length + ' perlu dicek') : null,
+      p.kurang.length ? h('span', { class: 'tag warn', title: 'Kurang: ' + p.kurang.join(', ') }, 'Kurang ' + p.kurang.length + ' data') : h('span', { class: 'tag ok' }, 'Data lengkap'),
       p.ultah ? h('span', { class: 'tag bday' }, '🎂 ' + tgl(p.lahir, false) + (p.ultah === 'minggu' ? ' · minggu ini' : '')) : null,
       p.baru ? h('span', { class: 'tag new' }, 'Baru') : null,
       p.tamu ? h('span', { class: 'tag', style: 'background:#e3f0fb;color:#1d5a8f' }, '💙 Tamu Ninette') : null,
       p.terakhir ? h('span', { class: 'tag' + (p.lama ? ' warn' : '') }, (p.terakhir > S.today ? 'Sudah daftar ' : 'Terakhir ') + tgl(p.terakhir) + (p.lama ? ' · ' + p.absen + ' hari' : '')) : null,
-      p.masalah.length ? h('span', { class: 'tag bad' }, '⚠ ' + p.masalah.length + ' perlu dicek') : null,
-      p.kurang.length ? h('span', { class: 'tag warn' }, 'Kurang: ' + p.kurang.join(', ')) : h('span', { class: 'tag ok' }, 'Data lengkap')));
+      null));
 }
 
 /* ---------- Edit / add ---------- */
@@ -622,7 +659,7 @@ function toast(msg) {
 
 /* ---------- Start ---------- */
 if (!API_URL) showLogin('Halaman ini belum tersambung ke Apps Script.');
-else if (PIN) load().then(() => { $('app').hidden = false; }).catch(e => showLogin(e.message));
+else if (PIN) load().catch(e => { if ($('app').hidden || /PIN/.test(e.message)) showLogin(e.message); });
 else showLogin();
 </script>
 </body>

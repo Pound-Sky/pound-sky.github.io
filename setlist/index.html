@@ -34,7 +34,11 @@ textarea{min-height:56px;resize:vertical}
 .err{background:#fdecea;color:#8c1d13;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
 .okmsg{background:#e3f4e8;color:#1e6b34;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
 .set{background:#fff;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 3px 10px rgba(20,30,40,.06);border-left:5px solid #9b6ad1}
-.set h3{margin:0;font-size:17px;line-height:1.25}
+.set h3{margin:0;font-size:17px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set ol li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set .xtra{margin-top:8px;font-size:12.5px;color:#33404c;display:grid;gap:2px}
+.set .xtra div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set .xtra .no{color:#9aa7b2}
 .set .meta{font-size:12.5px;color:#5e6c78;margin-top:2px}
 .set ol{margin:8px 0 0;padding-left:22px;font-size:13px;color:#33404c;columns:1}
 .set ol li.skip{color:#9aa7b2;font-style:italic}
@@ -82,7 +86,7 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
 .spin{display:inline-block;width:15px;height:15px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px}
 @keyframes s{to{transform:rotate(360deg)}}
 [hidden]{display:none!important}
-@media (min-width:1100px){dialog.wide{width:min(760px,calc(100% - 24px))}.set ol{columns:2;column-gap:24px}}
+@media (min-width:1100px){dialog.wide{width:min(760px,calc(100% - 24px))}}
 </style>
 </head>
 <body>
@@ -136,6 +140,14 @@ body:has(#login:not([hidden])){padding-left:0}
   body.nav-open .snav-backdrop{display:block;position:fixed;inset:0;z-index:25;background:rgba(10,20,30,.45)}
 }
 @media print{.snav,.snav-bar,.snav-backdrop{display:none!important}body{padding-left:0!important}}
+/* Data shown from the last visit while fresh data loads: readable, but not clickable until it is current */
+#list.stale{opacity:.55;pointer-events:none;transition:opacity .2s}
+.stalebar{font-size:12.5px;color:#5e6c78;margin:6px 0}
+/* Tags stay on one line so every card has the same height; swipe sideways to see the rest */
+.tags.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.tags.one::-webkit-scrollbar{display:none}
+.tags.one .tag{flex:none;white-space:nowrap}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 /* PC: one comfortable column, a bit wider than on a phone. CSS only. */
 @media (min-width:1100px){
   main{max-width:860px!important;padding-left:24px!important;padding-right:24px!important}
@@ -310,10 +322,36 @@ function api(fn, ...args) {
     .then(r => r.json(), () => { throw new Error('Koneksi gagal. Cek internet lalu coba lagi.'); })
     .then(j => {
       if (j.ok) return j.result;
-      if (/PIN/.test(j.error)) { localStorage.removeItem('psPin'); showLogin(j.error); }
+      if (/PIN/.test(j.error)) { localStorage.removeItem('psPin'); clearCache(); showLogin(j.error); }
       throw new Error(j.error);
     });
 }
+
+/* Last good answer per request, kept on this device: the page shows it at once, then refreshes (Apps Script needs ~3 s) */
+const CKEY = 'psC:', CSEEN = new Set();
+function cached(fn, args, use) {
+  const key = CKEY + fn + ':' + JSON.stringify(args);
+  let c = null;
+  // Only the first load of this page uses the saved copy; reloads after a change wait for the fresh data
+  if (!CSEEN.has(key)) { CSEEN.add(key); try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { c = null; } }
+  const list = $('list');
+  if (c) { use(c, true); list.classList.add('stale'); staleBar(true); }
+  return api(fn, ...args).then(r => {
+    try { localStorage.setItem(key, JSON.stringify(r)); } catch (e) { /* storage full: just skip the cache */ }
+    list.classList.remove('stale'); staleBar(false); use(r, false); return r;
+  }, e => {
+    list.classList.remove('stale');
+    if (c) { staleBar(true); $('staleBar').textContent = '⚠️ Belum bisa memperbarui (' + e.message + '). Yang tampil adalah data terakhir.'; } else staleBar(false);
+    throw e;
+  });
+}
+function staleBar(on) {
+  let b = document.getElementById('staleBar');
+  if (!b) { b = h('div', { id: 'staleBar', class: 'stalebar', role: 'status' }); $('list').before(b); }
+  b.textContent = on ? '⟳ Menampilkan data terakhir, sedang memperbarui…' : '';
+  b.hidden = !on;
+}
+function clearCache() { Object.keys(localStorage).filter(k => k.startsWith(CKEY)).forEach(k => localStorage.removeItem(k)); }
 
 /* ---------- Login ---------- */
 function showLogin(msg) {
@@ -331,11 +369,12 @@ function login() {
 }
 $('loginBtn').onclick = login;
 $('pin').onkeydown = e => { if (e.key === 'Enter') login(); };
-if ($('logout')) $('logout').onclick = () => { localStorage.removeItem('psPin'); PIN = ''; $('pin').value = ''; showLogin(); };
+if ($('logout')) $('logout').onclick = () => { localStorage.removeItem('psPin'); clearCache(); PIN = ''; $('pin').value = ''; showLogin(); };
 
 /* ---------- Data ---------- */
 function load() {
-  return api('adminSetlist').then(r => {
+  return cached('adminSetlist', [], r => {
+    $('app').hidden = false; $('login').hidden = true;
     S.sets = r.sets; S.slots = r.slots; S.tracks = r.tracks; S.kelas = r.kelas; S.posisi = r.posisi || {}; S.sumber = r.sumber || []; S.laguBaru = r.laguBaru;
     renderBaru();
     S.byLagu = {}; r.tracks.forEach(t => { S.byLagu[t.lagu] = t; });
@@ -357,18 +396,19 @@ function card(s) {
   return h('article', { class: 'set' },
     h('h3', {}, s.nama),
     h('div', { class: 'meta' }, isi + ' lagu' + (isi < s.lagu.length ? ' · ' + (s.lagu.length - isi) + ' slot dilewati' : '') + (s.diubah ? ' · diubah ' + tgl(s.diubah) : '')),
-    h('div', { class: 'tags' }, h('span', { class: 'tag pola' }, 'Pola ' + s.pola),
+    h('div', { class: 'tags one' }, h('span', { class: 'tag pola' }, 'Pola ' + s.pola),
       s.dipakai.slice(0, 4).map(u => h('span', { class: 'tag' }, '▶ ' + tgl(u.tgl) + ' · ' + u.lokasi.split(' ')[0])),
       s.dipakai.length > 4 ? h('span', { class: 'tag' }, '+' + (s.dipakai.length - 4) + ' kelas') : null),
-    s.awal ? h('div', { class: 'meta', style: 'margin-top:8px;color:#1f2d3a' }, '🎧 Pembuka: ' + s.awal) : null,
-    h('ol', {}, s.lagu.map((l, i) => h('li', { class: l ? '' : 'skip' }, l || '(dilewati) ' + slotLabel(i, s.pola)))),
-    s.akhir ? h('div', { class: 'meta', style: 'margin-top:4px;color:#1f2d3a' }, '🎧 Penutup: ' + s.akhir) : null,
-    (s.cad || []).some(String) ? h('div', { class: 'meta', style: 'margin-top:4px;color:#1f2d3a' }, '🔁 Cadangan: ' + s.cad.filter(String).join(' · ')) : null,
-    s.catatan ? h('p', { class: 'muted', style: 'margin:6px 0 0' }, '📝 ' + s.catatan) : null,
+    h('ol', {}, s.lagu.map((l, i) => h('li', { class: l ? '' : 'skip', title: l }, l || '(dilewati) ' + slotLabel(i, s.pola)))),
+    // Always the same four rows, filled or not, so every card is the same height
+    h('div', { class: 'xtra' },
+      xrow('🎧 Pembuka', s.awal), xrow('🎧 Penutup', s.akhir),
+      xrow('🔁 Cadangan', (s.cad || []).filter(String).join(' · ')), xrow('📝 Catatan', s.catatan)),
     h('div', { class: 'acts' },
       s.spotify ? h('a', { class: 'btn spot small', href: s.spotify, target: '_blank', rel: 'noopener' }, '🎧 Buka di Spotify') : h('span', { class: 'muted' }, 'Belum ada link Spotify'),
       ed));
 }
+function xrow(label, v) { return h('div', { title: v || '' }, label + ': ', v ? v : h('span', { class: 'no' }, '–')); }
 $('cari').oninput = render;
 
 /* ---------- Editor ---------- */
@@ -543,7 +583,7 @@ $('tkSave').onclick = () => {
 
 /* ---------- Start ---------- */
 if (!API_URL) showLogin('Halaman ini belum tersambung ke Apps Script.');
-else if (PIN) load().then(() => { $('app').hidden = false; }).catch(e => showLogin(e.message));
+else if (PIN) load().catch(e => { if ($('app').hidden || /PIN/.test(e.message)) showLogin(e.message); });
 else showLogin();
 </script>
 </body>

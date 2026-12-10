@@ -59,7 +59,15 @@ input[type=search],input[type=text],input[type=tel],input[type=password],select{
 .person.flash{animation:fl 1.4s ease}
 @keyframes fl{0%,60%{box-shadow:0 0 0 4px #f0a500}100%{box-shadow:0 3px 10px rgba(20,30,40,.06)}}
 .tag.tamu{background:#e3f0fb;color:#1d5a8f}
-.tamubox{background:#eef6fc;border-radius:12px;padding:10px 12px;margin-top:10px}
+.tamubox{background:#eef6fc;border-radius:12px;padding:10px 12px;margin-top:8px}
+.more{margin-top:8px;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px}
+.more.todo{border-color:#f0a500;background:#fffaf0}
+.more summary{cursor:pointer;font-size:13.5px;font-weight:600;color:#1f2d3a}
+.mrow{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;margin-top:6px;min-height:36px}
+.mrow .check{margin:0}
+.bmrow select{width:auto;padding:4px 8px}
+.nrow{display:flex;gap:6px;margin-top:6px;align-items:center}
+.nrow input{flex:1;min-width:0}
 .tamubox b{display:block;color:#1d5a8f;margin-bottom:6px}
 .tamubtn{display:flex;flex-wrap:wrap;gap:6px}
 .tamubtn .btn.on{box-shadow:0 0 0 3px #f0a500}
@@ -163,6 +171,14 @@ body:has(#login:not([hidden])){padding-left:0}
   body.nav-open .snav-backdrop{display:block;position:fixed;inset:0;z-index:25;background:rgba(10,20,30,.45)}
 }
 @media print{.snav,.snav-bar,.snav-backdrop{display:none!important}body{padding-left:0!important}}
+/* Data shown from the last visit while fresh data loads: readable, but not clickable until it is current */
+#list.stale{opacity:.55;pointer-events:none;transition:opacity .2s}
+.stalebar{font-size:12.5px;color:#5e6c78;margin:6px 0}
+/* Tags stay on one line so every card has the same height; swipe sideways to see the rest */
+.tags.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.tags.one::-webkit-scrollbar{display:none}
+.tags.one .tag{flex:none;white-space:nowrap}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 /* PC: one comfortable column, a bit wider than on a phone. CSS only. */
 @media (min-width:1100px){
   main{max-width:860px!important;padding-left:24px!important;padding-right:24px!important}
@@ -334,10 +350,36 @@ function api(fn, ...args) {
     .then(r => r.json(), () => { throw new Error('Koneksi gagal. Cek internet lalu coba lagi.'); })
     .then(j => {
       if (j.ok) return j.result;
-      if (/PIN/.test(j.error)) { localStorage.removeItem('psPin'); showLogin(j.error); }
+      if (/PIN/.test(j.error)) { localStorage.removeItem('psPin'); clearCache(); showLogin(j.error); }
       throw new Error(j.error);
     });
 }
+
+/* Last good answer per request, kept on this device: the page shows it at once, then refreshes (Apps Script needs ~3 s) */
+const CKEY = 'psC:', CSEEN = new Set();
+function cached(fn, args, use) {
+  const key = CKEY + fn + ':' + JSON.stringify(args);
+  let c = null;
+  // Only the first load of this page uses the saved copy; reloads after a change wait for the fresh data
+  if (!CSEEN.has(key)) { CSEEN.add(key); try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { c = null; } }
+  const list = $('list');
+  if (c) { use(c, true); list.classList.add('stale'); staleBar(true); }
+  return api(fn, ...args).then(r => {
+    try { localStorage.setItem(key, JSON.stringify(r)); } catch (e) { /* storage full: just skip the cache */ }
+    list.classList.remove('stale'); staleBar(false); use(r, false); return r;
+  }, e => {
+    list.classList.remove('stale');
+    if (c) { staleBar(true); $('staleBar').textContent = '⚠️ Belum bisa memperbarui (' + e.message + '). Yang tampil adalah data terakhir.'; } else staleBar(false);
+    throw e;
+  });
+}
+function staleBar(on) {
+  let b = document.getElementById('staleBar');
+  if (!b) { b = h('div', { id: 'staleBar', class: 'stalebar', role: 'status' }); $('list').before(b); }
+  b.textContent = on ? '⟳ Menampilkan data terakhir, sedang memperbarui…' : '';
+  b.hidden = !on;
+}
+function clearCache() { Object.keys(localStorage).filter(k => k.startsWith(CKEY)).forEach(k => localStorage.removeItem(k)); }
 
 /* ---------- Login ---------- */
 function showLogin(msg) {
@@ -358,7 +400,7 @@ function login() {
 }
 $('loginBtn').onclick = login;
 $('pin').onkeydown = e => { if (e.key === 'Enter') login(); };
-$('logout').onclick = () => { localStorage.removeItem('psPin'); PIN = ''; $('pin').value = ''; showLogin(); };
+$('logout').onclick = () => { localStorage.removeItem('psPin'); clearCache(); PIN = ''; $('pin').value = ''; showLogin(); };
 
 /* ---------- Classes ---------- */
 /** "HARI INI · ", "BESOK · ", "3 HARI LAGI · " or "SUDAH LEWAT · " before the class date. */
@@ -398,8 +440,10 @@ function pick(id) {
   const chip = document.querySelector('.chip[aria-pressed="true"]'); if (chip) chip.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 function load() {
+  const id = S.kelasId;
   put($('list'), h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat…'));
-  api('adminRoster', S.kelasId).then(d => {
+  cached('adminRoster', [id], d => {
+    if (id !== S.kelasId) return; // another class was picked meanwhile
     S.data = d;
     document.body.style.setProperty('--deep', DEEP[d.kelas.tema] || DEEP['Biru Langit']);
     document.body.style.setProperty('--soft', SOFT[d.kelas.tema] || SOFT['Biru Langit']);
@@ -408,7 +452,7 @@ function load() {
     $('catatHasil').hidden = true; renderCatat();
     renderSetlist(false);
     render();
-  }).catch(e => put($('list'), h('div', { class: 'err' }, e.message)));
+  }).catch(e => { if (id === S.kelasId && !S.data) put($('list'), h('div', { class: 'err' }, e.message)); });
 }
 $('refresh').onclick = load;
 $('cari').oninput = render;
@@ -528,7 +572,8 @@ function render() {
   const list = S.data.people.filter(p => !q || (txt(p.panggilan) + ' ' + txt(p.nama)).toLowerCase().includes(q))
     .sort((a, b) => txt(a.panggilan || a.nama).localeCompare(txt(b.panggilan || b.nama)));
   if (!S.data.people.length) { put($('list'), h('div', { class: 'panel muted' }, 'Belum ada pendaftar untuk kelas ini. Peserta OTS bisa ditambah dengan tombol di bawah.')); return; }
-  put($('list'), list.map(card));
+  put($('list'), h('p', { class: 'muted', style: 'margin:4px 0;font-size:12px' }, 'Salah pilih hadir? Ketuk tombol yang menyala sekali lagi untuk membatalkan.' +
+    (S.data.ripstix.length ? '' : ' Daftar ripstix masih kosong: isi tab Ripstix dulu supaya nomornya muncul.')), list.map(card));
   renderNew();
 }
 /** Celebrates first-timers so Ninette can learn their nicknames before they arrive. */
@@ -563,9 +608,12 @@ function card(p) {
   const bayarCls = p.statusBayar === 'Lunas' ? 'ok' : p.statusBayar === 'Menunggu cek' ? 'warn' : p.statusBayar === 'Belum bayar' ? 'bad' : '';
   box.append(
     h('div', { class: 'prow' },
-      h('div', {}, h('div', { class: 'pname' }, (p.ultah ? '🎂 ' : '') + (txt(p.panggilan) || txt(p.nama))), h('div', { class: 'pfull' }, txt(p.nama) + ' · ' + txt(p.pid))),
+      h('div', { class: 'ell' }, h('div', { class: 'pname ell' }, (p.ultah ? '🎂 ' : '') + (txt(p.panggilan) || txt(p.nama))), h('div', { class: 'pfull ell' }, txt(p.nama) + ' · ' + txt(p.pid))),
       p.wa ? h('a', { class: 'btn ghost small', href: 'https://wa.me/62' + p.wa.replace(/\D/g, '').replace(/^0/, ''), target: '_blank', rel: 'noopener', 'aria-label': 'WhatsApp ' + txt(p.panggilan) }, 'WA') : null),
-    h('div', { class: 'tags' },
+    h('div', { class: 'tags one' },
+      h('span', { class: 'tag ' + bayarCls }, txt(p.statusBayar) || 'Status bayar?'),
+      h('span', { class: 'tag' }, rp(p.tagihan)),
+      p.cek ? h('span', { class: 'tag warn', title: p.cek }, '⚠ Perlu dicek') : null,
       p.loyalty && p.loyalty.hadiah ? h('span', { class: 'tag reward' }, '🎁 Kelas ke-' + p.loyalty.ke + ' · ' + p.loyalty.hadiah) : null,
       p.ultah ? h('span', { class: 'tag bday' }, '🎂 Ultah ' + ultahText(p.ultah) + (p.ultah.umur ? ' · ' + p.ultah.umur + ' th' : '')) : null,
       p.sumber === 'OTS' ? h('span', { class: 'tag ots' }, 'OTS') : null,
@@ -573,17 +621,13 @@ function card(p) {
       p.tamu ? h('span', { class: 'tag tamu' }, '💙 Tamu Ninette') : null,
       p.grup ? h('span', { class: 'tag' }, 'Berdua') : null,
       p.minuman ? h('span', { class: 'tag' }, '🥤 ' + p.minuman) : null,
-      p.matras ? h('span', { class: 'tag warn' }, 'Sewa matras') : null,
-      h('span', { class: 'tag ' + bayarCls }, txt(p.statusBayar) || 'Status bayar?'),
-      h('span', { class: 'tag' }, rp(p.tagihan)),
-      p.cek ? h('span', { class: 'tag warn', title: p.cek }, '⚠ Perlu dicek') : null)
+      p.matras ? h('span', { class: 'tag warn' }, 'Sewa matras') : null)
   );
   const bYa = h('button', { type: 'button', class: 'ya' + (p.hadir === 'Ya' ? ' on' : ''), 'aria-pressed': String(p.hadir === 'Ya') }, '✓ Hadir');
   const bNo = h('button', { type: 'button', class: 'tidak' + (p.hadir === 'Tidak' ? ' on' : ''), 'aria-pressed': String(p.hadir === 'Tidak') }, '✕ Tidak datang');
   const setHadir = v => { const nv = p.hadir === v ? '' : v; save('hadir', nv, () => { p.hadir = nv; render(); }); };
   bYa.onclick = () => setHadir('Ya'); bNo.onclick = () => setHadir('Tidak');
   box.append(h('div', { class: 'att' }, bYa, bNo));
-  if (p.hadir === 'Ya' || p.hadir === 'Tidak') box.append(h('p', { class: 'muted', style: 'margin:4px 0 0;font-size:12px' }, 'Salah pilih? Ketuk tombol yang menyala sekali lagi untuk membatalkan, atau langsung ketuk pilihan yang benar.'));
 
   const rip = h('select', { 'aria-label': 'Nomor ripstix ' + txt(p.panggilan) });
   rip.append(h('option', { value: '' }, '–'));
@@ -608,7 +652,8 @@ function card(p) {
   box.append(h('div', { class: 'grid2' },
     h('div', {}, h('label', {}, 'Ripstix no.'), rip),
     h('div', {}, h('label', {}, 'Status bayar'), bayar)));
-  if (p.tamu || p.statusBayar === 'Diatur Ninette') box.append(tamuBox(p));
+  const more = [];
+  if (p.tamu || p.statusBayar === 'Diatur Ninette') more.push(tamuBox(p));
   if (p.statusBayar === 'Harga khusus') {
     const hk = h('input', { type: 'text', inputmode: 'numeric', value: p.hargaKhusus === '' || p.hargaKhusus == null ? '' : String(p.hargaKhusus), placeholder: 'contoh: 10000 (0 = gratis)', 'aria-label': 'Harga khusus ' + txt(p.panggilan) });
     const al = h('input', { type: 'text', value: txt(p.alasanKhusus), placeholder: 'contoh: bantu admin, hadiah ulang tahun, undangan', 'aria-label': 'Alasan harga khusus ' + txt(p.panggilan) });
@@ -624,13 +669,21 @@ function card(p) {
     const mtd = h('select', { 'aria-label': 'Cara bayar ' + txt(p.panggilan) },
       [['Tunai', 'Cash'], ['Transfer', 'Transfer']].map(([v, l]) => h('option', { value: v, selected: (p.metode === 'Transfer') === (v === 'Transfer') }, l)));
     mtd.onchange = () => save('metode', mtd.value, () => { p.metode = mtd.value; });
-    box.append(h('div', { class: 'grid2' },
+    more.push(h('div', { class: 'grid2' },
       h('div', {}, h('label', {}, 'Harga yang dibayar (Rp)'), hk),
       h('div', {}, h('label', {}, 'Alasan'), al),
       h('div', {}, h('label', {}, 'Atau diskon % dari ' + rp(p.tagihan)), pct),
       h('div', {}, h('label', {}, 'Dibayar dengan'), mtd)));
   }
-  if (!S.data.ripstix.length) box.append(h('p', { class: 'muted', style: 'margin:4px 0 0;font-size:12px' }, 'Daftar ripstix masih kosong. Isi tab Ripstix dulu supaya nomornya muncul di sini.'));
+  if (more.length) {
+    // Folded into one line; opens by itself while something still has to be filled in
+    const kosong = p.statusBayar === 'Diatur Ninette' || (p.statusBayar === 'Harga khusus' && (p.hargaKhusus === '' || p.hargaKhusus == null));
+    const ring = p.statusBayar === 'Diatur Ninette' ? 'belum dipilih' : p.statusBayar === 'Harga khusus'
+      ? (kosong ? 'harga belum diisi' : rp(Number(p.hargaKhusus) || 0) + (txt(p.alasanKhusus) ? ' · ' + txt(p.alasanKhusus).replace(/^Tamu Ninette:?\s*/, '') : '')) : txt(p.statusBayar);
+    const det = h('details', { class: 'more' + (kosong ? ' todo' : '') }, h('summary', { class: 'ell' }, (p.tamu ? '💙 Tamu Ninette: ' : '💸 Harga khusus: ') + ring), more);
+    det.open = kosong;
+    box.append(det);
+  }
 
   const mt = h('input', { type: 'checkbox', checked: p.matrasPakai });
   // A mat rented on the spot (not booked in the form) is paid separately, in cash or by transfer
@@ -638,14 +691,14 @@ function card(p) {
   const bm = h('select', { 'aria-label': 'Bayar sewa matras ' + txt(p.panggilan) },
     [['Cash', 'Cash'], ['Transfer', 'Transfer']].map(([v, l]) => h('option', { value: v, selected: (txt(p.bayarMatras) || 'Cash') === v }, l)));
   bm.onchange = () => save('bayarMatras', bm.value, () => { p.bayarMatras = bm.value; });
-  const bmRow = h('div', { style: 'margin:4px 0 0 28px' }, h('label', {}, 'Sewa matras di tempat ' + (sewa ? rp(sewa) : '') + ', dibayar:'), bm);
+  const bmRow = h('span', { class: 'bmrow' }, ' · ' + (sewa ? rp(sewa) : '') + ' ', bm);
   bmRow.hidden = !(p.matrasPakai && !p.matras && sewa);
   mt.onchange = () => save('matrasPakai', mt.checked, () => { p.matrasPakai = mt.checked; bmRow.hidden = !(p.matrasPakai && !p.matras && sewa); stats(); renderDrinks(); });
-  box.append(h('label', { class: 'check' }, mt, h('span', {}, 'Pakai matras Ninette', p.matras ? h('span', { class: 'muted' }, ' (sudah sewa & bayar saat daftar)') : null)), bmRow);
-  if (p.bukti) box.append(h('div', { style: 'margin-top:6px' }, h('a', { href: p.bukti, target: '_blank', rel: 'noopener' }, '📎 Lihat bukti transfer')));
-  const cat = h('input', { type: 'text', value: txt(p.catatan), placeholder: 'Catatan (opsional)', 'aria-label': 'Catatan ' + txt(p.panggilan), style: 'margin-top:8px' });
+  box.append(h('div', { class: 'mrow' }, h('label', { class: 'check' }, mt, h('span', {}, 'Pakai matras', p.matras ? h('span', { class: 'muted' }, ' (sudah dibayar)') : null)), bmRow));
+  const cat = h('input', { type: 'text', value: txt(p.catatan), placeholder: 'Catatan (opsional)', 'aria-label': 'Catatan ' + txt(p.panggilan) });
   cat.onchange = () => save('catatan', cat.value, () => { p.catatan = cat.value; });
-  box.append(cat, status);
+  // Proof link and note share one row, so a card with or without a transfer proof is the same height
+  box.append(h('div', { class: 'nrow' }, cat, p.bukti ? h('a', { class: 'btn ghost small', href: p.bukti, target: '_blank', rel: 'noopener', title: 'Lihat bukti transfer' }, '📎 Bukti') : null), status);
   return box;
 }
 /* ---------- Tutup buku ---------- */
@@ -772,7 +825,15 @@ $('oSimpan').onclick = () => {
 
 /* ---------- Start ---------- */
 if (!API_URL) showLogin('Halaman ini belum tersambung ke Apps Script.');
-else if (PIN) api('adminClasses').then(r => { $('app').hidden = false; S.classes = r.classes; S.lama = r.lama || []; renderClasses(); pick(r.pilih); }).catch(e => showLogin(e.message));
+else if (PIN) {
+  // Class list from the last visit first (instant), then the fresh one; the roster is loaded once, for the class picked
+  let picked = false;
+  cached('adminClasses', [], r => {
+    $('app').hidden = false;
+    S.classes = r.classes; S.lama = r.lama || [];
+    if (!picked) { picked = true; pick(r.pilih); } else renderClasses();
+  }).catch(e => { if ($('app').hidden || /PIN/.test(e.message)) showLogin(e.message); });
+}
 else showLogin();
 </script>
 </body>
