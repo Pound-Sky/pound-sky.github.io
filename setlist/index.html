@@ -218,10 +218,7 @@ body:has(#login:not([hidden])){padding-left:0}
     </div>
     <div class="field"><label>Lagu per slot <span style="font-weight:500">(yang kosong berarti dilewati)</span></label><ul class="slots" id="slots"></ul></div>
     <div class="field"><label for="fCat">Catatan (opsional)</label><textarea id="fCat" maxlength="300" placeholder="contoh: cocok untuk kelas pagi, energinya tinggi"></textarea></div>
-    <div id="pakaiWrap" class="field" hidden><label for="fKelas">Pakai di kelas</label>
-      <div class="row"><select id="fKelas" style="flex:1"></select><button type="button" class="btn ghost" id="pakaiBtn">Pakai</button></div>
-      <div class="muted" style="font-size:12px;margin-top:3px">Tercatat di Set List Kelas, jadi hitungan lagu yang sudah dimainkan ikut bertambah.</div>
-    </div>
+    <p class="muted" style="font-size:12px;margin:10px 0 0">Setlist dipilih untuk tiap kelas di halaman Kelas.</p>
     <div class="err" id="edErr" role="alert" hidden></div>
     <div class="okmsg" id="edOk" role="status" hidden></div>
     <div class="foot">
@@ -348,9 +345,7 @@ function openEd(s) {
     : { id: '', nama: '', pola: 'A', spotify: '', lagu: Array(S.slots.length || 12).fill(''), catatan: '' };
   $('edTitle').textContent = s ? 'Ubah setlist' : 'Setlist baru';
   $('fNama').value = S.ed.nama; $('fSpot').value = S.ed.spotify; $('fCat').value = S.ed.catatan;
-  $('delBtn').hidden = !s; $('pakaiWrap').hidden = !s || !S.kelas.length;
-  put($('fKelas'), S.kelas.map(k => h('option', { value: k.id }, tgl(k.tanggal, true) + ' · ' + k.jam + ' · ' + k.lokasi)));
-  const next = S.kelas.find(k => k.tanggal >= new Date().toISOString().slice(0, 10)); if (next) $('fKelas').value = next.id;
+  $('delBtn').hidden = !s;
   $('edErr').hidden = true; $('edOk').hidden = true;
   spotBtn(); renderPola(); renderSlots();
   $('ed').showModal();
@@ -418,7 +413,7 @@ $('saveBtn').onclick = () => {
     S.ed.id = r.id;
     return load().then(() => {
       const s = S.sets.find(x => x.id === r.id);
-      if (s) { $('delBtn').hidden = false; $('pakaiWrap').hidden = !S.kelas.length; $('edTitle').textContent = 'Ubah setlist'; }
+      if (s) { $('delBtn').hidden = false; $('edTitle').textContent = 'Ubah setlist'; }
       edMsg('', '✓ Tersimpan.');
     });
   }).catch(e => edMsg(e.message)).finally(() => { $('saveBtn').disabled = false; });
@@ -428,13 +423,6 @@ $('delYes').onclick = () => {
   $('delYes').disabled = true;
   api('adminDeleteSetlist', S.ed.id).then(() => { $('delDlg').close(); $('ed').close(); return load(); })
     .catch(e => { $('delDlg').close(); edMsg(e.message); }).finally(() => { $('delYes').disabled = false; });
-};
-$('pakaiBtn').onclick = () => {
-  const k = S.kelas.find(x => x.id === $('fKelas').value);
-  if (!k || !S.ed.id) return;
-  $('pakaiBtn').disabled = true; edMsg('', 'Mencatat…');
-  api('adminUseSetlist', S.ed.id, k.id).then(() => load()).then(() => edMsg('', '✓ Dipakai di kelas ' + tgl(k.tanggal, true) + ' · ' + k.lokasi + '.'))
-    .catch(e => edMsg(e.message)).finally(() => { $('pakaiBtn').disabled = false; });
 };
 $('newBtn').onclick = () => openEd(null);
 

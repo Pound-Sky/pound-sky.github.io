@@ -69,6 +69,11 @@ input[type=search],input[type=text],input[type=tel],input[type=password],select{
 .tbsum .big{font-family:Anton,sans-serif;font-size:24px;color:var(--deep)}
 .tbsum table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
 .tbsum td{padding:3px 4px;border-top:1px solid var(--line);vertical-align:top}
+.slbox{margin-top:10px;background:#f3ecfb;border-radius:12px;padding:10px 12px;font-size:14px}
+.slbox b{color:#5b2d8a}
+.slbox .row{margin-top:6px;flex-wrap:wrap}
+.slbox.need{background:#fff3cd}
+.btn.spot{background:#1db954;color:#fff;text-decoration:none}
 .drinkbox{background:#eef6fc;color:#1d3d5c;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}
 .drinkbox ul{margin:6px 0;padding-left:18px}
 .drinkbox .btn{margin-top:4px}
@@ -227,6 +232,7 @@ body:has(#login:not([hidden])){padding-left:0}
     <div class="chips" id="classes" role="group" aria-label="Pilih kelas"></div>
     <div class="panel">
       <div class="muted" id="info"></div>
+      <div class="slbox" id="slbox"></div>
       <div class="stats" style="margin-top:10px">
         <div class="stat"><b id="sDaftar">0</b><span>Daftar</span></div>
         <div class="stat"><b id="sHadir">0</b><span>Hadir</span></div>
@@ -406,6 +412,7 @@ function load() {
     $('judul').textContent = d.kelas.nama || 'Kelas ' + d.kelas.lokasi;
     $('info').textContent = kapan(d.kelas.tanggal) + tgl(d.kelas.tanggal) + ' · ' + d.kelas.jam + ' WIB · ' + d.kelas.lokasi;
     $('catatHasil').hidden = true; renderCatat();
+    renderSetlist(false);
     render();
   }).catch(e => put($('list'), h('div', { class: 'err' }, e.message)));
 }
@@ -460,6 +467,40 @@ function renderDrinks() {
     h('div', { class: 'muted', style: 'font-size:12px' }, perHadir
       ? 'Dipesan setelah kelas, sesuai yang hadir. Yang ditandai Tidak datang tidak dihitung.'
       : 'Disetor pagi hari: semua pendaftar dihitung, termasuk yang nanti tidak datang. Rekap dikirim ke email jam 9 pagi.'), btn);
+}
+/** The setlist used in this class: one per class, required before tutup buku. */
+function renderSetlist(ganti) {
+  const d = S.data, box = $('slbox');
+  if (!d.setlists) { box.hidden = true; return; }
+  box.hidden = false;
+  const cur = d.setlist;
+  box.className = 'slbox' + (!cur && d.setlistWajib ? ' need' : '');
+  if (cur && !ganti) {
+    const g = h('button', { type: 'button', class: 'btn ghost small' }, 'Ganti');
+    g.onclick = () => renderSetlist(true);
+    put(box, h('div', {}, '🎵 Setlist: ', h('b', {}, cur.nama), cur.hapus ? h('span', { class: 'muted' }, ' (sudah dihapus dari menu Setlist)') : null),
+      h('div', { class: 'row' }, cur.spotify ? h('a', { class: 'btn spot small', href: cur.spotify, target: '_blank', rel: 'noopener' }, '🎧 Buka di Spotify') : null, g));
+    return;
+  }
+  if (!d.setlists.length) {
+    put(box, h('div', {}, '🎵 Belum ada setlist tersimpan. ', h('a', { href: '../setlist/' }, 'Buat dulu di menu Setlist'), d.setlistWajib ? ', lalu pilih di sini sebelum tutup buku.' : '.'));
+    return;
+  }
+  const sel = h('select', { 'aria-label': 'Pilih setlist kelas ini', style: 'flex:1;min-width:180px' },
+    h('option', { value: '' }, 'Pilih setlist…'),
+    d.setlists.map(s => h('option', { value: s.id, selected: cur && cur.id === s.id }, s.nama + ' · Pola ' + s.pola + ' · ' + s.lagu + ' lagu')));
+  const ok = h('button', { type: 'button', class: 'btn small' }, 'Simpan');
+  const st = h('span', { class: 'muted', role: 'status' });
+  ok.onclick = () => {
+    if (!sel.value) { st.textContent = 'Pilih setlist dulu.'; return; }
+    ok.disabled = true; st.textContent = 'Menyimpan…';
+    api('adminUseSetlist', sel.value, S.kelasId).then(() => { d.setlist = d.setlists.find(s => s.id === sel.value); renderSetlist(false); })
+      .catch(e => { st.textContent = 'Gagal: ' + e.message; ok.disabled = false; });
+  };
+  const batal = cur ? h('button', { type: 'button', class: 'btn ghost small' }, 'Batal') : null;
+  if (batal) batal.onclick = () => renderSetlist(false);
+  put(box, h('div', {}, '🎵 ', h('b', {}, cur ? 'Ganti setlist kelas ini' : 'Setlist kelas ini belum dipilih'), !cur && d.setlistWajib ? h('span', { class: 'muted' }, ' · wajib sebelum tutup buku') : null),
+    h('div', { class: 'row' }, sel, ok, batal), st);
 }
 /** Ninette's guest: one tap sets the price (free, drink only, normal) or a custom price. */
 function tamuBox(p) {
