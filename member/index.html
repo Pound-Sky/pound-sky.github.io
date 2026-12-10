@@ -102,7 +102,7 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .kredit{text-align:center;font-size:12px;opacity:.8;margin:14px 0 4px;color:var(--onbg)}
 .kredit a{color:inherit;font-weight:700}
 .avWrap{position:relative;display:inline-block}
-.ultah{position:relative;overflow:hidden;margin:14px 0 0;border-radius:20px;padding:18px 18px 16px;text-align:center;color:#5a2a00;
+.ultah{position:relative;overflow:hidden;margin:0;border-radius:20px;padding:18px 18px 16px;text-align:center;color:#5a2a00;
   background:linear-gradient(135deg,#ffe58f,#ffc6d9 55%,#c9e7ff);box-shadow:0 10px 24px rgba(240,120,150,.25);animation:ultahIn .7s cubic-bezier(.2,1.4,.4,1) both}
 .ultah .kue{font-size:44px;line-height:1;display:inline-block;animation:goyang 1.6s ease-in-out infinite}
 .ultah h2{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:26px;margin:6px 0 4px;color:#7a1f45}
@@ -118,6 +118,60 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 @keyframes goyang{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.08)}}
 @keyframes ultahIn{from{opacity:0;transform:scale(.8) translateY(20px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.ultah,.ultah .kue{animation:none}.konfeti{display:none}}
+.galeri{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.galeri button{padding:0;border:0;border-radius:10px;overflow:hidden;aspect-ratio:1;background:#e3edf5;cursor:pointer}
+.galeri img{width:100%;height:100%;object-fit:cover;display:block}
+dialog.lihat{width:min(720px,calc(100% - 16px));background:transparent;box-shadow:none}
+.lihatIn{display:flex;flex-direction:column;gap:10px;align-items:center}
+.lihatIn img{max-width:100%;max-height:72vh;border-radius:14px;background:#223;display:block}
+.lihatNav{display:flex;gap:8px;justify-content:center}
+.lihatNav .btn{width:auto;min-width:48px}
+dialog.lihat .dx{background:rgba(255,255,255,.9)}
+.bgList{list-style:none;margin:0;padding:0}
+.bgList li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #edf2f6}
+.bgList li:last-child{border:0}
+.bgList b{flex:1;min-width:0}
+.bgList .n{font-weight:800;color:var(--deep);font-size:13px;white-space:nowrap}
+.bgList button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.stack3{display:flex;margin-top:4px}
+.stack3 .av{margin-left:-8px;border-width:2px}
+.stack3 .av:first-child{margin-left:0}
+.bgRow{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.bgRow .nm{font-weight:800;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.bgRow .go{color:var(--deep);font-weight:700;font-size:12.5px;white-space:nowrap}
+.duo{margin:12px 0 0;background:linear-gradient(135deg,#eaf7e1,#e3f0fb);border-radius:16px;padding:14px}
+.duo .avs{display:flex;justify-content:center;align-items:center;gap:6px}
+.duo .avs span.ik{font-size:18px}
+.duo p{margin:8px auto 0;max-width:26ch;font-size:14px;font-weight:700;line-height:1.4}
+.duo small{display:block;margin-top:2px;font-size:12px;color:var(--muted);font-weight:600}
+/* Birthday: Pro Ninette's card in front, friends' wishes stacked behind */
+.tumpuk{display:grid;margin:14px 0 0;touch-action:pan-y;user-select:none}
+.tumpuk>.kartuU{grid-area:1/1;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.2,1,.3,1),opacity .35s ease;will-change:transform}
+.kartuU.r0{z-index:3}
+.kartuU.r1{z-index:2;transform:translateY(12px) scale(.95);opacity:.85}
+.kartuU.r2{z-index:1;transform:translateY(22px) scale(.9);opacity:.6}
+.kartuU.rx{z-index:0;transform:translateY(22px) scale(.9);opacity:0;pointer-events:none}
+.kartuU.r1 *,.kartuU.r2 *{visibility:hidden}
+.kartuU.terbang{transform:translateX(-115%) rotate(-12deg)!important;opacity:0!important;z-index:4}
+.kartuU.datang{animation:datang .45s cubic-bezier(.2,1,.3,1)}
+@keyframes datang{from{transform:translateX(115%) rotate(12deg);opacity:0}}
+.tumpuk.ada{margin-bottom:22px}
+.ucap{border-radius:20px;padding:18px;text-align:center;background:linear-gradient(160deg,#fff,#fff3f8);box-shadow:0 10px 24px rgba(240,120,150,.18);color:#5a2a3f}
+.ucap .dari{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;color:#7a1f45}
+.ucap .pesan{margin:12px auto 4px;max-width:28ch;font-size:17px;font-weight:700;line-height:1.45}
+.ucap .ikon{font-size:26px}
+.tumpukNav{display:flex;justify-content:center;align-items:center;gap:8px;margin:-8px 0 4px}
+.tumpukNav button{border:0;background:rgba(255,255,255,.92);color:#7a1f45;font:inherit;font-size:13px;font-weight:700;border-radius:99px;padding:7px 14px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.tumpukNav button:disabled{opacity:.45;cursor:default}
+.ucapBox{margin:12px 0 0;background:linear-gradient(135deg,#fff7d6,#ffe9f1);border-radius:16px;padding:14px;text-align:left}
+.ucapBox b{display:block;color:#7a1f45;margin-bottom:6px}
+.cepat{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.cepat button{border:1.5px solid #f3c6d6;background:#fff;color:#7a1f45;border-radius:99px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.ucapBox textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid #f3c6d6;border-radius:12px;resize:none;min-height:70px;color:var(--ink)}
+.ucapBox .btn{margin-top:8px}
+/* No lonely last words: lines wrap evenly everywhere on this page */
+p,li,small,span,b,a,label,.tsub,.lead{text-wrap:pretty}
+h1,h2,h3,.tile b,.pfName{text-wrap:balance}
 .ubah{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:10px 12px;margin:-2px 0 14px;text-decoration:none;color:var(--ink);font-size:13px}
 .ubah b{color:var(--deep);font-size:14px}
 .pfName{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:28px;margin:10px 0 0;padding:0 40px!important;text-align:center;width:100%}
@@ -227,7 +281,16 @@ dialog.pop[open] .lc{animation:popIn .55s cubic-bezier(.2,1.4,.4,1) both}
 .lc-nav button:focus-visible,.lc-flip:focus-visible{outline:3px solid #f0a500;outline-offset:3px}
 .lc-info{text-align:center;flex:1}
 .lc-info b{display:block;color:#1f2d3a;font-size:14px}
-@media (prefers-reduced-motion:reduce){.lc-flip{transition:none}.lc-slot.on{animation:none}}
+/* Switching cards: the front card drops to the back of the pile, the next one rises to the front */
+.lc-wrap.ke-belakang{animation:lc-belakang .32s ease-in forwards}
+.lc-wrap.ke-depan{animation:lc-depan .42s cubic-bezier(.2,1.2,.4,1)}
+.lc-wrap.dari-kiri{animation:lc-kiri .42s cubic-bezier(.2,1.2,.4,1)}
+@keyframes lc-belakang{to{transform:translateY(26px) scale(.88);opacity:0}}
+@keyframes lc-depan{from{transform:translateY(26px) scale(.88);opacity:0}}
+@keyframes lc-kiri{from{transform:translateX(-110%) rotate(-8deg);opacity:0}}
+.lc-wrap.lc-terbang{animation:lc-pergi .3s ease-in forwards}
+@keyframes lc-pergi{to{transform:translateX(110%) rotate(8deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lc-flip{transition:none}.lc-slot.on{animation:none}.lc-wrap{animation:none!important}}
 </style>
 <script>
 window.LoyaltyCard = (function () {
@@ -324,10 +387,25 @@ window.LoyaltyCard = (function () {
         : '<b>Belum ada stempel</b>Kartu mulai di kelas pertama yang dihadiri';
       prev.disabled = idx <= 0; next.disabled = idx >= cards.length - 1;
     }
-    flip.onclick = function () { flip.classList.toggle('back'); };
+    flip.onclick = function () { if (wrap.dataset.geser) { delete wrap.dataset.geser; return; } flip.classList.toggle('back'); };
     flip.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip.classList.toggle('back'); } };
-    prev.onclick = function () { if (idx > 0) { idx--; draw(); } };
-    next.onclick = function () { if (idx < cards.length - 1) { idx++; draw(); } };
+    var sibuk = false;
+    function ganti(arah) {
+      var to = idx + arah;
+      if (sibuk || to < 0 || to > cards.length - 1) return;
+      sibuk = true;
+      wrap.className = 'lc-wrap ' + (arah > 0 ? 'ke-belakang' : 'lc-terbang');
+      setTimeout(function () {
+        idx = to; draw();
+        wrap.className = 'lc-wrap ' + (arah > 0 ? 'ke-depan' : 'dari-kiri');
+        setTimeout(function () { wrap.className = 'lc-wrap'; sibuk = false; }, 450);
+      }, 300);
+    }
+    prev.onclick = function () { ganti(-1); };
+    next.onclick = function () { ganti(1); };
+    var x0 = null;
+    wrap.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
+    wrap.addEventListener('pointerup', function (e) { if (x0 == null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { wrap.dataset.geser = '1'; setTimeout(function () { delete wrap.dataset.geser; }, 400); ganti(dx < 0 ? 1 : -1); } });
     stack.appendChild(wrap);
     box.append(stack, nav);
     root.appendChild(box);
@@ -390,7 +468,7 @@ window.LoyaltyCard = (function () {
         <p class="bio" id="myBio" hidden></p>
         <p class="lead" id="sejak" style="margin:0"></p>
         <span id="myBadge"></span></div>
-      <div class="ultah" id="ultah" hidden></div>
+      <div id="ultah" hidden></div>
       <div class="reward" id="reward" hidden></div>
       <div class="tiles">
         <button class="tile" id="kartuTile" type="button" aria-label="Buka loyalty card">
@@ -425,7 +503,7 @@ window.LoyaltyCard = (function () {
     </div>
     <div class="tabp" data-tab="board" hidden>
       <h1 class="tabh">☁️ Sky High Board</h1>
-      <p class="lead">Poses yang paling sering nge-Pound bareng Pound.Sky</p>
+      <p class="lead">Poses yang paling sering nge‑Pound bareng Pound.Sky</p>
       <div class="panel">
         <ol class="lb" id="lb"><li class="muted">Memuat…</li></ol>
         <p class="muted" id="lbMe" style="margin:8px 0 0"></p>
@@ -452,7 +530,18 @@ window.LoyaltyCard = (function () {
 
 <dialog id="kenDlg" aria-labelledby="kenT">
   <div class="dlg"><h2 id="kenT">📸 Kenangan kelas</h2><p class="muted" id="kenSub" style="margin:-2px 0 10px"></p>
-    <div class="kenList" id="kenList"></div></div>
+    <div class="galeri" id="kenList"></div></div>
+</dialog>
+<dialog id="lihatDlg" class="lihat" aria-label="Foto">
+  <div class="lihatIn"><img id="lihatImg" alt="Foto kelas">
+    <div class="lihatNav"><button type="button" class="btn ghost small" id="lihatPrev" aria-label="Foto sebelumnya">‹</button>
+      <a class="btn small" id="lihatUnduh" target="_blank" rel="noopener">⬇️ Unduh</a>
+      <button type="button" class="btn ghost small" id="lihatNext" aria-label="Foto berikutnya">›</button></div></div>
+</dialog>
+<dialog id="barengDlg" aria-labelledby="bgT">
+  <div class="dlg"><h2 id="bgT">👯 Teman nge‑Pound kamu</h2>
+    <p class="muted" style="margin:-2px 0 8px">Teman yang paling sering hadir di kelas yang sama denganmu.</p>
+    <ul class="bgList" id="bgList"></ul></div>
 </dialog>
 <dialog id="pasangDlg" aria-labelledby="psT">
   <div class="dlg"><h2 id="psT">📲 Pasang di HP</h2>
@@ -633,7 +722,7 @@ function tampil(d) {
   rayakan(d);
   $('myBio').hidden = !pr.bio; $('myBio').textContent = pr.bio ? '“' + pr.bio + '”' : '';
   const akhir = (d.riwayat || []).filter(x => x.hadir === 'Ya' && x.tgl).sort((a, b) => (a.tgl < b.tgl ? 1 : -1))[0];
-  $('myInfo').replaceChildren(...infoRows(pr.lagu, akhir, true));
+  $('myInfo').replaceChildren(...infoRows(pr.lagu, akhir, true, d.bareng || []));
   const k = d.kartu[d.kartu.length - 1];
   $('stHadir').textContent = d.hadir;
   $('stBulan').textContent = new Set((d.riwayat || []).filter(x => x.hadir === 'Ya' && x.tgl).map(x => x.tgl.slice(0, 7))).size;
@@ -656,7 +745,7 @@ function tampil(d) {
   $('myBadges').replaceChildren(...badgeBlock(d.hadir));
   $('riwayat').replaceChildren(...(d.riwayat.length ? d.riwayat.map(x => h('li', {},
     h('div', {}, h('b', {}, tgl(x.tgl)), h('div', { class: 'muted' }, x.lokasi)),
-    x.foto && x.foto.length ? h('button', { type: 'button', class: 'fotoTag', onclick: () => bukaKenangan(x) }, '📸 ' + x.foto.length + ' foto') : null,
+    x.foto ? h('button', { type: 'button', class: 'fotoTag', onclick: () => bukaKenangan(x) }, '📸 ' + x.foto + ' foto') : null,
     x.hadir === 'Ya' ? h('span', { class: 'tag ok' }, '✓ Hadir') : x.hadir === 'Tidak' ? h('span', { class: 'tag no' }, 'Tidak hadir') : h('span', { class: 'tag' }, 'Belum dicatat')))
     : [h('li', { class: 'muted' }, 'Belum ada riwayat kelas.')]));
 }
@@ -665,7 +754,7 @@ function tampil(d) {
 let BGN = 0;
 const BADGES = [
   { n: 1,   nama: 'Poses Baru',        desc: 'Kelas pertama bareng Pound.Sky!',        c: ['#c9f0a8', '#6cc544'], ic: 'tunas' },
-  { n: 3,   nama: 'Mulai Nge-Pound',   desc: 'Sudah mulai ketagihan iramanya.',          c: ['#bfe6fb', '#4aa8e0'], ic: 'nada' },
+  { n: 3,   nama: 'Mulai Nge‑Pound',   desc: 'Sudah mulai ketagihan iramanya.',          c: ['#bfe6fb', '#4aa8e0'], ic: 'nada' },
   { n: 5,   nama: 'Ripstix Buddy',     desc: 'Ripstix sudah jadi teman akrab.',          c: ['#ffe7a3', '#f2ae2e'], ic: 'stik' },
   { n: 10,  nama: 'Penjelajah Langit', desc: '10 kelas, mulai terbang tinggi.',          c: ['#b9d6ff', '#2a6db5'], ic: 'awanBintang' },
   { n: 20,  nama: 'Sahabat Pound.Sky', desc: 'Sudah jadi bagian keluarga Pound.Sky.',    c: ['#ffc9da', '#e0567f'], ic: 'hati' },
@@ -711,15 +800,43 @@ function badgeBlock(n) {
   return [prog, koleksi];
 }
 
+/** Cards on top of each other: the front one flies away to show the next; ‹ brings the previous one back. */
+function tumpukan(root, cards) {
+  let i = 0;
+  const box = h('div', { class: 'tumpuk' + (cards.length > 1 ? ' ada' : '') }, cards);
+  const prev = h('button', { type: 'button', 'aria-label': 'Kartu sebelumnya' }, '‹ Kembali');
+  const next = h('button', { type: 'button' }, '💌 Ucapan dari teman ›');
+  function atur() {
+    cards.forEach((c, k) => { const r = (k - i + cards.length) % cards.length; c.className = c.className.replace(/ ?r[0-9x]\b/g, '') + ' ' + (r < 3 ? 'r' + r : 'rx'); });
+    prev.hidden = i === 0;
+    next.textContent = i === 0 ? '💌 Ucapan dari teman ›' : i < cards.length - 1 ? 'Berikutnya ›' : 'Kembali ke awal ↺';
+  }
+  function maju() {
+    const c = cards[i]; c.classList.add('terbang');
+    setTimeout(() => { c.classList.remove('terbang'); i = (i + 1) % cards.length; atur(); }, 300);
+  }
+  function mundur() {
+    if (i === 0) return;
+    i--; atur(); const c = cards[i]; c.classList.remove('datang'); void c.offsetWidth; c.classList.add('datang');
+  }
+  next.onclick = maju; prev.onclick = mundur;
+  if (cards.length > 1) { geser(box, d => (d < 0 ? maju() : mundur())); box.onclick = e => { if (!e.target.closest('button')) maju(); }; }
+  atur();
+  root.replaceChildren(box, cards.length > 1 ? h('div', { class: 'tumpukNav' }, prev, next) : null);
+}
+
 /* ---------- Birthday: banner, party hat and confetti (preview any day with #ultah) ---------- */
 function rayakan(d) {
   const ultah = (d.lahir && d.lahir.slice(5) === String(d.hariIni || '').slice(5)) || location.hash === '#ultah';
   $('ultah').hidden = !ultah;
-  if (!ultah) return;
+  if (!ultah) { $('ultah').replaceChildren(); return; }
   const nama = d.panggilan || d.nama.split(' ')[0];
-  $('ultah').replaceChildren(h('span', { class: 'kue' }, '🎂'), h('h2', {}, 'Happy birthday, ' + nama + '!'),
+  const kartuNinette = h('div', { class: 'kartuU ultah' }, h('span', { class: 'kue' }, '🎂'), h('h2', {}, 'Happy birthday, ' + nama + '!'),
     h('p', { class: 'isi' }, 'Semoga sehat selalu, makin bahagia, dan makin sky high di umur yang baru. Terima kasih sudah terbang bareng Pound.Sky.'),
     h('div', { class: 'ttd' }, h('span', {}, 'Peluk hangat,'), h('b', {}, 'Pro Ninette 💙')));
+  const ucap = (d.ucapan || []).map(u => h('div', { class: 'kartuU ucap' }, h('div', { class: 'ikon' }, '💌'),
+    h('p', { class: 'pesan' }, u.pesan), h('div', { class: 'dari' }, avatar(u.foto, u.dari, 26), 'dari ' + u.dari)));
+  tumpukan($('ultah'), [kartuNinette, ...ucap]);
   setTimeout(() => { if (!$('myAv').querySelector('.topi')) $('myAv').append(h('span', { class: 'topi', 'aria-hidden': 'true' }, '🥳')); }, 0);
   const kunci = 'psKonfeti' + d.hariIni;
   if (sessionStorage.getItem(kunci)) return;
@@ -745,21 +862,56 @@ function konfeti() {
 addEventListener('hashchange', () => { if (S.me) { rayakan(S.me); if (location.hash === '#ultah') konfeti(); } });
 
 /* ---------- Class photos in Riwayat ---------- */
+const driveFoto = (id, w) => 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + w;
+let LIHAT = { ids: [], i: 0 };
 function bukaKenangan(x) {
   $('kenSub').textContent = tgl(x.tgl) + ' · ' + x.lokasi;
-  $('kenList').replaceChildren(...x.foto.map((id, i) => h('figure', {},
-    h('img', { src: 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w1600', alt: 'Foto kelas ' + (i + 1), loading: 'lazy' }),
-    h('figcaption', {}, h('a', { class: 'btn small', href: 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(id), target: '_blank', rel: 'noopener' }, '⬇️ Unduh foto')))));
+  $('kenList').replaceChildren(h('p', { class: 'muted', style: 'grid-column:1/-1' }, h('span', { class: 'spin' }), ' Memuat foto…'));
   $('kenDlg').showModal();
+  api('memberKenangan', S.token, x.tgl, x.lokasi).then(ids => {
+    $('kenList').replaceChildren(...(ids.length ? ids.map((id, i) => h('button', { type: 'button', 'aria-label': 'Lihat foto ' + (i + 1), onclick: () => lihatFoto(ids, i) },
+      h('img', { src: driveFoto(id, 400), alt: '', loading: 'lazy' }))) : [h('p', { class: 'muted', style: 'grid-column:1/-1' }, 'Belum ada foto.')]));
+  }).catch(e => $('kenList').replaceChildren(h('p', { style: 'grid-column:1/-1' }, e.message.replace(/^SESI: /, ''))));
+}
+function lihatFoto(ids, i) { LIHAT = { ids: ids, i: i }; tampilFoto(); if (!$('lihatDlg').open) $('lihatDlg').showModal(); }
+function tampilFoto() {
+  const id = LIHAT.ids[LIHAT.i];
+  $('lihatImg').src = driveFoto(id, 1600);
+  $('lihatUnduh').href = 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(id);
+  $('lihatPrev').disabled = LIHAT.i <= 0; $('lihatNext').disabled = LIHAT.i >= LIHAT.ids.length - 1;
+}
+$('lihatPrev').onclick = () => { if (LIHAT.i > 0) { LIHAT.i--; tampilFoto(); } };
+$('lihatNext').onclick = () => { if (LIHAT.i < LIHAT.ids.length - 1) { LIHAT.i++; tampilFoto(); } };
+geser($('lihatImg'), d => { d > 0 ? $('lihatPrev').click() : $('lihatNext').click(); });
+
+/** Horizontal swipe on an element: cb(+1) for a swipe to the right, cb(-1) to the left. */
+function geser(el, cb) {
+  let x0 = null;
+  el.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  el.addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) cb(dx > 0 ? 1 : -1); });
+}
+
+/* ---------- Nge‑Pound bareng ---------- */
+function bukaBareng(list) {
+  $('bgList').replaceChildren(...list.map(m => {
+    const isi = [avatar(m.foto, m.panggilan, 36), h('b', {}, m.panggilan), h('span', { class: 'n' }, m.n + ' kelas bareng')];
+    return h('li', {}, m.member ? h('button', { type: 'button', onclick: () => { $('barengDlg').close(); bukaProfil(m.id); } }, ...isi) : isi);
+  }));
+  $('barengDlg').showModal();
 }
 
 /* ---------- Favourite song + last class (own profile and other people's) ---------- */
-function infoRows(lagu, akhir, milikku) {
+function infoRows(lagu, akhir, milikku, bareng) {
   const row = (ic, label, isi) => h('div', { class: 'row' }, h('span', { class: 'ic' }, ic), h('div', {}, h('small', {}, label), isi));
   const out = [];
   if (lagu) out.push(row('🎵', 'Lagu Pound favorit', h('b', { title: lagu }, lagu)));
   else if (milikku) out.push(row('🎵', 'Lagu Pound favorit', h('button', { class: 'link', type: 'button', onclick: () => { $('editBtn').click(); setTimeout(() => $('fLagu').focus(), 350); } }, 'Pilih lagu favoritmu →')));
-  if (akhir) out.push(row('🥁', 'Terakhir nge-Pound', h('b', {}, tgl(akhir.tgl) + ' · ' + akhir.lokasi)));
+  if (akhir) out.push(row('🥁', 'Terakhir nge‑Pound', h('b', {}, tgl(akhir.tgl) + ' · ' + akhir.lokasi)));
+  if (bareng && bareng.length) {
+    const top = bareng.slice(0, 3);
+    out.push(row('👯', 'Paling sering nge‑Pound bareng', h('button', { type: 'button', class: 'bgRow', onclick: () => bukaBareng(bareng) },
+      h('span', { class: 'stack3' }, top.map(m => avatar(m.foto, m.panggilan, 28))), h('span', { class: 'nm' }, top.map(m => m.panggilan).join(', ')), h('span', { class: 'go' }, 'Lihat →'))));
+  }
   return out;
 }
 
@@ -872,6 +1024,27 @@ function cari() {
   }) : [h('p', { class: 'muted', style: 'margin:8px 0 0' }, 'Tidak ketemu. Mungkin dia belum punya akun member, atau memilih tidak tampil.')]));
 }
 $('cari').oninput = cari;
+function ucapBox(id, nama, sudah) {
+  const box = h('div', { class: 'ucapBox' });
+  const form = () => {
+    const ta = h('textarea', { maxlength: '100', placeholder: 'Tulis ucapan untuk ' + nama + '…', 'aria-label': 'Ucapan' });
+    const err = h('div', { class: 'err', hidden: true });
+    const kirim = h('button', { class: 'btn', type: 'button' }, 'Kirim ucapan 💌');
+    kirim.onclick = () => {
+      busy(kirim, true); err.hidden = true;
+      api('memberKirimUcapan', S.token, id, ta.value).then(() => { dlgClean($('pfDlg')); selesai(); })
+        .catch(e => { err.hidden = false; err.textContent = e.message.replace(/^SESI: /, ''); }).finally(() => busy(kirim, false));
+    };
+    box.replaceChildren(h('b', {}, '🎂 Hari ini ' + nama + ' ulang tahun!'),
+      h('div', { class: 'cepat' }, ['Happy birthday! 🎂', 'Makin sky high ya! 🥁', 'Sehat selalu! 💙', 'Rock harder tahun ini! 🤘'].map(t =>
+        h('button', { type: 'button', onclick: () => { ta.value = t; dlgTouch($('pfDlg')); ta.focus(); } }, t))), ta, err, kirim);
+  };
+  const selesai = () => box.replaceChildren(h('b', {}, '✓ Ucapanmu sudah terkirim 💌'),
+    h('p', { class: 'muted', style: 'margin:0' }, 'Hanya ' + nama + ' yang bisa membacanya, di profilnya.'),
+    h('button', { class: 'link', type: 'button', onclick: form }, 'Ubah ucapan'));
+  sudah ? selesai() : form();
+  return box;
+}
 function bukaProfil(id) {
   if (id === S.me.id) { $('editBtn').click(); return; }
   $('pfBody').replaceChildren(h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat…'));
@@ -879,7 +1052,7 @@ function bukaProfil(id) {
   api('memberProfile', S.token, id).then(p => {
     const l = lencana(p.hadir);
     $('pfBody').replaceChildren(...[avatar(p.foto, p.panggilan, 104), h('h2', { class: 'pfName' }, p.panggilan),
-      p.ultah ? h('div', { class: 'ultahChip' }, '🎂 Hari ini ulang tahun! Kasih ucapan, yuk') : null,
+      p.ultah ? h('div', { class: 'ultahChip' }, '🎂 Hari ini ulang tahun!') : null,
       p.bio ? h('p', { class: 'bio', style: 'margin:4px auto 2px' }, '“' + p.bio + '”') : null,
       p.ig ? h('a', { class: 'igChip', href: 'https://instagram.com/' + p.ig.replace(/^@/, ''), target: '_blank', rel: 'noopener' }, '📷 ' + (p.ig[0] === '@' ? p.ig : '@' + p.ig)) : null,
       badgeChip(p.hadir),
@@ -887,6 +1060,11 @@ function bukaProfil(id) {
       h('div', { class: 'stats pfStats' }, h('div', { class: 'stat' }, h('b', {}, String(p.hadir)), h('span', {}, 'kelas dihadiri')),
         h('div', { class: 'stat' }, h('b', {}, (l.i + 1) + '/' + BADGES.length), h('span', {}, 'lencana')),
         h('div', { class: 'stat' }, h('b', { class: 'kecil' }, p.favorit || '–'), h('span', {}, 'paling sering di'))),
+      p.bareng && p.bareng.n ? h('div', { class: 'duo' }, h('div', { class: 'avs' }, avatar(S.me.profil && S.me.profil.foto, S.me.panggilan || S.me.nama, 46), h('span', { class: 'ik' }, '🥁'), avatar(p.foto, p.panggilan, 46)),
+        h('p', {}, 'Kamu dan ' + p.panggilan + ' sudah ' + p.bareng.n + ' kali nge‑Pound bareng!'),
+        h('small', {}, 'Pertama bareng ' + tgl(p.bareng.pertama.tgl) + ' · ' + p.bareng.pertama.lokasi))
+        : h('div', { class: 'duo' }, h('p', {}, 'Belum pernah nge‑Pound bareng. Yuk, ketemu di kelas berikutnya! 🥁')),
+      p.bolehUcap ? ucapBox(id, p.panggilan, p.sudahUcap) : null,
       (p.lagu || p.terakhir) ? h('div', { class: 'info', style: 'box-shadow:none;background:var(--soft);margin-top:12px' }, ...infoRows(p.lagu, p.terakhir, false)) : null,
       badgeBlock(p.hadir),
       h('button', { class: 'btn', type: 'button', style: 'margin-top:10px', onclick: () => $('pfDlg').close() }, 'Tutup')].flat().filter(Boolean));
@@ -977,6 +1155,9 @@ dialog[open]{opacity:1;transform:none}
 dialog::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0);transition:background-color .25s ease,backdrop-filter .25s ease,overlay .32s allow-discrete,display .32s allow-discrete}
 dialog[open]::backdrop{background-color:rgba(15,28,40,.42)!important;backdrop-filter:blur(2px)}
 @starting-style{dialog[open]::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0)}}
+/* No lonely last words: text wraps evenly on every page */
+p,li,small,label,.muted{text-wrap:pretty}
+h1,h2,h3{text-wrap:balance}
 /* Buttons give a small press, so a tap feels answered */
 button,.btn,a.btn,.tile{transition:transform .12s ease,background-color .15s,box-shadow .15s,opacity .15s}
 button:active:not(:disabled),.btn:active,.tile:active{transform:scale(.97)}

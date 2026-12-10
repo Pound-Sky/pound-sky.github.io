@@ -607,6 +607,9 @@ dialog[open]{opacity:1;transform:none}
 dialog::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0);transition:background-color .25s ease,backdrop-filter .25s ease,overlay .32s allow-discrete,display .32s allow-discrete}
 dialog[open]::backdrop{background-color:rgba(15,28,40,.42)!important;backdrop-filter:blur(2px)}
 @starting-style{dialog[open]::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0)}}
+/* No lonely last words: text wraps evenly on every page */
+p,li,small,label,.muted{text-wrap:pretty}
+h1,h2,h3{text-wrap:balance}
 /* Buttons give a small press, so a tap feels answered */
 button,.btn,a.btn,.tile{transition:transform .12s ease,background-color .15s,box-shadow .15s,opacity .15s}
 button:active:not(:disabled),.btn:active,.tile:active{transform:scale(.97)}

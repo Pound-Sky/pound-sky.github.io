@@ -115,7 +115,7 @@ a{color:var(--deep)}
 .fab{position:fixed;right:16px;bottom:18px;z-index:5;box-shadow:0 8px 20px rgba(0,0,0,.25);border-radius:999px;padding:14px 20px;font-size:15px}
 dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px)}
 dialog::backdrop{background:rgba(10,20,30,.45)}
-.fotoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fotoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:50vh;overflow:auto}
 .fotoGrid .ft{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#eef3f7;display:flex;align-items:center;justify-content:center;color:#8a99a6;font-size:12px;text-align:center}
 .fotoGrid img{width:100%;height:100%;object-fit:cover}
 .fotoGrid .del{position:absolute;top:5px;right:5px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-weight:700;cursor:pointer}
@@ -286,10 +286,12 @@ body:has(#login:not([hidden])){padding-left:0}
 <dialog id="fotoDlg" aria-labelledby="fotoTitle">
   <div class="dlg">
     <h2 id="fotoTitle">📸 Foto kenangan</h2>
-    <p class="muted" style="margin:0 0 10px">Pilih sampai 3 foto terbaik kelas ini. Poses yang hadir bisa melihat dan mengunduhnya dari halaman member, kapan saja. Foto disimpan di Google Drive kamu, folder "Kenangan Kelas Pound.Sky".</p>
+    <p class="muted" style="margin:0 0 10px">Foto masuk otomatis ke folder Dokumentasi di Drive kamu, sesuai lokasi dan tanggal kelas ini. Poses yang hadir bisa melihat dan mengunduhnya dari halaman member.</p>
     <div class="fotoGrid" id="fotoGrid"></div>
     <div class="err" id="fotoErr" role="alert" hidden></div>
-    <label class="btn" id="fotoAdd" style="margin-top:12px;cursor:pointer">➕ Tambah foto<input type="file" id="fotoFile" accept="image/*" hidden data-nodirty></label>
+    <p class="muted" id="fotoProg" style="margin:10px 0 0" hidden></p>
+    <label class="btn" id="fotoAdd" style="margin-top:12px;cursor:pointer">➕ Tambah foto (boleh pilih banyak)<input type="file" id="fotoFile" accept="image/*" multiple hidden data-nodirty></label>
+    <a class="btn ghost" id="fotoDrive" target="_blank" rel="noopener" style="width:100%;margin-top:8px" hidden>📁 Buka folder di Drive</a>
     <button type="button" class="btn ghost" style="width:100%;margin-top:8px" onclick="this.closest('dialog').close()">Selesai</button>
   </div>
 </dialog>
@@ -735,11 +737,10 @@ function renderCatat() {
 /* ---------- Class photos ---------- */
 const driveImg = (id, w) => 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 600);
 function fotoRender(r) {
-  const items = r.foto.map(id => h('div', { class: 'ft' }, h('img', { src: driveImg(id, 400), alt: 'Foto kelas', loading: 'lazy' }),
-    h('button', { type: 'button', class: 'del', 'aria-label': 'Hapus foto', onclick: () => fotoDel(id) }, '✕')));
-  for (let i = r.foto.length; i < r.max; i++) items.push(h('div', { class: 'ft' }, 'Kosong'));
-  put($('fotoGrid'), items);
-  $('fotoAdd').hidden = r.foto.length >= r.max;
+  put($('fotoGrid'), r.foto.length ? r.foto.map(id => h('div', { class: 'ft' }, h('img', { src: driveImg(id, 400), alt: 'Foto kelas', loading: 'lazy' }),
+    h('button', { type: 'button', class: 'del', 'aria-label': 'Hapus foto', onclick: () => fotoDel(id) }, '✕')))
+    : [h('p', { class: 'muted', style: 'grid-column:1/-1;margin:0' }, 'Belum ada foto untuk kelas ini.')]);
+  $('fotoDrive').hidden = !r.folder; if (r.folder) $('fotoDrive').href = r.folder;
   $('fotoBtn').textContent = '📸 Foto kenangan' + (r.foto.length ? ' (' + r.foto.length + ')' : '');
 }
 function fotoErr(m) { $('fotoErr').hidden = !m; $('fotoErr').textContent = m || ''; }
@@ -764,14 +765,19 @@ function fotoSiap(file) {
     img.src = URL.createObjectURL(file);
   });
 }
-$('fotoFile').onchange = () => {
-  const f = $('fotoFile').files[0]; $('fotoFile').value = '';
-  if (!f) return;
-  fotoErr(''); $('fotoAdd').hidden = true;
-  const slot = $('fotoGrid').querySelector('.ft:not(:has(img))');
-  if (slot) slot.replaceChildren(h('span', { class: 'spin' }));
-  fotoSiap(f).then(data => api('adminAddFoto', S.kelasId, { name: f.name, type: 'image/jpeg', data: data }))
-    .then(fotoRender).catch(e => { fotoErr(e.message); api('adminFotoKelas', S.kelasId).then(fotoRender).catch(() => {}); });
+$('fotoFile').onchange = async () => {
+  const files = [...$('fotoFile').files]; $('fotoFile').value = '';
+  if (!files.length) return;
+  fotoErr(''); $('fotoAdd').hidden = true; $('fotoProg').hidden = false;
+  let gagal = 0;
+  for (let i = 0; i < files.length; i++) {
+    $('fotoProg').replaceChildren(h('span', { class: 'spin' }), ' Mengunggah foto ' + (i + 1) + ' dari ' + files.length + '…');
+    try { await api('adminAddFoto', S.kelasId, { name: files[i].name, type: 'image/jpeg', data: await fotoSiap(files[i]) }); }
+    catch (e) { gagal++; fotoErr(e.message); }
+  }
+  $('fotoProg').hidden = true; $('fotoAdd').hidden = false;
+  if (gagal) fotoErr(gagal + ' foto gagal diunggah. Coba lagi untuk foto itu.');
+  api('adminFotoKelas', S.kelasId).then(fotoRender).catch(e => fotoErr(e.message));
 };
 function fotoDel(id) {
   if (!confirm('Hapus foto ini? Foto juga dipindah ke sampah Drive.')) return;
@@ -921,6 +927,9 @@ dialog[open]{opacity:1;transform:none}
 dialog::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0);transition:background-color .25s ease,backdrop-filter .25s ease,overlay .32s allow-discrete,display .32s allow-discrete}
 dialog[open]::backdrop{background-color:rgba(15,28,40,.42)!important;backdrop-filter:blur(2px)}
 @starting-style{dialog[open]::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0)}}
+/* No lonely last words: text wraps evenly on every page */
+p,li,small,label,.muted{text-wrap:pretty}
+h1,h2,h3{text-wrap:balance}
 /* Buttons give a small press, so a tap feels answered */
 button,.btn,a.btn,.tile{transition:transform .12s ease,background-color .15s,box-shadow .15s,opacity .15s}
 button:active:not(:disabled),.btn:active,.tile:active{transform:scale(.97)}
