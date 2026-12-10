@@ -243,6 +243,9 @@ body:has(#login:not([hidden])){padding-left:0}
 .lc-nav button:focus-visible,.lc-flip:focus-visible{outline:3px solid #f0a500;outline-offset:3px}
 .lc-info{text-align:center;flex:1}
 .lc-info b{display:block;color:#1f2d3a;font-size:14px}
+.lc-info .ln{display:block;text-wrap:balance}
+.lc-info .kecil{font-size:11.5px;opacity:.75}
+.lc .nw{white-space:nowrap}
 /* Switching cards: the front card drops to the back of the pile, the next one rises to the front */
 .lc-wrap.ke-belakang{animation:lc-belakang .32s ease-in forwards}
 .lc-wrap.ke-depan{animation:lc-depan .42s cubic-bezier(.2,1.2,.4,1)}
@@ -258,7 +261,7 @@ body:has(#login:not([hidden])){padding-left:0}
 window.LoyaltyCard = (function () {
   var SLOTS = 10, LOGO = '../logo.webp';
   var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-  function tgl(iso) { if (!iso) return ''; var p = iso.split('-').map(Number); return p[2] + ' ' + BLN[p[1] - 1] + ' ' + p[0]; }
+  function tgl(iso) { if (!iso) return ''; var p = iso.split('-').map(Number); return p[2] + ' ' + BLN[p[1] - 1] + ' ' + p[0]; }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var CLOUD = '<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M30 62c-14 0-24-8-24-19 0-10 8-17 18-17 2-11 12-19 24-19 9 0 17 4 21 11 4-2 8-3 12-3 12 0 21 8 22 18 8 2 13 8 13 15 0 9-8 14-18 14z" fill="#efefef" stroke="#8f8f8f" stroke-width="2"/></svg>';
@@ -342,10 +345,10 @@ window.LoyaltyCard = (function () {
         stack.insertBefore(g, wrap);
       }
       var n = card ? card.stempel.length : 0;
-      var sisa = card && card.status === 'Aktif' ? (n < 5 ? (5 - n) + ' kelas lagi ke 50% OFF' : (10 - n) + ' kelas lagi ke FREE POUND') : '';
+      var sisa = card && card.status === 'Aktif' ? (n < 5 ? (5 - n) + ' kelas lagi ke <span class="nw">50% OFF</span>' : (10 - n) + ' kelas lagi ke <span class="nw">FREE POUND</span>') : '';
       info.innerHTML = cards.length
         ? '<b>Kartu ' + (idx + 1) + ' dari ' + cards.length + (card.status === 'Aktif' ? ' · aktif' : card.status === 'Penuh' ? ' · penuh 🎉' : ' · kedaluwarsa') + '</b>' +
-          n + '/10 stempel' + (sisa ? ' · ' + sisa : '') + ' · ketuk kartu untuk membalik'
+          '<span class="ln">' + n + '/10 stempel' + (sisa ? ' · ' + sisa : '') + '</span><span class="ln kecil">Ketuk kartu untuk membalik</span>'
         : '<b>Belum ada stempel</b>Kartu mulai di kelas pertama yang dihadiri';
       prev.disabled = idx <= 0; next.disabled = idx >= cards.length - 1;
     }

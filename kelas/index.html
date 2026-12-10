@@ -747,7 +747,7 @@ function fotoErr(m) { $('fotoErr').hidden = !m; $('fotoErr').textContent = m || 
 $('fotoBtn').onclick = () => {
   fotoErr(''); put($('fotoGrid'), h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat…'));
   $('fotoDlg').showModal();
-  api('adminFotoKelas', S.kelasId).then(fotoRender).catch(e => fotoErr(e.message));
+  api('adminFotoKelas', S.kelasId).then(fotoRender).catch(e => { put($('fotoGrid'), []); fotoErr(e.message); });
 };
 /** Big photos stay big (longest side 2560 px, good JPEG) but small enough to send reliably. */
 function fotoSiap(file) {

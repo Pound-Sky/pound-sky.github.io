@@ -101,6 +101,8 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .kenList figcaption{display:flex;justify-content:flex-end;padding:8px}
 .kredit{text-align:center;font-size:12px;opacity:.8;margin:14px 0 4px;color:var(--onbg)}
 .kredit a{color:inherit;font-weight:700}
+#masuk>p.muted{color:var(--onbg);opacity:.85}
+#masuk>p.muted a{color:inherit;font-weight:700}
 .avWrap{position:relative;display:inline-block}
 .ultah{position:relative;overflow:hidden;margin:0;border-radius:20px;padding:18px 18px 16px;text-align:center;color:#5a2a00;
   background:linear-gradient(135deg,#ffe58f,#ffc6d9 55%,#c9e7ff);box-shadow:0 10px 24px rgba(240,120,150,.25);animation:ultahIn .7s cubic-bezier(.2,1.4,.4,1) both}
@@ -171,7 +173,7 @@ dialog.lihat .dx{background:rgba(255,255,255,.9)}
 .ucapBox .btn{margin-top:8px}
 /* No lonely last words: lines wrap evenly everywhere on this page */
 p,li,small,span,b,a,label,.tsub,.lead{text-wrap:pretty}
-h1,h2,h3,.tile b,.pfName{text-wrap:balance}
+h1,h2,h3,.tile b,.pfName,.lead,.tsub{text-wrap:balance}
 .ubah{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:10px 12px;margin:-2px 0 14px;text-decoration:none;color:var(--ink);font-size:13px}
 .ubah b{color:var(--deep);font-size:14px}
 .pfName{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:28px;margin:10px 0 0;padding:0 40px!important;text-align:center;width:100%}
@@ -211,6 +213,7 @@ h1,h2,h3,.tile b,.pfName{text-wrap:balance}
 .tile{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:0;border-radius:18px;padding:14px 10px 12px;box-shadow:0 6px 18px rgba(29,61,92,.08);font:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:transform .15s}
 .tile:active{transform:scale(.96)}
 .tile b{font-size:14px;margin-top:6px}
+.tsub .nw{display:block;white-space:nowrap}
 .tsub{font-size:12px;color:var(--muted);line-height:1.35}
 .mini{width:100%;max-width:150px;aspect-ratio:7/4;border-radius:10px;background:#f8f1e5;box-shadow:0 4px 10px rgba(30,40,50,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transform:rotate(-4deg);transition:transform .25s}
 .tile:hover .mini{transform:rotate(0) scale(1.04)}
@@ -281,6 +284,9 @@ dialog.pop[open] .lc{animation:popIn .55s cubic-bezier(.2,1.4,.4,1) both}
 .lc-nav button:focus-visible,.lc-flip:focus-visible{outline:3px solid #f0a500;outline-offset:3px}
 .lc-info{text-align:center;flex:1}
 .lc-info b{display:block;color:#1f2d3a;font-size:14px}
+.lc-info .ln{display:block;text-wrap:balance}
+.lc-info .kecil{font-size:11.5px;opacity:.75}
+.lc .nw{white-space:nowrap}
 /* Switching cards: the front card drops to the back of the pile, the next one rises to the front */
 .lc-wrap.ke-belakang{animation:lc-belakang .32s ease-in forwards}
 .lc-wrap.ke-depan{animation:lc-depan .42s cubic-bezier(.2,1.2,.4,1)}
@@ -296,7 +302,7 @@ dialog.pop[open] .lc{animation:popIn .55s cubic-bezier(.2,1.4,.4,1) both}
 window.LoyaltyCard = (function () {
   var SLOTS = 10, LOGO = '../logo.webp';
   var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-  function tgl(iso) { if (!iso) return ''; var p = iso.split('-').map(Number); return p[2] + ' ' + BLN[p[1] - 1] + ' ' + p[0]; }
+  function tgl(iso) { if (!iso) return ''; var p = iso.split('-').map(Number); return p[2] + ' ' + BLN[p[1] - 1] + ' ' + p[0]; }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var CLOUD = '<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M30 62c-14 0-24-8-24-19 0-10 8-17 18-17 2-11 12-19 24-19 9 0 17 4 21 11 4-2 8-3 12-3 12 0 21 8 22 18 8 2 13 8 13 15 0 9-8 14-18 14z" fill="#efefef" stroke="#8f8f8f" stroke-width="2"/></svg>';
@@ -380,10 +386,10 @@ window.LoyaltyCard = (function () {
         stack.insertBefore(g, wrap);
       }
       var n = card ? card.stempel.length : 0;
-      var sisa = card && card.status === 'Aktif' ? (n < 5 ? (5 - n) + ' kelas lagi ke 50% OFF' : (10 - n) + ' kelas lagi ke FREE POUND') : '';
+      var sisa = card && card.status === 'Aktif' ? (n < 5 ? (5 - n) + ' kelas lagi ke <span class="nw">50% OFF</span>' : (10 - n) + ' kelas lagi ke <span class="nw">FREE POUND</span>') : '';
       info.innerHTML = cards.length
         ? '<b>Kartu ' + (idx + 1) + ' dari ' + cards.length + (card.status === 'Aktif' ? ' · aktif' : card.status === 'Penuh' ? ' · penuh 🎉' : ' · kedaluwarsa') + '</b>' +
-          n + '/10 stempel' + (sisa ? ' · ' + sisa : '') + ' · ketuk kartu untuk membalik'
+          '<span class="ln">' + n + '/10 stempel' + (sisa ? ' · ' + sisa : '') + '</span><span class="ln kecil">Ketuk kartu untuk membalik</span>'
         : '<b>Belum ada stempel</b>Kartu mulai di kelas pertama yang dihadiri';
       prev.disabled = idx <= 0; next.disabled = idx >= cards.length - 1;
     }
@@ -589,11 +595,17 @@ window.LoyaltyCard = (function () {
 window.POUND_API = 'https://script.google.com/macros/s/AKfycbym-CJkjd1uZvY1mi3eGNnJHnL4nTl1sLPn-GU3h-FrkeQALnT_MB_ZwrdSWff4BXIJ/exec';
 const API_URL = window.POUND_API || '';
 const $ = id => document.getElementById(id);
+// Empty parts (null, false, '') are skipped instead of showing up as the word "null" on the page
+for (const name of ['replaceChildren', 'append', 'prepend']) {
+  const asli = Element.prototype[name];
+  Element.prototype[name] = function (...k) { return asli.apply(this, k.flat(Infinity).filter(x => x != null && x !== false && x !== '')); };
+}
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 function tgl(iso, hari) {
   const [y, m, d] = iso.split('-').map(Number);
-  return (hari ? HARI[new Date(y, m - 1, d).getDay()] + ', ' : '') + d + ' ' + BLN[m - 1] + ' ' + y;
+  // Non-breaking spaces: a date never splits over two lines
+  return (hari ? HARI[new Date(y, m - 1, d).getDay()] + ', ' : '') + d + ' ' + BLN[m - 1] + ' ' + y;
 }
 function h(tag, attrs, ...kids) {
   const e = document.createElement(tag);
@@ -729,7 +741,7 @@ function tampil(d) {
   const n = k && k.status === 'Aktif' ? k.stempel.length : 0;
   $('miniKartu').replaceChildren(h('i', {}, h('span', {}, 'LOYALTY '), h('span', {}, 'CARD')),
     h('span', { class: 'dots' }, Array.from({ length: 10 }, (_, i) => h('u', { class: (i < n ? 'on ' : '') + (i === 4 ? 'r5' : i === 9 ? 'r10' : '') }))));
-  $('kartuTxt').textContent = n + '/10 stempel' + (n < 5 ? ' · ' + (5 - n) + ' lagi 50% OFF' : n < 10 ? ' · ' + (10 - n) + ' lagi FREE' : '');
+  $('kartuTxt').replaceChildren(h('span', { class: 'nw' }, n + '/10 stempel'), n < 10 ? h('span', { class: 'nw' }, (n < 5 ? (5 - n) + ' lagi ke 50% OFF' : (10 - n) + ' lagi ke FREE POUND')) : null);
   const lc = lencana(d.hadir);
   $('tileBadge').replaceChildren(svgEl(badgeSvg(lc.b || BADGES[0], lc.b ? lc.i : 0)));
   $('tileNama').textContent = lc.b ? lc.b.nama : 'Lencana';
@@ -1052,14 +1064,14 @@ function bukaProfil(id) {
   api('memberProfile', S.token, id).then(p => {
     const l = lencana(p.hadir);
     $('pfBody').replaceChildren(...[avatar(p.foto, p.panggilan, 104), h('h2', { class: 'pfName' }, p.panggilan),
-      p.ultah ? h('div', { class: 'ultahChip' }, '🎂 Hari ini ulang tahun!') : null,
+      p.ultah && !p.bolehUcap ? h('div', { class: 'ultahChip' }, '🎂 Hari ini ulang tahun!') : null,
       p.bio ? h('p', { class: 'bio', style: 'margin:4px auto 2px' }, '“' + p.bio + '”') : null,
       p.ig ? h('a', { class: 'igChip', href: 'https://instagram.com/' + p.ig.replace(/^@/, ''), target: '_blank', rel: 'noopener' }, '📷 ' + (p.ig[0] === '@' ? p.ig : '@' + p.ig)) : null,
       badgeChip(p.hadir),
       h('p', { class: 'muted', style: 'margin:6px 0 0' }, p.sejak ? '☁️ Terbang bareng Pound.Sky sejak ' + tgl(p.sejak) : ''),
       h('div', { class: 'stats pfStats' }, h('div', { class: 'stat' }, h('b', {}, String(p.hadir)), h('span', {}, 'kelas dihadiri')),
         h('div', { class: 'stat' }, h('b', {}, (l.i + 1) + '/' + BADGES.length), h('span', {}, 'lencana')),
-        h('div', { class: 'stat' }, h('b', { class: 'kecil' }, p.favorit || '–'), h('span', {}, 'paling sering di'))),
+        h('div', { class: 'stat' }, h('b', { class: 'kecil' }, p.favorit || '–'), h('span', {}, 'paling sering'))),
       p.bareng && p.bareng.n ? h('div', { class: 'duo' }, h('div', { class: 'avs' }, avatar(S.me.profil && S.me.profil.foto, S.me.panggilan || S.me.nama, 46), h('span', { class: 'ik' }, '🥁'), avatar(p.foto, p.panggilan, 46)),
         h('p', {}, 'Kamu dan ' + p.panggilan + ' sudah ' + p.bareng.n + ' kali nge‑Pound bareng!'),
         h('small', {}, 'Pertama bareng ' + tgl(p.bareng.pertama.tgl) + ' · ' + p.bareng.pertama.lokasi))
@@ -1092,7 +1104,7 @@ function renderBuka() {
       };
       return h('div', { class: 'kls' },
         h('div', { class: 'dt' }, h('b', {}, String(dd)), h('span', {}, BLN[m - 1].toUpperCase())),
-        h('div', {}, h('b', {}, c.nama || 'Kelas ' + c.lokasi), h('div', { class: 'muted' }, HARI[new Date(y, m - 1, dd).getDay()] + ' · ' + c.jam + ' WIB · ' + c.lokasi)),
+        h('div', {}, h('b', {}, c.nama || 'Kelas ' + c.lokasi), h('div', { class: 'muted' }, HARI[new Date(y, m - 1, dd).getDay()] + ' · ' + c.jam + ' WIB'), h('div', { class: 'muted' }, c.lokasi)),
         b);
     }));
   });
