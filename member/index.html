@@ -120,7 +120,9 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .laguPilih{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-weight:700;font-size:14px}
 .laguPilih span{flex:1;min-width:0}
 .laguField{position:relative}
-.proRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.proRow{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 18px) / 4);gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
+.proRow::-webkit-scrollbar{display:none}
+.proRow>*{scroll-snap-align:start}
 .proIt{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;background:none;border:0;padding:2px 0;font:inherit;color:var(--ink);cursor:pointer;text-align:center}
 .proIt b{font-size:12.5px;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
 .proIt small{display:block;width:100%;font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
@@ -128,8 +130,17 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .proRg{position:relative;display:inline-block;padding:3px;border-radius:50%;background:conic-gradient(from 200deg,#7cc4ef,#b9a7f5,#ffb7d2,#ffd76a,#7cc4ef)}
 .proRg .av{border-width:2px;box-shadow:none}
 .proRg .pin{position:absolute;right:-4px;bottom:-2px;background:#fff;border-radius:99px;font-size:12px;padding:1px 4px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-.proKet{font-size:12px;margin:10px 0 0}
+.proKet{font-size:12px;margin:12px 0 0;text-align:center;text-wrap:balance;background:#fff6db;border-radius:10px;padding:6px 10px;color:#7a4b00}
+.proKet b{color:#7a4b00}
 .oleh{display:flex;align-items:center;gap:6px;margin-top:5px}
+.olehBtn{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:2px 0;font:inherit;color:inherit;cursor:pointer;text-align:left;max-width:100%}
+.olehBtn small b{color:var(--ink);font-weight:800;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.olehBtn>span:last-child:not(.st){text-wrap:balance}
+.av.more{background:#fff6db;color:#7a4b00;font-weight:800}
+.plRow{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:1px solid #edf2f6;padding:10px 2px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.plRow:first-child{border-top:0}
+.plT{flex:1;min-width:0}.plT b{display:block;font-size:15px}.plT small{font-size:12px;font-weight:700;color:var(--muted)}.plT small.bs{color:#b5651d}
+.plGo{font-size:22px;color:var(--muted)}
 .oleh small{flex:1;min-width:0;line-height:1.35;text-wrap:pretty}
 .oleh .st{display:flex}
 .oleh .st .av{margin-left:-7px;border-width:2px;box-shadow:0 0 0 1.5px #ffd76a;font-size:10px}
@@ -139,7 +150,10 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .proDlg{background:transparent;box-shadow:none;width:min(420px,calc(100% - 20px))}
 .proDlg>.dlg{padding:0;background:transparent}
 .proTutup{display:block;margin:10px auto 0;width:auto;background:#fff}
-.proIkut{margin-top:4px;font-size:12px;font-weight:700;color:#a8651a;background:#fff6db;border-radius:8px;padding:2px 8px;display:inline-block;text-wrap:pretty}
+.proIkut{margin-top:5px;font-size:12px;font-weight:700;color:#a8651a;background:#fff6db;border-radius:8px;padding:3px 8px;display:inline-block;text-wrap:pretty}
+.proIkut .olehBtn{font-size:12px;font-weight:700;color:#a8651a;gap:5px}
+.proIkut .olehBtn b{font-weight:800;text-decoration:underline;text-underline-offset:2px}
+.proIkut .st{display:flex}.proIkut .st .av{margin-left:-7px;border-width:2px;box-shadow:0 0 0 1.5px #ffd76a;font-size:10px}.proIkut .st .av:first-child{margin-left:0}
 .proIkut .link{display:inline;width:auto;margin:0;padding:0;font-size:12px;font-weight:800;color:#a8651a}
 .proChipMe{display:flex;flex-direction:column;align-items:center;align-self:center;width:auto;max-width:100%;gap:1px;margin-top:10px;padding:7px 18px;line-height:1.3;border-radius:99px;font-size:12.5px;font-weight:800;letter-spacing:.03em;color:#7a4b00;background:linear-gradient(135deg,#fff1c2,#ffd76a);box-shadow:0 3px 10px rgba(245,182,49,.35);text-decoration:none;text-transform:uppercase}
 .proChipMe span{text-transform:none;font-size:11.5px;font-weight:700;opacity:.85}
@@ -624,7 +638,7 @@ window.LoyaltyCard = (function () {
       <div class="panel proPanel" id="proPanel" hidden>
         <h2>✦ Pound Pro &amp; Bestie</h2>
         <div class="proRow" id="proRow"></div>
-        <p class="muted proKet" id="proKet" hidden>💛 = Bestie Pound.Sky, Pro dari komunitas lain yang collab bareng kita.</p>
+        <p class="muted proKet" id="proKet" hidden><b>💛 Bestie</b> · Pro dari komunitas lain</p>
       </div>
       <div class="panel">
         <input id="cari" type="search" placeholder="Ketik nama panggilan…" autocomplete="off">
@@ -632,8 +646,7 @@ window.LoyaltyCard = (function () {
       </div>
       <div class="panel ajak">
         <h2>💌 Ajak bestie nge‑Pound</h2>
-        <p class="muted" style="margin:-4px 0 10px">Kirim jadwal minggu ini ke temanmu lewat WhatsApp. Pesannya sudah disiapkan, tinggal pilih kontak!</p>
-        <div class="bubble" id="ajakPesan">Menyiapkan pesan…</div>
+        <p class="muted" style="margin:-4px 0 12px">Kirim jadwal minggu ini ke temanmu. Pesannya sudah disiapkan, dan masih bisa kamu ubah di WhatsApp sebelum dikirim.</p>
         <a class="btn wa" id="ajakBtn" target="_blank" rel="noopener">💬 Ajak lewat WhatsApp</a>
       </div>
     </div>
@@ -704,6 +717,10 @@ window.LoyaltyCard = (function () {
   </div>
 </dialog>
 
+<dialog id="proListDlg" aria-labelledby="plJudul">
+  <div class="dlg"><h2 id="plJudul" style="margin-top:0">✦ Pengajar kelas ini</h2><div id="plIsi"></div>
+    <button class="btn ghost" type="button" style="width:100%;margin-top:12px" onclick="this.closest('dialog').close()">Tutup</button></div>
+</dialog>
 <dialog id="proDlg" class="proDlg" aria-label="Profil Pound Pro">
   <div class="dlg" id="proBody"></div>
 </dialog>
@@ -1363,7 +1380,7 @@ function renderBuka() {
         h('div', { class: 'dt' }, h('b', {}, String(dd)), h('span', {}, BLN[m - 1].toUpperCase())),
         h('div', {}, h('b', {}, c.nama || 'Kelas ' + c.lokasi), h('div', { class: 'muted' }, HARI[new Date(y, m - 1, dd).getDay()] + ' · ' + c.jam + ' WIB'), c.maps ? h('a', { class: 'mapsLink', href: c.maps, target: '_blank', rel: 'noopener', 'aria-label': 'Petunjuk arah ke ' + c.lokasi }, h('span', { class: 'nm' }, '📍 ' + c.lokasi), h('span', { class: 'arah' }, 'Arah ↗')) : h('div', { class: 'muted' }, c.lokasi),
           olehPro(c.pro),
-          c.proIkut && c.proIkut.length ? h('div', { class: 'proIkut' }, '✨ ', c.proIkut.map((p, i) => [i ? ' & ' : '', h('button', { type: 'button', class: 'link', onclick: () => bukaPro(p.id) }, p.nama)]), ' ikut nge‑Pound bareng!') : null),
+          proIkutBaris(c.proIkut)),
         b);
     }));
   });
@@ -1388,17 +1405,44 @@ function renderProRow() {
     $('proPanel').hidden = false;
   });
 }
-/** "bersama Pro Ninette" (or several Pros) under a class; tap to open their profile. */
+/** "bersama Pro Ninette" for one Pro; for a team only their photos side by side, tap for the list. */
+function proLengkap(pro, list) {
+  const info = {}; (list || []).forEach(p => { info[p.id] = p; });
+  return pro.map(p => Object.assign({}, p, info[p.id] || {}));
+}
+function tumpuk(list) {
+  return h('span', { class: 'st' }, list.slice(0, 5).map(p => proAv(p, 24)), list.length > 5 ? h('span', { class: 'av more' }, '+' + (list.length - 5)) : null);
+}
 function olehPro(pro) {
   if (!pro || !pro.length) return null;
   const box = h('div', { class: 'oleh' });
   muatPro().then(list => {
-    const foto = {}; (list || []).forEach(p => { foto[p.id] = p; });
-    box.replaceChildren(h('span', { class: 'st' }, pro.slice(0, 3).map(p => proAv(foto[p.id] || p, 24))),
-      h('small', {}, 'bersama ', pro.length === 1 ? h('button', { type: 'button', class: 'link', onclick: () => bukaPro(pro[0].id) }, pro[0].nama)
-        : pro.map((p, i) => [i ? (i === pro.length - 1 ? ' & ' : ', ') : '', h('button', { type: 'button', class: 'link', onclick: () => bukaPro(p.id) }, p.nama)])));
+    const full = proLengkap(pro, list);
+    box.replaceChildren(full.length === 1
+      ? h('button', { type: 'button', class: 'olehBtn', onclick: () => bukaPro(full[0].id) }, proAv(full[0], 24), h('small', {}, 'bersama ', h('b', {}, full[0].nama)))
+      : h('button', { type: 'button', class: 'olehBtn', 'aria-label': 'Lihat ' + full.length + ' Pound Pro yang ngajar', onclick: () => daftarPro(full, '✦ Pengajar kelas ini') }, h('small', {}, 'bersama'), tumpuk(full)));
   });
   return box;
+}
+/** Pros who come to a class as poses: one gets their name, a group gets photos + "N Pound Pro". */
+function proIkutBaris(pro) {
+  if (!pro || !pro.length) return null;
+  const box = h('div', { class: 'proIkut' });
+  muatPro().then(list => {
+    const full = proLengkap(pro, list);
+    box.replaceChildren(full.length === 1
+      ? h('button', { type: 'button', class: 'olehBtn', onclick: () => bukaPro(full[0].id) }, '✨ ', h('b', {}, full[0].nama), ' ', h('span', { style: 'white-space:nowrap' }, 'ikut nge‑Pound!'))
+      : h('button', { type: 'button', class: 'olehBtn', 'aria-label': full.length + ' Pound Pro ikut nge‑Pound bareng', onclick: () => daftarPro(full, '✨ Ikut nge‑Pound bareng') }, tumpuk(full), h('span', { style: 'white-space:nowrap' }, 'ikut nge‑Pound!')));
+  });
+  return box;
+}
+function daftarPro(list, judul) {
+  $('plJudul').textContent = judul;
+  $('plIsi').replaceChildren(...list.map(p => h('button', { type: 'button', class: 'plRow', onclick: () => { $('proListDlg').close(); bukaPro(p.id); } },
+    h('span', { class: 'proRg' }, proAv(p, 44)),
+    h('span', { class: 'plT' }, h('b', {}, p.nama), h('small', { class: p.jenis === 'Bestie' ? 'bs' : '' }, p.jenis === 'Bestie' ? '💛 Bestie · ' + p.brand : '✦ Pound.Sky')),
+    h('span', { class: 'plGo', 'aria-hidden': 'true' }, '›'))));
+  $('proListDlg').showModal();
 }
 function bukaPro(id) {
   $('proBody').replaceChildren(h('p', { class: 'muted', style: 'background:#fff;border-radius:20px;padding:20px;text-align:center' }, h('span', { class: 'spin' }), ' Memuat profil…'));
@@ -1461,7 +1505,6 @@ function siapkanAjak() {
   if (!JADWAL) JADWAL = api('getFormData').then(d => d.classes).catch(() => null);
   JADWAL.then(list => {
     const t = pesanAjak(list);
-    $('ajakPesan').textContent = t;
     $('ajakBtn').href = 'https://wa.me/?text=' + encodeURIComponent(t);
   });
 }
