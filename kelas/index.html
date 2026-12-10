@@ -48,6 +48,16 @@ input[type=search],input[type=text],input[type=tel],input[type=password],select{
 .tag.ots{background:var(--deep);color:#fff}
 .tag.bday{background:#ffe3ef;color:#a01d5a}
 .person.ultah{background:linear-gradient(135deg,#fff0f6 0,#fff 55%);box-shadow:0 0 0 2px #f7a8c8,0 3px 10px rgba(20,30,40,.06)}
+.newbox{background:radial-gradient(circle at 92% 10%,rgba(255,255,255,.22) 0 40px,transparent 41px),radial-gradient(circle at 80% 95%,rgba(255,255,255,.14) 0 26px,transparent 27px),var(--deep);color:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 6px 18px rgba(20,30,40,.12)}
+.newbox h2{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;margin:0;font-size:20px;letter-spacing:.02em}
+.newbox p{margin:2px 0 10px;font-size:13px;opacity:.95}
+.newlist{display:flex;flex-wrap:wrap;gap:8px}
+.newname{font:inherit;text-align:left;background:rgba(255,255,255,.95);color:#1f2d3a;border:0;border-radius:12px;padding:8px 12px;cursor:pointer;min-width:0}
+.newname b{display:block;font-size:17px;line-height:1.2;color:var(--deep)}
+.newname span{font-size:11.5px;color:#5e6c78}
+.newname.datang{background:#e3f4e8}
+.person.flash{animation:fl 1.4s ease}
+@keyframes fl{0%,60%{box-shadow:0 0 0 4px #f0a500}100%{box-shadow:0 3px 10px rgba(20,30,40,.06)}}
 .bdaybox{background:#fff0f6;color:#a01d5a;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
 .att{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .att button{font:inherit;font-weight:600;font-size:14px;padding:9px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:#1f2d3a}
@@ -114,6 +124,7 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
       </div>
       <div id="catatHasil" hidden></div>
     </div>
+    <section class="newbox" id="newbox" hidden aria-labelledby="newTitle"></section>
     <div id="list"><p class="muted"><span class="spin"></span> Memuat…</p></div>
     <button type="button" class="btn fab" id="addOts">＋ Tambah OTS</button>
   </section>
@@ -262,6 +273,25 @@ function render() {
     .sort((a, b) => txt(a.panggilan || a.nama).localeCompare(txt(b.panggilan || b.nama)));
   if (!S.data.people.length) { put($('list'), h('div', { class: 'panel muted' }, 'Belum ada pendaftar untuk kelas ini. Peserta OTS bisa ditambah dengan tombol di bawah.')); return; }
   put($('list'), list.map(card));
+  renderNew();
+}
+/** Celebrates first-timers so Ninette can learn their nicknames before they arrive. */
+function renderNew() {
+  const baru = S.data.people.filter(p => p.baru).sort((a, b) => txt(a.panggilan || a.nama).localeCompare(txt(b.panggilan || b.nama)));
+  const box = $('newbox');
+  box.hidden = !baru.length;
+  if (!baru.length) return;
+  const datang = baru.filter(p => p.hadir === 'Ya').length;
+  put(box,
+    h('h2', { id: 'newTitle' }, '🎉 ' + baru.length + ' member baru'),
+    h('p', {}, 'Hafalkan panggilannya, lalu sapa namanya waktu mereka datang ✨' + (datang ? ' · ' + datang + ' sudah datang' : '')),
+    h('div', { class: 'newlist' }, baru.map(p => h('button', { type: 'button', class: 'newname' + (p.hadir === 'Ya' ? ' datang' : ''),
+      onclick: () => {
+        const el = document.getElementById('card-' + p.id);
+        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+      } },
+      h('b', {}, (p.hadir === 'Ya' ? '✓ ' : '') + (txt(p.panggilan) || txt(p.nama).split(' ')[0])),
+      h('span', {}, txt(p.nama) + (p.ultah ? ' · 🎂' : ''))))));
 }
 // Ripstix without a number: borrowed from a friend, or the poses brought their own.
 const PINJAM = 'Pinjaman', BAWA = 'Bawa sendiri', TANPA_NOMOR = [PINJAM, BAWA];
@@ -273,7 +303,7 @@ function card(p) {
     api('adminUpdate', p.id, field, value).then(() => { status.textContent = 'Tersimpan ✓'; setTimeout(() => { if (status.textContent === 'Tersimpan ✓') status.textContent = ''; }, 1500); if (after) after(); })
       .catch(e => { status.className = 'saved err'; status.textContent = 'Gagal: ' + e.message; });
   };
-  const box = h('article', { class: 'person' + (p.hadir === 'Ya' ? ' hadir' : p.hadir === 'Tidak' ? ' absen' : '') + (p.ultah ? ' ultah' : '') });
+  const box = h('article', { class: 'person' + (p.hadir === 'Ya' ? ' hadir' : p.hadir === 'Tidak' ? ' absen' : '') + (p.ultah ? ' ultah' : ''), id: 'card-' + p.id });
   const bayarCls = p.statusBayar === 'Lunas' ? 'ok' : p.statusBayar === 'Menunggu cek' ? 'warn' : p.statusBayar === 'Belum bayar' ? 'bad' : '';
   box.append(
     h('div', { class: 'prow' },
@@ -282,7 +312,7 @@ function card(p) {
     h('div', { class: 'tags' },
       p.ultah ? h('span', { class: 'tag bday' }, '🎂 Ultah ' + ultahText(p.ultah) + (p.ultah.umur ? ' · ' + p.ultah.umur + ' th' : '')) : null,
       p.sumber === 'OTS' ? h('span', { class: 'tag ots' }, 'OTS') : null,
-      p.baru ? h('span', { class: 'tag' }, 'Member baru') : null,
+      p.baru ? h('span', { class: 'tag ots' }, '🎉 Member baru') : null,
       p.grup ? h('span', { class: 'tag' }, 'Berdua') : null,
       p.minuman ? h('span', { class: 'tag' }, '🥤 ' + p.minuman) : null,
       p.matras ? h('span', { class: 'tag warn' }, 'Sewa matras') : null,
