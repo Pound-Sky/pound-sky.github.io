@@ -229,6 +229,7 @@ body:has(#login:not([hidden])){padding-left:0}
     <div class="field"><label>Lagu per slot <span style="font-weight:500">(yang kosong berarti dilewati)</span></label><ul class="slots" id="slots"></ul></div>
     <div class="field"><label for="fAkhir">🎧 Lagu penutup (bebas, setelah cool down)</label><input type="text" id="fAkhir" maxlength="200" list="dlBebas" placeholder="Cukup judul lagunya, boleh kosong"></div>
     <datalist id="dlBebas"></datalist>
+    <div class="field"><label>🔁 Lagu cadangan <span style="font-weight:500">(boleh kosong, maks. 3, harus dari daftar lagu POUND)</span></label><ul class="slots" id="cads"></ul></div>
     <div class="field"><label for="fCat">Catatan (opsional)</label><textarea id="fCat" maxlength="300" placeholder="contoh: cocok untuk kelas pagi, energinya tinggi"></textarea></div>
     <p class="muted" style="font-size:12px;margin:10px 0 0">Setlist dipilih untuk tiap kelas di halaman Kelas.</p>
     <div class="err" id="edErr" role="alert" hidden></div>
@@ -368,6 +369,7 @@ function card(s) {
     s.awal ? h('div', { class: 'meta', style: 'margin-top:8px;color:#1f2d3a' }, '🎧 Pembuka: ' + s.awal) : null,
     h('ol', {}, s.lagu.map((l, i) => h('li', { class: l ? '' : 'skip' }, l || '(dilewati) ' + slotLabel(i, s.pola)))),
     s.akhir ? h('div', { class: 'meta', style: 'margin-top:4px;color:#1f2d3a' }, '🎧 Penutup: ' + s.akhir) : null,
+    (s.cad || []).some(String) ? h('div', { class: 'meta', style: 'margin-top:4px;color:#1f2d3a' }, '🔁 Cadangan: ' + s.cad.filter(String).join(' · ')) : null,
     s.catatan ? h('p', { class: 'muted', style: 'margin:6px 0 0' }, '📝 ' + s.catatan) : null,
     h('div', { class: 'acts' },
       s.spotify ? h('a', { class: 'btn spot small', href: s.spotify, target: '_blank', rel: 'noopener' }, '🎧 Buka di Spotify') : h('span', { class: 'muted' }, 'Belum ada link Spotify'),
@@ -377,8 +379,8 @@ $('cari').oninput = render;
 
 /* ---------- Editor ---------- */
 function openEd(s) {
-  S.ed = s ? { id: s.id, nama: s.nama, pola: s.pola, spotify: s.spotify, lagu: s.lagu.slice(), catatan: s.catatan, awal: s.awal || '', akhir: s.akhir || '' }
-    : { id: '', nama: '', pola: 'A', spotify: '', lagu: Array(S.slots.length || 12).fill(''), catatan: '', awal: '', akhir: '' };
+  S.ed = s ? { id: s.id, nama: s.nama, pola: s.pola, spotify: s.spotify, lagu: s.lagu.slice(), catatan: s.catatan, awal: s.awal || '', akhir: s.akhir || '', cad: (s.cad || ['', '', '']).slice() }
+    : { id: '', nama: '', pola: 'A', spotify: '', lagu: Array(S.slots.length || 12).fill(''), catatan: '', awal: '', akhir: '', cad: ['', '', ''] };
   $('fAwal').value = S.ed.awal; $('fAkhir').value = S.ed.akhir;
   // Free songs used before, so Ninette can pick one again with one tap
   put($('dlBebas'), Array.from(new Set(S.sets.flatMap(x => [x.awal, x.akhir]).filter(Boolean))).sort().map(v => h('option', { value: v })));
@@ -411,12 +413,25 @@ function renderSlots() {
     x.onclick = () => { S.ed.lagu[i] = ''; renderSlots(); };
     return h('li', {}, h('span', { class: 'slotno' }, String(i + 1)), b, x);
   }));
+  put($('cads'), S.ed.cad.map((l, i) => {
+    const t = S.byLagu[l];
+    const b = h('button', { type: 'button', class: 'slotbtn' + (l ? '' : ' empty'), 'aria-label': 'Cadangan ' + (i + 1) + ': ' + (l || 'kosong') },
+      h('small', {}, 'Cadangan ' + (i + 1) + (t ? ' · ' + t.key.replace('|', t.key.split('|')[1] ? ' L' : '').trim() : '')), h('span', {}, l || 'Kosong'));
+    b.onclick = () => openPicker(i, true);
+    const x = h('button', { type: 'button', class: 'clear', 'aria-label': 'Kosongkan cadangan ' + (i + 1), title: 'Kosongkan' }, '✕');
+    x.hidden = !l;
+    x.onclick = () => { S.ed.cad[i] = ''; renderSlots(); };
+    return h('li', {}, h('span', { class: 'slotno' }, 'C' + (i + 1)), b, x);
+  }));
 }
 
 /* ---------- Song picker ---------- */
-function openPicker(i) {
-  S.slot = i;
-  $('pkTitle').textContent = 'Slot ' + (i + 1) + ' · ' + slotLabel(i, S.ed.pola);
+// The picker fills either a slot or a backup song (S.cad = index of the backup, else null)
+const pkGet = () => (S.cad != null ? S.ed.cad[S.cad] : S.ed.lagu[S.slot]);
+const pkSet = v => { if (S.cad != null) S.ed.cad[S.cad] = v; else S.ed.lagu[S.slot] = v; };
+function openPicker(i, cad) {
+  S.slot = cad ? -1 : i; S.cad = cad ? i : null;
+  $('pkTitle').textContent = cad ? 'Cadangan ' + (i + 1) + ' · semua jenis lagu' : 'Slot ' + (i + 1) + ' · ' + slotLabel(i, S.ed.pola);
   $('pkCari').value = ''; $('pkAll').checked = false;
   renderPicker();
   $('pk').showModal();
@@ -429,7 +444,7 @@ function renderPicker() {
   const jenisOf = t => t.key.split('|')[0];
   const q = $('pkCari').value.trim().toLowerCase();
   const all = $('pkAll').checked || !keys.length;
-  const cur = S.ed.lagu[S.slot];
+  const cur = pkGet();
   const list = S.tracks.filter(t => (all || jenis.includes(jenisOf(t))) && (!q || t.lagu.toLowerCase().includes(q)))
     .sort((a, b) => (keys.includes(b.key) ? 1 : 0) - (keys.includes(a.key) ? 1 : 0));
   $('pkSub').textContent = list.length + ' lagu' + (all ? ' (semua jenis)' : ' · semua level boleh, level ' + keys.map(k => k.split('|')[1]).filter(Boolean).join('/') + ' di atas');
@@ -440,13 +455,13 @@ function renderPicker() {
         (t.sumber && t.sumber !== 'Rilis bulanan' && t.sumber !== 'Training' ? ' · 🎸 ' + t.sumber : '') +
         (t.main ? ' · dimainkan ' + t.main + 'x' + (t.terakhir ? ', terakhir ' + tgl(t.terakhir) : '') : ' · belum pernah dimainkan') +
         (di >= 0 ? ' · sudah di slot ' + (di + 1) : '')));
-    b.onclick = () => { S.ed.lagu[S.slot] = t.lagu; $('pk').close(); renderSlots(); };
+    b.onclick = () => { pkSet(t.lagu); $('pk').close(); renderSlots(); };
     return h('li', {}, b);
   }) : h('li', { class: 'muted', style: 'padding:8px' }, 'Tidak ada lagu yang cocok. Coba centang "Tampilkan semua lagu".'));
 }
 $('pkCari').oninput = renderPicker;
 $('pkAll').onchange = renderPicker;
-$('pkSkip').onclick = () => { S.ed.lagu[S.slot] = ''; $('pk').close(); renderSlots(); };
+$('pkSkip').onclick = () => { pkSet(''); $('pk').close(); renderSlots(); };
 
 /* ---------- Save, delete, use ---------- */
 function edMsg(err, ok) {
