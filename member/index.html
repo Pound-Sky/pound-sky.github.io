@@ -15,14 +15,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1d3d5c;--deep:#2f7fc1;--soft:#eef6fc;--line:#d5e3ee;--muted:#5e7489}
+:root{--ink:#1d3d5c;--deep:#2f7fc1;--soft:#eef6fc;--line:#d5e3ee;--muted:#5e7489;--bg:linear-gradient(180deg,#e6f4fc 0%,#c9e6f7 100%);--onbg:#1d3d5c;--btn:#2f7fc1;--btn-ink:#fff}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:linear-gradient(180deg,#e6f4fc 0%,#c9e6f7 100%) fixed;color:var(--ink);font:400 15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
+body{margin:0;min-height:100vh;background:var(--bg) fixed;color:var(--ink);transition:background .3s;font:400 15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
 main{max-width:520px;margin:auto;padding:26px 16px 60px}
 header{text-align:center}
 .logo{width:92px;height:92px;border-radius:50%;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.16);object-fit:contain}
 .brand{font-weight:800;letter-spacing:.3em;margin:10px 0 0;font-size:18px}
-.tagline{font-family:"Patrick Hand",cursive;font-size:21px;margin:0;color:var(--deep)}
+.tagline{font-family:"Patrick Hand",cursive;font-size:21px;margin:0;color:var(--onbg);opacity:.9}
+.brand,h1,.lead,main>section>p.muted,main>section>p .link,#loading{color:var(--onbg)!important}
+.tema{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 0}
+.tema button{width:30px;height:30px;border-radius:50%;border:3px solid #fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2);padding:0}
+.tema button[aria-pressed=true]{outline:3px solid var(--btn);outline-offset:2px}
 h1{font-family:Anton,sans-serif;text-transform:uppercase;font-weight:400;font-size:30px;line-height:1.1;margin:22px 0 4px;text-align:center}
 .lead{text-align:center;color:var(--muted);margin:0 0 16px}
 .panel{background:#fff;border-radius:18px;padding:18px;box-shadow:0 6px 18px rgba(29,61,92,.08);margin:14px 0}
@@ -31,7 +35,7 @@ input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1.5px soli
 input:focus{outline:3px solid #b9dcf5;border-color:var(--deep)}
 input.pin{letter-spacing:.5em;text-align:center;font-weight:700}
 .field{margin:0 0 14px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;font:inherit;font-weight:700;font-size:16px;padding:13px;border-radius:12px;border:0;background:var(--deep);color:#fff;cursor:pointer;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;font:inherit;font-weight:700;font-size:16px;padding:13px;border-radius:12px;border:0;background:var(--btn);color:var(--btn-ink);cursor:pointer;text-decoration:none}
 .btn:disabled{opacity:.6;cursor:wait}
 .btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--line)}
 .btn.small{width:auto;font-size:13.5px;padding:8px 14px}
@@ -239,6 +243,12 @@ window.LoyaltyCard = (function () {
         <button class="btn" id="pinBtn" type="button">Masuk</button>
         <p style="text-align:center;margin:10px 0 0"><button class="link" id="lupa" type="button">Lupa PIN?</button></p>
       </div>
+      <div id="sBaru" hidden>
+        <p style="margin-top:0"><b>Nomor <span class="waTxt2"></span> belum terdaftar.</b></p>
+        <p class="muted">Akun member Pound.Sky otomatis dibuat setelah kamu ikut kelas pertama. Yuk daftar kelas dulu, nomormu sudah kami isikan di form!</p>
+        <a class="btn" id="baruBtn" href="../">🥁 Daftar kelas pertama</a>
+        <p style="text-align:center;margin:10px 0 0"><button class="link" type="button" data-back>Salah ketik nomor?</button></p>
+      </div>
       <div id="sKode" hidden>
         <p class="muted" style="margin-top:0">Nomor <b class="waTxt2"></b> · <button class="link" type="button" data-back>ganti</button></p>
         <p id="kodeInfo" style="margin-top:0"></p>
@@ -260,6 +270,7 @@ window.LoyaltyCard = (function () {
   <section id="akun" hidden>
     <h1 id="halo">Halo!</h1>
     <p class="lead" id="sub"></p>
+    <div class="tema" id="tema" role="group" aria-label="Pilih tema"></div>
     <div class="panel">
       <div id="kartu"></div>
       <div class="reward" id="reward" hidden></div>
@@ -309,6 +320,33 @@ function api(fn, ...args) {
     .then(j => { if (j.ok) return j.result; throw new Error(j.error); });
 }
 const NL = String.fromCharCode(10);
+/* Themes from the class form; the choice stays on this device. [background, text on background, button, button text, accent, soft] */
+const TEMA = {
+  'Biru Langit': ['linear-gradient(180deg,#e6f4fc,#c9e6f7)', '#1d3d5c', '#2f7fc1', '#fff', '#2f7fc1', '#eef6fc'],
+  'Hijau': ['linear-gradient(170deg,#5a9a61,#3f7a46)', '#fff', '#ffcc1d', '#3a2a10', '#2e7a3a', '#f1f7ef'],
+  'Ungu': ['linear-gradient(165deg,#f5b9e5 0%,#ebe5f8 42%,#d9d3fa 70%,#a99df1 100%)', '#2a2170', '#5f58d6', '#fff', '#5f58d6', '#efeefe'],
+  'Kuning-Hitam': ['#141414', '#fff', '#ffd000', '#141414', '#9a7a00', '#fff8d6'],
+  'Pink Peach': ['linear-gradient(170deg,#ffe3d8 0%,#ffd0dc 60%,#f7b6c8 100%)', '#5a2236', '#d94f74', '#fff', '#d94f74', '#fff0f3'],
+  'Toska': ['linear-gradient(170deg,#3aa89a 0%,#2a8f84 100%)', '#fff', '#ffe36e', '#173f3a', '#1f7f74', '#eaf7f5'],
+  'Navy Lime': ['linear-gradient(170deg,#1f2f52 0%,#16223d 100%)', '#fff', '#b8e04a', '#16223d', '#2c4170', '#f1f7e2'],
+  'Oranye Senja': ['linear-gradient(170deg,#ffd9a8 0%,#ffb88a 55%,#f59a7a 100%)', '#4a2412', '#e0572b', '#fff', '#c4441f', '#fff3ea']
+};
+function pakaiTema(n) {
+  const t = TEMA[n] || TEMA['Biru Langit'], s = document.documentElement.style;
+  s.setProperty('--bg', t[0]); s.setProperty('--onbg', t[1]); s.setProperty('--btn', t[2]); s.setProperty('--btn-ink', t[3]);
+  s.setProperty('--deep', t[4]); s.setProperty('--soft', t[5]);
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t[2];
+  document.querySelectorAll('#tema button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === n)));
+}
+function renderTema() {
+  const cur = localStorage.getItem('psTema') || 'Biru Langit';
+  $('tema').replaceChildren(...Object.keys(TEMA).map(n => {
+    const b = h('button', { type: 'button', title: n, 'aria-label': 'Tema ' + n, 'data-t': n, style: 'background:' + TEMA[n][0] });
+    b.onclick = () => { localStorage.setItem('psTema', n); pakaiTema(n); };
+    return b;
+  }));
+  pakaiTema(cur);
+}
 const S = { wa: '', token: localStorage.getItem('psMember') || '' };
 
 /* ---------- Sign in ---------- */
@@ -317,7 +355,7 @@ function msg(err, ok) {
   $('mOk').hidden = !ok; $('mOk').textContent = ok || '';
 }
 function step(id) {
-  ['sWa', 'sPin', 'sKode'].forEach(s => { $(s).hidden = s !== id; });
+  ['sWa', 'sPin', 'sKode', 'sBaru'].forEach(s => { $(s).hidden = s !== id; });
   $('waTxt').textContent = S.wa; document.querySelectorAll('.waTxt2').forEach(e => { e.textContent = S.wa; });
   const f = { sWa: 'wa', sPin: 'pin' }[id]; if (f) setTimeout(() => $(f).focus(), 50);
 }
@@ -334,8 +372,12 @@ $('waBtn').onclick = () => {
   api('memberStart', S.wa).then(r => {
     S.email = r.email; S.waAdmin = r.waAdmin;
     if (r.punyaPin) step('sPin'); else kodeStep(false);
-  }).catch(e => msg(e.message)).finally(() => busy($('waBtn'), false));
+  }).catch(e => {
+    if (/^BARU/.test(e.message)) { step('sBaru'); return; }
+    msg(e.message);
+  }).finally(() => busy($('waBtn'), false));
 };
+$('baruBtn').onclick = () => { localStorage.setItem('psDaftar', JSON.stringify({ wa: S.wa, t: Date.now() })); };
 $('wa').onkeydown = e => { if (e.key === 'Enter') $('waBtn').click(); };
 document.querySelectorAll('[data-back]').forEach(b => { b.onclick = () => { msg(); step('sWa'); }; });
 
@@ -457,6 +499,7 @@ $('keluar').onclick = () => {
 };
 
 /* ---------- Start: last data at once, then fresh ---------- */
+renderTema();
 if (!API_URL) { $('loading').textContent = 'Halaman belum tersambung.'; }
 else if (S.token) {
   try { const c = JSON.parse(localStorage.getItem('psMemberData') || 'null'); if (c) tampil(c); } catch (e) { /* ignore */ }

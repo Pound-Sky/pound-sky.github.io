@@ -296,8 +296,10 @@ api('getFormData').then(data => {
   // Opened from the member page: class picked and WhatsApp number filled in (same device, kept for 10 minutes)
   let pre = null;
   try { pre = JSON.parse(localStorage.getItem('psDaftar') || 'null'); localStorage.removeItem('psDaftar'); } catch (e) { pre = null; }
-  const pc = pre && Date.now() - pre.t < 600000 ? data.classes.find(x => x.id === pre.kelas && x.sisa !== 0) : null;
+  const fresh = pre && Date.now() - pre.t < 600000;
+  const pc = fresh && pre.kelas ? data.classes.find(x => x.id === pre.kelas && x.sisa !== 0) : null;
   if (pc) { pickClass(pc); startForm(); S.people[0].wa = pre.wa; renderPeople(); check(0); }
+  else if (fresh && pre.wa) S.people[0].wa = pre.wa; // new number from the member page: filled in once a class is picked
 }).catch(e => $('cards').replaceChildren(h('div', { class: 'err' }, 'Jadwal gagal dimuat. Coba muat ulang halaman.', e && e.message ? ' (' + e.message + ')' : '')));
 
 function renderCards() {
