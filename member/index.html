@@ -77,7 +77,7 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .tabs button{flex:1;font:inherit;font-weight:700;font-size:13.5px;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
 .lb{list-style:none;margin:0;padding:0}
-.lb li{display:grid;grid-template-columns:28px auto 1fr auto;gap:10px;align-items:center;padding:7px 4px;border-radius:10px;cursor:pointer}
+.lb li{display:grid;grid-template-columns:28px auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border-radius:10px;cursor:pointer}
 .lb li.saya{background:var(--soft)}
 .lb .rk{font-weight:800;text-align:center;color:var(--muted)}
 .lb .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -85,6 +85,18 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .res button{display:flex;width:100%;gap:10px;align-items:center;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 2px;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .pf{text-align:center}
 .pf h2{margin:10px 0 2px;font-size:22px}
+.bchip{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:99px;padding:3px 12px 3px 3px;font-weight:700;font-size:13px;color:var(--ink);margin-top:6px}
+.bchip svg{width:26px;height:26px}
+.prog{margin-top:12px;text-align:left;font-size:13px;font-weight:600;color:var(--ink)}
+.bar{height:10px;border-radius:99px;background:#e3edf5;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#7ed957,#2f7fc1);border-radius:99px}
+.koleksi{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.koleksi span{cursor:pointer}
+.koleksi svg{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))}
+.koleksi .off svg{filter:grayscale(1);opacity:.35}
+.lb .who{min-width:0}
+.lb .who .bmini{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);font-weight:500}
+.lb .who .bmini svg{width:18px;height:18px;flex:none}
 .reward{background:linear-gradient(135deg,#fff7d6,#fff);border:2px solid #f0a500;border-radius:14px;padding:10px 12px;margin-top:12px;font-weight:600}
 .spin{display:inline-block;width:16px;height:16px;border:2.5px solid #b9dcf5;border-top-color:var(--deep);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -292,6 +304,7 @@ window.LoyaltyCard = (function () {
   <!-- Signed in -->
   <section id="akun" hidden>
     <div class="me"><span id="myAv"></span><h1 id="halo">Halo!</h1><p class="lead" id="sub" style="margin:0"></p>
+      <span id="myBadge"></span>
       <div class="acts"><button class="btn small ghost" id="editBtn" type="button">✏️ Edit profil</button></div></div>
     <div class="panel">
       <div id="kartu"></div>
@@ -303,6 +316,11 @@ window.LoyaltyCard = (function () {
       </div>
     </div>
     <div class="panel">
+      <h2>🏅 Lencana kamu</h2>
+      <div id="myBadges"></div>
+      <p class="muted" id="bInfo" style="margin:8px 0 0">Ketuk lencana untuk melihat namanya.</p>
+    </div>
+    <div class="panel">
       <h2>Kelas kamu berikutnya</h2>
       <ul class="list" id="nanti"></ul>
     </div>
@@ -312,8 +330,8 @@ window.LoyaltyCard = (function () {
       <div id="buka"><p class="muted"><span class="spin"></span> Memuat jadwal…</p></div>
     </div>
     <div class="panel">
-      <h2>🏆 Poses Terajin</h2>
-      <div class="tabs" role="group" aria-label="Periode"><button type="button" data-lb="bulanIni" aria-pressed="true">Bulan ini</button><button type="button" data-lb="semua" aria-pressed="false">Sepanjang masa</button></div>
+      <h2 style="font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:22px;margin:0">☁️ Sky High Board</h2>
+      <p class="muted" style="margin:0 0 10px">Poses yang paling sering nge-Pound bareng Pound.Sky</p>
       <ol class="lb" id="lb"><li class="muted">Memuat…</li></ol>
       <p class="muted" id="lbMe" style="margin:8px 0 0"></p>
     </div>
@@ -347,7 +365,7 @@ window.LoyaltyCard = (function () {
     <label>Tema tampilan</label>
     <div class="tema" id="tema" role="group" aria-label="Pilih tema" style="justify-content:flex-start;margin:4px 0 12px"></div>
     <label>Privasi</label>
-    <label class="check"><input type="checkbox" id="fTampil"><span>Tampilkan aku di Poses Terajin dan pencarian. Yang terlihat hanya foto, nama panggilan, dan jumlah kelas.</span></label>
+    <label class="check"><input type="checkbox" id="fTampil"><span>Tampilkan aku di Sky High Board dan pencarian. Yang terlihat hanya foto, nama panggilan, dan jumlah kelas.</span></label>
     <label class="check"><input type="checkbox" id="fTampilIg"><span>Tampilkan Instagram-ku di profil</span></label>
     <div class="err" id="edErr" role="alert" hidden></div>
     <div class="foot"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" id="edSave" type="button">Simpan</button></div>
@@ -369,7 +387,7 @@ function tgl(iso, hari) {
 }
 function h(tag, attrs, ...kids) {
   const e = document.createElement(tag);
-  Object.entries(attrs || {}).forEach(([k, v]) => { if (v != null) e.setAttribute(k, v); });
+  Object.entries(attrs || {}).forEach(([k, v]) => { if (v == null) return; if (typeof v === 'function') e[k] = v; else e.setAttribute(k, v); });
   kids.flat().forEach(k => { if (k != null && k !== false) e.append(k); });
   return e;
 }
@@ -502,10 +520,62 @@ function tampil(d) {
     : [h('li', { class: 'muted' }, 'Belum ada kelas yang kamu daftar. Yuk ikut kelas berikutnya!')]));
   S.me = d; renderBuka(); renderKomunitas();
   $('myAv').replaceChildren(avatar(d.profil && d.profil.foto, d.panggilan || d.nama, 84));
+  $('myBadge').replaceChildren(...[badgeChip(d.hadir)].filter(Boolean));
+  $('myBadges').replaceChildren(...badgeBlock(d.hadir));
   $('riwayat').replaceChildren(...(d.riwayat.length ? d.riwayat.map(x => h('li', {},
     h('div', {}, h('b', {}, tgl(x.tgl)), h('div', { class: 'muted' }, x.lokasi)),
     x.hadir === 'Ya' ? h('span', { class: 'tag ok' }, '✓ Hadir') : x.hadir === 'Tidak' ? h('span', { class: 'tag no' }, 'Tidak hadir') : h('span', { class: 'tag' }, 'Belum dicatat')))
     : [h('li', { class: 'muted' }, 'Belum ada riwayat kelas.')]));
+}
+
+/* ---------- Badges (9 levels by classes attended), drawn as SVG ---------- */
+let BGN = 0;
+const BADGES = [
+  { n: 1,   nama: 'Poses Baru',        desc: 'Kelas pertama bareng Pound.Sky!',        c: ['#c9f0a8', '#6cc544'], ic: 'tunas' },
+  { n: 3,   nama: 'Mulai Nge-Pound',   desc: 'Sudah mulai ketagihan iramanya.',          c: ['#bfe6fb', '#4aa8e0'], ic: 'nada' },
+  { n: 5,   nama: 'Ripstix Buddy',     desc: 'Ripstix sudah jadi teman akrab.',          c: ['#ffe7a3', '#f2ae2e'], ic: 'stik' },
+  { n: 10,  nama: 'Penjelajah Langit', desc: '10 kelas, mulai terbang tinggi.',          c: ['#b9d6ff', '#2a6db5'], ic: 'awanBintang' },
+  { n: 20,  nama: 'Sahabat Pound.Sky', desc: 'Sudah jadi bagian keluarga Pound.Sky.',    c: ['#ffc9da', '#e0567f'], ic: 'hati' },
+  { n: 30,  nama: 'Rocker Sejati',     desc: 'Energi rock-nya nggak ada habisnya.',      c: ['#d4c6ff', '#6a4fd8'], ic: 'petir' },
+  { n: 50,  nama: 'Sky High',          desc: '50 kelas! Setinggi langit.',               c: ['#ffd7a6', '#ee7a2c'], ic: 'matahari' },
+  { n: 75,  nama: 'Bintang Pound.Sky', desc: 'Bersinar di setiap kelas.',                c: ['#fff0a0', '#d9a400'], ic: 'bintang' },
+  { n: 100, nama: 'Legenda Langit',    desc: '100 kelas. Legenda sejati Pound.Sky.',     c: ['#3b56a3', '#14204a'], ic: 'mahkota' }
+];
+const CLOUD = (x, y, s, f) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${f || '#fff'}"><circle cx="-12" cy="4" r="10"/><circle cx="2" cy="-4" r="14"/><circle cx="15" cy="5" r="9"/><rect x="-22" y="2" width="46" height="12" rx="6"/></g>`;
+const star = (cx, cy, R, r, f) => { let p = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, d = i % 2 ? r : R; p += (cx + d * Math.cos(a)).toFixed(1) + ',' + (cy + d * Math.sin(a)).toFixed(1) + ' '; } return `<polygon points="${p}" fill="${f}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`; };
+const stick = (rot, col) => `<g transform="rotate(${rot} 50 50)"><rect x="46" y="20" width="8" height="58" rx="4" fill="${col}"/><rect x="46" y="20" width="8" height="12" rx="4" fill="#fff" opacity=".85"/></g>`;
+const ICON = {
+  tunas: CLOUD(50, 62, 1.05) + `<path d="M50 56 V40" stroke="#3f8f22" stroke-width="4" stroke-linecap="round"/><path d="M50 44 C40 44 35 36 36 30 C44 30 50 35 50 44Z" fill="#3f8f22"/><path d="M50 40 C58 40 64 33 63 27 C55 27 50 32 50 40Z" fill="#5cb83a"/>`,
+  nada: CLOUD(50, 64, 1.05) + `<path d="M44 52 V28 L64 23 V47" stroke="#1d5fa0" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="40" cy="52" rx="7" ry="5.5" fill="#1d5fa0"/><ellipse cx="60" cy="47" rx="7" ry="5.5" fill="#1d5fa0"/>`,
+  stik: stick(-28, '#7ed957') + stick(28, '#2a6db5') + `<circle cx="50" cy="50" r="5" fill="#fff"/>`,
+  awanBintang: CLOUD(46, 60, 1.15) + star(66, 32, 11, 5, '#ffd84d'),
+  hati: CLOUD(50, 66, 1) + `<path d="M50 58 C30 45 33 27 44 29 C47 30 50 34 50 34 C50 34 53 30 56 29 C67 27 70 45 50 58Z" fill="#fff" stroke="#c23a64" stroke-width="3"/><path d="M50 52 C38 44 40 33 46 34 C48 35 50 38 50 38 C50 38 52 35 54 34 C60 33 62 44 50 52Z" fill="#e0567f"/>`,
+  petir: stick(-30, '#ffffff') + `<polygon points="56,20 34,54 48,54 42,80 68,42 53,42" fill="#ffe14d" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`,
+  matahari: `<g stroke="#fff6c9" stroke-width="4" stroke-linecap="round">${[0, 30, 60, 90, 120, 150, 180].map(a => { const r = Math.PI * (180 + a) / 180; return `<line x1="${(50 + 22 * Math.cos(r)).toFixed(1)}" y1="${(52 + 22 * Math.sin(r)).toFixed(1)}" x2="${(50 + 31 * Math.cos(r)).toFixed(1)}" y2="${(52 + 31 * Math.sin(r)).toFixed(1)}"/>`; }).join('')}</g><circle cx="50" cy="52" r="16" fill="#ffe14d" stroke="#fff" stroke-width="3"/>` + CLOUD(50, 66, 1.15),
+  bintang: star(50, 50, 30, 13, '#fff3a6') + star(50, 51, 18, 8, '#f5c400'),
+  mahkota: CLOUD(50, 66, 1.15) + `<path d="M32 54 L30 32 L41 42 L50 26 L59 42 L70 32 L68 54 Z" fill="#ffd84d" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="44" r="3.5" fill="#e0567f"/><circle cx="40" cy="48" r="2.5" fill="#4aa8e0"/><circle cx="60" cy="48" r="2.5" fill="#7ed957"/>`
+};
+function badgeSvg(b, i) {
+  const id = 'bg' + (++BGN);
+  const dots = Array.from({ length: Math.min(9, i + 1) }, (_, k) => { const a = Math.PI * (0.62 + k * 0.095); return `<circle cx="${(50 + 44 * Math.cos(a)).toFixed(1)}" cy="${(50 + 44 * Math.sin(a)).toFixed(1)}" r="2" fill="#fff" opacity=".9"/>`; }).join('');
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="Lencana ${b.nama}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${b.c[0]}"/><stop offset="1" stop-color="${b.c[1]}"/></linearGradient></defs>
+    <circle cx="50" cy="50" r="48" fill="url(#${id})"/><circle cx="50" cy="50" r="40.5" fill="none" stroke="#fff" stroke-width="2.5" opacity=".55"/>${dots}${ICON[b.ic]}</svg>`;
+}
+const lencana = n => { const i = BADGES.filter(b => n >= b.n).length - 1; return { i: i, b: BADGES[i] || null, next: BADGES[i + 1] || null }; };
+function svgEl(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
+function badgeChip(n) { const l = lencana(n); return l.b ? h('span', { class: 'bchip' }, svgEl(badgeSvg(l.b, l.i)), l.b.nama) : null; }
+/** Current badge, progress to the next one, and the whole collection (locked ones grey). */
+function badgeBlock(n) {
+  const l = lencana(n);
+  const prog = l.next ? h('div', { class: 'prog' }, h('span', {}, (l.next.n - n) + ' kelas lagi menuju ', h('b', {}, l.next.nama)),
+    h('div', { class: 'bar' }, h('i', { style: 'width:' + Math.round((n - (l.b ? l.b.n : 0)) / (l.next.n - (l.b ? l.b.n : 0)) * 100) + '%' })))
+    : h('div', { class: 'prog' }, '👑 Semua lencana sudah didapat!');
+  const koleksi = h('div', { class: 'koleksi' }, BADGES.map((b, i) => {
+    const e = h('span', { class: n >= b.n ? '' : 'off', title: b.nama + ' · ' + b.n + ' kelas' + (n >= b.n ? '' : ' (belum)') }, svgEl(badgeSvg(b, i)));
+    e.onclick = () => { $('bInfo') && ($('bInfo').textContent = (n >= b.n ? '✓ ' : '🔒 ') + b.nama + ' (' + b.n + ' kelas): ' + b.desc); };
+    return e;
+  }));
+  return [prog, koleksi];
 }
 
 /* ---------- Avatar ---------- */
@@ -557,31 +627,36 @@ $('edSave').onclick = () => {
 };
 
 /* ---------- Community: leaderboard and search ---------- */
-let KOM = null, LB = 'bulanIni';
+let KOM = null;
 function renderKomunitas() {
   if (!KOM) KOM = api('memberCommunity', S.token).catch(() => null);
   KOM.then(k => {
     if (!k) { $('lb').replaceChildren(h('li', { class: 'muted' }, 'Belum bisa dimuat.')); return; }
-    const list = k[LB];
+    const list = k.semua;
     $('lb').replaceChildren(...(list.length ? list.map((m, i) => {
+      const l = lencana(m.n);
       const li = h('li', { class: m.id === S.me.id ? 'saya' : '' }, h('span', { class: 'rk' }, ['🥇', '🥈', '🥉'][i] || String(i + 1)),
-        avatar(m.foto, m.panggilan, 36), h('span', { class: 'nm' }, m.panggilan + (m.id === S.me.id ? ' (kamu)' : '')), h('span', { class: 'n' }, m.n + ' kelas'));
+        avatar(m.foto, m.panggilan, 40),
+        h('span', { class: 'who' }, h('span', { class: 'nm', style: 'display:block' }, m.panggilan + (m.id === S.me.id ? ' (kamu)' : '')),
+          l.b ? h('span', { class: 'bmini' }, svgEl(badgeSvg(l.b, l.i)), l.b.nama) : null),
+        h('span', { class: 'n' }, m.n + ' kelas'));
       li.onclick = () => bukaProfil(m.id);
       return li;
-    }) : [h('li', { class: 'muted' }, LB === 'bulanIni' ? 'Belum ada yang hadir bulan ini. Jadi yang pertama!' : 'Belum ada data.')]));
-    const pos = LB === 'bulanIni' ? k.posBulan : k.posSemua;
-    $('lbMe').textContent = pos ? 'Posisi kamu: #' + pos + (pos > 10 ? '. Ayo ikut kelas lagi buat naik!' : ' 🎉')
+    }) : [h('li', { class: 'muted' }, 'Belum ada data. Ikut kelas dan jadi yang pertama!')]));
+    const pos = k.posSemua;
+    $('lbMe').textContent = pos ? 'Posisi kamu: #' + pos + (k.atas ? ' · ' + (k.atas.n - k.saya + 1) + ' kelas lagi menyusul ' + k.atas.panggilan + '!' : ' · kamu di puncak! 👑')
       : S.me.profil && S.me.profil.tampil === false ? 'Kamu memilih tidak tampil di daftar ini (bisa diubah di Edit profil).' : 'Ikut kelas untuk masuk daftar ini!';
     S.orang = k.orang; cari();
   });
 }
-document.querySelectorAll('[data-lb]').forEach(b => { b.onclick = () => { LB = b.dataset.lb; document.querySelectorAll('[data-lb]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderKomunitas(); }; });
 function cari() {
   const q = $('cari').value.trim().toLowerCase();
   if (q.length < 2) { $('hasil').replaceChildren(h('p', { class: 'muted', style: 'margin:8px 0 0' }, 'Ketik minimal 2 huruf.')); return; }
   const r = (S.orang || []).filter(m => m.panggilan.toLowerCase().includes(q)).slice(0, 20);
   $('hasil').replaceChildren(...(r.length ? r.map(m => {
-    const b = h('button', { type: 'button' }, avatar('', m.panggilan, 34), h('span', { style: 'flex:1;font-weight:700' }, m.panggilan), h('span', { class: 'muted' }, m.hadir + ' kelas'));
+    const l = lencana(m.hadir);
+    const b = h('button', { type: 'button' }, avatar('', m.panggilan, 34), h('span', { style: 'flex:1;min-width:0' }, h('b', { style: 'display:block' }, m.panggilan),
+      l.b ? h('span', { class: 'muted', style: 'font-size:12px' }, l.b.nama) : null), h('span', { class: 'muted' }, m.hadir + ' kelas'));
     b.onclick = () => bukaProfil(m.id);
     return b;
   }) : [h('p', { class: 'muted', style: 'margin:8px 0 0' }, 'Tidak ketemu. Mungkin dia belum punya akun member, atau memilih tidak tampil.')]));
@@ -592,14 +667,16 @@ function bukaProfil(id) {
   $('pfBody').replaceChildren(h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat…'));
   $('pfDlg').showModal();
   api('memberProfile', S.token, id).then(p => {
-    const lencana = p.hadir >= 50 ? '💎 Legenda Pound.Sky' : p.hadir >= 25 ? '🔥 Poses setia' : p.hadir >= 10 ? '🥁 Rocker sejati' : p.hadir >= 1 ? '🌱 Poses baru' : '';
-    $('pfBody').replaceChildren(avatar(p.foto, p.panggilan, 96), h('h2', {}, p.panggilan),
-      h('p', { class: 'muted', style: 'margin:0' }, (lencana ? lencana + ' · ' : '') + (p.sejak ? 'poses sejak ' + tgl(p.sejak) : '')),
+    const l = lencana(p.hadir);
+    $('pfBody').replaceChildren(...[avatar(p.foto, p.panggilan, 104), h('h2', { style: 'font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:28px' }, p.panggilan),
+      badgeChip(p.hadir),
+      h('p', { class: 'muted', style: 'margin:6px 0 0' }, p.sejak ? 'Poses sejak ' + tgl(p.sejak) : ''),
       h('div', { class: 'stats' }, h('div', { class: 'stat' }, h('b', {}, String(p.hadir)), h('span', {}, 'kelas dihadiri')),
-        h('div', { class: 'stat' }, h('b', {}, String(p.bulan)), h('span', {}, 'bulan ini')),
+        h('div', { class: 'stat' }, h('b', {}, (l.i + 1) + '/' + BADGES.length), h('span', {}, 'lencana')),
         h('div', { class: 'stat' }, h('b', { style: 'font-size:15px' }, p.favorit || '–'), h('span', {}, 'tempat favorit'))),
+      badgeBlock(p.hadir),
       p.ig ? h('a', { class: 'btn ghost', style: 'margin-top:12px', href: 'https://instagram.com/' + p.ig.replace(/^@/, ''), target: '_blank', rel: 'noopener' }, 'Instagram ' + p.ig) : null,
-      h('button', { class: 'btn', type: 'button', style: 'margin-top:10px', onclick: () => $('pfDlg').close() }, 'Tutup'));
+      h('button', { class: 'btn', type: 'button', style: 'margin-top:10px', onclick: () => $('pfDlg').close() }, 'Tutup')].flat().filter(Boolean));
   }).catch(e => $('pfBody').replaceChildren(h('p', {}, e.message.replace(/^SESI: /, '')), h('button', { class: 'btn', type: 'button', onclick: () => $('pfDlg').close() }, 'Tutup')));
 }
 
