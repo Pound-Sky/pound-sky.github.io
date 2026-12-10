@@ -58,6 +58,9 @@ input[type=search],input[type=text],input[type=tel],input[type=password],select{
 .newname.datang{background:#e3f4e8}
 .person.flash{animation:fl 1.4s ease}
 @keyframes fl{0%,60%{box-shadow:0 0 0 4px #f0a500}100%{box-shadow:0 3px 10px rgba(20,30,40,.06)}}
+.drinkbox{background:#eef6fc;color:#1d3d5c;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}
+.drinkbox ul{margin:6px 0;padding-left:18px}
+.drinkbox .btn{margin-top:4px}
 .rewardbox{background:#fff6dc;color:#7a5b00;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
 .tag.reward{background:#f0a500;color:#3d2c00}
 .bdaybox{background:#fff0f6;color:#a01d5a;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
@@ -212,6 +215,7 @@ body:has(#login:not([hidden])){padding-left:0}
       <div class="err" id="warn" role="status" hidden></div>
       <div class="bdaybox" id="bday" hidden></div>
       <div class="rewardbox" id="reward" hidden></div>
+      <div class="drinkbox" id="drinks" hidden></div>
       <div class="tools">
         <input type="search" id="cari" placeholder="Cari nama…" aria-label="Cari nama" style="flex:1 1 100%">
         <button type="button" class="btn ghost small" id="refresh">↻ Muat ulang</button>
@@ -390,10 +394,27 @@ function stats() {
   const hadiah = p.filter(x => x.loyalty && x.loyalty.hadiah);
   $('reward').hidden = !hadiah.length;
   $('reward').textContent = '🎁 Hadiah loyalty card kelas ini: ' + hadiah.map(x => txt(x.panggilan || x.nama) + ' (' + x.loyalty.hadiah + ')').join(', ') +
-    '. Kalau mereka hadir, pakai status bayar "Harga khusus".';
+    '. Diskonnya sudah otomatis dipotong dari tagihan.';
+  renderDrinks();
   const ultah = p.filter(x => x.ultah).sort((a, b) => a.ultah.selisih - b.ultah.selisih);
   $('bday').hidden = !ultah.length;
   $('bday').textContent = '🎂 Ulang tahun minggu ini: ' + ultah.map(x => txt(x.panggilan || x.nama) + ' (' + ultahText(x.ultah) + ')').join(', ');
+}
+/** Drinks to order from the venue: everyone registered except those marked "Tidak datang". */
+function renderDrinks() {
+  const c = {}; let orang = 0;
+  S.data.people.forEach(p => { if (p.hadir === 'Tidak') return; orang++; const m = txt(p.minuman).trim(); if (m) c[m] = (c[m] || 0) + 1; });
+  const item = Object.keys(c).sort((a, b) => c[b] - c[a]), total = item.reduce((a, n) => a + c[n], 0);
+  const box = $('drinks');
+  box.hidden = !total;
+  if (!total) return;
+  const k = S.data.kelas, [y, m, d] = k.tanggal.split('-');
+  const NL = String.fromCharCode(10);
+  const teks = 'Pesanan Pound.Sky ' + d + '/' + m + '/' + y + ' jam ' + k.jam + ':' + NL + item.map(n => '- ' + n + ': ' + c[n]).join(NL) + NL + 'Total ' + total + ' gelas';
+  const btn = h('button', { type: 'button', class: 'btn ghost small' }, '📋 Salin pesanan untuk venue');
+  btn.onclick = () => navigator.clipboard && navigator.clipboard.writeText(teks).then(() => { btn.textContent = 'Tersalin ✓'; setTimeout(() => { btn.textContent = '📋 Salin pesanan untuk venue'; }, 1500); });
+  put(box, h('b', {}, '🥤 Pesanan minuman: ' + total + ' gelas'), h('ul', {}, item.map(n => h('li', {}, n + ': ', h('b', {}, String(c[n]))))),
+    h('div', { class: 'muted', style: 'font-size:12px' }, 'Dari ' + orang + ' pendaftar (yang ditandai Tidak datang tidak dihitung). Jam 9 pagi di hari kelas, rekap ini juga dikirim ke email.'), btn);
 }
 /** "hari ini", "12 Des · 2 hari lagi", "8 Des · lewat 3 hari" (relative to the class date). */
 function ultahText(u) {
@@ -497,8 +518,16 @@ function card(p) {
   if (!S.data.ripstix.length) box.append(h('p', { class: 'muted', style: 'margin:4px 0 0;font-size:12px' }, 'Daftar ripstix masih kosong. Isi tab Ripstix dulu supaya nomornya muncul di sini.'));
 
   const mt = h('input', { type: 'checkbox', checked: p.matrasPakai });
-  mt.onchange = () => save('matrasPakai', mt.checked, () => { p.matrasPakai = mt.checked; stats(); });
-  box.append(h('label', { class: 'check' }, mt, h('span', {}, 'Pakai matras Ninette', p.matras ? h('span', { class: 'muted' }, ' (sewa saat daftar)') : null)));
+  // A mat rented on the spot (not booked in the form) is paid separately, in cash or by transfer
+  const sewa = S.data.kelas.matras;
+  const bm = h('select', { 'aria-label': 'Bayar sewa matras ' + txt(p.panggilan) },
+    [['', 'Pilih cara bayar…'], ['Cash', 'Cash'], ['Transfer', 'Transfer'], ['Belum bayar', 'Belum bayar'], ['Gratis', 'Gratis (tidak ditagih)']]
+      .map(([v, l]) => h('option', { value: v, selected: txt(p.bayarMatras) === v }, l)));
+  bm.onchange = () => save('bayarMatras', bm.value, () => { p.bayarMatras = bm.value; });
+  const bmRow = h('div', { style: 'margin:4px 0 0 28px' }, h('label', {}, 'Sewa matras di tempat ' + (sewa ? rp(sewa) : '') + ', dibayar:'), bm);
+  bmRow.hidden = !(p.matrasPakai && !p.matras && sewa);
+  mt.onchange = () => save('matrasPakai', mt.checked, () => { p.matrasPakai = mt.checked; bmRow.hidden = !(p.matrasPakai && !p.matras && sewa); stats(); });
+  box.append(h('label', { class: 'check' }, mt, h('span', {}, 'Pakai matras Ninette', p.matras ? h('span', { class: 'muted' }, ' (sudah sewa & bayar saat daftar)') : null)), bmRow);
   if (p.bukti) box.append(h('div', { style: 'margin-top:6px' }, h('a', { href: p.bukti, target: '_blank', rel: 'noopener' }, '📎 Lihat bukti transfer')));
   const cat = h('input', { type: 'text', value: txt(p.catatan), placeholder: 'Catatan (opsional)', 'aria-label': 'Catatan ' + txt(p.panggilan), style: 'margin-top:8px' });
   cat.onchange = () => save('catatan', cat.value, () => { p.catatan = cat.value; });
