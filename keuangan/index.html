@@ -13,7 +13,7 @@
 :root{--deep:#2e7a3a;--soft:#eef6ee;--bg:#edf4ee;--line:#d9e4da;--in:#1e7a3c;--out:#b3361f}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{background:var(--bg);color:#1f2d26;font:400 15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+body{background:linear-gradient(180deg,#e6f4fc 0%,#c9e6f7 100%) fixed;color:#1f2d26;font:400 15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
 main{max-width:720px;margin:auto;padding:16px 14px 100px}
 h1{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;margin:0;font-size:26px;line-height:1.1;color:var(--deep)}
 h2{font-size:16px;margin:0 0 8px}
@@ -82,26 +82,28 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;margin-top:12px;co
 </head>
 <body>
 <!-- Admin side menu. build-web.py puts this right after <body> of every admin page, with ../logo.webp and keuangan filled in. -->
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
-:root{--nav-w:232px;--nav-mini:68px;--nav-bg:#13304d}
-.snav{position:fixed;inset:0 auto 0 0;z-index:30;width:var(--nav-w);background:var(--nav-bg);color:#dce8f3;display:flex;flex-direction:column;transition:width .2s ease,transform .2s ease;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
-.snav-head{display:flex;align-items:center;gap:10px;padding:14px 12px 12px;border-bottom:1px solid rgba(255,255,255,.1)}
-.snav-head img{width:44px;height:44px;border-radius:12px;background:#fff;flex:none;object-fit:contain}
+:root{--nav-w:232px;--nav-mini:68px;--nav-bg:#ffffff;--nav-ink:#1d3d5c;--nav-accent:#2f7fc1;--nav-soft:#e6f4fc}
+.snav{position:fixed;inset:0 auto 0 0;z-index:30;width:var(--nav-w);background:linear-gradient(180deg,#fff 0%,#f3f9fd 100%);color:var(--nav-ink);box-shadow:2px 0 18px rgba(29,61,92,.08);display:flex;flex-direction:column;transition:width .2s ease,transform .2s ease;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.snav-head{display:flex;align-items:center;gap:10px;padding:16px 12px 14px;border-bottom:1px solid #e3eef6}
+.snav-head img{width:46px;height:46px;border-radius:50%;background:#fff;flex:none;object-fit:contain;box-shadow:0 4px 12px rgba(29,61,92,.16)}
 .snav-brand{line-height:1.15;min-width:0}
-.snav-brand b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:19px;letter-spacing:.03em;color:#fff;text-transform:uppercase}
-.snav-brand small{font-size:10.5px;font-weight:700;letter-spacing:.18em;color:#8fb3d6}
+.snav-brand b{display:block;font-weight:800;font-size:14px;letter-spacing:.24em;color:var(--nav-ink);text-transform:uppercase}
+.snav-brand small{font-family:"Patrick Hand",cursive;font-size:15px;color:var(--nav-accent);letter-spacing:0}
 .snav ul{list-style:none;margin:0;padding:10px 8px;flex:1;overflow-y:auto}
 .snav li{margin:2px 0}
 .snav-item{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none;font:inherit;font-size:14.5px;font-weight:600;background:none;border:0;cursor:pointer;text-align:left;white-space:nowrap}
 .snav-item .ic{font-size:19px;width:24px;text-align:center;flex:none}
-.snav-item:hover{background:rgba(255,255,255,.08);color:#fff}
-.snav-item[aria-current="page"]{background:#fff;color:var(--nav-bg)}
+.snav-item:hover{background:var(--nav-soft);color:var(--nav-accent)}
+.snav-item[aria-current="page"]{background:var(--nav-accent);color:#fff;box-shadow:0 4px 12px rgba(47,127,193,.3)}
 .snav-item.soon{opacity:.45;cursor:default}
 .snav-item.soon:hover{background:none;color:inherit}
-.snav-item .soon-tag{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.05em;background:rgba(255,255,255,.12);border-radius:999px;padding:2px 7px}
-.snav-sep{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#6f93b6;padding:14px 12px 4px;white-space:nowrap}
-.snav-foot{padding:8px;border-top:1px solid rgba(255,255,255,.1)}
-.snav-toggle{position:absolute;top:22px;right:-14px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--nav-bg);color:#fff;font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.snav-item.soon{color:#7d93a6}
+.snav-item .soon-tag{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.05em;background:var(--nav-soft);color:var(--nav-accent);border-radius:999px;padding:2px 7px}
+.snav-sep{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#8aa3b8;padding:14px 12px 4px;white-space:nowrap}
+.snav-foot{padding:8px;border-top:1px solid #e3eef6}
+.snav-toggle{position:absolute;top:26px;right:-14px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--nav-accent);color:#fff;box-shadow:0 2px 8px rgba(29,61,92,.2);font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .snav-item:focus-visible,.snav-toggle:focus-visible,.snav-burger:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
 body.nav-mini .snav{width:var(--nav-mini)}
 body.nav-mini .snav-brand,body.nav-mini .snav-item .lbl,body.nav-mini .snav-item .soon-tag,body.nav-mini .snav-sep{display:none}
@@ -121,11 +123,11 @@ body:has(#login:not([hidden])){padding-left:0}
   body.nav-mini .snav-item{justify-content:flex-start;padding:10px 12px}
   body.nav-open .snav{transform:none;box-shadow:8px 0 30px rgba(0,0,0,.3)}
   .snav-toggle{display:none}
-  .snav-bar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20;background:var(--nav-bg);color:#fff;padding:8px 12px}
-  .snav-bar img{width:32px;height:32px;border-radius:9px;background:#fff}
-  .snav-bar b{font-family:Anton,sans-serif;font-weight:400;font-size:17px;letter-spacing:.03em;text-transform:uppercase}
-  .snav-bar span{font-size:12px;color:#8fb3d6;font-weight:600;margin-left:auto}
-  .snav-burger{font:inherit;font-size:20px;line-height:1;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:10px;width:40px;height:40px;cursor:pointer}
+  .snav-bar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--nav-ink);padding:8px 12px;box-shadow:0 2px 12px rgba(29,61,92,.08)}
+  .snav-bar img{width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(29,61,92,.15)}
+  .snav-bar b{font-weight:800;font-size:13px;letter-spacing:.22em;text-transform:uppercase}
+  .snav-bar span{font-size:12px;color:var(--nav-accent);font-weight:700;margin-left:auto}
+  .snav-burger{font:inherit;font-size:20px;line-height:1;background:var(--nav-soft);color:var(--nav-accent);border:0;border-radius:10px;width:40px;height:40px;cursor:pointer}
   body.nav-open .snav-backdrop{display:block;position:fixed;inset:0;z-index:25;background:rgba(10,20,30,.45)}
 }
 @media print{.snav,.snav-bar,.snav-backdrop{display:none!important}body{padding-left:0!important}}
@@ -136,7 +138,7 @@ body:has(#login:not([hidden])){padding-left:0}
 </div>
 <div class="snav-backdrop" id="snavBackdrop"></div>
 <nav class="snav" id="snav" aria-label="Menu admin">
-  <a class="snav-head" href="../admin/" title="Menu utama" style="color:inherit;text-decoration:none"><img src="../logo.webp" alt="Logo Pound.Sky"><div class="snav-brand"><b>Pound.Sky</b><small>ADMIN</small></div></a>
+  <a class="snav-head" href="../admin/" title="Menu utama" style="color:inherit;text-decoration:none"><img src="../logo.webp" alt="Logo Pound.Sky"><div class="snav-brand"><b>Pound.Sky</b><small>admin · Sky High!</small></div></a>
   <button type="button" class="snav-toggle" id="snavToggle" aria-label="Kecilkan menu" aria-expanded="true">«</button>
   <ul>
     <li><a class="snav-item" data-page="kelas" href="../kelas/" title="Kelas"><span class="ic">🥁</span><span class="lbl">Kelas</span></a></li>
