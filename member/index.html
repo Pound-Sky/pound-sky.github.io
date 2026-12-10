@@ -1673,6 +1673,7 @@ dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
 .pk .pkKls .t{flex:1;min-width:0;font-size:13px}.pk .pkKls .t b{display:block;font-size:13.5px}
 .pk .pkKls .lewat{color:#5e7489}
 .pk .pkArah{font-size:11px;background:#eef6fc;border-radius:99px;padding:1px 8px;font-weight:700;color:#2f7fc1;white-space:nowrap;text-decoration:none}
+.pk .pkSegera{font-size:10.5px;font-weight:700;color:#5e7489;text-align:center;line-height:1.25;flex:none}
 .pk .pkDaftar{background:#b7e04a;color:#1d3d5c;border:0;border-radius:10px;padding:7px 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;flex:none}
 .pk .pkBox{background:#eef6fc;border-radius:14px;padding:12px 14px;font-size:13.5px;text-wrap:pretty;white-space:pre-line}
 .pk .pkRow{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:13.5px}
@@ -1699,6 +1700,12 @@ dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
     });
     return e;
   }
+  // The form opens this week's classes only (Monday to Sunday), so only those get a "Daftar" button
+  function bisaDaftar(k) {
+    var n = new Date(), akhir = new Date(n.getFullYear(), n.getMonth(), n.getDate() + (7 - (n.getDay() || 7)));
+    var iso = akhir.getFullYear() + '-' + String(akhir.getMonth() + 1).padStart(2, '0') + '-' + String(akhir.getDate()).padStart(2, '0');
+    return k.tgl <= iso;
+  }
   function tglParts(iso) { var p = iso.split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2]); return { d: p[2], m: BL[p[1] - 1], hari: HR[d.getDay()] }; }
   function foto(id, w) { return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + w; }
   function img(id, w, cls) {
@@ -1713,7 +1720,8 @@ dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
       el('div', { class: 't' + (lewat ? ' lewat' : '') }, el('b', {}, k.nama || 'Kelas ' + k.lokasi),
         lewat ? k.lokasi : [t.hari + ' · ', el('span', { class: 'nw' }, k.jam + ' WIB'), el('br'), '📍 ' + k.lokasi + ' ',
           k.maps ? el('a', { class: 'pkArah', href: k.maps, target: '_blank', rel: 'noopener' }, 'Arah ↗') : null]),
-      !lewat && opt.daftar ? el('button', { type: 'button', class: 'pkDaftar', onclick: function () { opt.daftar(k); } }, 'Daftar') : null);
+      !lewat && opt.daftar && bisaDaftar(k) ? el('button', { type: 'button', class: 'pkDaftar', onclick: function () { opt.daftar(k); } }, 'Daftar')
+        : !lewat && opt.daftar ? el('span', { class: 'pkSegera' }, 'Dibuka', el('br'), 'Senin') : null);
   }
   function slideshow(ids) {
     var box = el('div', { class: 'pkSlide' }), dots = el('div', { class: 'pkDots' }), i = 0, t = null;
@@ -1748,7 +1756,7 @@ dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
         var tt = tglParts(nanti.tgl);
         ajak = el('span', { class: 'ajak' }, '🎉 Yuk, ikut keseruan collab kita di ', el('b', {}, nanti.nama || 'kelas ' + nanti.lokasi), ', ',
           el('span', { class: 'nw' }, tt.hari + ' ' + tt.d + ' ' + tt.m), ' di ' + nanti.lokasi + '!',
-          opt.daftar ? [el('br'), el('button', { type: 'button', class: 'pkDaftar', onclick: function () { opt.daftar(nanti); } }, 'Ikut kelasnya')] : null);
+          opt.daftar && bisaDaftar(nanti) ? [el('br'), el('button', { type: 'button', class: 'pkDaftar', onclick: function () { opt.daftar(nanti); } }, 'Ikut kelasnya')] : null);
       } else {
         ajak = el('span', { class: 'ajak' }, '🌈 Semoga Pound.Sky bisa secepatnya collab lagi bareng ', el('span', { class: 'nw' }, p.brand), ', ya!');
       }
