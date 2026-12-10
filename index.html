@@ -430,7 +430,9 @@ function field(i, f) {
   const st = S.people[i], F = FIELDS[f];
   const inp = h('input', { type: F.type, id: f + i, autocomplete: i ? 'off' : F.ac, value: txt(st[f]), max: f === 'lahir' ? new Date().toISOString().slice(0, 10) : null });
   inp.addEventListener('input', () => { st[f] = inp.value; inp.classList.remove('invalid'); });
-  return h('div', {}, h('label', { class: 'req', for: f + i }, F.label), inp, F.hint ? h('p', { class: 'hint' }, F.hint) : null);
+  const hint = f === 'nama' && st.lookup && st.lookup.status === 'found'
+    ? 'Nama kamu di data kami belum lengkap. Tulis sesuai KTP ya. Kalau di KTP memang satu kata, tulis satu kata saja.' : F.hint;
+  return h('div', {}, h('label', { class: 'req', for: f + i }, F.label), inp, hint ? h('p', { class: 'hint' }, hint) : null);
 }
 
 const norm = x => { let d = txt(x).replace(/\D/g, ''); if (d.startsWith('62')) d = '0' + d.slice(2); else if (d.startsWith('8')) d = '0' + d; return d; };
@@ -506,7 +508,6 @@ function validate() {
       const v = txt(st[f]).trim();
       if (!v) return [FIELDS[f].label + ' wajib diisi' + who + '.', $(f + i)];
       if (f === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return ['Format email belum benar' + who + '.', $(f + i)];
-      if (f === 'nama' && v.split(/\s+/).length < 2 && st.lookup.status === 'found') return ['Tulis nama lengkap sesuai KTP' + who + '.', $(f + i)];
     }
     if (c.minuman.length && !st.minuman) return ['Pilih minuman' + who + '.', $('people')];
   }

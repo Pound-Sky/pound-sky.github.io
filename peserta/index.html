@@ -128,6 +128,7 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
     <div class="prow"><h2 id="dTitle">Data poses</h2><span class="tag" id="dId"></span></div>
     <div id="dInfo"></div>
     <div class="field"><label for="fNama">Nama lengkap sesuai KTP</label><input type="text" id="fNama" autocomplete="off"><div class="hint" id="hNama"></div></div>
+    <label class="check" id="namaOkWrap"><input type="checkbox" id="fNamaOk"><span>Nama di KTP memang satu kata</span></label>
     <div class="grid2">
       <div class="field"><label for="fPanggilan">Nama panggilan</label><input type="text" id="fPanggilan" autocomplete="off"></div>
       <div class="field"><label for="fLahir">Tanggal lahir</label><input type="date" id="fLahir"><div class="hint" id="hLahir"></div></div>
@@ -211,7 +212,7 @@ function igIssue(ig) { return /\s/.test(ig) ? 'Username IG tidak bisa pakai spas
 /** Adds computed fields: what is missing, what looks wrong, birthday, absence. */
 function enrich(p) {
   p.kurang = [];
-  if (p.nama.trim().split(/\s+/).length < 2) p.kurang.push('Nama lengkap');
+  if (p.nama.trim().split(/\s+/).length < 2 && !p.namaOk) p.kurang.push('Nama lengkap');
   if (!p.panggilan) p.kurang.push('Panggilan');
   if (!p.wa) p.kurang.push('WhatsApp');
   if (!p.lahir) p.kurang.push('Tanggal lahir');
@@ -309,7 +310,7 @@ function openEdit(p) {
   S.edit = p;
   $('dTitle').textContent = p ? (p.panggilan || p.nama) : 'Tambah poses';
   $('dId').textContent = p ? p.id : 'Baru'; $('dId').hidden = false;
-  $('fNama').value = p ? p.nama : ''; $('fPanggilan').value = p ? p.panggilan : '';
+  $('fNama').value = p ? p.nama : ''; $('fNamaOk').checked = !!(p && p.namaOk); $('fPanggilan').value = p ? p.panggilan : '';
   $('fLahir').value = p ? p.lahir : ''; $('fWa').value = p ? p.wa : '';
   $('fIg').value = p ? p.ig : ''; $('fEmail').value = p ? p.email : '';
   $('fCatatan').value = p ? p.catatan : ''; $('catatanWrap').hidden = !p;
@@ -339,7 +340,7 @@ function openEdit(p) {
 /** Live hints while typing. They do not block saving except where the server would refuse anyway. */
 function check() {
   const nama = $('fNama').value.trim();
-  $('hNama').textContent = nama && nama.split(/\s+/).length < 2 ? 'Baru satu kata. Isi nama lengkap kalau sudah tahu.' : '';
+  $('hNama').textContent = nama && nama.split(/\s+/).length < 2 && !$('fNamaOk').checked ? 'Baru satu kata. Isi nama lengkap kalau sudah tahu, atau centang di bawah kalau di KTP memang satu kata.' : '';
   const wa = $('fWa').value.replace(/\D/g, '').replace(/^62/, '0').replace(/^8/, '08');
   $('hWa').textContent = $('fWa').value && !waOk(wa) ? 'Nomor WA biasanya 10–13 angka dan diawali 08.'
     : S.edit && S.edit.wa && wa !== S.edit.wa ? 'Nomor lama ' + S.edit.wa + ' akan diganti di semua data.' : '';
@@ -349,11 +350,12 @@ function check() {
   $('hIg').textContent = igIssue($('fIg').value.trim().replace(/^@+/, ''));
 }
 ['fNama', 'fWa', 'fEmail', 'fIg'].forEach(id => { $(id).oninput = check; });
+$('fNamaOk').onchange = check;
 $('dBatal').onclick = () => dlg.close();
 $('addBtn').onclick = () => openEdit(null);
 $('dSimpan').onclick = () => {
   const o = { nama: $('fNama').value, panggilan: $('fPanggilan').value, lahir: $('fLahir').value, wa: $('fWa').value,
-    ig: $('fIg').value, email: $('fEmail').value.trim(), catatan: $('fCatatan').value, periksaBeres: $('fPeriksa').checked };
+    ig: $('fIg').value, email: $('fEmail').value.trim(), namaOk: $('fNamaOk').checked, catatan: $('fCatatan').value, periksaBeres: $('fPeriksa').checked };
   if (!o.nama.trim()) return fail('Nama lengkap wajib diisi.');
   if (!S.edit && (!o.panggilan.trim() || !o.wa.trim())) return fail('Untuk poses baru, isi nama, nama panggilan, dan WhatsApp.');
   $('dSimpan').disabled = true; $('dErr').hidden = true;
