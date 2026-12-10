@@ -66,7 +66,34 @@ ul.list li:last-child{border-bottom:0}
 .tabbar button[aria-current=page]{color:var(--deep);background:var(--soft)}
 .tabbar button[aria-current=page] span{filter:none;opacity:1}
 body.in main{padding-bottom:96px;padding-top:12px}
-.tabh{margin-top:6px}
+.tabh{text-align:center;margin:6px 0 18px}
+.tabh h1{font-size:40px;letter-spacing:.02em;margin:10px 0 4px;text-shadow:0 4px 16px rgba(0,0,0,.12)}
+.tabh .lead{margin:0 auto;max-width:30ch;opacity:.85}
+.tabIc{display:inline-grid;place-items:center;width:62px;height:62px;border-radius:50%;font-size:30px;background:radial-gradient(circle at 35% 30%,#fff 0%,#eaf5fd 60%,#d6ebf9 100%);box-shadow:0 8px 22px rgba(29,61,92,.18),inset 0 -3px 0 rgba(47,127,193,.12);animation:ngambang 3.2s ease-in-out infinite}
+@keyframes ngambang{50%{transform:translateY(-5px) rotate(-4deg)}}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin:4px 0 14px}
+.podium .pd{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;font:inherit;color:var(--onbg);cursor:pointer;min-width:0;animation:naik .6s cubic-bezier(.2,1.3,.4,1) both}
+.podium .pd:nth-child(1){animation-delay:.15s}.podium .pd:nth-child(3){animation-delay:.3s}
+@keyframes naik{from{opacity:0;transform:translateY(24px)}}
+.podium .avBox{position:relative}
+.podium .mahkota{position:absolute;top:-22px;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:24px;animation:goyang 2.4s ease-in-out infinite}
+@keyframes goyang{50%{transform:translateX(-50%) rotate(8deg)}}
+.podium .pd1 .av{box-shadow:0 0 0 4px #ffd76a,0 8px 24px rgba(255,190,40,.55)}
+.podium .pd2 .av{box-shadow:0 0 0 4px #dfe7ef,0 6px 18px rgba(29,61,92,.2)}
+.podium .pd3 .av{box-shadow:0 0 0 4px #f1c3a0,0 6px 18px rgba(29,61,92,.2)}
+.podium .nm{font-weight:800;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podium .pdN{font-size:12px;opacity:.8;margin-top:-4px}
+.podium .blok{width:100%;border-radius:16px 16px 6px 6px;display:grid;place-items:center;font-family:Anton,sans-serif;font-size:30px;color:#fff;position:relative;overflow:hidden}
+.podium .pd1 .blok{height:96px;background:linear-gradient(160deg,#ffe08a,#f5b631)}
+.podium .pd2 .blok{height:70px;background:linear-gradient(160deg,#eef3f8,#b9c7d6)}
+.podium .pd3 .blok{height:54px;background:linear-gradient(160deg,#f8d6bd,#d99467)}
+.podium .blok::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%);transform:translateX(-120%);animation:kilau 3.6s ease-in-out infinite}
+.podium .pd2 .blok::after{animation-delay:1.2s}.podium .pd3 .blok::after{animation-delay:2.4s}
+@keyframes kilau{40%,100%{transform:translateX(120%)}}
+.podium .kilap{position:absolute;font-size:13px;pointer-events:none;animation:kelip 2s ease-in-out infinite}
+@keyframes kelip{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+.podium .saya .nm::after{content:" (kamu)";font-weight:600;opacity:.8}
+@media (prefers-reduced-motion:reduce){.tabIc,.podium .pd,.podium .mahkota,.podium .blok::after,.podium .kilap{animation:none}}
 .tabp:not([hidden]){animation:tabIn .28s ease both}
 @keyframes tabIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.tabp:not([hidden]){animation:none}}
@@ -92,6 +119,11 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .info .link{padding:0;font-size:13.5px}
 .laguPilih{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-weight:700;font-size:14px}
 .laguPilih span{flex:1;min-width:0}
+.laguField{position:relative}
+.laguHasil{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:#fff;border:1.5px solid var(--line);border-radius:14px;box-shadow:0 12px 28px rgba(29,61,92,.18);max-height:216px;overflow-y:auto;overscroll-behavior:contain;padding:4px 6px}
+.laguHasil:empty{display:none}
+.laguHasil p{margin:8px 6px}
+.laguHasil button:last-child{border-bottom:0}
 .laguHasil button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #edf2f6;padding:9px 4px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
 .laguHasil button:hover{background:var(--soft)}
 .fotoTag{border:0;background:#fff4d6;color:#8a5a00;border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;white-space:nowrap}
@@ -496,7 +528,7 @@ window.LoyaltyCard = (function () {
       <p class="kredit">Kelas Pound<sup>®</sup> bersama Pro Ninette · <a href="https://poundfit.com/" target="_blank" rel="noopener">Tentang Pound →</a></p>
     </div>
     <div class="tabp" data-tab="kelas" hidden>
-      <h1 class="tabh">Kelas</h1>
+      <header class="tabh"><span class="tabIc" aria-hidden="true">🥁</span><h1>Kelas</h1><p class="lead">Daftar kelas dan lihat riwayatmu</p></header>
       <div class="panel">
         <h2>🥁 Ikut kelas</h2>
         <p class="muted" style="margin:-4px 0 6px">Pilih kelas, nomor kamu langsung terisi di form. Tinggal pilih minuman, matras, dan bayar.</p>
@@ -508,16 +540,15 @@ window.LoyaltyCard = (function () {
       </div>
     </div>
     <div class="tabp" data-tab="board" hidden>
-      <h1 class="tabh">☁️ Sky High Board</h1>
-      <p class="lead">Poses yang paling sering nge‑Pound bareng Pound.Sky</p>
+      <header class="tabh"><span class="tabIc" aria-hidden="true">☁️</span><h1>Sky High Board</h1><p class="lead">Poses yang paling sering nge‑Pound bareng Pound.Sky</p></header>
+      <div class="podium" id="podium" hidden></div>
       <div class="panel">
         <ol class="lb" id="lb"><li class="muted">Memuat…</li></ol>
         <p class="muted" id="lbMe" style="margin:8px 0 0"></p>
       </div>
     </div>
     <div class="tabp" data-tab="teman" hidden>
-      <h1 class="tabh">🔍 Cari teman</h1>
-      <p class="lead">Lihat profil sesama poses Pound.Sky</p>
+      <header class="tabh"><span class="tabIc" aria-hidden="true">🔍</span><h1>Cari teman</h1><p class="lead">Lihat profil sesama poses Pound.Sky</p></header>
       <div class="panel">
         <input id="cari" type="search" placeholder="Ketik nama panggilan…" autocomplete="off">
         <div class="res" id="hasil"></div>
@@ -536,7 +567,9 @@ window.LoyaltyCard = (function () {
 
 <dialog id="kenDlg" aria-labelledby="kenT">
   <div class="dlg"><h2 id="kenT">📸 Kenangan kelas</h2><p class="muted" id="kenSub" style="margin:-2px 0 10px"></p>
-    <div class="galeri" id="kenList"></div></div>
+    <div class="galeri" id="kenList"></div>
+    <button type="button" class="btn" id="kenSemua" hidden style="margin-top:12px">⬇️ Simpan semua foto</button>
+    <p class="muted" id="kenProg" hidden style="text-align:center;margin:8px 0 0"></p></div>
 </dialog>
 <dialog id="lihatDlg" class="lihat" aria-label="Foto">
   <div class="lihatIn"><img id="lihatImg" alt="Foto kelas">
@@ -573,7 +606,7 @@ window.LoyaltyCard = (function () {
     </div>
     <div class="field"><label for="fPanggilan">Nama panggilan</label><input id="fPanggilan" maxlength="30"></div>
     <div class="field"><label for="fBio">Bio <span class="muted" id="bioN" style="font-weight:500">0/60</span></label><input id="fBio" maxlength="60" placeholder="Contoh: Rocker pagi hari 🥁" autocomplete="off"></div>
-    <div class="field"><label for="fLagu">Lagu Pound favorit</label>
+    <div class="field laguField"><label for="fLagu">Lagu Pound favorit</label>
       <div id="laguPilih" class="laguPilih" hidden><span id="laguTxt"></span><button type="button" class="link" id="laguHapus" aria-label="Hapus lagu favorit">✕</button></div>
       <input id="fLagu" type="search" placeholder="Cari judul atau penyanyi…" autocomplete="off" data-nodirty>
       <div class="laguHasil" id="laguHasil"></div></div>
@@ -880,10 +913,64 @@ function bukaKenangan(x) {
   $('kenSub').textContent = tgl(x.tgl) + ' · ' + x.lokasi;
   $('kenList').replaceChildren(h('p', { class: 'muted', style: 'grid-column:1/-1' }, h('span', { class: 'spin' }), ' Memuat foto…'));
   $('kenDlg').showModal();
+  $('kenSemua').hidden = true; $('kenProg').hidden = true;
   api('memberKenangan', S.token, x.tgl, x.lokasi).then(ids => {
+    KEN = { ids: ids, nama: 'PoundSky-' + x.tgl + '-' + (x.lokasi || '').split(/\s+/)[0] };
+    $('kenSemua').hidden = !ids.length; $('kenSemua').disabled = false;
+    $('kenSemua').textContent = '⬇️ Simpan semua foto (' + ids.length + ')';
     $('kenList').replaceChildren(...(ids.length ? ids.map((id, i) => h('button', { type: 'button', 'aria-label': 'Lihat foto ' + (i + 1), onclick: () => lihatFoto(ids, i) },
       h('img', { src: driveFoto(id, 400), alt: '', loading: 'lazy' }))) : [h('p', { class: 'muted', style: 'grid-column:1/-1' }, 'Belum ada foto.')]));
   }).catch(e => $('kenList').replaceChildren(h('p', { style: 'grid-column:1/-1' }, e.message.replace(/^SESI: /, ''))));
+}
+/* Save every photo of a class at once. Phones get the share sheet ("Simpan N gambar" to the gallery);
+   computers get one .zip. Photos come straight from Drive (public link, CORS allowed). */
+let KEN = { ids: [], nama: '' };
+const fotoAsli = id => 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w2560';
+$('kenSemua').onclick = async () => {
+  const btn = $('kenSemua'), prog = $('kenProg'), ids = KEN.ids.slice();
+  btn.disabled = true; prog.hidden = false;
+  try {
+    const files = [];
+    for (let i = 0; i < ids.length; i++) {
+      prog.textContent = 'Menyiapkan foto ' + (i + 1) + ' dari ' + ids.length + '…';
+      const r = await fetch(fotoAsli(ids[i]));
+      if (!r.ok) throw new Error('Foto ke-' + (i + 1) + ' gagal diambil.');
+      files.push(new File([await r.blob()], KEN.nama + '-' + String(i + 1).padStart(2, '0') + '.jpg', { type: 'image/jpeg' }));
+    }
+    const hp = matchMedia('(pointer:coarse)').matches;
+    if (hp && navigator.canShare && navigator.canShare({ files: files })) {
+      prog.textContent = 'Pilih "Simpan gambar" untuk menyimpan ke galeri 💙';
+      try { await navigator.share({ files: files }); prog.textContent = 'Selesai 💙'; }
+      catch (e) { if (e.name !== 'AbortError') throw e; prog.hidden = true; }
+    } else {
+      prog.textContent = 'Membuat file zip…';
+      const a = h('a', { href: URL.createObjectURL(await zipFoto(files)), download: KEN.nama + '.zip' });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      prog.textContent = 'Tersimpan: ' + KEN.nama + '.zip 💙';
+    }
+  } catch (e) { prog.textContent = (e.message || 'Gagal menyimpan foto.') + ' Coba lagi, ya.'; }
+  btn.disabled = false;
+};
+/** Minimal .zip (stored, no compression: JPEGs are already compressed). */
+async function zipFoto(files) {
+  const crcT = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const enc = new TextEncoder(), parts = [], pusat = [];
+  let off = 0;
+  for (const f of files) {
+    const data = new Uint8Array(await f.arrayBuffer()), nm = enc.encode(f.name), c = crc(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [14, c, 4], [18, data.length, 4], [22, data.length, 4], [26, nm.length, 2]].forEach(([o, v, n]) => n === 4 ? lh.setUint32(o, v, true) : lh.setUint16(o, v, true));
+    const ch = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [16, c, 4], [20, data.length, 4], [24, data.length, 4], [28, nm.length, 2], [42, off, 4]].forEach(([o, v, n]) => n === 4 ? ch.setUint32(o, v, true) : ch.setUint16(o, v, true));
+    parts.push(lh, nm, data); pusat.push(ch, nm);
+    off += 30 + nm.length + data.length;
+  }
+  const size = pusat.reduce((a, x) => a + x.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, off, 4]].forEach(([o, v, n]) => n === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
+  return new Blob([...parts, ...pusat, end], { type: 'application/zip' });
 }
 function lihatFoto(ids, i) { LIHAT = { ids: ids, i: i }; tampilFoto(); if (!$('lihatDlg').open) $('lihatDlg').showModal(); }
 function tampilFoto() {
@@ -933,11 +1020,14 @@ function setLagu(v) { LAGU_PILIH = v; $('laguPilih').hidden = !v; $('laguTxt').t
 function cariLagu() {
   const q = $('fLagu').value.trim().toLowerCase();
   if (!LAGU) { $('laguHasil').replaceChildren(h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat lagu…')); return; }
-  const hit = q ? LAGU.filter(x => x.toLowerCase().includes(q)).slice(0, 6) : [];
+  const hit = q ? LAGU.filter(x => x.toLowerCase().includes(q)).slice(0, 40) : [];
   $('laguHasil').replaceChildren(...(q && !hit.length ? [h('p', { class: 'muted' }, 'Lagu tidak ada di daftar Poundtracks.')] :
     hit.map(x => h('button', { type: 'button', onclick: () => { setLagu(x); dlgTouch($('edDlg')); } }, x))));
 }
 $('fLagu').oninput = cariLagu;
+// Close the song list when tapping elsewhere in the pop-up, or with Escape
+$('edDlg').addEventListener('pointerdown', e => { if (!e.target.closest('.laguField')) $('laguHasil').replaceChildren(); });
+$('fLagu').addEventListener('keydown', e => { if (e.key === 'Escape' && $('laguHasil').children.length) { e.preventDefault(); e.stopPropagation(); $('laguHasil').replaceChildren(); } });
 $('laguHapus').onclick = () => { setLagu(''); dlgTouch($('edDlg')); $('fLagu').focus(); };
 $('fBio').oninput = () => { $('bioN').textContent = $('fBio').value.length + '/60'; };
 
@@ -1007,7 +1097,11 @@ function renderKomunitas() {
   KOM.then(k => {
     if (!k) { $('lb').replaceChildren(h('li', { class: 'muted' }, 'Belum bisa dimuat.')); return; }
     const list = k.semua;
-    $('lb').replaceChildren(...(list.length ? list.map((m, i) => {
+    renderPodium(list.slice(0, 3));
+    const sisa = list.length >= 3 ? list.slice(3) : list;
+    const awal = list.length >= 3 ? 3 : 0;
+    $('lb').hidden = list.length === 3;
+    $('lb').replaceChildren(...(sisa.length ? sisa.map((m, j) => { const i = j + awal;
       const l = lencana(m.n);
       const li = h('li', { class: m.id === S.me.id ? 'saya' : '' }, h('span', { class: 'rk' }, ['🥇', '🥈', '🥉'][i] || String(i + 1)),
         avatar(m.foto, m.panggilan, 40),
@@ -1022,6 +1116,20 @@ function renderKomunitas() {
       : S.me.profil && S.me.profil.tampil === false ? 'Kamu memilih tidak tampil di daftar ini (bisa diubah di Edit profil).' : 'Ikut kelas untuk masuk daftar ini!';
     S.orang = k.orang; cari();
   });
+}
+/** Top 3 on a podium: 2nd · 1st · 3rd, with a crown and a soft sparkle. Needs at least 3 poses. */
+function renderPodium(top) {
+  const box = $('podium');
+  box.hidden = top.length < 3;
+  if (top.length < 3) return;
+  const pd = (m, r) => {
+    const b = h('button', { type: 'button', class: 'pd pd' + r + (m.id === S.me.id ? ' saya' : ''), onclick: () => bukaProfil(m.id), 'aria-label': 'Juara ' + r + ': ' + m.panggilan },
+      h('span', { class: 'avBox' }, r === 1 ? h('span', { class: 'mahkota' }, '👑') : null, avatar(m.foto, m.panggilan, r === 1 ? 72 : 58)),
+      h('span', { class: 'nm' }, m.panggilan + (m.ultah ? ' 🎂' : '')), h('span', { class: 'pdN' }, m.n + ' kelas'),
+      h('span', { class: 'blok' }, String(r), r === 1 ? [h('span', { class: 'kilap', style: 'top:14px;left:16%' }, '✦'), h('span', { class: 'kilap', style: 'top:44px;right:14%;animation-delay:.9s' }, '✦'), h('span', { class: 'kilap', style: 'bottom:12px;left:30%;animation-delay:1.5s' }, '✧')] : null));
+    return b;
+  };
+  box.replaceChildren(pd(top[1], 2), pd(top[0], 1), pd(top[2], 3));
 }
 function cari() {
   const q = $('cari').value.trim().toLowerCase();
