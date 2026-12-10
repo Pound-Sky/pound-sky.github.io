@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../logo.webp">
+<link rel="manifest" href="/admin.webmanifest">
+<meta name="theme-color" content="#2f7fc1">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Jadwal Kelas · Pound.Sky</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#2f7fc1;--soft:#eef6fc;--line:#d5e3ee;--ink:#1d3d5c;--muted:#5e7489}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:linear-gradient(180deg,#e6f4fc 0%,#c9e6f7 100%) fixed;color:var(--ink);font:400 15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px 14px 110px}
+p,small,label,li{text-wrap:pretty}
+h1{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;margin:0;font-size:26px;line-height:1.1;color:var(--deep)}
+h2{font-size:16px;margin:0 0 8px}
+.top{margin-bottom:10px}
+.top small{display:block;font-weight:700;letter-spacing:.2em;font-size:11px;color:#5e6c78}
+.top p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--deep);color:#fff;text-decoration:none;display:inline-block;text-align:center}
+.btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--deep)}
+.btn.small{padding:6px 10px;font-size:13px}
+.btn.wa{background:#25d366}
+.btn.bad{background:#fff;color:#b3261e;border:1.5px solid #e9b4ae}
+.btn:disabled{opacity:.5}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.muted{color:var(--muted);font-size:13.5px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#fff;border-radius:14px;padding:5px;box-shadow:0 4px 14px rgba(29,61,92,.08)}
+.tabs button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:9px;background:none;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--deep);color:#fff}
+.chips{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+.chip{font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;cursor:pointer;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.minggu{font-size:11.5px;font-weight:800;letter-spacing:.14em;color:#5e6c78;margin:16px 4px 6px;text-transform:uppercase}
+.kls{background:#fff;border-radius:16px;padding:12px;margin:8px 0;box-shadow:0 4px 14px rgba(29,61,92,.07);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;border-left:6px solid var(--t,#2f7fc1)}
+.kls.batal{opacity:.6}
+.kls.lewat{opacity:.75}
+.dt{width:52px;text-align:center;background:var(--s,#eef6fc);border-radius:12px;padding:6px 0;align-self:start}
+.dt b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:24px;line-height:1.05;color:var(--t,#2f7fc1)}
+.dt span{font-size:10.5px;font-weight:800;color:#5e6c78;display:block}
+.knama{font-weight:800;font-size:15.5px;line-height:1.25}
+.kmeta{font-size:13px;color:var(--muted);text-wrap:pretty}
+.tagrow{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tag{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;background:#eef1f4;color:#44515d;white-space:nowrap}
+.tag.Buka{background:#e3f4e8;color:#1e6b34}.tag.Tutup{background:#fff3cd;color:#7a5b00}.tag.Batal{background:#fdecea;color:#8c1d13}.tag.Selesai{background:#eef1f4;color:#5e6c78}
+.tag.ev{background:#efeefe;color:#4b45b8}
+.tag.pro{background:linear-gradient(135deg,#fff1c2,#ffd76a);color:#7a4b00}
+.ajar{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;font-weight:700;color:#7a4b00}
+.ajar .st{display:flex}
+.av{width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 0 0 1.5px #ffd76a;background:#fff6db;display:grid;place-items:center;font-size:10px;font-weight:800;margin-left:-7px;flex:none}
+.av:first-child{margin-left:0}
+.ikut{margin-top:4px;font-size:12px;font-weight:700;color:#a8651a;background:#fff6db;border-radius:8px;padding:2px 8px;display:inline-block}
+.aksi{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.aksi select{width:auto;font-size:13px;padding:5px 8px;border-radius:10px}
+.kosong{background:#fff;border-radius:16px;padding:18px;text-align:center}
+.fab{position:fixed;right:16px;bottom:18px;z-index:5;box-shadow:0 8px 20px rgba(0,0,0,.25);border-radius:999px;padding:14px 20px;font-size:15px}
+input[type=text],input[type=tel],input[type=password],input[type=date],input[type=number],select,textarea{font:inherit;font-size:16px;width:100%;min-width:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+.field{margin-top:12px}
+.field>label,.field>.lb{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.hint{font-size:12px;color:var(--muted);margin:4px 0 0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g2 .field{margin-top:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--ink);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.tema{display:flex;flex-wrap:wrap;gap:8px}
+.tema button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer}
+.tema button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.proPick{display:flex;flex-wrap:wrap;gap:6px}
+.proPick button{display:flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;font-weight:700;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:4px 12px 4px 4px;cursor:pointer;color:var(--ink)}
+.proPick button .av{margin:0;width:26px;height:26px;box-shadow:none;border:0}
+.proPick button[aria-pressed=true]{background:#fff6db;border-color:#f0b429;box-shadow:0 0 0 2px #ffd76a}
+.proPick button small{font-size:11px;color:#a8651a;font-weight:800}
+.check{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;margin-top:12px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--deep)}
+.err{background:#fdecea;color:#8c1d13;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
+.ok{background:#e3f4e8;color:#1e6b34;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin:10px 0}
+.info{background:#fff8e1;border-radius:14px;padding:12px 14px;font-size:13.5px;margin-top:12px}
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100% - 20px));max-height:calc(100% - 20px)}
+dialog::backdrop{background:rgba(10,20,30,.45)}
+.dlg{padding:16px}
+.dlg h2{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:22px;color:var(--deep);margin:0 0 2px}
+.row{display:flex;gap:8px;margin-top:16px}.row>*{flex:1}
+.sticky{position:sticky;bottom:0;background:#fff;padding:10px 0 2px;margin-top:8px}
+.orang{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.orang:first-child{border-top:0}
+.bubble{background:#e7fbd9;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.login{max-width:360px;margin:12vh auto 0;text-align:center}
+.login h1{font-size:30px;margin-bottom:6px}
+.spin{display:inline-block;width:15px;height:15px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px}
+@keyframes s{to{transform:rotate(360deg)}}
+.nw{white-space:nowrap}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<!-- Admin side menu. build-web.py puts this right after <body> of every admin page, with ../logo.webp and jadwal filled in. -->
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--nav-w:232px;--nav-mini:68px;--nav-bg:#ffffff;--nav-ink:#1d3d5c;--nav-accent:#2f7fc1;--nav-soft:#e6f4fc}
+.snav{position:fixed;inset:0 auto 0 0;z-index:30;width:var(--nav-w);background:linear-gradient(180deg,#fff 0%,#f3f9fd 100%);color:var(--nav-ink);box-shadow:2px 0 18px rgba(29,61,92,.08);display:flex;flex-direction:column;transition:width .2s ease,transform .2s ease;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.snav-head{display:flex;align-items:center;gap:10px;padding:16px 12px 14px;border-bottom:1px solid #e3eef6}
+.snav-head img{width:46px;height:46px;border-radius:50%;background:#fff;flex:none;object-fit:contain;box-shadow:0 4px 12px rgba(29,61,92,.16)}
+.snav-brand{line-height:1.15;min-width:0}
+.snav-brand b{display:block;font-weight:800;font-size:14px;letter-spacing:.24em;color:var(--nav-ink);text-transform:uppercase}
+.snav-brand small{font-family:"Patrick Hand",cursive;font-size:15px;color:var(--nav-accent);letter-spacing:0}
+.snav ul{list-style:none;margin:0;padding:10px 8px;flex:1;overflow-y:auto}
+.snav li{margin:2px 0}
+.snav-item{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none;font:inherit;font-size:14.5px;font-weight:600;background:none;border:0;cursor:pointer;text-align:left;white-space:nowrap}
+.snav-item .ic{font-size:19px;width:24px;text-align:center;flex:none}
+.snav-item:hover{background:var(--nav-soft);color:var(--nav-accent)}
+.snav-item[aria-current="page"]{background:var(--nav-accent);color:#fff;box-shadow:0 4px 12px rgba(47,127,193,.3)}
+.snav-item.soon{opacity:.45;cursor:default}
+.snav-item.soon:hover{background:none;color:inherit}
+.snav-item.soon{color:#7d93a6}
+.snav-item .soon-tag{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.05em;background:var(--nav-soft);color:var(--nav-accent);border-radius:999px;padding:2px 7px}
+.snav-sep{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#8aa3b8;padding:14px 12px 4px;white-space:nowrap}
+.snav-foot{padding:8px;border-top:1px solid #e3eef6}
+.snav-toggle{position:absolute;top:26px;right:-14px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--nav-accent);color:#fff;box-shadow:0 2px 8px rgba(29,61,92,.2);font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.snav-item:focus-visible,.snav-toggle:focus-visible,.snav-burger:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+body.nav-mini .snav{width:var(--nav-mini)}
+body.nav-mini .snav-brand,body.nav-mini .snav-item .lbl,body.nav-mini .snav-item .soon-tag,body.nav-mini .snav-sep{display:none}
+body.nav-mini .snav-head{justify-content:center;padding:14px 8px 12px}
+body.nav-mini .snav-item{justify-content:center;padding:10px 0}
+body{padding-left:var(--nav-w);transition:padding-left .2s ease}
+body.nav-mini{padding-left:var(--nav-mini)}
+.snav-bar,.snav-backdrop{display:none}
+/* No menu on the PIN screen */
+body:has(#login:not([hidden])) .snav,body:has(#login:not([hidden])) .snav-bar{display:none!important}
+body:has(#login:not([hidden])){padding-left:0}
+@media (max-width:820px){
+  body,body.nav-mini{padding-left:0}
+  .snav,body.nav-mini .snav{width:var(--nav-w);transform:translateX(-100%)}
+  body.nav-mini .snav-brand,body.nav-mini .snav-item .lbl,body.nav-mini .snav-item .soon-tag,body.nav-mini .snav-sep{display:revert}
+  body.nav-mini .snav-head{justify-content:flex-start;padding:14px 12px 12px}
+  body.nav-mini .snav-item{justify-content:flex-start;padding:10px 12px}
+  body.nav-open .snav{transform:none;box-shadow:8px 0 30px rgba(0,0,0,.3)}
+  .snav-toggle{display:none}
+  .snav-bar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--nav-ink);padding:8px 12px;box-shadow:0 2px 12px rgba(29,61,92,.08)}
+  .snav-bar img{width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(29,61,92,.15)}
+  .snav-bar b{font-weight:800;font-size:13px;letter-spacing:.22em;text-transform:uppercase}
+  .snav-bar span{font-size:12px;color:var(--nav-accent);font-weight:700;margin-left:auto}
+  .snav-burger{font:inherit;font-size:20px;line-height:1;background:var(--nav-soft);color:var(--nav-accent);border:0;border-radius:10px;width:40px;height:40px;cursor:pointer}
+  body.nav-open .snav-backdrop{display:block;position:fixed;inset:0;z-index:25;background:rgba(10,20,30,.45)}
+}
+@media print{.snav,.snav-bar,.snav-backdrop{display:none!important}body{padding-left:0!important}}
+/* Data shown from the last visit while fresh data loads: readable, but not clickable until it is current */
+#list.stale{opacity:.55;pointer-events:none;transition:opacity .2s}
+.stalebar{font-size:12.5px;color:#5e6c78;margin:6px 0}
+/* Tags stay on one line so every card has the same height; swipe sideways to see the rest */
+.tags.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.tags.one::-webkit-scrollbar{display:none}
+.tags.one .tag{flex:none;white-space:nowrap}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* PC: wide page, one card per line; each page lays its card out side by side (see the page CSS). */
+@media (min-width:1100px){
+  main{max-width:1120px!important;padding-left:28px!important;padding-right:28px!important}
+}
+</style>
+<div class="snav-bar">
+  <button type="button" class="snav-burger" id="snavBurger" aria-label="Buka menu" aria-controls="snav" aria-expanded="false">☰</button>
+  <img src="../logo.webp" alt=""><b>Pound.Sky</b><span id="snavBarTitle"></span>
+</div>
+<div class="snav-backdrop" id="snavBackdrop"></div>
+<nav class="snav" id="snav" aria-label="Menu admin">
+  <a class="snav-head" href="../admin/" title="Menu utama" style="color:inherit;text-decoration:none"><img src="../logo.webp" alt="Logo Pound.Sky"><div class="snav-brand"><b>Pound.Sky</b><small>admin · Sky High!</small></div></a>
+  <button type="button" class="snav-toggle" id="snavToggle" aria-label="Kecilkan menu" aria-expanded="true">«</button>
+  <ul>
+    <li><a class="snav-item" data-page="kelas" href="../kelas/" title="Kelas"><span class="ic">🥁</span><span class="lbl">Kelas</span></a></li>
+    <li><a class="snav-item" data-page="jadwal" href="../jadwal/" title="Jadwal Kelas"><span class="ic">📅</span><span class="lbl">Jadwal Kelas</span></a></li>
+    <li><a class="snav-item" data-page="peserta" href="../peserta/" title="Database Peserta"><span class="ic">👥</span><span class="lbl">Database Peserta</span></a></li>
+    <li><a class="snav-item" data-page="keuangan" href="../keuangan/" title="Keuangan"><span class="ic">💰</span><span class="lbl">Keuangan</span></a></li>
+    <li><a class="snav-item" data-page="setlist" href="../setlist/" title="Setlist"><span class="ic">🎵</span><span class="lbl">Setlist</span></a></li>
+    <li><a class="snav-item" data-page="pound-pro" href="../pound-pro/" title="Pound Pro"><span class="ic">✦</span><span class="lbl">Pound Pro</span></a></li>
+    <li class="snav-sep">SEGERA HADIR</li>
+    <li><span class="snav-item soon" title="Ripstix (segera)"><span class="ic">🥢</span><span class="lbl">Ripstix</span><span class="soon-tag">soon</span></span></li>
+    <li><span class="snav-item soon" title="Stok Freebies (segera)"><span class="ic">🎁</span><span class="lbl">Freebies</span><span class="soon-tag">soon</span></span></li>
+    <li><span class="snav-item soon" title="Pengaturan (segera)"><span class="ic">⚙️</span><span class="lbl">Pengaturan</span><span class="soon-tag">soon</span></span></li>
+  </ul>
+  <div class="snav-foot"><button type="button" class="snav-item" id="logout" title="Keluar"><span class="ic">🚪</span><span class="lbl">Keluar</span></button></div>
+</nav>
+<script>
+(function () {
+  var page = 'jadwal', body = document.body, KEY = 'psNavMini';
+  var cur = document.querySelector('.snav-item[data-page="' + page + '"]');
+  if (cur) { cur.setAttribute('aria-current', 'page'); document.getElementById('snavBarTitle').textContent = cur.title; }
+  var toggle = document.getElementById('snavToggle'), burger = document.getElementById('snavBurger');
+  function setMini(on) {
+    body.classList.toggle('nav-mini', on);
+    toggle.textContent = on ? '»' : '«';
+    toggle.setAttribute('aria-label', on ? 'Lebarkan menu' : 'Kecilkan menu');
+    toggle.setAttribute('aria-expanded', String(!on));
+  }
+  setMini(localStorage.getItem(KEY) === '1');
+  toggle.onclick = function () { var on = !body.classList.contains('nav-mini'); setMini(on); localStorage.setItem(KEY, on ? '1' : '0'); };
+  function setOpen(on) { body.classList.toggle('nav-open', on); burger.setAttribute('aria-expanded', String(on)); }
+  burger.onclick = function () { setOpen(!body.classList.contains('nav-open')); };
+  document.getElementById('snavBackdrop').onclick = function () { setOpen(false); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+})();
+</script>
+
+<main>
+  <section id="login" class="login" hidden>
+    <h1>Jadwal Kelas</h1>
+    <p class="muted">Khusus Ninette. Masukkan PIN admin.</p>
+    <input type="password" id="pin" inputmode="numeric" autocomplete="current-password" placeholder="PIN" aria-label="PIN admin" style="text-align:center;letter-spacing:.3em">
+    <button type="button" class="btn" id="loginBtn" style="width:100%;margin-top:10px">Masuk</button>
+    <div class="err" id="loginErr" role="alert" hidden></div>
+  </section>
+
+  <section id="app" hidden>
+    <div class="top"><small>POUND.SKY · ADMIN</small><h1>Jadwal Kelas</h1><p>Atur kelas, pengajar, dan kelas rutin tanpa buka sheet</p></div>
+    <div class="tabs" role="tablist"><button type="button" role="tab" id="tJadwal" aria-selected="true">📅 Jadwal</button><button type="button" role="tab" id="tRutin" aria-selected="false">🔁 Kelas Rutin</button></div>
+    <div class="ok" id="okMsg" role="status" hidden></div>
+
+    <div id="pJadwal">
+      <div class="chips"><button type="button" class="chip" id="fNanti" aria-pressed="true">Akan datang</button><button type="button" class="chip" id="fLewat" aria-pressed="false">2 minggu terakhir</button></div>
+      <div id="list"><p class="muted"><span class="spin"></span> Memuat…</p></div>
+    </div>
+    <div id="pRutin" hidden>
+      <div class="info">Kelas rutin otomatis dibuat ke jadwal setiap hari jam 01.00 untuk minggu depan. Pengajar yang dipilih di sini ikut terisi di kelas yang dibuat.</div>
+      <div id="rList"></div>
+      <div class="row"><button type="button" class="btn ghost" id="buatSekarang">⚡ Buat jadwal dari kelas rutin sekarang</button></div>
+    </div>
+  </section>
+</main>
+<button class="btn fab" id="tambah" type="button" hidden>＋ Tambah kelas</button>
+
+<!-- Class / Kelas Rutin editor -->
+<dialog id="edDlg" aria-labelledby="edT">
+  <div class="dlg">
+    <h2 id="edT">Tambah kelas</h2>
+    <p class="muted" id="edSub" style="margin:0"></p>
+    <div class="g2">
+      <div class="field" id="tglF"><label for="eTgl">Tanggal</label><input type="date" id="eTgl"></div>
+      <div class="field" id="hariF" hidden><label for="eHari">Hari</label><select id="eHari"></select></div>
+      <div class="field"><label for="eJam">Jam mulai</label><input type="text" id="eJam" inputmode="decimal" placeholder="06.30"></div>
+    </div>
+    <div class="field"><label for="eLok">Lokasi</label><input type="text" id="eLok" list="lokList" placeholder="Contoh: Mubar Coffee" autocomplete="off"><datalist id="lokList"></datalist>
+      <p class="hint" id="lokHint" hidden></p></div>
+    <div class="field"><label for="eNama">Nama kelas / event</label><input type="text" id="eNama" maxlength="80" placeholder="Contoh: POUND MINGGU PAGI"></div>
+    <div class="field" id="jenisF"><span class="lb">Jenis</span><div class="seg" id="eJenis"></div></div>
+    <div class="field"><span class="lb">✦ Pengajar</span><div class="proPick" id="ePro"></div><p class="hint" id="proHint"></p></div>
+    <div class="g2">
+      <div class="field"><label for="eHarga">Harga (Rp)</label><input type="text" id="eHarga" inputmode="numeric" placeholder="35000"></div>
+      <div class="field"><label for="eOts">Harga OTS (Rp)</label><input type="text" id="eOts" inputmode="numeric" placeholder="Kosong = sama"></div>
+      <div class="field"><label for="eBerdua">Harga berdua (Rp)</label><input type="text" id="eBerdua" inputmode="numeric" placeholder="Opsional"></div>
+      <div class="field"><label for="eMatras">Sewa matras (Rp)</label><input type="text" id="eMatras" inputmode="numeric" placeholder="5000"></div>
+      <div class="field"><label for="eKuota">Kuota</label><input type="text" id="eKuota" inputmode="numeric" placeholder="Kosong = bebas"></div>
+    </div>
+    <div class="field"><label for="eMinum">Pilihan minuman</label><textarea id="eMinum" placeholder="Satu minuman per baris. Yang berbayar: Mocca Float +4000"></textarea></div>
+    <div class="field"><label for="eFree">Freebies</label><input type="text" id="eFree" maxlength="300" placeholder="Contoh: voucher diskon 20%"></div>
+    <div class="field"><span class="lb">Tema warna</span><div class="tema" id="eTema"></div></div>
+    <div class="field" id="statusF"><span class="lb">Status</span><div class="seg" id="eStatus"></div><p class="hint">Buka = tampil di form. Tutup = tidak menerima pendaftar baru. Batal = kelas tidak jadi.</p></div>
+    <label class="check" id="aktifF" hidden><input type="checkbox" id="eAktif" checked> Aktif (dibuat otomatis setiap minggu)</label>
+    <div class="field"><label for="eCat">Catatan (khusus admin)</label><input type="text" id="eCat" maxlength="300"></div>
+    <div class="err" id="edErr" hidden></div>
+    <div class="sticky"><div class="row" style="margin-top:0"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="edSimpan">Simpan</button></div>
+      <button class="btn bad" type="button" id="edHapus" style="width:100%;margin-top:8px" hidden>🗑️ Hapus kelas ini</button></div>
+  </div>
+</dialog>
+
+<!-- Tell the registered poses about a change -->
+<dialog id="kabarDlg" aria-labelledby="kabarT">
+  <div class="dlg">
+    <h2 id="kabarT">Kabari pendaftar</h2>
+    <p class="muted" id="kabarSub" style="margin:0"></p>
+    <div class="bubble" id="kabarPesan"></div>
+    <div id="kabarList"></div>
+    <button class="btn ghost" type="button" style="width:100%;margin-top:12px" onclick="this.closest('dialog').close()">Selesai</button>
+  </div>
+</dialog>
+
+<script>
+window.POUND_API = 'https://script.google.com/macros/s/AKfycbym-CJkjd1uZvY1mi3eGNnJHnL4nTl1sLPn-GU3h-FrkeQALnT_MB_ZwrdSWff4BXIJ/exec';
+const API_URL = window.POUND_API || '';
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) e[k] = v; else e.setAttribute(k, v); }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false && c !== '') e.append(c instanceof Node ? c : String(c));
+  return e;
+}
+const DEEP = { 'Biru Langit': '#2f7fc1', 'Hijau': '#2e7a3a', 'Ungu': '#5f58d6', 'Kuning-Hitam': '#2b2b2b', 'Pink Peach': '#d94f74', 'Toska': '#1f7f74', 'Navy Lime': '#2c4170', 'Oranye Senja': '#d9572b' };
+const SOFT = { 'Biru Langit': '#eef6fc', 'Hijau': '#eef6ee', 'Ungu': '#efeefe', 'Kuning-Hitam': '#fff8d6', 'Pink Peach': '#fff0f3', 'Toska': '#eaf7f5', 'Navy Lime': '#eef1f8', 'Oranye Senja': '#fff3ea' };
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const NL = String.fromCharCode(10);
+let PIN = localStorage.getItem('psPin') || '';
+const S = { d: null, filter: 'nanti', tab: 'jadwal', ed: null, mode: 'kelas', pro: [], tema: 'Biru Langit', jenis: 'Reguler', status: 'Buka' };
+
+function api(fn, ...args) {
+  return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: [PIN, ...args] }) })
+    .then(r => r.json(), () => { throw new Error('Koneksi gagal. Cek internet lalu coba lagi.'); })
+    .then(j => {
+      if (j.ok) return j.result;
+      if (/PIN/.test(j.error)) { localStorage.removeItem('psPin'); showLogin(j.error); }
+      throw new Error(j.error);
+    });
+}
+function showLogin(msg) { $('app').hidden = true; $('tambah').hidden = true; $('login').hidden = false; $('loginErr').hidden = !msg; $('loginErr').textContent = msg || ''; $('pin').focus(); }
+function masuk() { $('login').hidden = true; $('app').hidden = false; $('tambah').hidden = false; }
+function login() {
+  PIN = $('pin').value.trim(); if (!PIN) return;
+  $('loginBtn').disabled = true;
+  load().then(() => { localStorage.setItem('psPin', PIN); masuk(); })
+    .catch(e => { $('loginErr').hidden = false; $('loginErr').textContent = e.message; }).finally(() => { $('loginBtn').disabled = false; });
+}
+$('loginBtn').onclick = login;
+$('pin').onkeydown = e => { if (e.key === 'Enter') login(); };
+$('logout').onclick = () => { localStorage.removeItem('psPin'); PIN = ''; $('pin').value = ''; showLogin(); };
+function ok(m) { $('okMsg').hidden = !m; $('okMsg').textContent = m || ''; if (m) setTimeout(() => { if ($('okMsg').textContent === m) $('okMsg').hidden = true; }, 4000); }
+
+function load() { return api('adminJadwal').then(d => { S.d = d; render(); }); }
+const proOf = id => (S.d.pro || []).find(p => p.id === id);
+function av(p) { return p && p.foto ? h('img', { class: 'av', src: p.foto, alt: '' }) : h('span', { class: 'av' }, ((p && p.nama) || '?').replace(/^pro\s+/i, '').charAt(0).toUpperCase()); }
+const rp = v => v === '' || v == null ? '' : 'Rp' + Number(v).toLocaleString('id-ID');
+function tglTeks(iso) { const [y, m, d] = iso.split('-').map(Number); return HARI[new Date(y, m - 1, d).getDay()] + ', ' + d + ' ' + BLN[m - 1]; }
+function pengajar(ids) {
+  const list = (ids && ids.length ? ids : ['PRO-001']).map(proOf).filter(Boolean);
+  if (!list.length) return null;
+  return h('div', { class: 'ajar' }, h('span', { class: 'st' }, list.slice(0, 4).map(av)), '✦ ' + list.map(p => p.nama).join(' & '));
+}
+
+/* ---------- Tabs ---------- */
+function setTab(t) {
+  S.tab = t; $('tJadwal').setAttribute('aria-selected', String(t === 'jadwal')); $('tRutin').setAttribute('aria-selected', String(t === 'rutin'));
+  $('pJadwal').hidden = t !== 'jadwal'; $('pRutin').hidden = t !== 'rutin';
+  $('tambah').textContent = t === 'jadwal' ? '＋ Tambah kelas' : '＋ Tambah kelas rutin';
+}
+$('tJadwal').onclick = () => setTab('jadwal');
+$('tRutin').onclick = () => setTab('rutin');
+$('fNanti').onclick = () => { S.filter = 'nanti'; render(); };
+$('fLewat').onclick = () => { S.filter = 'lewat'; render(); };
+
+/* ---------- Schedule list ---------- */
+function render() {
+  $('fNanti').setAttribute('aria-pressed', String(S.filter === 'nanti')); $('fLewat').setAttribute('aria-pressed', String(S.filter === 'lewat'));
+  const today = S.d.hariIni;
+  let list = S.d.kelas.filter(k => S.filter === 'nanti' ? k.tgl >= today : k.tgl < today);
+  if (S.filter === 'lewat') list = list.slice().reverse();
+  if (!list.length) $('list').replaceChildren(h('div', { class: 'kosong muted' }, S.filter === 'nanti' ? 'Belum ada kelas yang akan datang. Ketuk ＋ Tambah kelas, atau buat dari Kelas Rutin.' : 'Tidak ada kelas dalam 2 minggu terakhir.'));
+  else {
+    const out = []; let wk = '';
+    list.forEach(k => {
+      const w = mingguLabel(k.tgl, today);
+      if (w !== wk) { wk = w; out.push(h('div', { class: 'minggu' }, w)); }
+      out.push(kartu(k, k.tgl < today));
+    });
+    $('list').replaceChildren(...out);
+  }
+  renderRutin();
+}
+function mingguLabel(iso, today) {
+  const t = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const senin = d => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+  const n = Math.round((senin(t(iso)) - senin(t(today))) / 604800000);
+  if (n === 0) return 'Minggu ini'; if (n === 1) return 'Minggu depan'; if (n === -1) return 'Minggu lalu';
+  const s = senin(t(iso)); return n > 0 ? 'Mulai ' + s.getDate() + ' ' + BLN[s.getMonth()] : 'Minggu ' + s.getDate() + ' ' + BLN[s.getMonth()];
+}
+function kartu(k, lewat) {
+  const [, m, d] = k.tgl.split('-').map(Number);
+  const st = h('select', { 'aria-label': 'Status ' + k.nama }, S.d.status.map(s => h('option', { value: s, selected: s === k.status ? '' : null }, s)));
+  st.onchange = () => ubahStatus(k, st.value, st);
+  return h('article', { class: 'kls' + (k.status === 'Batal' ? ' batal' : '') + (lewat ? ' lewat' : ''), style: '--t:' + (DEEP[k.tema] || DEEP['Biru Langit']) + ';--s:' + (SOFT[k.tema] || SOFT['Biru Langit']) },
+    h('div', { class: 'dt' }, h('b', {}, String(d)), h('span', {}, BLN[m - 1].toUpperCase())),
+    h('div', {},
+      h('div', { class: 'knama' }, k.nama || 'Kelas ' + k.lokasi),
+      h('div', { class: 'kmeta' }, tglTeks(k.tgl) + ' · ', h('span', { class: 'nw' }, k.jam + ' WIB'), ' · ' + k.lokasi),
+      h('div', { class: 'tagrow' }, h('span', { class: 'tag ' + k.status }, k.status || '?'), k.jenis === 'Event' ? h('span', { class: 'tag ev' }, '🎉 Event') : null,
+        h('span', { class: 'tag' }, '👥 ' + k.terdaftar + (k.kuota ? '/' + k.kuota : '') + ' daftar'), k.harga !== '' ? h('span', { class: 'tag' }, rp(k.harga)) : null,
+        k.sumber === 'Otomatis' ? h('span', { class: 'tag' }, '🔁 Rutin') : null),
+      pengajar(k.pro),
+      k.proIkut && k.proIkut.length ? h('div', { class: 'ikut' }, '✨ ' + k.proIkut.map(p => p.nama).join(' & ') + ' ikut sebagai poses') : null),
+    h('div', { class: 'aksi' },
+      h('button', { type: 'button', class: 'btn small', onclick: () => bukaEd('kelas', k) }, '✏️ Ubah'),
+      h('button', { type: 'button', class: 'btn small ghost', onclick: () => bukaEd('kelas', Object.assign({}, k, { id: '', tgl: '', status: 'Buka', terdaftar: 0 }), true) }, '📋 Duplikat'),
+      k.terdaftar ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => kabari(k, '') }, '💬 Kabari pendaftar') : null,
+      st));
+}
+function ubahStatus(k, status, sel) {
+  if (status === 'Batal' && !confirm('Batalkan kelas ' + (k.nama || k.lokasi) + ' (' + tglTeks(k.tgl) + ')?' + (k.terdaftar ? ' Ada ' + k.terdaftar + ' pendaftar.' : ''))) { sel.value = k.status; return; }
+  sel.disabled = true;
+  api('adminJadwalStatus', k.id, status).then(d => {
+    S.d = d; render(); ok('Status ' + (k.nama || k.lokasi) + ' jadi ' + status + ' ✓');
+    if (status === 'Batal' && k.terdaftar) kabari(k, 'batal');
+  }).catch(e => { alertErr(e); sel.value = k.status; sel.disabled = false; });
+}
+function alertErr(e) { ok(''); $('okMsg').hidden = false; $('okMsg').className = 'err'; $('okMsg').textContent = e.message; setTimeout(() => { $('okMsg').className = 'ok'; $('okMsg').hidden = true; }, 5000); }
+
+/* ---------- Kelas Rutin ---------- */
+function renderRutin() {
+  const r = S.d.rutin;
+  $('rList').replaceChildren(...(r.length ? r.map(x => h('article', { class: 'kls' + (x.aktif ? '' : ' batal'), style: '--t:' + (DEEP[x.tema] || DEEP['Biru Langit']) + ';--s:' + (SOFT[x.tema] || SOFT['Biru Langit']) },
+    h('div', { class: 'dt' }, h('b', { style: 'font-size:15px;padding:6px 0' }, x.hari.slice(0, 3).toUpperCase()), h('span', {}, x.jam)),
+    h('div', {}, h('div', { class: 'knama' }, x.nama), h('div', { class: 'kmeta' }, 'Setiap ' + x.hari + ' · ', h('span', { class: 'nw' }, x.jam + ' WIB'), ' · ' + x.lokasi),
+      h('div', { class: 'tagrow' }, h('span', { class: 'tag ' + (x.aktif ? 'Buka' : 'Selesai') }, x.aktif ? 'Aktif' : 'Tidak aktif'), h('span', { class: 'tag' }, rp(x.harga)),
+        x.kuota ? h('span', { class: 'tag' }, 'Kuota ' + x.kuota) : null, h('span', { class: 'tag' }, x.kode)),
+      pengajar(x.pro)),
+    h('div', { class: 'aksi' }, h('button', { type: 'button', class: 'btn small', onclick: () => bukaEd('rutin', x) }, '✏️ Ubah')))) : [h('div', { class: 'kosong muted' }, 'Belum ada kelas rutin.')]));
+}
+$('buatSekarang').onclick = () => {
+  const b = $('buatSekarang'); b.disabled = true; b.textContent = 'Membuat…';
+  api('adminBuatJadwal').then(d => { S.d = d; render(); ok(d.dibuat ? d.dibuat + ' kelas baru ditambahkan ke jadwal ✓' : 'Jadwal sudah lengkap, tidak ada kelas baru.'); })
+    .catch(alertErr).finally(() => { b.disabled = false; b.textContent = '⚡ Buat jadwal dari kelas rutin sekarang'; });
+};
+
+/* ---------- Editor ---------- */
+function seg(box, list, cur, set, label) {
+  box.replaceChildren(...list.map(v => h('button', { type: 'button', 'aria-pressed': String(v === cur), onclick: () => { set(v); seg(box, list, v, set, label); } }, label ? label(v) : v)));
+}
+function renderPro() {
+  $('ePro').replaceChildren(...S.d.pro.map(p => h('button', { type: 'button', 'aria-pressed': String(S.pro.includes(p.id)), onclick: () => {
+    const i = S.pro.indexOf(p.id); if (i >= 0) S.pro.splice(i, 1); else S.pro.push(p.id); renderPro();
+  } }, av(p), p.nama, p.jenis === 'Bestie' ? h('small', {}, '💛 ' + p.brand) : null)));
+  $('proHint').textContent = S.pro.length ? (S.pro.length > 1 ? 'Kelas collab: ' + S.pro.length + ' Pro ngajar bareng ✨' : '') : 'Belum ada yang dipilih: dianggap Pro Ninette yang ngajar.';
+}
+function renderTema() {
+  $('eTema').replaceChildren(...S.d.tema.map(t => h('button', { type: 'button', title: t, 'aria-label': 'Tema ' + t, 'aria-pressed': String(t === S.tema), style: 'background:' + DEEP[t], onclick: () => { S.tema = t; renderTema(); } })));
+}
+function lokasiList() {
+  const set = new Set(); S.d.rutin.forEach(r => set.add(r.lokasi)); S.d.kelas.forEach(k => set.add(k.lokasi));
+  $('lokList').replaceChildren(...[...set].filter(Boolean).map(l => h('option', { value: l })));
+}
+function isi(x) {
+  const v = (id, val) => { $(id).value = val == null ? '' : String(val); };
+  v('eJam', x.jam); v('eLok', x.lokasi); v('eNama', x.nama); v('eHarga', x.harga); v('eOts', x.ots); v('eBerdua', x.berdua);
+  v('eMatras', x.matras); v('eKuota', x.kuota); v('eFree', x.freebies); v('eCat', x.catatan);
+  $('eMinum').value = String(x.minuman || '').split(/;\s*/).filter(Boolean).join(NL);
+  S.tema = x.tema || 'Biru Langit'; S.pro = (x.pro || []).slice(); renderTema(); renderPro();
+}
+function bukaEd(mode, x, duplikat) {
+  S.mode = mode; S.ed = x && (x.id || x.row) ? x : null;
+  const rutin = mode === 'rutin';
+  $('edT').textContent = rutin ? (S.ed ? 'Ubah kelas rutin' : 'Tambah kelas rutin') : (S.ed ? 'Ubah kelas' : duplikat ? 'Duplikat kelas' : 'Tambah kelas');
+  $('edSub').textContent = S.ed && !rutin ? S.ed.id + (S.ed.terdaftar ? ' · ' + S.ed.terdaftar + ' pendaftar' : '') : duplikat ? 'Semua isian sudah disalin, tinggal pilih tanggalnya.' : '';
+  $('tglF').hidden = rutin; $('hariF').hidden = !rutin; $('jenisF').hidden = rutin; $('statusF').hidden = rutin; $('aktifF').hidden = !rutin;
+  $('eHari').replaceChildren(...S.d.hari.map(d => h('option', { value: d }, d)));
+  lokasiList();
+  isi(x || { tema: 'Biru Langit' });
+  $('eTgl').value = x && x.tgl || ''; $('eTgl').min = S.ed ? '' : S.d.hariIni;
+  $('eHari').value = x && x.hari || 'Minggu'; $('eAktif').checked = x ? x.aktif !== false : true;
+  S.jenis = x && x.jenis || 'Reguler'; S.status = x && x.status || 'Buka';
+  seg($('eJenis'), S.d.jenis, S.jenis, v => { S.jenis = v; }, v => v === 'Event' ? '🎉 Event' : '🥁 Reguler');
+  seg($('eStatus'), S.d.status, S.status, v => { S.status = v; });
+  $('edHapus').hidden = !(S.ed && !rutin && !S.ed.terdaftar);
+  $('lokHint').hidden = true; $('edErr').hidden = true;
+  $('edDlg').showModal(); $('edDlg').scrollTop = 0;
+}
+// Picking a usual place fills in its usual settings (only on a new class with the fields still empty)
+$('eLok').onchange = () => {
+  if (S.ed) return;
+  const r = S.d.rutin.find(x => x.lokasi.toLowerCase() === $('eLok').value.trim().toLowerCase());
+  if (!r || $('eHarga').value) return;
+  const nama = $('eNama').value, jam = $('eJam').value, pro = S.pro.slice();
+  isi(r);
+  if (nama) $('eNama').value = nama; if (jam) $('eJam').value = jam; if (pro.length) { S.pro = pro; renderPro(); }
+  $('lokHint').hidden = false; $('lokHint').textContent = '✓ Harga, minuman, freebies, kuota, dan tema diisi dari kelas rutin ' + r.nama + '. Ubah kalau perlu.';
+};
+$('tambah').onclick = () => bukaEd(S.tab === 'rutin' ? 'rutin' : 'kelas', null);
+$('edSimpan').onclick = () => {
+  const b = $('edSimpan'); b.disabled = true; $('edErr').hidden = true;
+  const o = { jam: $('eJam').value, lokasi: $('eLok').value, nama: $('eNama').value, harga: $('eHarga').value, ots: $('eOts').value, berdua: $('eBerdua').value,
+    matras: $('eMatras').value, kuota: $('eKuota').value.replace(/\D/g, ''), minuman: $('eMinum').value.split(NL).join('; '), freebies: $('eFree').value,
+    tema: S.tema, catatan: $('eCat').value, pro: S.pro };
+  let req;
+  if (S.mode === 'rutin') req = api('adminRutinSimpan', Object.assign(o, { row: S.ed ? S.ed.row : '', kode: S.ed ? S.ed.kode : '', hari: $('eHari').value, aktif: $('eAktif').checked }));
+  else req = api('adminJadwalSimpan', Object.assign(o, { id: S.ed ? S.ed.id : '', tgl: $('eTgl').value, jenis: S.jenis, status: S.status }));
+  const lama = S.ed;
+  req.then(d => {
+    S.d = d; render(); $('edDlg').close();
+    ok(S.mode === 'rutin' ? 'Kelas rutin tersimpan ✓' : lama ? 'Kelas tersimpan ✓' : 'Kelas baru ditambahkan ✓');
+    // Date, time or place changed for people who already registered: offer to tell them
+    if (S.mode === 'kelas' && lama && lama.terdaftar && (lama.tgl !== $('eTgl').value || lama.jam.replace(':', '.') !== o.jam.trim().replace(':', '.') || lama.lokasi !== o.lokasi.trim())) {
+      kabari(d.kelas.find(k => k.id === lama.id) || lama, 'pindah');
+    }
+  }).catch(e => { $('edErr').hidden = false; $('edErr').textContent = e.message; }).finally(() => { b.disabled = false; });
+};
+$('edHapus').onclick = () => {
+  if (!confirm('Hapus kelas ini dari jadwal? Kelas yang belum punya pendaftar saja yang bisa dihapus.')) return;
+  api('adminJadwalHapus', S.ed.id).then(d => { S.d = d; render(); $('edDlg').close(); ok('Kelas dihapus ✓'); })
+    .catch(e => { $('edErr').hidden = false; $('edErr').textContent = e.message; });
+};
+
+/* ---------- Tell registered poses (WhatsApp, one by one) ---------- */
+function kabari(k, kenapa) {
+  const nama = k.nama || 'kelas ' + k.lokasi, kapan = tglTeks(k.tgl) + ', ' + k.jam + ' WIB di ' + k.lokasi;
+  const pesan = sapa => kenapa === 'batal'
+    ? 'Hai ' + sapa + '! 🙏 Maaf banget, ' + nama + ' (' + tglTeks(k.tgl) + ') batal ya. Nanti Pro Ninette kabari soal pembayaranmu. Sampai ketemu di kelas berikutnya! 💙'
+    : kenapa === 'pindah'
+      ? 'Hai ' + sapa + '! 📣 Ada perubahan jadwal untuk ' + nama + ': sekarang ' + kapan + '. Sampai ketemu, ya! 💙'
+      : 'Hai ' + sapa + '! 💙 Info untuk ' + nama + ' (' + kapan + '): ';
+  $('kabarT').textContent = kenapa === 'batal' ? 'Kabari: kelas batal' : kenapa === 'pindah' ? 'Kabari: jadwal berubah' : 'Kabari pendaftar';
+  $('kabarSub').textContent = nama + ' · ' + kapan;
+  $('kabarPesan').textContent = pesan('<nama>');
+  $('kabarList').replaceChildren(h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat pendaftar…'));
+  $('kabarDlg').showModal();
+  api('adminJadwalPendaftar', k.id).then(list => {
+    $('kabarList').replaceChildren(...(list.length ? list.map(p => h('div', { class: 'orang' }, h('span', {}, h('b', {}, p.nama), p.bayar ? h('span', { class: 'muted' }, ' · ' + p.bayar) : null),
+      p.wa ? h('a', { class: 'btn wa small', target: '_blank', rel: 'noopener', href: 'https://wa.me/62' + p.wa.replace(/^0/, '') + '?text=' + encodeURIComponent(pesan(p.nama)),
+        onclick: e => { e.currentTarget.textContent = '✓ Dibuka'; } }, '💬 WA') : h('span', { class: 'muted' }, 'tanpa nomor'))) : [h('p', { class: 'muted' }, 'Belum ada pendaftar.')]));
+  }).catch(e => $('kabarList').replaceChildren(h('div', { class: 'err' }, e.message)));
+}
+
+if (!API_URL) showLogin('Halaman ini belum tersambung ke Apps Script.');
+else if (PIN) load().then(masuk).catch(e => showLogin(e.message));
+else showLogin();
+</script>
+<!-- Shared pop-up behaviour, put before </body> by build-web.py:
+     a ✕ button at the top, tap outside to close, and a warning first when something was typed and not saved.
+     A page calls dlgClean(dialog) after saving, and dlgTouch(dialog) for changes that are not form fields. -->
+<style>
+dialog{position:fixed}
+/* Pop-ups glide in and out instead of jumping */
+dialog{opacity:0;transform:translateY(18px) scale(.96);transition:opacity .2s ease,transform .32s cubic-bezier(.2,1.1,.3,1),overlay .32s allow-discrete,display .32s allow-discrete}
+dialog[open]{opacity:1;transform:none}
+@starting-style{dialog[open]{opacity:0;transform:translateY(18px) scale(.96)}}
+dialog::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0);transition:background-color .25s ease,backdrop-filter .25s ease,overlay .32s allow-discrete,display .32s allow-discrete}
+dialog[open]::backdrop{background-color:rgba(15,28,40,.42)!important;backdrop-filter:blur(2px)}
+@starting-style{dialog[open]::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0)}}
+/* No lonely last words: text wraps evenly on every page */
+p,li,small,label,.muted{text-wrap:pretty}
+h1,h2,h3{text-wrap:balance}
+/* Buttons give a small press, so a tap feels answered */
+button,.btn,a.btn,.tile{transition:transform .12s ease,background-color .15s,box-shadow .15s,opacity .15s}
+button:active:not(:disabled),.btn:active,.tile:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){dialog,dialog::backdrop,button,.btn,.tile{transition:none!important}dialog{transform:none}}
+.dx{position:absolute;top:10px;right:10px;z-index:5;width:34px;height:34px;border-radius:50%;border:0;background:#eef1f4;color:#33404c;font:700 16px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.dx:hover{background:#dfe5ea}
+dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
+#psConfirm{width:min(360px,calc(100% - 32px));border:0;border-radius:18px;padding:0}
+#psConfirm .in{padding:18px}
+#psConfirm h2{margin:0 0 6px;font-size:17px;padding:0;font-family:inherit;text-transform:none;color:#1f2d3a}
+#psConfirm p{margin:0 0 14px;color:#5e6c78;font-size:14px}
+#psConfirm .row2{display:flex;gap:8px}
+#psConfirm button{flex:1;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #d5e3ee;background:#fff;color:#1f2d3a;cursor:pointer}
+#psConfirm button.tutup{background:#c0392b;border-color:#c0392b;color:#fff}
+</style>
+<script>
+(function () {
+  // Fields that count as "something was filled in" (search boxes do not)
+  const FIELD = 'input:not([type=search]):not([type=file]):not([type=hidden]):not([data-nodirty]),select:not([data-nodirty]),textarea:not([data-nodirty])';
+  const cf = document.createElement('dialog');
+  cf.id = 'psConfirm';
+  cf.innerHTML = '<div class="in"><h2>Tutup tanpa menyimpan?</h2><p>Isian di sini belum disimpan dan akan hilang.</p>' +
+    '<div class="row2"><button type="button" data-a="stay">Lanjut isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
+  document.body.append(cf);
+  let target = null;
+  cf.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]');
+    if (!b) return;
+    cf.close();
+    if (b.dataset.a === 'close' && target) { target._touched = false; target.close(); }
+    target = null;
+  });
+  function tryClose(d) {
+    if (d._touched) { target = d; cf.showModal(); } else d.close();
+  }
+  window.dlgClean = d => { if (d) d._touched = false; };
+  window.dlgTouch = d => { if (d) d._touched = true; };
+  window.dlgTryClose = tryClose;
+  function enhance(d) {
+    if (d._enh || d === cf) return;
+    d._enh = true;
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'dx'; x.setAttribute('aria-label', 'Tutup'); x.textContent = '✕';
+    x.onclick = () => tryClose(d);
+    d.prepend(x);
+    // Only typing or picking by the user counts, not fields the page fills in itself
+    const mark = e => { if (e.isTrusted && e.target.matches && e.target.matches(FIELD)) d._touched = true; };
+    d.addEventListener('input', mark);
+    d.addEventListener('change', mark);
+    // A click on the dark area outside lands on the dialog element itself
+    d.addEventListener('pointerdown', e => { d._down = e.target === d; });
+    d.addEventListener('click', e => {
+      if (e.target !== d || !d._down) return;
+      const r = d.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) tryClose(d);
+    });
+    d.addEventListener('cancel', e => { if (d._touched) { e.preventDefault(); tryClose(d); } });
+    new MutationObserver(() => { if (!d.open) d._touched = false; }).observe(d, { attributes: true, attributeFilter: ['open'] });
+  }
+  document.querySelectorAll('dialog').forEach(enhance);
+})();
+</script>
+
+</body>
+</html>

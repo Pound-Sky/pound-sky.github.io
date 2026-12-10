@@ -98,6 +98,11 @@ input[type=search],input[type=text],input[type=tel],input[type=password],select{
 .drinkbox .btn{margin-top:4px}
 .rewardbox{background:#fff6dc;color:#7a5b00;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
 .tag.reward{background:#f0a500;color:#3d2c00}
+.probox{background:linear-gradient(135deg,#fff6db,#ffe9f1);color:#7a4b00;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px;text-wrap:pretty}
+.probox b{color:#5c3900}
+.tag.pro{background:linear-gradient(135deg,#fff1c2,#ffd76a);color:#7a4b00}
+.person.pro{box-shadow:0 0 0 2px #ffd76a,0 3px 10px rgba(20,30,40,.06)}
+.pengajar{font-size:13px;font-weight:700;color:#7a4b00;margin-top:2px}
 .bdaybox{background:#fff0f6;color:#a01d5a;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
 .att{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .att button{font:inherit;font-weight:600;font-size:14px;padding:9px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:#1f2d3a}
@@ -209,12 +214,12 @@ body:has(#login:not([hidden])){padding-left:0}
   <button type="button" class="snav-toggle" id="snavToggle" aria-label="Kecilkan menu" aria-expanded="true">«</button>
   <ul>
     <li><a class="snav-item" data-page="kelas" href="../kelas/" title="Kelas"><span class="ic">🥁</span><span class="lbl">Kelas</span></a></li>
+    <li><a class="snav-item" data-page="jadwal" href="../jadwal/" title="Jadwal Kelas"><span class="ic">📅</span><span class="lbl">Jadwal Kelas</span></a></li>
     <li><a class="snav-item" data-page="peserta" href="../peserta/" title="Database Peserta"><span class="ic">👥</span><span class="lbl">Database Peserta</span></a></li>
     <li><a class="snav-item" data-page="keuangan" href="../keuangan/" title="Keuangan"><span class="ic">💰</span><span class="lbl">Keuangan</span></a></li>
     <li><a class="snav-item" data-page="setlist" href="../setlist/" title="Setlist"><span class="ic">🎵</span><span class="lbl">Setlist</span></a></li>
     <li><a class="snav-item" data-page="pound-pro" href="../pound-pro/" title="Pound Pro"><span class="ic">✦</span><span class="lbl">Pound Pro</span></a></li>
     <li class="snav-sep">SEGERA HADIR</li>
-    <li><span class="snav-item soon" title="Jadwal & Kelas Rutin (segera)"><span class="ic">📅</span><span class="lbl">Jadwal Kelas</span><span class="soon-tag">soon</span></span></li>
     <li><span class="snav-item soon" title="Ripstix (segera)"><span class="ic">🥢</span><span class="lbl">Ripstix</span><span class="soon-tag">soon</span></span></li>
     <li><span class="snav-item soon" title="Stok Freebies (segera)"><span class="ic">🎁</span><span class="lbl">Freebies</span><span class="soon-tag">soon</span></span></li>
     <li><span class="snav-item soon" title="Pengaturan (segera)"><span class="ic">⚙️</span><span class="lbl">Pengaturan</span><span class="soon-tag">soon</span></span></li>
@@ -267,6 +272,7 @@ body:has(#login:not([hidden])){padding-left:0}
       </div>
       <div class="err" id="warn" role="status" hidden></div>
       <div class="bdaybox" id="bday" hidden></div>
+      <div class="probox" id="probox" hidden></div>
       <div class="rewardbox" id="reward" hidden></div>
       <div class="drinkbox" id="drinks" hidden></div>
       <div class="tools">
@@ -477,7 +483,8 @@ function load() {
     document.body.style.setProperty('--deep', DEEP[d.kelas.tema] || DEEP['Biru Langit']);
     document.body.style.setProperty('--soft', SOFT[d.kelas.tema] || SOFT['Biru Langit']);
     $('judul').textContent = d.kelas.nama || 'Kelas ' + d.kelas.lokasi;
-    $('info').textContent = kapan(d.kelas.tanggal) + tgl(d.kelas.tanggal) + ' · ' + d.kelas.jam + ' WIB · ' + d.kelas.lokasi;
+    $('info').replaceChildren(kapan(d.kelas.tanggal) + tgl(d.kelas.tanggal) + ' · ' + d.kelas.jam + ' WIB · ' + d.kelas.lokasi,
+      d.kelas.pengajar && d.kelas.pengajar.length ? h('div', { class: 'pengajar' }, '✦ Pengajar: ' + d.kelas.pengajar.map(x => x.nama + (x.brand !== 'Pound.Sky' ? ' (' + x.brand + ')' : '')).join(' & ')) : '');
     $('catatHasil').hidden = true; renderCatat();
     renderSetlist(false);
     render();
@@ -507,6 +514,12 @@ function stats() {
   const ultah = p.filter(x => x.ultah).sort((a, b) => a.ultah.selisih - b.ultah.selisih);
   $('bday').hidden = !ultah.length;
   $('bday').textContent = '🎂 Ulang tahun minggu ini: ' + ultah.map(x => txt(x.panggilan || x.nama) + ' (' + ultahText(x.ultah) + ')').join(', ');
+  // Pound Pros who come as poses: a special guest, worth a shout-out in class
+  const pros = p.filter(x => x.pro);
+  $('probox').hidden = !pros.length;
+  if (pros.length) $('probox').replaceChildren('✦ Ada Pound Pro yang ikut nge‑Pound: ',
+    ...pros.map((x, i) => [i ? ', ' : '', h('b', {}, x.pro.nama), ' (' + x.pro.brand + ')']).flat(),
+    '. Sapa dan sounding namanya waktu kelas, ya! 🎤');
 }
 /**
  * Drinks to order from the venue. Venues paid per registrant (Mubar) get the list in the morning:
@@ -571,10 +584,10 @@ function renderSetlist(ganti) {
 }
 /** Ninette's guest: one tap sets the price (free, drink only, normal) or a custom price. */
 function tamuBox(p) {
-  const k = S.data.kelas, minum = k.minumVenue && k.minumVenue.harga;
-  const pilih = [['Gratis', 0, 'Tamu Ninette: gratis']]
-    .concat(minum ? [['Bayar minum saja (' + rp(minum) + ')', minum, 'Tamu Ninette: bayar minum saja']] : [])
-    .concat([['Harga normal (' + rp(p.tagihan) + ')', p.tagihan, 'Tamu Ninette: harga normal'], ['Harga khusus…', '', 'Tamu Ninette']]);
+  const k = S.data.kelas, minum = k.minumVenue && k.minumVenue.harga, siapa = p.pro && !p.tamu ? 'Pound Pro' : 'Tamu Ninette';
+  const pilih = [['Gratis', 0, siapa + ': gratis']]
+    .concat(minum ? [['Bayar minum saja (' + rp(minum) + ')', minum, siapa + ': bayar minum saja']] : [])
+    .concat([['Harga normal (' + rp(p.tagihan) + ')', p.tagihan, siapa + ': harga normal'], ['Harga khusus…', '', siapa]]);
   const status = h('span', { class: 'saved', role: 'status' });
   const btns = pilih.map(([label, harga, alasan]) => {
     const on = p.statusBayar === 'Harga khusus' && txt(p.alasanKhusus) === alasan && (harga === '' || String(p.hargaKhusus) === String(harga));
@@ -587,7 +600,7 @@ function tamuBox(p) {
     };
     return b;
   });
-  return h('div', { class: 'tamubox' }, h('b', {}, '💙 Tamu Ninette: berapa yang dibayar?'), h('div', { class: 'tamubtn' }, btns), status);
+  return h('div', { class: 'tamubox' }, h('b', {}, (siapa === 'Pound Pro' ? '✦ ' + p.pro.nama + ' datang sebagai poses: berapa yang dibayar?' : '💙 Tamu Ninette: berapa yang dibayar?')), h('div', { class: 'tamubtn' }, btns), status);
 }
 /** "hari ini", "12 Des · 2 hari lagi", "8 Des · lewat 3 hari" (relative to the class date). */
 function ultahText(u) {
@@ -633,7 +646,7 @@ function card(p) {
     api('adminUpdate', p.id, field, value).then(() => { status.textContent = 'Tersimpan ✓'; setTimeout(() => { if (status.textContent === 'Tersimpan ✓') status.textContent = ''; }, 1500); if (after) after(); })
       .catch(e => { status.className = 'saved err'; status.textContent = 'Gagal: ' + e.message; });
   };
-  const box = h('article', { class: 'person' + (p.hadir === 'Ya' ? ' hadir' : p.hadir === 'Tidak' ? ' absen' : '') + (p.ultah ? ' ultah' : ''), id: 'card-' + p.id });
+  const box = h('article', { class: 'person' + (p.hadir === 'Ya' ? ' hadir' : p.hadir === 'Tidak' ? ' absen' : '') + (p.ultah ? ' ultah' : '') + (p.pro ? ' pro' : ''), id: 'card-' + p.id });
   const bayarCls = p.statusBayar === 'Lunas' ? 'ok' : p.statusBayar === 'Menunggu cek' ? 'warn' : p.statusBayar === 'Belum bayar' ? 'bad' : '';
   box.append(
     h('div', { class: 'prow' },
@@ -647,6 +660,7 @@ function card(p) {
       p.ultah ? h('span', { class: 'tag bday' }, '🎂 Ultah ' + ultahText(p.ultah) + (p.ultah.umur ? ' · ' + p.ultah.umur + ' th' : '')) : null,
       p.sumber === 'OTS' ? h('span', { class: 'tag ots' }, 'OTS') : null,
       p.baru ? h('span', { class: 'tag ots' }, '🎉 Member baru') : null,
+      p.pro ? h('span', { class: 'tag pro' }, '✦ ' + p.pro.nama + ' · ' + p.pro.brand) : null,
       p.tamu ? h('span', { class: 'tag tamu' }, '💙 Tamu Ninette') : null,
       p.grup ? h('span', { class: 'tag' }, 'Berdua') : null,
       p.minuman ? h('span', { class: 'tag' }, '🥤 ' + p.minuman) : null,
@@ -682,7 +696,7 @@ function card(p) {
     h('div', {}, h('label', {}, 'Ripstix no.'), rip),
     h('div', {}, h('label', {}, 'Status bayar'), bayar)));
   const more = [];
-  if (p.tamu || p.statusBayar === 'Diatur Ninette') more.push(tamuBox(p));
+  if (p.tamu || p.pro || p.statusBayar === 'Diatur Ninette') more.push(tamuBox(p));
   if (p.statusBayar === 'Harga khusus') {
     const hk = h('input', { type: 'text', inputmode: 'numeric', value: p.hargaKhusus === '' || p.hargaKhusus == null ? '' : String(p.hargaKhusus), placeholder: 'contoh: 10000 (0 = gratis)', 'aria-label': 'Harga khusus ' + txt(p.panggilan) });
     const al = h('input', { type: 'text', value: txt(p.alasanKhusus), placeholder: 'contoh: bantu admin, hadiah ulang tahun, undangan', 'aria-label': 'Alasan harga khusus ' + txt(p.panggilan) });
@@ -708,8 +722,8 @@ function card(p) {
     // Folded into one line; opens by itself while something still has to be filled in
     const kosong = p.statusBayar === 'Diatur Ninette' || (p.statusBayar === 'Harga khusus' && (p.hargaKhusus === '' || p.hargaKhusus == null));
     const ring = p.statusBayar === 'Diatur Ninette' ? 'belum dipilih' : p.statusBayar === 'Harga khusus'
-      ? (kosong ? 'harga belum diisi' : rp(Number(p.hargaKhusus) || 0) + (txt(p.alasanKhusus) ? ' · ' + txt(p.alasanKhusus).replace(/^Tamu Ninette:?\s*/, '') : '')) : txt(p.statusBayar);
-    const det = h('details', { class: 'more' + (kosong ? ' todo' : '') }, h('summary', { class: 'ell' }, (p.tamu ? '💙 Tamu Ninette: ' : '💸 Harga khusus: ') + ring), more);
+      ? (kosong ? 'harga belum diisi' : rp(Number(p.hargaKhusus) || 0) + (txt(p.alasanKhusus) ? ' · ' + txt(p.alasanKhusus).replace(/^(Tamu Ninette|Pound Pro):?\s*/, '') : '')) : txt(p.statusBayar);
+    const det = h('details', { class: 'more' + (kosong ? ' todo' : '') }, h('summary', { class: 'ell' }, (p.tamu ? '💙 Tamu Ninette: ' : p.pro ? '✦ Pound Pro: ' : '💸 Harga khusus: ') + ring), more);
     det.open = kosong;
     box.append(det);
   }

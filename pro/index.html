@@ -82,25 +82,40 @@ dialog::backdrop{background:rgba(10,20,30,.55)}
 <main>
   <div class="head"><img src="../logo.webp" alt="Logo Pound.Sky"><small>POUND.SKY</small><h1>Ruang Pro</h1><p id="headSub">Tempat para Pound Pro mengatur profilnya</p></div>
 
-  <!-- Invite: confirm number + make PIN -->
-  <section id="undang" class="panel" hidden>
-    <h2 id="undangJudul">Hai, Pro!</h2>
-    <p class="muted" style="margin:-4px 0 4px">Konfirmasi nomor WhatsApp kamu, lalu buat PIN 6 angka. PIN ini dipakai untuk masuk ke Ruang Pro berikutnya.</p>
-    <div class="field"><label for="uWa">Nomor WhatsApp</label><input id="uWa" inputmode="tel" autocomplete="tel" placeholder="081234567890"></div>
-    <div class="field"><label for="uPin">Buat PIN (6 angka)</label><input id="uPin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
-    <div class="field"><label for="uPin2">Ulangi PIN</label><input id="uPin2" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
-    <button class="btn" id="uBtn" type="button" style="margin-top:14px">Buat PIN & masuk ✨</button>
-    <div class="err" id="uErr" hidden></div>
-  </section>
-
-  <!-- Sign in -->
+  <!-- Sign in: exactly like the member page (same number, same PIN) -->
   <section id="masuk" class="panel" hidden>
     <h2>Masuk Ruang Pro</h2>
-    <div class="field"><label for="mWa">Nomor WhatsApp</label><input id="mWa" inputmode="tel" autocomplete="tel" placeholder="081234567890"></div>
-    <div class="field"><label for="mPin">PIN</label><input id="mPin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
-    <button class="btn" id="mBtn" type="button" style="margin-top:14px">Masuk</button>
-    <div class="err" id="mErr" hidden></div>
-    <p class="hint" style="text-align:center;margin-top:12px">Belum punya akses atau lupa PIN? Minta link undangan pribadi ke Pro Ninette, ya. 💙</p>
+    <p class="muted" style="margin:-4px 0 4px">Pakai nomor WhatsApp dan PIN yang sama dengan Member Pound.Sky.</p>
+    <div class="err" id="mErr" role="alert" hidden></div>
+    <div class="ok" id="mOk" role="status" hidden></div>
+    <div id="sWa">
+      <div class="field"><label for="wa">Nomor WhatsApp</label><input id="wa" type="tel" inputmode="numeric" autocomplete="tel" placeholder="081234567890"></div>
+      <button class="btn" id="waBtn" type="button" style="margin-top:14px">Lanjut</button>
+    </div>
+    <div id="sPin" hidden>
+      <p class="muted">Nomor <b class="waTxt"></b> · <button class="link" type="button" data-back>ganti</button></p>
+      <div class="field"><label for="pin">PIN (6 angka)</label><input id="pin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
+      <button class="btn" id="pinBtn" type="button" style="margin-top:14px">Masuk</button>
+      <p style="text-align:center;margin:10px 0 0"><button class="link" id="lupa" type="button">Lupa PIN?</button></p>
+    </div>
+    <div id="sKode" hidden>
+      <p class="muted">Nomor <b class="waTxt"></b> · <button class="link" type="button" data-back>ganti</button></p>
+      <p id="kodeInfo"></p>
+      <button class="btn" id="kirimBtn" type="button">Kirim kode ke email</button>
+      <a class="btn" id="waNinette" target="_blank" rel="noopener" style="background:#25d366" hidden>💬 Chat Pro Ninette</a>
+      <div id="kodeForm" hidden>
+        <div class="field"><label for="kode">Kode dari email</label><input id="kode" class="pin" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+        <div class="field"><label for="pin1">Buat PIN baru (6 angka)</label><input id="pin1" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+        <div class="field"><label for="pin2">Ulangi PIN</label><input id="pin2" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+        <button class="btn" id="setBtn" type="button" style="margin-top:14px">Simpan PIN &amp; masuk</button>
+        <p style="text-align:center;margin:10px 0 0"><button class="link" id="ulangKirim" type="button">Kirim ulang kode</button></p>
+      </div>
+    </div>
+    <div id="sBukan" hidden>
+      <p id="bukanTxt" style="margin-top:0"></p>
+      <a class="btn" href="../member/">☁️ Buka Member Pound.Sky</a>
+      <p style="text-align:center;margin:10px 0 0"><button class="link" type="button" id="bukanKeluar">Masuk dengan nomor lain</button></p>
+    </div>
   </section>
 
   <p id="loading" style="text-align:center;color:#fff" hidden><span class="spin"></span> Memuat…</p>
@@ -145,7 +160,7 @@ dialog::backdrop{background:rgba(10,20,30,.55)}
     <div class="err" id="sErr" hidden></div>
     <div class="ok" id="sOk" hidden>Profil tersimpan! ✨</div>
     <button class="btn save" id="simpan" type="button">Simpan profil</button>
-    <div class="bawah"><button class="btn ghost" type="button" id="lihat">👀 Lihat profilku</button><button class="btn ghost" type="button" id="keluar">Keluar</button></div>
+    <div class="bawah"><button class="btn ghost" type="button" id="lihat">👀 Lihat profilku</button><a class="btn ghost" href="../member/">☁️ Member</a><button class="btn ghost" type="button" id="keluar">Keluar</button></div>
   </section>
 </main>
 
@@ -161,50 +176,90 @@ function h(tag, attrs, ...kids) {
   for (const c of kids.flat(Infinity)) if (c != null && c !== false && c !== '') e.append(c instanceof Node ? c : String(c));
   return e;
 }
-const S = { token: localStorage.getItem('psPro') || '', d: null, gaya: [], lagu: '', laguList: null, undangan: '' };
+const S = { token: localStorage.getItem('psMember') || '', d: null, gaya: [], lagu: '', laguList: null, wa: '' };
+const NL = String.fromCharCode(10);
 function api(fn, ...args) {
   return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
     .then(r => r.json(), () => { throw new Error('Koneksi gagal. Cek internet lalu coba lagi.'); })
     .then(j => {
       if (j.ok) return j.result;
-      if (/^SESI:/.test(j.error)) { localStorage.removeItem('psPro'); S.token = ''; tampilkan('masuk'); }
-      throw new Error(String(j.error).replace(/^SESI: /, ''));
+      if (/^SESI:/.test(j.error)) { localStorage.removeItem('psMember'); localStorage.removeItem('psMemberData'); S.token = ''; tampilkan('masuk'); step('sWa'); }
+      throw new Error(String(j.error).replace(/^(SESI|BUKANPRO|BARU): ?/, ''));
     });
 }
-function tampilkan(id) { ['undang', 'masuk', 'app', 'loading'].forEach(x => { $(x).hidden = x !== id; }); }
+function tampilkan(id) { ['masuk', 'app', 'loading'].forEach(x => { $(x).hidden = x !== id; }); }
 function busy(b, on, txt) { b.disabled = on; if (on) { b.dataset.t = b.textContent; b.replaceChildren(h('span', { class: 'spin' }), ' ' + (txt || 'Menyimpan…')); } else if (b.dataset.t) b.textContent = b.dataset.t; }
 const err = (id, m) => { $(id).hidden = !m; $(id).textContent = m || ''; };
 
-/* ---------- Invite and sign-in ---------- */
-function mulai() {
-  const m = location.hash.match(/undangan=([\w-]+)/);
-  if (m) {
-    S.undangan = m[1]; tampilkan('loading');
-    api('proCekUndangan', S.undangan).then(r => {
-      $('undangJudul').textContent = 'Hai, ' + r.nama + '! ' + (r.jenis === 'Bestie' ? '💛' : '💙');
-      tampilkan('undang'); $('uWa').focus();
-    }).catch(e => { tampilkan('masuk'); err('mErr', e.message); });
-    return;
-  }
-  if (S.token) { tampilkan('loading'); api('proMe', S.token).then(isi).catch(e => { if (S.token) { tampilkan('masuk'); err('mErr', e.message); } }); }
-  else tampilkan('masuk');
+/* ---------- Sign in: the same number and PIN as Member Pound.Sky (one PIN for both pages) ---------- */
+function msg(e, ok) { err('mErr', e); $('mOk').hidden = !ok; $('mOk').textContent = ok || ''; }
+function step(id) {
+  ['sWa', 'sPin', 'sKode', 'sBukan'].forEach(x => { $(x).hidden = x !== id; });
+  document.querySelectorAll('.waTxt').forEach(e => { e.textContent = S.wa; });
+  const f = { sWa: 'wa', sPin: 'pin' }[id]; if (f) setTimeout(() => $(f).focus(), 50);
 }
-$('uBtn').onclick = () => {
-  err('uErr');
-  if ($('uPin').value !== $('uPin2').value) return err('uErr', 'PIN dan ulangi PIN belum sama.');
-  busy($('uBtn'), true, 'Membuat PIN…');
-  api('proBuatPin', S.undangan, $('uWa').value, $('uPin').value).then(r => {
-    history.replaceState(null, '', location.pathname);
-    S.token = r.token; localStorage.setItem('psPro', r.token); isi(r.data);
-  }).catch(e => err('uErr', e.message)).finally(() => busy($('uBtn'), false));
+function bukanPro(m) { tampilkan('masuk'); msg(); $('bukanTxt').textContent = m; step('sBukan'); }
+function bukaRuang() {
+  tampilkan('loading');
+  return api('proMe', S.token).then(isi).catch(e => {
+    if (!S.token) return;
+    if (/Pound Pro/.test(e.message)) bukanPro(e.message); else { tampilkan('masuk'); step('sWa'); msg(e.message); }
+  });
+}
+function mulai() {
+  if (S.token) bukaRuang();
+  else { tampilkan('masuk'); $('wa').value = localStorage.getItem('psWa') || ''; step('sWa'); }
+}
+$('waBtn').onclick = () => {
+  S.wa = $('wa').value.replace(/\D/g, '').replace(/^62/, '0').replace(/^8/, '08');
+  msg(); busy($('waBtn'), true, 'Sebentar…');
+  api('memberStart', S.wa).then(r => { S.email = r.email; S.waAdmin = r.waAdmin; if (r.punyaPin) step('sPin'); else kodeStep(false); })
+    .catch(e => msg(/belum terdaftar sebagai poses/.test(e.message) ? 'Nomor ini belum terdaftar. Kalau kamu Pound Pro yang ngajar atau collab bareng Pound.Sky, chat Pro Ninette supaya nomormu didaftarkan, ya. 💙' : e.message))
+    .finally(() => busy($('waBtn'), false));
 };
-$('mBtn').onclick = () => {
-  err('mErr'); busy($('mBtn'), true, 'Masuk…');
-  api('proLogin', $('mWa').value, $('mPin').value).then(r => { S.token = r.token; localStorage.setItem('psPro', r.token); isi(r.data); })
-    .catch(e => err('mErr', e.message)).finally(() => busy($('mBtn'), false));
+$('wa').onkeydown = e => { if (e.key === 'Enter') $('waBtn').click(); };
+document.querySelectorAll('[data-back]').forEach(b => { b.onclick = () => { msg(); step('sWa'); }; });
+function kodeStep(lupa) {
+  step('sKode'); $('kodeForm').hidden = true; $('kirimBtn').hidden = false; $('waNinette').hidden = true;
+  if (!S.email) {
+    $('kodeInfo').textContent = 'Email kamu belum tercatat di Pound.Sky. Demi keamanan, email hanya bisa ditambahkan oleh Pro Ninette. Chat Pro Ninette dulu, setelah emailnya dicatat kamu bisa buat PIN di sini.';
+    $('kirimBtn').hidden = true;
+    const wa = String(S.waAdmin || '').replace(/\D/g, '').replace(/^0/, '').replace(/^62/, '');
+    $('waNinette').href = 'https://wa.me/62' + wa + '?text=' + encodeURIComponent('Halo Pro Ninette! Aku mau masuk Ruang Pro Pound.Sky 💙' + NL + NL + 'Nomor WA: ' + S.wa + NL + 'Email: ');
+    $('waNinette').hidden = !wa; return;
+  }
+  $('kodeInfo').textContent = (lupa ? 'Buat PIN baru. ' : 'Kamu belum punya PIN. ') + 'Supaya aman, kami kirim kode ke email kamu (' + S.email + '). PIN ini juga dipakai di Member Pound.Sky.';
+}
+$('lupa').onclick = () => { msg(); kodeStep(true); };
+function kirim(btn) {
+  msg(); busy(btn, true, 'Mengirim…');
+  return api('memberSendCode', S.wa).then(r => { msg('', 'Kode sudah dikirim ke ' + r.email + '. Cek juga folder Spam/Promosi.'); $('kirimBtn').hidden = true; $('kodeForm').hidden = false; $('kode').focus(); })
+    .catch(e => msg(e.message)).finally(() => busy(btn, false));
+}
+$('kirimBtn').onclick = () => kirim($('kirimBtn'));
+$('ulangKirim').onclick = () => kirim($('ulangKirim'));
+function masuk(r) {
+  S.token = r.token; localStorage.setItem('psMember', r.token); localStorage.setItem('psWa', S.wa);
+  ['pin', 'pin1', 'pin2', 'kode'].forEach(id => { $(id).value = ''; }); msg();
+  return bukaRuang();
+}
+$('setBtn').onclick = () => {
+  const p1 = $('pin1').value;
+  if (!/^\d{6}$/.test($('kode').value.trim())) return msg('Isi kode 6 angka dari email.');
+  if (!/^\d{6}$/.test(p1)) return msg('PIN harus 6 angka.');
+  if (p1 !== $('pin2').value) return msg('Kedua PIN belum sama.');
+  msg(); busy($('setBtn'), true, 'Sebentar…');
+  api('memberSetPin', S.wa, $('kode').value.trim(), p1).then(masuk).catch(e => msg(e.message)).finally(() => busy($('setBtn'), false));
 };
-$('mPin').onkeydown = e => { if (e.key === 'Enter') $('mBtn').click(); };
-$('keluar').onclick = () => { api('proLogout', S.token).catch(() => {}); localStorage.removeItem('psPro'); S.token = ''; $('mPin').value = ''; tampilkan('masuk'); };
+$('pinBtn').onclick = () => {
+  if (!/^\d{6}$/.test($('pin').value)) return msg('PIN harus 6 angka.');
+  msg(); busy($('pinBtn'), true, 'Masuk…');
+  api('memberLogin', S.wa, $('pin').value).then(masuk).catch(e => { msg(e.message); $('pin').value = ''; $('pin').focus(); }).finally(() => busy($('pinBtn'), false));
+};
+$('pin').onkeydown = e => { if (e.key === 'Enter') $('pinBtn').click(); };
+function keluar() { api('memberLogout', S.token).catch(() => {}); localStorage.removeItem('psMember'); localStorage.removeItem('psMemberData'); S.token = ''; tampilkan('masuk'); msg(); step('sWa'); }
+$('keluar').onclick = keluar;
+$('bukanKeluar').onclick = keluar;
 
 /* ---------- Editor ---------- */
 function isi(d) {
@@ -330,7 +385,7 @@ $('simpan').onclick = () => {
 $('lihat').onclick = () => { $('kartuPro').replaceChildren(window.proKartu(S.d.profil, {})); $('pratinjau').showModal(); };
 $('pratinjau').addEventListener('click', e => { if (e.target === $('pratinjau')) $('pratinjau').close(); });
 
-if (!API_URL) { tampilkan('masuk'); err('mErr', 'Halaman ini belum tersambung ke server.'); } else mulai();
+if (!API_URL) { tampilkan('masuk'); msg('Halaman ini belum tersambung ke server.'); } else mulai();
 </script>
 <!-- Pound Pro profile card. build-web.py puts this before </body> of the member page and the Pro page.
      proKartu(p, opt) returns the card; opt.daftar(kelas) handles the "Daftar" buttons. Every Pro gets the same design. -->

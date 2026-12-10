@@ -139,6 +139,8 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .proDlg{background:transparent;box-shadow:none;width:min(420px,calc(100% - 20px))}
 .proDlg>.dlg{padding:0;background:transparent}
 .proTutup{display:block;margin:10px auto 0;width:auto;background:#fff}
+.proIkut{margin-top:4px;font-size:12px;font-weight:700;color:#a8651a;background:#fff6db;border-radius:8px;padding:2px 8px;display:inline-block;text-wrap:pretty}
+.proIkut .link{display:inline;width:auto;margin:0;padding:0;font-size:12px;font-weight:800;color:#a8651a}
 .kreditPro{color:inherit;font:inherit;font-weight:700;text-decoration:underline}
 .mapsLink{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:13px;font-weight:700;color:var(--deep);text-decoration:none;margin-top:2px}
 .mapsLink span{white-space:nowrap}
@@ -581,6 +583,7 @@ window.LoyaltyCard = (function () {
         <div class="stat"><b id="stSuka">0</b><span>💙 disukai</span></div>
         <div class="stat"><b id="stLencana">0/9</b><span>lencana</span></div></div>
       <div class="bawah" id="bawah">
+        <a class="btn ghost" id="ruangPro" href="../pro/" hidden>✦ Ruang Pro: atur profil Pro-mu</a>
         <button class="btn ghost" id="editBtn" type="button">✏️ Edit profil</button>
         <button class="btn ghost" id="installBtn" type="button" hidden>📲 Pasang aplikasi di HP</button>
         <button class="btn out" id="keluar" type="button">🚪 Keluar dari perangkat ini</button>
@@ -842,6 +845,7 @@ function tampil(d) {
   $('loading').hidden = true; $('masuk').hidden = true; $('akun').hidden = false;
   $('brandHead').hidden = true; $('tabbar').hidden = false; document.body.classList.add('in');
   $('halo').textContent = 'Halo, ' + (d.panggilan || d.nama.split(' ')[0]) + '!';
+  $('ruangPro').hidden = !d.pro;
   $('sejak').textContent = d.sejak ? '☁️ Terbang bareng Pound.Sky sejak ' + tgl(d.sejak) : '';
   const pr = d.profil || {};
   rayakan(d);
@@ -1343,7 +1347,8 @@ function renderBuka() {
       return h('div', { class: 'kls' },
         h('div', { class: 'dt' }, h('b', {}, String(dd)), h('span', {}, BLN[m - 1].toUpperCase())),
         h('div', {}, h('b', {}, c.nama || 'Kelas ' + c.lokasi), h('div', { class: 'muted' }, HARI[new Date(y, m - 1, dd).getDay()] + ' · ' + c.jam + ' WIB'), c.maps ? h('a', { class: 'mapsLink', href: c.maps, target: '_blank', rel: 'noopener', 'aria-label': 'Petunjuk arah ke ' + c.lokasi }, h('span', { class: 'nm' }, '📍 ' + c.lokasi), h('span', { class: 'arah' }, 'Arah ↗')) : h('div', { class: 'muted' }, c.lokasi),
-          olehPro(c.pro)),
+          olehPro(c.pro),
+          c.proIkut && c.proIkut.length ? h('div', { class: 'proIkut' }, '✨ ', c.proIkut.map((p, i) => [i ? ' & ' : '', h('button', { type: 'button', class: 'link', onclick: () => bukaPro(p.id) }, p.nama)]), ' ikut nge‑Pound bareng!') : null),
         b);
     }));
   });
