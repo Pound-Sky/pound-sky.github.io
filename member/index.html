@@ -81,6 +81,19 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .dlg{padding:18px}
 .dlg h2{font-size:18px}
 .foot{display:flex;gap:8px;margin-top:14px}
+.bio{margin:2px 0 6px;font-style:italic;font-size:15px;opacity:.95;text-align:center;max-width:320px}
+.info{background:#fff;border-radius:18px;padding:4px 14px;margin:10px 0;box-shadow:0 6px 18px rgba(29,61,92,.08)}
+.info .row{display:flex;gap:10px;align-items:center;padding:10px 0;font-size:13.5px;text-align:left}
+.info .row+.row{border-top:1px solid #edf2f6}
+.info .ic{font-size:20px;width:28px;text-align:center;flex:none}
+.info .row div{min-width:0;flex:1}
+.info small{display:block;color:var(--muted);font-size:11.5px;font-weight:600}
+.info b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info .link{padding:0;font-size:13.5px}
+.laguPilih{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-weight:700;font-size:14px}
+.laguPilih span{flex:1;min-width:0}
+.laguHasil button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #edf2f6;padding:9px 4px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.laguHasil button:hover{background:var(--soft)}
 .ubah{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:10px 12px;margin:-2px 0 14px;text-decoration:none;color:var(--ink);font-size:13px}
 .ubah b{color:var(--deep);font-size:14px}
 .pfName{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:28px;margin:10px 0 0;padding:0 40px!important;text-align:center;width:100%}
@@ -349,6 +362,7 @@ window.LoyaltyCard = (function () {
   <section id="akun" hidden>
     <div class="tabp" data-tab="profil">
       <div class="me"><span id="myAv"></span><h1 id="halo">Halo!</h1>
+        <p class="bio" id="myBio" hidden></p>
         <p class="lead" id="sejak" style="margin:0"></p>
         <span id="myBadge"></span></div>
       <div class="reward" id="reward" hidden></div>
@@ -360,6 +374,7 @@ window.LoyaltyCard = (function () {
           <span class="tb" id="tileBadge"></span>
           <b id="tileNama">Lencana</b><span class="tsub" id="lencanaTxt"></span></button>
       </div>
+      <div class="info" id="myInfo"></div>
       <div class="stats one"><div class="stat"><b id="stHadir">0</b><span>kelas dihadiri</span></div>
         <div class="stat"><b id="stBulan">0</b><span>bulan aktif</span></div>
         <div class="stat"><b id="stLencana">0/9</b><span>lencana</span></div></div>
@@ -431,6 +446,11 @@ window.LoyaltyCard = (function () {
         <button class="link" id="hapusFoto" type="button" style="display:block">Hapus foto</button></div>
     </div>
     <div class="field"><label for="fPanggilan">Nama panggilan</label><input id="fPanggilan" maxlength="30"></div>
+    <div class="field"><label for="fBio">Bio <span class="muted" id="bioN" style="font-weight:500">0/60</span></label><input id="fBio" maxlength="60" placeholder="Contoh: Rocker pagi hari 🥁" autocomplete="off"></div>
+    <div class="field"><label for="fLagu">Lagu Pound favorit</label>
+      <div id="laguPilih" class="laguPilih" hidden><span id="laguTxt"></span><button type="button" class="link" id="laguHapus" aria-label="Hapus lagu favorit">✕</button></div>
+      <input id="fLagu" type="search" placeholder="Cari judul atau penyanyi…" autocomplete="off" data-nodirty>
+      <div class="laguHasil" id="laguHasil"></div></div>
     <div class="field"><label for="fLahir">Tanggal lahir</label><input id="fLahir" type="date"></div>
     <div class="field"><label for="fIg">Instagram</label><input id="fIg" placeholder="@username" autocomplete="off">
       <label class="check" style="margin:8px 0 0"><input type="checkbox" id="fTampilIg"><span>Tampilkan Instagram di profilku</span></label></div>
@@ -578,6 +598,10 @@ function tampil(d) {
   $('brandHead').hidden = true; $('tabbar').hidden = false; document.body.classList.add('in');
   $('halo').textContent = 'Halo, ' + (d.panggilan || d.nama.split(' ')[0]) + '!';
   $('sejak').textContent = d.sejak ? '☁️ Terbang bareng Pound.Sky sejak ' + tgl(d.sejak) : '';
+  const pr = d.profil || {};
+  $('myBio').hidden = !pr.bio; $('myBio').textContent = pr.bio ? '“' + pr.bio + '”' : '';
+  const akhir = (d.riwayat || []).filter(x => x.hadir === 'Ya' && x.tgl).sort((a, b) => (a.tgl < b.tgl ? 1 : -1))[0];
+  $('myInfo').replaceChildren(...infoRows(pr.lagu, akhir, true));
   const k = d.kartu[d.kartu.length - 1];
   $('stHadir').textContent = d.hadir;
   $('stBulan').textContent = new Set((d.riwayat || []).filter(x => x.hadir === 'Ya' && x.tgl).map(x => x.tgl.slice(0, 7))).size;
@@ -654,6 +678,30 @@ function badgeBlock(n) {
   return [prog, koleksi];
 }
 
+/* ---------- Favourite song + last class (own profile and other people's) ---------- */
+function infoRows(lagu, akhir, milikku) {
+  const row = (ic, label, isi) => h('div', { class: 'row' }, h('span', { class: 'ic' }, ic), h('div', {}, h('small', {}, label), isi));
+  const out = [];
+  if (lagu) out.push(row('🎵', 'Lagu Pound favorit', h('b', { title: lagu }, lagu)));
+  else if (milikku) out.push(row('🎵', 'Lagu Pound favorit', h('button', { class: 'link', type: 'button', onclick: () => { $('editBtn').click(); setTimeout(() => $('fLagu').focus(), 350); } }, 'Pilih lagu favoritmu →')));
+  if (akhir) out.push(row('🥁', 'Terakhir nge-Pound', h('b', {}, tgl(akhir.tgl) + ' · ' + akhir.lokasi)));
+  return out;
+}
+
+/* ---------- Favourite-song picker in Edit profil ---------- */
+let LAGU = null, LAGU_PILIH = '';
+function setLagu(v) { LAGU_PILIH = v; $('laguPilih').hidden = !v; $('laguTxt').textContent = v ? '🎵 ' + v : ''; $('fLagu').hidden = !!v; $('laguHasil').replaceChildren(); }
+function cariLagu() {
+  const q = $('fLagu').value.trim().toLowerCase();
+  if (!LAGU) { $('laguHasil').replaceChildren(h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat lagu…')); return; }
+  const hit = q ? LAGU.filter(x => x.toLowerCase().includes(q)).slice(0, 6) : [];
+  $('laguHasil').replaceChildren(...(q && !hit.length ? [h('p', { class: 'muted' }, 'Lagu tidak ada di daftar Poundtracks.')] :
+    hit.map(x => h('button', { type: 'button', onclick: () => { setLagu(x); dlgTouch($('edDlg')); } }, x))));
+}
+$('fLagu').oninput = cariLagu;
+$('laguHapus').onclick = () => { setLagu(''); dlgTouch($('edDlg')); $('fLagu').focus(); };
+$('fBio').oninput = () => { $('bioN').textContent = $('fBio').value.length + '/60'; };
+
 /* ---------- Avatar ---------- */
 function avatar(foto, nama, size) {
   const st = 'width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.42) + 'px';
@@ -677,6 +725,9 @@ $('editBtn').onclick = () => {
     const t = 'Halo Pro Ninette! Aku mau ubah data diri di Member Pound.Sky 💙' + NL + NL + 'Nama: ' + d.nama + NL + 'Yang mau diubah: ';
     $('ubahData').href = 'https://wa.me/62' + wa + '?text=' + encodeURIComponent(t); }
   $('fTampilIg').checked = !!p.tampilIg;
+  $('fBio').value = p.bio || ''; $('bioN').textContent = $('fBio').value.length + '/60';
+  $('fLagu').value = ''; setLagu(p.lagu || '');
+  if (!LAGU) api('memberTracks', S.token).then(l => { LAGU = l; if ($('fLagu').value) cariLagu(); }).catch(() => {});
   $('fLahir').max = new Date().toISOString().slice(0, 10);
   $('edErr').hidden = true;
   renderTema();
@@ -700,7 +751,7 @@ $('fFoto').onchange = () => {
 };
 $('hapusFoto').onclick = () => { FOTO = ''; dlgTouch($('edDlg')); $('edAv').replaceChildren(avatar('', $('fPanggilan').value, 72)); };
 $('edSave').onclick = () => {
-  const o = { panggilan: $('fPanggilan').value.trim(), lahir: $('fLahir').value, ig: $('fIg').value.trim(), tampil: true, tampilIg: $('fTampilIg').checked };
+  const o = { panggilan: $('fPanggilan').value.trim(), lahir: $('fLahir').value, ig: $('fIg').value.trim(), tampil: true, tampilIg: $('fTampilIg').checked, bio: $('fBio').value.trim(), lagu: LAGU_PILIH };
   if (!o.panggilan) { $('edErr').hidden = false; $('edErr').textContent = 'Isi nama panggilan.'; return; }
   busy($('edSave'), true); $('edErr').hidden = true;
   (FOTO !== null ? api('memberSavePhoto', S.token, FOTO) : Promise.resolve())
@@ -753,12 +804,14 @@ function bukaProfil(id) {
   api('memberProfile', S.token, id).then(p => {
     const l = lencana(p.hadir);
     $('pfBody').replaceChildren(...[avatar(p.foto, p.panggilan, 104), h('h2', { class: 'pfName' }, p.panggilan),
+      p.bio ? h('p', { class: 'bio', style: 'margin:4px auto 2px' }, '“' + p.bio + '”') : null,
       p.ig ? h('a', { class: 'igChip', href: 'https://instagram.com/' + p.ig.replace(/^@/, ''), target: '_blank', rel: 'noopener' }, '📷 ' + (p.ig[0] === '@' ? p.ig : '@' + p.ig)) : null,
       badgeChip(p.hadir),
       h('p', { class: 'muted', style: 'margin:6px 0 0' }, p.sejak ? '☁️ Terbang bareng Pound.Sky sejak ' + tgl(p.sejak) : ''),
       h('div', { class: 'stats pfStats' }, h('div', { class: 'stat' }, h('b', {}, String(p.hadir)), h('span', {}, 'kelas dihadiri')),
         h('div', { class: 'stat' }, h('b', {}, (l.i + 1) + '/' + BADGES.length), h('span', {}, 'lencana')),
         h('div', { class: 'stat' }, h('b', { class: 'kecil' }, p.favorit || '–'), h('span', {}, 'paling sering di'))),
+      (p.lagu || p.terakhir) ? h('div', { class: 'info', style: 'box-shadow:none;background:var(--soft);margin-top:12px' }, ...infoRows(p.lagu, p.terakhir, false)) : null,
       badgeBlock(p.hadir),
       h('button', { class: 'btn', type: 'button', style: 'margin-top:10px', onclick: () => $('pfDlg').close() }, 'Tutup')].flat().filter(Boolean));
   }).catch(e => $('pfBody').replaceChildren(h('p', {}, e.message.replace(/^SESI: /, '')), h('button', { class: 'btn', type: 'button', onclick: () => $('pfDlg').close() }, 'Tutup')));
