@@ -62,6 +62,29 @@ ul.list li:last-child{border-bottom:0}
 .install{background:#fff;border-radius:14px;padding:10px 12px;margin:14px 0 0;display:flex;gap:10px;align-items:center;box-shadow:0 4px 12px rgba(29,61,92,.08);font-size:13.5px}
 .install img{width:40px;height:40px;border-radius:10px}
 .btn.wa{background:#25d366}
+.av{border-radius:50%;object-fit:cover;background:var(--soft);color:var(--deep);display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.me{display:flex;flex-direction:column;align-items:center;margin-top:18px}
+.me h1{margin:10px 0 2px}
+.acts{display:flex;gap:8px;justify-content:center;margin-top:8px}
+dialog{border:0;border-radius:20px;padding:0;width:min(440px,calc(100% - 24px));max-height:calc(100% - 32px);color:var(--ink)}
+dialog::backdrop{background:rgba(20,35,50,.45)}
+.dlg{padding:18px}
+.dlg h2{font-size:18px}
+.foot{display:flex;gap:8px;margin-top:14px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px;margin:8px 0}
+.check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--btn)}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{flex:1;font:inherit;font-weight:700;font-size:13.5px;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.lb{list-style:none;margin:0;padding:0}
+.lb li{display:grid;grid-template-columns:28px auto 1fr auto;gap:10px;align-items:center;padding:7px 4px;border-radius:10px;cursor:pointer}
+.lb li.saya{background:var(--soft)}
+.lb .rk{font-weight:800;text-align:center;color:var(--muted)}
+.lb .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb .n{font-weight:800;color:var(--deep)}
+.res button{display:flex;width:100%;gap:10px;align-items:center;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 2px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.pf{text-align:center}
+.pf h2{margin:10px 0 2px;font-size:22px}
 .reward{background:linear-gradient(135deg,#fff7d6,#fff);border:2px solid #f0a500;border-radius:14px;padding:10px 12px;margin-top:12px;font-weight:600}
 .spin{display:inline-block;width:16px;height:16px;border:2.5px solid #b9dcf5;border-top-color:var(--deep);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -268,9 +291,8 @@ window.LoyaltyCard = (function () {
 
   <!-- Signed in -->
   <section id="akun" hidden>
-    <h1 id="halo">Halo!</h1>
-    <p class="lead" id="sub"></p>
-    <div class="tema" id="tema" role="group" aria-label="Pilih tema"></div>
+    <div class="me"><span id="myAv"></span><h1 id="halo">Halo!</h1><p class="lead" id="sub" style="margin:0"></p>
+      <div class="acts"><button class="btn small ghost" id="editBtn" type="button">✏️ Edit profil</button></div></div>
     <div class="panel">
       <div id="kartu"></div>
       <div class="reward" id="reward" hidden></div>
@@ -290,6 +312,17 @@ window.LoyaltyCard = (function () {
       <div id="buka"><p class="muted"><span class="spin"></span> Memuat jadwal…</p></div>
     </div>
     <div class="panel">
+      <h2>🏆 Poses Terajin</h2>
+      <div class="tabs" role="group" aria-label="Periode"><button type="button" data-lb="bulanIni" aria-pressed="true">Bulan ini</button><button type="button" data-lb="semua" aria-pressed="false">Sepanjang masa</button></div>
+      <ol class="lb" id="lb"><li class="muted">Memuat…</li></ol>
+      <p class="muted" id="lbMe" style="margin:8px 0 0"></p>
+    </div>
+    <div class="panel">
+      <h2>🔍 Cari poses</h2>
+      <input id="cari" type="search" placeholder="Ketik nama panggilan…" autocomplete="off">
+      <div class="res" id="hasil"></div>
+    </div>
+    <div class="panel">
       <h2>Riwayat kelas</h2>
       <ul class="list" id="riwayat"></ul>
     </div>
@@ -298,6 +331,32 @@ window.LoyaltyCard = (function () {
 
   <p id="loading" style="text-align:center;margin-top:30px"><span class="spin"></span> Memuat…</p>
 </main>
+
+<dialog id="edDlg" aria-labelledby="edT">
+  <div class="dlg">
+    <h2 id="edT">Edit profil</h2>
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">
+      <span id="edAv"></span>
+      <div style="flex:1"><label class="btn small" style="width:auto;margin:0 0 6px;cursor:pointer">📷 Ganti foto<input type="file" id="fFoto" accept="image/*" hidden></label>
+        <button class="link" id="hapusFoto" type="button" style="display:block">Hapus foto</button></div>
+    </div>
+    <div class="field"><label for="fPanggilan">Nama panggilan</label><input id="fPanggilan" maxlength="30"></div>
+    <div class="field"><label for="fLahir">Tanggal lahir</label><input id="fLahir" type="date"></div>
+    <div class="field"><label for="fIg">Instagram</label><input id="fIg" placeholder="@username" autocomplete="off"></div>
+    <p class="muted" style="margin:-4px 0 10px">Nama lengkap, nomor WA, dan email (<span id="fEmail"></span>) hanya bisa diubah lewat Ninette.</p>
+    <label>Tema tampilan</label>
+    <div class="tema" id="tema" role="group" aria-label="Pilih tema" style="justify-content:flex-start;margin:4px 0 12px"></div>
+    <label>Privasi</label>
+    <label class="check"><input type="checkbox" id="fTampil"><span>Tampilkan aku di Poses Terajin dan pencarian. Yang terlihat hanya foto, nama panggilan, dan jumlah kelas.</span></label>
+    <label class="check"><input type="checkbox" id="fTampilIg"><span>Tampilkan Instagram-ku di profil</span></label>
+    <div class="err" id="edErr" role="alert" hidden></div>
+    <div class="foot"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" id="edSave" type="button">Simpan</button></div>
+  </div>
+</dialog>
+
+<dialog id="pfDlg" aria-label="Profil poses">
+  <div class="dlg pf" id="pfBody"></div>
+</dialog>
 <script>
 window.POUND_API = 'https://script.google.com/macros/s/AKfycbym-CJkjd1uZvY1mi3eGNnJHnL4nTl1sLPn-GU3h-FrkeQALnT_MB_ZwrdSWff4BXIJ/exec';
 const API_URL = window.POUND_API || '';
@@ -441,12 +500,109 @@ function tampil(d) {
   $('nanti').replaceChildren(...(d.nanti.length ? d.nanti.map(x => h('li', {},
     h('div', {}, h('b', {}, tgl(x.tgl, true) + (x.jam ? ' · ' + x.jam : '')), h('div', { class: 'muted' }, x.nama || x.lokasi)), bayarTag(x.bayar)))
     : [h('li', { class: 'muted' }, 'Belum ada kelas yang kamu daftar. Yuk ikut kelas berikutnya!')]));
-  S.me = d; renderBuka();
+  S.me = d; renderBuka(); renderKomunitas();
+  $('myAv').replaceChildren(avatar(d.profil && d.profil.foto, d.panggilan || d.nama, 84));
   $('riwayat').replaceChildren(...(d.riwayat.length ? d.riwayat.map(x => h('li', {},
     h('div', {}, h('b', {}, tgl(x.tgl)), h('div', { class: 'muted' }, x.lokasi)),
     x.hadir === 'Ya' ? h('span', { class: 'tag ok' }, '✓ Hadir') : x.hadir === 'Tidak' ? h('span', { class: 'tag no' }, 'Tidak hadir') : h('span', { class: 'tag' }, 'Belum dicatat')))
     : [h('li', { class: 'muted' }, 'Belum ada riwayat kelas.')]));
 }
+
+/* ---------- Avatar ---------- */
+function avatar(foto, nama, size) {
+  const st = 'width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.42) + 'px';
+  return foto ? h('img', { class: 'av', src: foto, alt: '', style: st }) : h('span', { class: 'av', style: st, 'aria-hidden': 'true' }, (nama || '?').trim().charAt(0).toUpperCase());
+}
+
+/* ---------- Edit profile ---------- */
+let FOTO = null; // new photo (data URL), '' = removed, null = unchanged
+$('editBtn').onclick = () => {
+  const d = S.me, p = d.profil || {};
+  FOTO = null;
+  $('edAv').replaceChildren(avatar(p.foto, d.panggilan || d.nama, 72));
+  $('fPanggilan').value = d.panggilan || ''; $('fLahir').value = d.lahir || ''; $('fIg').value = d.ig || '';
+  $('fEmail').textContent = d.email || 'belum ada';
+  $('fTampil').checked = p.tampil !== false; $('fTampilIg').checked = !!p.tampilIg;
+  $('fLahir').max = new Date().toISOString().slice(0, 10);
+  $('edErr').hidden = true;
+  renderTema();
+  $('edDlg').showModal();
+};
+// Square crop, 192 px JPEG: about 15-30 KB, so the page stays fast
+$('fFoto').onchange = () => {
+  const f = $('fFoto').files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = c.height = 192;
+    const s = Math.min(img.width, img.height);
+    c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 192, 192);
+    let q = 0.85, url = c.toDataURL('image/jpeg', q);
+    while (url.length > 44000 && q > 0.4) { q -= 0.1; url = c.toDataURL('image/jpeg', q); }
+    FOTO = url; $('edAv').replaceChildren(avatar(url, '', 72)); URL.revokeObjectURL(img.src);
+  };
+  img.onerror = () => { $('edErr').hidden = false; $('edErr').textContent = 'Foto tidak bisa dibuka. Coba foto lain.'; };
+  img.src = URL.createObjectURL(f);
+  $('fFoto').value = '';
+};
+$('hapusFoto').onclick = () => { FOTO = ''; $('edAv').replaceChildren(avatar('', $('fPanggilan').value, 72)); };
+$('edSave').onclick = () => {
+  const o = { panggilan: $('fPanggilan').value.trim(), lahir: $('fLahir').value, ig: $('fIg').value.trim(), tampil: $('fTampil').checked, tampilIg: $('fTampilIg').checked };
+  if (!o.panggilan) { $('edErr').hidden = false; $('edErr').textContent = 'Isi nama panggilan.'; return; }
+  busy($('edSave'), true); $('edErr').hidden = true;
+  (FOTO !== null ? api('memberSavePhoto', S.token, FOTO) : Promise.resolve())
+    .then(() => api('memberSaveProfile', S.token, o))
+    .then(d => { localStorage.setItem('psMemberData', JSON.stringify(d)); tampil(d); KOM = null; renderKomunitas(); $('edDlg').close(); })
+    .catch(e => { $('edErr').hidden = false; $('edErr').textContent = e.message.replace(/^SESI: /, ''); })
+    .finally(() => busy($('edSave'), false));
+};
+
+/* ---------- Community: leaderboard and search ---------- */
+let KOM = null, LB = 'bulanIni';
+function renderKomunitas() {
+  if (!KOM) KOM = api('memberCommunity', S.token).catch(() => null);
+  KOM.then(k => {
+    if (!k) { $('lb').replaceChildren(h('li', { class: 'muted' }, 'Belum bisa dimuat.')); return; }
+    const list = k[LB];
+    $('lb').replaceChildren(...(list.length ? list.map((m, i) => {
+      const li = h('li', { class: m.id === S.me.id ? 'saya' : '' }, h('span', { class: 'rk' }, ['🥇', '🥈', '🥉'][i] || String(i + 1)),
+        avatar(m.foto, m.panggilan, 36), h('span', { class: 'nm' }, m.panggilan + (m.id === S.me.id ? ' (kamu)' : '')), h('span', { class: 'n' }, m.n + ' kelas'));
+      li.onclick = () => bukaProfil(m.id);
+      return li;
+    }) : [h('li', { class: 'muted' }, LB === 'bulanIni' ? 'Belum ada yang hadir bulan ini. Jadi yang pertama!' : 'Belum ada data.')]));
+    const pos = LB === 'bulanIni' ? k.posBulan : k.posSemua;
+    $('lbMe').textContent = pos ? 'Posisi kamu: #' + pos + (pos > 10 ? '. Ayo ikut kelas lagi buat naik!' : ' 🎉')
+      : S.me.profil && S.me.profil.tampil === false ? 'Kamu memilih tidak tampil di daftar ini (bisa diubah di Edit profil).' : 'Ikut kelas untuk masuk daftar ini!';
+    S.orang = k.orang; cari();
+  });
+}
+document.querySelectorAll('[data-lb]').forEach(b => { b.onclick = () => { LB = b.dataset.lb; document.querySelectorAll('[data-lb]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderKomunitas(); }; });
+function cari() {
+  const q = $('cari').value.trim().toLowerCase();
+  if (q.length < 2) { $('hasil').replaceChildren(h('p', { class: 'muted', style: 'margin:8px 0 0' }, 'Ketik minimal 2 huruf.')); return; }
+  const r = (S.orang || []).filter(m => m.panggilan.toLowerCase().includes(q)).slice(0, 20);
+  $('hasil').replaceChildren(...(r.length ? r.map(m => {
+    const b = h('button', { type: 'button' }, avatar('', m.panggilan, 34), h('span', { style: 'flex:1;font-weight:700' }, m.panggilan), h('span', { class: 'muted' }, m.hadir + ' kelas'));
+    b.onclick = () => bukaProfil(m.id);
+    return b;
+  }) : [h('p', { class: 'muted', style: 'margin:8px 0 0' }, 'Tidak ketemu. Mungkin dia belum punya akun member, atau memilih tidak tampil.')]));
+}
+$('cari').oninput = cari;
+function bukaProfil(id) {
+  if (id === S.me.id) { $('editBtn').click(); return; }
+  $('pfBody').replaceChildren(h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat…'));
+  $('pfDlg').showModal();
+  api('memberProfile', S.token, id).then(p => {
+    const lencana = p.hadir >= 50 ? '💎 Legenda Pound.Sky' : p.hadir >= 25 ? '🔥 Poses setia' : p.hadir >= 10 ? '🥁 Rocker sejati' : p.hadir >= 1 ? '🌱 Poses baru' : '';
+    $('pfBody').replaceChildren(avatar(p.foto, p.panggilan, 96), h('h2', {}, p.panggilan),
+      h('p', { class: 'muted', style: 'margin:0' }, (lencana ? lencana + ' · ' : '') + (p.sejak ? 'poses sejak ' + tgl(p.sejak) : '')),
+      h('div', { class: 'stats' }, h('div', { class: 'stat' }, h('b', {}, String(p.hadir)), h('span', {}, 'kelas dihadiri')),
+        h('div', { class: 'stat' }, h('b', {}, String(p.bulan)), h('span', {}, 'bulan ini')),
+        h('div', { class: 'stat' }, h('b', { style: 'font-size:15px' }, p.favorit || '–'), h('span', {}, 'tempat favorit'))),
+      p.ig ? h('a', { class: 'btn ghost', style: 'margin-top:12px', href: 'https://instagram.com/' + p.ig.replace(/^@/, ''), target: '_blank', rel: 'noopener' }, 'Instagram ' + p.ig) : null,
+      h('button', { class: 'btn', type: 'button', style: 'margin-top:10px', onclick: () => $('pfDlg').close() }, 'Tutup'));
+  }).catch(e => $('pfBody').replaceChildren(h('p', {}, e.message.replace(/^SESI: /, '')), h('button', { class: 'btn', type: 'button', onclick: () => $('pfDlg').close() }, 'Tutup')));
+}
+
 /* ---------- Open classes: pick one, the form opens with it chosen and the number filled in ---------- */
 let JADWAL = null;
 function renderBuka() {
@@ -494,7 +650,7 @@ addEventListener('appinstalled', () => { $('install').hidden = true; });
 
 $('keluar').onclick = () => {
   api('memberLogout', S.token).catch(() => {});
-  localStorage.removeItem('psMember'); localStorage.removeItem('psMemberData'); S.token = '';
+  localStorage.removeItem('psMember'); localStorage.removeItem('psMemberData'); S.token = ''; KOM = null;
   showMasuk();
 };
 
