@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../logo.webp">
+<title>Admin · Pound.Sky</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;min-height:100dvh;font:400 15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;color:#fff;
+  background:radial-gradient(120% 80% at 50% 0%,#5aa9e6 0%,#2f7fc1 38%,#13304d 100%);display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+main{width:100%;max-width:560px;padding:8vh 18px 40px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.stage{position:relative;width:150px;height:150px;margin-bottom:18px;transition:width .6s ease,height .6s ease,margin .6s ease}
+.logo{position:relative;z-index:2;width:100%;height:100%;border-radius:36px;background:#fff;object-fit:contain;box-shadow:0 18px 40px rgba(0,0,0,.28);
+  animation:drop .9s cubic-bezier(.2,1.4,.4,1) both, float 4s ease-in-out 1s infinite}
+.ring{position:absolute;inset:0;border-radius:40px;border:3px solid rgba(255,255,255,.55);animation:beat 2s ease-out 1s infinite;z-index:1}
+.ring.r2{animation-delay:2s}
+@keyframes drop{0%{opacity:0;transform:translateY(-40px) scale(.6) rotate(-8deg)}100%{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes beat{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
+h1{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.04em;font-size:34px;line-height:1.05;margin:0;animation:up .6s ease .35s both}
+.sub{margin:6px 0 0;color:#d6e8f7;font-weight:500;animation:up .6s ease .5s both}
+@keyframes up{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+.card{width:100%;max-width:340px;margin-top:26px;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:18px;animation:up .6s ease .65s both}
+input{font:inherit;font-size:20px;width:100%;padding:12px;border:0;border-radius:12px;text-align:center;letter-spacing:.4em;color:#13304d}
+.btn{font:inherit;font-weight:700;font-size:16px;width:100%;margin-top:10px;padding:12px;border:0;border-radius:12px;background:#f0a500;color:#13304d;cursor:pointer}
+.btn:disabled{opacity:.6}
+input:focus-visible,.btn:focus-visible,.tile:focus-visible,.out:focus-visible{outline:3px solid #ffd36b;outline-offset:3px}
+.err{margin-top:10px;background:#fdecea;color:#8c1d13;border-radius:10px;padding:8px 10px;font-weight:600;font-size:14px}
+body.in .stage{width:84px;height:84px;margin-bottom:12px}
+body.in .logo{border-radius:22px}
+body.in .ring{border-radius:26px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:24px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:118px;padding:16px;border-radius:18px;background:#fff;color:#13304d;text-decoration:none;
+  box-shadow:0 10px 26px rgba(0,0,0,.18);opacity:0;animation:pop .5s cubic-bezier(.2,1.3,.4,1) forwards;transition:transform .15s ease}
+.tile:hover{transform:translateY(-3px)}
+.tile .ic{font-size:30px;line-height:1}
+.tile b{font-size:16px;line-height:1.2}
+.tile span{font-size:12.5px;color:#5e6c78;line-height:1.35}
+.tile.main{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:14px;background:#f0a500}
+.tile.main span{color:#3d2c00}
+.tile.soon{background:rgba(255,255,255,.14);color:#d6e8f7;box-shadow:none;cursor:default}
+.tile.soon span{color:#a9c6e2}
+.tile.soon:hover{transform:none}
+@keyframes pop{0%{opacity:0;transform:translateY(18px) scale(.92)}100%{opacity:1;transform:none}}
+.out{margin-top:22px;background:none;border:0;color:#d6e8f7;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.spin{display:inline-block;width:15px;height:15px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px}
+@keyframes s{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.tile{opacity:1}}
+</style>
+</head>
+<body>
+<main>
+  <div class="stage" aria-hidden="true"><div class="ring"></div><div class="ring r2"></div><img class="logo" src="../logo.webp" alt=""></div>
+  <h1 id="judul">Pound.Sky</h1>
+  <p class="sub" id="sub">Ruang admin Ninette</p>
+
+  <form class="card" id="login" hidden onsubmit="return false">
+    <label for="pin" style="display:block;font-weight:600;margin-bottom:8px">Masukkan PIN admin</label>
+    <input type="password" id="pin" inputmode="numeric" autocomplete="current-password" aria-describedby="loginErr">
+    <button type="submit" class="btn" id="loginBtn">Masuk</button>
+    <div class="err" id="loginErr" role="alert" hidden></div>
+  </form>
+  <p id="loading" hidden><span class="spin"></span> Memuat…</p>
+
+  <nav class="tiles" id="tiles" aria-label="Pilih menu" hidden></nav>
+  <button type="button" class="out" id="logout" hidden>Keluar</button>
+</main>
+<script>
+window.POUND_API = 'https://script.google.com/macros/s/AKfycbym-CJkjd1uZvY1mi3eGNnJHnL4nTl1sLPn-GU3h-FrkeQALnT_MB_ZwrdSWff4BXIJ/exec';
+'use strict';
+const API_URL = window.POUND_API || '';
+const $ = id => document.getElementById(id);
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const tgl = iso => { const [y, m, d] = iso.split('-').map(Number); return HARI[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] + ', ' + d + ' ' + BLN[m - 1]; };
+let PIN = localStorage.getItem('psPin') || '';
+
+function api(fn, ...args) {
+  return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: [PIN, ...args] }) })
+    .then(r => r.json(), () => { throw new Error('Koneksi gagal. Cek internet lalu coba lagi.'); })
+    .then(j => { if (j.ok) return j.result; throw new Error(j.error); });
+}
+function tile(o, i) {
+  const a = document.createElement(o.href ? 'a' : 'div');
+  a.className = 'tile' + (o.main ? ' main' : '') + (o.href ? '' : ' soon');
+  if (o.href) a.href = o.href; else a.setAttribute('aria-disabled', 'true');
+  a.style.animationDelay = (0.08 * i) + 's';
+  const ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = o.ic;
+  const t = document.createElement('div');
+  const b = document.createElement('b'); b.textContent = o.label;
+  const s = document.createElement('span'); s.style.display = 'block'; s.textContent = o.desc;
+  t.append(b, s); a.append(ic, t);
+  return a;
+}
+/** Second screen: logo moves up, menu tiles pop in one by one. */
+function showMenu(r) {
+  $('login').hidden = true; $('loading').hidden = true;
+  document.body.classList.add('in');
+  const jam = new Date().getHours();
+  $('judul').textContent = 'Halo, Ninette!';
+  $('sub').textContent = (jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang' : jam < 18 ? 'Selamat sore' : 'Selamat malam') + '. Mau buka apa?';
+  const next = (r.classes || []).find(c => c.id === r.pilih);
+  const belum = (r.classes || []).filter(c => c.lewat && c.belum && c.belum.length).length;
+  const items = [
+    { ic: '🥁', label: 'Kelas Hari Ini', main: true, href: '../kelas/',
+      desc: (next ? tgl(next.tanggal) + ' · ' + next.lokasi + ' · ' + next.terdaftar + ' pendaftar' : 'Belum ada kelas minggu ini') + (belum ? ' · ⚠️ ' + belum + ' kelas belum beres' : '') },
+    { ic: '👥', label: 'Database Peserta', href: '../peserta/', desc: 'Data poses, ulang tahun, chat WA' },
+    { ic: '💰', label: 'Keuangan', href: '../keuangan/', desc: 'Pemasukan, pengeluaran, stok' },
+    { ic: '📅', label: 'Jadwal Kelas', desc: 'Segera hadir' },
+    { ic: '🥢', label: 'Ripstix', desc: 'Segera hadir' },
+    { ic: '🎵', label: 'Setlist', desc: 'Segera hadir' },
+    { ic: '⚙️', label: 'Pengaturan', desc: 'Segera hadir' }
+  ];
+  $('tiles').replaceChildren(...items.map(tile));
+  $('tiles').hidden = false; $('logout').hidden = false;
+  const first = $('tiles').querySelector('a'); if (first) first.focus({ preventScroll: true });
+}
+function showLogin(msg) {
+  document.body.classList.remove('in');
+  $('tiles').hidden = true; $('logout').hidden = true; $('loading').hidden = true; $('login').hidden = false;
+  $('judul').textContent = 'Pound.Sky'; $('sub').textContent = 'Ruang admin Ninette';
+  $('loginErr').hidden = !msg; $('loginErr').textContent = msg || '';
+  $('pin').focus();
+}
+$('login').onsubmit = () => {
+  PIN = $('pin').value.trim();
+  if (!PIN) return false;
+  $('loginBtn').disabled = true; $('loginErr').hidden = true;
+  api('adminClasses').then(r => { localStorage.setItem('psPin', PIN); showMenu(r); })
+    .catch(e => showLogin(e.message)).finally(() => { $('loginBtn').disabled = false; });
+  return false;
+};
+$('logout').onclick = () => { localStorage.removeItem('psPin'); PIN = ''; $('pin').value = ''; showLogin(); };
+
+if (!API_URL) showLogin('Halaman ini belum tersambung ke Apps Script.');
+else if (PIN) { $('loading').hidden = false; api('adminClasses').then(showMenu).catch(e => { if (/PIN/.test(e.message)) localStorage.removeItem('psPin'); showLogin(e.message); }); }
+else showLogin();
+</script>
+</body>
+</html>
