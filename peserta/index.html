@@ -250,6 +250,31 @@ input,textarea,select,option{text-wrap:wrap}
   // Signing out removes the saved copies (finance and member data stay off a shared phone)
   window.psHapusCache = function () { Object.keys(localStorage).filter(function (k) { return k.indexOf('psC:') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); };
   document.getElementById('logout').addEventListener('click', window.psHapusCache);
+  /* "📲 Kirim link member": makes a personal account link, then one more tap opens WhatsApp to the poses's own number.
+     (Two taps on purpose: phones block a WhatsApp window opened after waiting for the server.) */
+  window.psLinkMember = function (api, pid) {
+    var d = document.getElementById('psLinkDlg');
+    if (!d) {
+      d = document.createElement('dialog'); d.id = 'psLinkDlg'; d.setAttribute('aria-labelledby', 'psLinkT');
+      d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
+        '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim lewat WhatsApp</a>' +
+        '<button type="button" id="psLinkX" style="display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #cfe0ee;background:#fff;color:#2f7fc1;cursor:pointer">Tutup</button></div>';
+      document.body.append(d);
+      d.querySelector('#psLinkX').onclick = function () { d.close(); };
+      d.querySelector('#psLinkA').addEventListener('click', function () { setTimeout(function () { d.close(); }, 300); });
+    }
+    var p = d.querySelector('#psLinkP'), a = d.querySelector('#psLinkA');
+    p.textContent = 'Menyiapkan link…'; a.hidden = true; d.showModal();
+    api('adminLinkMember', pid).then(function (r) {
+      var url = 'https://pound-sky.github.io/member/#akun=' + r.token;
+      var teks = 'Halo ' + r.panggilan + '! Ini Ninette dari Pound.Sky 💙\n\n' +
+        (r.punyaPin ? 'Ini link untuk bikin PIN member yang baru:\n' : 'Sekarang kamu bisa lihat loyalty card, riwayat kelas, dan Sky High Board dari HP. Ketuk link ini, lalu bikin PIN 6 angka ya:\n') +
+        url + '\n\nLink ini khusus untuk kamu dan berlaku ' + r.hari + ' hari. Jangan diteruskan ke orang lain, ya 🥁';
+      a.href = 'https://wa.me/62' + r.wa.replace(/^0/, '') + '?text=' + encodeURIComponent(teks); a.hidden = false;
+      p.textContent = 'Link untuk ' + r.panggilan + ' sudah siap (berlaku ' + r.hari + ' hari). Ketuk tombol hijau, lalu tekan kirim di WhatsApp.' +
+        (r.punyaPin ? ' ' + r.panggilan + ' sudah punya akun, jadi link ini untuk membuat PIN baru (kalau lupa PIN).' : '');
+    }, function (e) { p.textContent = e.message; });
+  };
   // Sound & vibration switch (Efek.html, loaded at the end of the page)
   var suara = document.getElementById('snavSuara');
   function tulisSuara() { var on = !window.psEfek || window.psEfek.nyala(); suara.querySelector('.ic').textContent = on ? '🔊' : '🔇'; suara.querySelector('.snav-lbl').textContent = 'Suara & getar: ' + (on ? 'nyala' : 'mati'); }
@@ -671,7 +696,8 @@ const FILTERS = [
   ['lama', 'Lama tidak datang', p => p.lama],
   ['baru', 'Baru 1x ikut', p => p.baru],
   ['setia', 'Setia (5x+)', p => p.hadir >= 5],
-  ['tamu', '💙 Tim Sky', p => p.tamu]
+  ['tamu', '💙 Tim Sky', p => p.tamu],
+  ['akun', '📱 Belum punya akun member', p => p.akun === false && p.hadir > 0]
 ];
 function render() {
   const ultahMinggu = S.list.filter(p => p.ultah === 'minggu').length;
@@ -711,6 +737,7 @@ function card(p) {
       p.ultah ? h('span', { class: 'tag bday' }, '🎂 ' + tgl(p.lahir, false) + (p.ultah === 'minggu' ? ' · minggu ini' : '')) : null,
       p.baru ? h('span', { class: 'tag new' }, 'Baru') : null,
       p.tamu ? h('span', { class: 'tag', style: 'background:#e3f0fb;color:#1d5a8f' }, '💙 Tim Sky') : null,
+      p.akun ? h('span', { class: 'tag', style: 'background:#eef0fb;color:#3b3f8f' }, '📱 Member') : null,
       p.terakhir ? h('span', { class: 'tag' + (p.lama ? ' warn' : '') }, (p.terakhir > S.today ? 'Sudah daftar ' : 'Terakhir ') + tgl(p.terakhir) + (p.lama ? ' · ' + p.absen + ' hari' : '')) : null,
       null));
 }
@@ -735,6 +762,7 @@ function openEdit(p) {
   put($('dInfo'), p && p.masalah.length ? h('div', { class: 'err' }, h('div', {}, 'Perlu dicek:'), h('ul', { style: 'margin:4px 0 0;padding-left:18px;font-weight:400' }, p.masalah.map(m => h('li', {}, m)))) : null);
   put($('dWaBtns'), p && p.wa ? [
     h('a', { class: 'btn wa small', href: waUrl(p.wa), target: '_blank', rel: 'noopener', style: 'flex:1' }, 'Chat WA'),
+    p.akun !== undefined ? h('button', { type: 'button', class: 'btn ghost small', style: 'flex-basis:100%', onclick: () => psLinkMember(api, p.id) }, p.akun ? '📲 Kirim link PIN baru (lupa PIN)' : '📲 Kirim link member') : null,
     p.kurang.some(k => k !== 'WhatsApp') ? h('a', { class: 'btn ghost small', href: waUrl(p.wa, askText(p)), target: '_blank', rel: 'noopener', style: 'flex:2' }, 'Minta lengkapi data via WA') : null,
     p.ig ? h('a', { class: 'btn ghost small', href: 'https://instagram.com/' + p.ig.replace(/^@/, ''), target: '_blank', rel: 'noopener' }, 'IG') : null
   ] : null);

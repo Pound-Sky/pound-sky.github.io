@@ -60,6 +60,13 @@ input[type=search],input[type=text],input[type=tel],input[type=password],select{
 .newname b{display:block;font-size:17px;line-height:1.2;color:var(--deep)}
 .newname span{font-size:11.5px;color:#5e6c78}
 .newname.datang{background:#e3f4e8}
+/* Poses who came today but have no member account yet: one tap each to send the account link */
+.akunbox{background:#f3f1ff;border:1.5px dashed #b9b1ee;border-radius:16px;padding:14px;margin:12px 0}
+.akunbox h2{margin:0;font-size:16px;color:#3b3f8f}
+.akunbox p{margin:2px 0 10px;font-size:13px;color:#5e6c78}
+.akunlist{display:flex;flex-wrap:wrap;gap:8px}
+.akunname{font:inherit;font-weight:700;font-size:14px;background:#fff;color:#3b3f8f;border:1.5px solid #d6d1f7;border-radius:99px;padding:7px 12px;cursor:pointer}
+.akunname.terkirim{background:#e3f4e8;border-color:#bfe3c9;color:#1e6b34}
 .person.flash{animation:fl 1.4s ease}
 /* PC: who they are on the left, what Ninette ticks on the right */
 @media (min-width:1100px){
@@ -360,6 +367,31 @@ input,textarea,select,option{text-wrap:wrap}
   // Signing out removes the saved copies (finance and member data stay off a shared phone)
   window.psHapusCache = function () { Object.keys(localStorage).filter(function (k) { return k.indexOf('psC:') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); };
   document.getElementById('logout').addEventListener('click', window.psHapusCache);
+  /* "📲 Kirim link member": makes a personal account link, then one more tap opens WhatsApp to the poses's own number.
+     (Two taps on purpose: phones block a WhatsApp window opened after waiting for the server.) */
+  window.psLinkMember = function (api, pid) {
+    var d = document.getElementById('psLinkDlg');
+    if (!d) {
+      d = document.createElement('dialog'); d.id = 'psLinkDlg'; d.setAttribute('aria-labelledby', 'psLinkT');
+      d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
+        '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim lewat WhatsApp</a>' +
+        '<button type="button" id="psLinkX" style="display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #cfe0ee;background:#fff;color:#2f7fc1;cursor:pointer">Tutup</button></div>';
+      document.body.append(d);
+      d.querySelector('#psLinkX').onclick = function () { d.close(); };
+      d.querySelector('#psLinkA').addEventListener('click', function () { setTimeout(function () { d.close(); }, 300); });
+    }
+    var p = d.querySelector('#psLinkP'), a = d.querySelector('#psLinkA');
+    p.textContent = 'Menyiapkan link…'; a.hidden = true; d.showModal();
+    api('adminLinkMember', pid).then(function (r) {
+      var url = 'https://pound-sky.github.io/member/#akun=' + r.token;
+      var teks = 'Halo ' + r.panggilan + '! Ini Ninette dari Pound.Sky 💙\n\n' +
+        (r.punyaPin ? 'Ini link untuk bikin PIN member yang baru:\n' : 'Sekarang kamu bisa lihat loyalty card, riwayat kelas, dan Sky High Board dari HP. Ketuk link ini, lalu bikin PIN 6 angka ya:\n') +
+        url + '\n\nLink ini khusus untuk kamu dan berlaku ' + r.hari + ' hari. Jangan diteruskan ke orang lain, ya 🥁';
+      a.href = 'https://wa.me/62' + r.wa.replace(/^0/, '') + '?text=' + encodeURIComponent(teks); a.hidden = false;
+      p.textContent = 'Link untuk ' + r.panggilan + ' sudah siap (berlaku ' + r.hari + ' hari). Ketuk tombol hijau, lalu tekan kirim di WhatsApp.' +
+        (r.punyaPin ? ' ' + r.panggilan + ' sudah punya akun, jadi link ini untuk membuat PIN baru (kalau lupa PIN).' : '');
+    }, function (e) { p.textContent = e.message; });
+  };
   // Sound & vibration switch (Efek.html, loaded at the end of the page)
   var suara = document.getElementById('snavSuara');
   function tulisSuara() { var on = !window.psEfek || window.psEfek.nyala(); suara.querySelector('.ic').textContent = on ? '🔊' : '🔇'; suara.querySelector('.snav-lbl').textContent = 'Suara & getar: ' + (on ? 'nyala' : 'mati'); }
@@ -416,6 +448,7 @@ input,textarea,select,option{text-wrap:wrap}
       <div class="probox" id="probox" hidden></div>
       <div class="rewardbox" id="reward" hidden></div>
       <section class="newbox" id="newbox" hidden aria-labelledby="newTitle"></section>
+      <section class="akunbox" id="akunbox" hidden aria-labelledby="akunTitle"></section>
       <div class="drinkbox" id="drinks" hidden></div>
       <p class="muted" id="infoKosong" style="margin:0">Tidak ada info khusus untuk kelas ini.</p>
     </div>
@@ -691,13 +724,14 @@ function stats() {
   if (pros.length) $('probox').replaceChildren('✦ Pro yang ikut nge‑Pound: ',
     ...pros.map((x, i) => [i ? ', ' : '', h('b', {}, x.pro.nama), ' (' + x.pro.brand + ')']).flat(), '. Sapa namanya waktu kelas! 🎤');
   const baru = p.filter(x => x.baru).length;
+  const akun = renderAkun();
   // One short line at the top; a tap jumps to the full info below the list
   const kabar = [[warn.length, '⚠️ ' + warn.length + ' peringatan', 'warn'], [baru, '🎉 ' + baru + ' member baru', 'newbox'],
     [ultah.length, '🎂 ' + ultah.length + ' ultah', 'bday'], [pros.length, '✦ ' + pros.length + ' Pro ikut', 'probox'],
-    [hadiah.length, '🎁 ' + hadiah.length + ' hadiah loyalty', 'reward'], [minum, '🥤 ' + minum + ' minuman', 'drinks']].filter(x => x[0]);
+    [hadiah.length, '🎁 ' + hadiah.length + ' hadiah loyalty', 'reward'], [minum, '🥤 ' + minum + ' minuman', 'drinks'], [akun, '📱 ' + akun + ' belum punya akun', 'akunbox']].filter(x => x[0]);
   $('kabar').hidden = !kabar.length;
   put($('kabar'), kabar.map(([, t, id]) => h('button', { type: 'button', onclick: () => sorot($(id)) }, t)));
-  $('infoKosong').hidden = !!(warn.length || baru || ultah.length || pros.length || hadiah.length || minum);
+  $('infoKosong').hidden = !!(warn.length || baru || ultah.length || pros.length || hadiah.length || minum || akun);
 }
 function sorot(el) {
   if (!el) return;
@@ -850,6 +884,22 @@ function render() {
     S.filter === 'absen' ? '✓ Semua sudah diabsen.' : S.filter === 'lunas' ? '✓ Semua sudah lunas.' : 'Tidak ada nama yang cocok.'),
     S.data.ripstix.length ? null : h('p', { class: 'muted', style: 'font-size:12px' }, 'Daftar ripstix masih kosong: isi tab Ripstix dulu supaya nomornya muncul.'));
 }
+/** Poses who came but have no member account yet (new and old): one tap sends their personal link by WhatsApp. */
+S.linkTerkirim = new Set();
+function renderAkun() {
+  const box = $('akunbox');
+  const list = S.data.people.filter(p => p.akun === false && p.pid && !p.pro && p.hadir === 'Ya' && /^08/.test(String(p.wa).replace(/\D/g, '')))
+    .sort((a, b) => txt(a.panggilan || a.nama).localeCompare(txt(b.panggilan || b.nama)));
+  box.hidden = !list.length;
+  if (!list.length) return 0;
+  put(box,
+    h('h2', { id: 'akunTitle' }, '📱 ' + list.length + ' belum punya akun member'),
+    h('p', {}, 'Ketuk nama, lalu kirim link-nya lewat WhatsApp. Mereka tinggal bikin PIN, langsung bisa lihat loyalty card.'),
+    h('div', { class: 'akunlist' }, list.map(p => h('button', { type: 'button', class: 'akunname' + (S.linkTerkirim.has(p.pid) ? ' terkirim' : ''),
+      onclick: e => { S.linkTerkirim.add(p.pid); e.currentTarget.classList.add('terkirim'); psLinkMember(api, p.pid); } },
+      (S.linkTerkirim.has(p.pid) ? '✓ ' : '📲 ') + (txt(p.panggilan) || txt(p.nama).split(' ')[0])))));
+  return list.length;
+}
 /** Celebrates first-timers so Ninette can learn their nicknames before they arrive. */
 function renderNew() {
   const baru = S.data.people.filter(p => p.baru).sort((a, b) => txt(a.panggilan || a.nama).localeCompare(txt(b.panggilan || b.nama)));
@@ -934,6 +984,7 @@ function card(p) {
     p.tamu ? h('span', { class: 'tag tamu' }, '💙 Tim Sky') : null,
     p.baru ? h('span', { class: 'tag ots' }, '🎉 Member baru') : null].filter(Boolean);
   if (tags.length) isi.push(h('div', { class: 'tags' }, tags));
+  if (p.akun === false && p.pid && !p.pro) isi.push(h('button', { type: 'button', class: 'btn ghost small', style: 'width:100%;margin:6px 0', onclick: () => { S.linkTerkirim.add(p.pid); psLinkMember(api, p.pid); } }, '📲 Kirim link member (belum punya akun)'));
   if (p.tamu || p.pro || p.statusBayar === 'Diatur Ninette') isi.push(tamuBox(p));
   const bayar = h('select', { 'aria-label': 'Status bayar ' + nama });
   ['Menunggu cek', 'Lunas', 'Belum bayar', 'Pakai credit', 'Harga khusus'].concat(p.statusBayar === 'Diatur Ninette' ? ['Diatur Ninette'] : [])

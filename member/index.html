@@ -41,6 +41,10 @@ input.pin{letter-spacing:.5em;text-align:center;font-weight:700}
 .btn.small{width:auto;font-size:13.5px;padding:8px 14px}
 .link{background:none;border:0;color:var(--deep);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:6px 0}
 .err{background:#fdecea;color:#8c1d13;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+.linkHalo{font-size:20px;margin:0 0 6px}
+.lkCard{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:12px 14px;border:1.5px dashed #f0b44c;border-radius:16px;background:#fff8e6;color:#5c4300;font:inherit;text-align:left;cursor:pointer}
+.lkCard b{display:block;font-size:15px}.lkCard #lkTxt{display:block;font-size:12.5px;opacity:.85}
+.lkIc{font-size:24px}.lkGo{margin-left:auto;font-size:22px;opacity:.6}
 .ok{background:#e3f4e8;color:#1e6b34;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px}
 .muted{color:var(--muted);font-size:13.5px}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
@@ -624,6 +628,14 @@ window.LoyaltyCard = (function () {
         <button class="btn" id="pinBtn" type="button">Masuk</button>
         <p style="text-align:center;margin:10px 0 0"><button class="link" id="lupa" type="button">Lupa PIN?</button></p>
       </div>
+      <div id="sLink" hidden>
+        <p class="linkHalo">Halo, <b id="linkNama"></b>! 👋</p>
+        <p class="muted" id="linkInfo" style="margin-top:0">Satu langkah lagi: bikin PIN 6 angka. PIN ini dipakai kalau nanti kamu masuk dari HP lain.</p>
+        <div class="field"><label for="pinL1">Bikin PIN (6 angka)</label><input id="pinL1" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+        <div class="field"><label for="pinL2">Ketik PIN sekali lagi</label><input id="pinL2" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+        <button class="btn" id="linkBtn" type="button">Simpan &amp; masuk</button>
+        <a class="btn wa" id="linkWa" target="_blank" rel="noopener" hidden>💬 Minta link baru ke Pro Ninette</a>
+      </div>
       <div id="sBaru" hidden>
         <p style="margin-top:0"><b>Nomor <span class="waTxt2"></span> belum terdaftar.</b></p>
         <p class="muted">Kamu otomatis jadi Sky Squad setelah ikut kelas pertama. Yuk daftar kelas dulu, nomormu sudah kami isikan di form!</p>
@@ -634,7 +646,7 @@ window.LoyaltyCard = (function () {
         <p class="muted" style="margin-top:0">Nomor <b class="waTxt2"></b> · <button class="link" type="button" data-back>ganti</button></p>
         <p id="kodeInfo" style="margin-top:0"></p>
         <button class="btn" id="kirimBtn" type="button">Kirim kode ke email</button>
-        <a class="btn wa" id="waNinette" target="_blank" rel="noopener" hidden>💬 Chat Pro Ninette untuk update data</a>
+        <a class="btn wa" id="waNinette" target="_blank" rel="noopener" hidden>💬 Minta link ke Pro Ninette</a>
         <div id="kodeForm" hidden>
           <div class="field" style="margin-top:14px"><label for="kode">Kode dari email</label><input id="kode" class="pin" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
           <div class="field"><label for="pin1">Buat PIN baru (6 angka)</label><input id="pin1" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
@@ -658,6 +670,7 @@ window.LoyaltyCard = (function () {
         <span id="myBadge"></span>
         <a class="proChipMe" id="proChip" href="../pro/" hidden></a></div>
       <div id="ultah" hidden></div>
+      <button class="lkCard" id="lkCard" type="button" hidden><span class="lkIc">📝</span><span><b>Lengkapi data kamu</b><span id="lkTxt"></span></span><span class="lkGo">›</span></button>
       <div class="reward" id="reward" hidden></div>
       <div class="tiles">
         <button class="tile" id="kartuTile" type="button" aria-label="Buka loyalty card">
@@ -820,6 +833,20 @@ window.LoyaltyCard = (function () {
   </div>
 </dialog>
 
+<dialog id="lkDlg" aria-labelledby="lkT">
+  <div class="dlg">
+    <h2 id="lkT">Sedikit lagi! ✨</h2>
+    <p class="muted" style="margin-top:0">Biar Pro Ninette bisa kasih kejutan ulang tahun dan kabar kelas 💙</p>
+    <div class="field" id="lkNamaF"><label for="lkNama">Nama lengkap sesuai KTP</label><input id="lkNama" maxlength="80" autocomplete="name">
+      <label class="check" style="margin:8px 0 0"><input type="checkbox" id="lkSatu"><span>Di KTP namaku memang satu kata</span></label></div>
+    <div class="field" id="lkPanggilanF"><label for="lkPanggilan">Nama panggilan</label><input id="lkPanggilan" maxlength="30" autocomplete="nickname"></div>
+    <div class="field" id="lkLahirF"><label for="lkLahir">Tanggal lahir</label><input id="lkLahir" type="date"></div>
+    <div class="field" id="lkEmailF"><label for="lkEmail">Email</label><input id="lkEmail" type="email" inputmode="email" autocomplete="email" placeholder="nama@gmail.com"></div>
+    <div class="field" id="lkIgF"><label for="lkIg">Instagram <span class="muted" style="font-weight:500">(kalau ada)</span></label><input id="lkIg" placeholder="@username" autocomplete="off"></div>
+    <div class="err" id="lkErr" role="alert" hidden></div>
+    <div class="foot"><button class="btn ghost" type="button" id="lkNanti">Nanti saja</button><button class="btn" id="lkSave" type="button">Simpan</button></div>
+  </div>
+</dialog>
 <dialog id="proListDlg" aria-labelledby="plJudul">
   <div class="dlg"><h2 id="plJudul" style="margin-top:0">✦ Pengajar kelas ini</h2><div id="plIsi"></div>
     <button class="btn ghost" type="button" style="width:100%;margin-top:12px" onclick="this.closest('dialog').close()">Tutup</button></div>
@@ -911,7 +938,7 @@ function msg(err, ok) {
   $('mOk').hidden = !ok; $('mOk').textContent = ok || '';
 }
 function step(id) {
-  ['sWa', 'sPin', 'sKode', 'sBaru'].forEach(s => { $(s).hidden = s !== id; });
+  ['sWa', 'sPin', 'sKode', 'sBaru', 'sLink'].forEach(s => { $(s).hidden = s !== id; });
   $('waTxt').textContent = S.wa; document.querySelectorAll('.waTxt2').forEach(e => { e.textContent = S.wa; });
   const f = { sWa: 'wa', sPin: 'pin' }[id]; if (f) setTimeout(() => $(f).focus(), 50);
 }
@@ -942,10 +969,10 @@ document.querySelectorAll('[data-back]').forEach(b => { b.onclick = () => { msg(
 function kodeStep(lupa) {
   step('sKode'); $('kodeForm').hidden = true; $('kirimBtn').hidden = false; $('waNinette').hidden = true;
   if (!S.email) {
-    $('kodeInfo').textContent = 'Email kamu belum tercatat di Pound.Sky. Demi keamanan, email hanya bisa ditambahkan oleh Pro Ninette. Chat Pro Ninette dulu, setelah emailnya dicatat kamu bisa buat PIN di sini.';
+    $('kodeInfo').textContent = 'Gampang kok! Chat Pro Ninette, nanti kamu dikirimi link lewat WhatsApp. Tinggal ketuk link-nya dan bikin PIN 💙';
     $('kirimBtn').hidden = true;
     const wa = String(S.waAdmin || '').replace(/\D/g, '').replace(/^0/, '').replace(/^62/, '');
-    const teks = 'Halo Pro Ninette! Aku mau update data diri untuk Member Pound.Sky 💙' + NL + NL + 'Nomor WA: ' + S.wa + NL + 'Email: ';
+    const teks = 'Halo Pro Ninette! Aku mau bikin akun Member Pound.Sky, boleh minta link-nya? 💙' + NL + NL + 'Nomor WA: ' + S.wa;
     $('waNinette').href = 'https://wa.me/62' + wa + '?text=' + encodeURIComponent(teks);
     $('waNinette').hidden = !wa; return;
   }
@@ -977,13 +1004,84 @@ $('pinBtn').onclick = () => {
 };
 $('pin').onkeydown = e => { if (e.key === 'Enter') $('pinBtn').click(); };
 const KE_FORM = new URLSearchParams(location.search).get('ke') === 'daftar';
-function masuk(r) {
+/* ---------- Account link from Pro Ninette: tap the link in WhatsApp, make a PIN, done ---------- */
+const LINK = (location.hash.match(/^#akun=([a-f0-9]{40})$/) || [])[1] || '';
+if (LINK) history.replaceState(null, '', location.pathname + location.search); // the link is not kept in the address bar
+function linkWa(teks) {
+  const wa = String(S.waAdmin || '085179546220').replace(/\D/g, '').replace(/^0/, '').replace(/^62/, '');
+  $('linkWa').href = 'https://wa.me/62' + wa + '?text=' + encodeURIComponent(teks); $('linkWa').hidden = false;
+}
+function bukaLink() {
+  $('loading').hidden = true; $('akun').hidden = true; $('masuk').hidden = false; $('brandHead').hidden = false; $('tabbar').hidden = true;
+  document.body.classList.remove('in'); step('sLink');
+  $('linkBtn').hidden = true; $('linkWa').hidden = true; $('linkNama').textContent = '…';
+  ['pinL1', 'pinL2'].forEach(id => { $(id).closest('.field').hidden = true; });
+  api('memberLinkCek', LINK).then(r => {
+    $('linkNama').textContent = r.panggilan;
+    $('linkInfo').textContent = r.punyaPin ? 'Kamu sudah punya PIN. Bikin PIN baru di sini kalau lupa, ya.' : 'Satu langkah lagi: bikin PIN 6 angka. PIN ini dipakai kalau nanti kamu masuk dari HP lain.';
+    ['pinL1', 'pinL2'].forEach(id => { $(id).closest('.field').hidden = false; });
+    $('linkBtn').hidden = false; setTimeout(() => $('pinL1').focus(), 80);
+  }).catch(e => {
+    $('linkNama').textContent = 'Sky Squad'; $('linkInfo').textContent = '';
+    msg(e.message.replace(/^LINK: /, ''));
+    linkWa('Halo Pro Ninette! Link member Pound.Sky aku sudah tidak berlaku. Boleh minta link baru? 💙');
+  });
+}
+$('pinL1').oninput = () => { if ($('pinL1').value.length === 6) $('pinL2').focus(); };
+$('pinL2').onkeydown = e => { if (e.key === 'Enter') $('linkBtn').click(); };
+$('linkBtn').onclick = () => {
+  const p1 = $('pinL1').value, p2 = $('pinL2').value;
+  if (!/^\d{6}$/.test(p1)) return msg('PIN harus 6 angka.');
+  if (p1 !== p2) { $('pinL2').value = ''; $('pinL2').focus(); return msg('Kedua PIN belum sama. Ketik sekali lagi, ya.'); }
+  msg(); busy($('linkBtn'), true);
+  api('memberLinkPin', LINK, p1).then(r => { $('pinL1').value = ''; $('pinL2').value = ''; masuk(r, true); })
+    .catch(e => { msg(e.message.replace(/^LINK: /, '')); if (/^LINK/.test(e.message)) { $('linkBtn').hidden = true; linkWa('Halo Pro Ninette! Link member Pound.Sky aku sudah tidak berlaku. Boleh minta link baru? 💙'); } })
+    .finally(() => busy($('linkBtn'), false));
+};
+
+/* ---------- Completing one's own data: only what is still empty, can be skipped ---------- */
+const LK_LABEL = { nama: 'nama lengkap', panggilan: 'nama panggilan', lahir: 'tanggal lahir', email: 'email' };
+function lkKartu(d) {
+  const k = (d && !d.pro && d.lengkapi) || [];
+  $('lkCard').hidden = !k.length;
+  if (k.length) $('lkTxt').textContent = 'Kurang ' + k.map(x => LK_LABEL[x]).join(', ');
+}
+function bukaLengkapi(d) {
+  const k = d.lengkapi || [];
+  $('lkNamaF').hidden = !k.includes('nama'); $('lkPanggilanF').hidden = !k.includes('panggilan');
+  $('lkLahirF').hidden = !k.includes('lahir'); $('lkEmailF').hidden = !k.includes('email'); $('lkIgF').hidden = !!d.ig;
+  $('lkNama').value = d.namaSatuKata ? '' : d.nama; $('lkNama').placeholder = d.nama || ''; $('lkSatu').checked = false;
+  $('lkPanggilan').value = ''; $('lkLahir').value = ''; $('lkEmail').value = ''; $('lkIg').value = '';
+  $('lkLahir').max = new Date().toISOString().slice(0, 10);
+  $('lkErr').hidden = true;
+  if (!$('lkDlg').open) $('lkDlg').showModal();
+}
+$('lkCard').onclick = () => { if (S.me) bukaLengkapi(S.me); };
+$('lkNanti').onclick = () => $('lkDlg').close();
+$('lkSatu').onchange = () => { if ($('lkSatu').checked && !$('lkNama').value.trim()) $('lkNama').value = (S.me && S.me.nama) || ''; };
+$('lkSave').onclick = () => {
+  const o = { nama: $('lkNama').value.trim(), namaSatu: $('lkSatu').checked, panggilan: $('lkPanggilan').value.trim(),
+    lahir: $('lkLahir').value, email: $('lkEmail').value.trim(), ig: $('lkIg').value.trim() };
+  const err = t => { $('lkErr').textContent = t; $('lkErr').hidden = false; };
+  if (!$('lkNamaF').hidden && o.nama && !o.namaSatu && o.nama.split(/\s+/).length < 2) return err('Tulis nama lengkap sesuai KTP, atau centang kalau di KTP memang satu kata.');
+  if (!$('lkEmailF').hidden && o.email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(o.email)) return err('Format email belum benar. Contoh: nama@gmail.com');
+  if (!o.nama && !o.namaSatu && !o.panggilan && !o.lahir && !o.email && !o.ig) return $('lkDlg').close();
+  $('lkErr').hidden = true; busy($('lkSave'), true);
+  api('memberLengkapi', S.token, o).then(d => {
+    localStorage.setItem('psMemberData', JSON.stringify(d)); tampil(d); $('lkDlg').close();
+    catatan(d.lengkapi.length ? '✓ Tersimpan' : '✓ Data kamu sudah lengkap. Makasih! 💙', 'ok');
+  }).catch(e => err(e.message.replace(/^SESI: /, ''))).finally(() => busy($('lkSave'), false));
+};
+
+function masuk(r, dariLink) {
   S.token = r.token; localStorage.setItem('psMember', r.token);
   try { localStorage.setItem('psMemberData', JSON.stringify(r.data)); } catch (e) { /* storage full */ }
   ['pin', 'pin1', 'pin2', 'kode'].forEach(id => { $(id).value = ''; });
   // Came from the class form's "Masuk member" button: back to the form, now with the number filled in
   if (KE_FORM) { location.replace('../'); return; }
   tampil(r.data);
+  // Just made the account from Ninette's link: offer the missing data once (can be skipped)
+  if (dariLink && (r.data.lengkapi || []).length && !r.data.pro) setTimeout(() => bukaLengkapi(r.data), 600);
 }
 
 /* ---------- Account ---------- */
@@ -1022,7 +1120,7 @@ function tampil(d) {
   const b = d.berikut;
   $('reward').hidden = !(b && b.hadiah);
   if (b && b.hadiah) $('reward').textContent = '🎁 ' + (d.nanti.length ? 'Kelas berikutnya (' + tgl(d.nanti[0].tgl) + ')' : 'Kelas berikutnya yang kamu ikuti') + ' adalah kelas ke-' + b.ke + ' di kartumu: ' + b.hadiah + '!';
-  S.me = d; renderBuka(); renderKomunitas();
+  S.me = d; lkKartu(d); renderBuka(); renderKomunitas();
   if (!document.querySelector('.tabp[data-tab=kelas]').hidden) setTimeout(muatCuplikan, 0);
   $('myAv').replaceChildren(avatar(pro ? pro.foto : d.profil && d.profil.foto, pro ? pro.nama.replace(/^pro\s+/i, '') : d.panggilan || d.nama, 84));
   $('myBadge').replaceChildren(...[badgeChip(d.hadir)].filter(Boolean));
@@ -1961,6 +2059,7 @@ $('keluar').onclick = () => {
 /* ---------- Start: last data at once, then fresh ---------- */
 renderTema();
 if (!API_URL) { $('loading').textContent = 'Halaman belum tersambung.'; }
+else if (LINK) bukaLink();
 else if (S.token && KE_FORM) location.replace('../');
 else if (S.token) {
   try { const c = JSON.parse(localStorage.getItem('psMemberData') || 'null'); if (c) tampil(c); } catch (e) { /* ignore */ }
