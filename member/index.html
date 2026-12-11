@@ -1006,7 +1006,8 @@ $('pin').onkeydown = e => { if (e.key === 'Enter') $('pinBtn').click(); };
 const KE_FORM = new URLSearchParams(location.search).get('ke') === 'daftar';
 /* ---------- Account link from Pro Ninette: tap the link in WhatsApp, make a PIN, done ---------- */
 const LINK = (location.hash.match(/^#akun=([a-f0-9]{40})$/) || [])[1] || '';
-if (LINK) history.replaceState(null, '', location.pathname + location.search); // the link is not kept in the address bar
+// The link is not kept in the address bar (after the page fade has finished, or the browser cancels the fade)
+if (LINK) addEventListener('load', () => setTimeout(() => history.replaceState(null, '', location.pathname + location.search), 400));
 function linkWa(teks) {
   const wa = String(S.waAdmin || '085179546220').replace(/\D/g, '').replace(/^0/, '').replace(/^62/, '');
   $('linkWa').href = 'https://wa.me/62' + wa + '?text=' + encodeURIComponent(teks); $('linkWa').hidden = false;
