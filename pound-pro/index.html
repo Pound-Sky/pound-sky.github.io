@@ -196,7 +196,8 @@ input,textarea,select,option{text-wrap:wrap}
   window.psCepat = function (api, fn, pakai) {
     var key = 'psC:' + fn + ':[]', c = null;
     try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { c = null; }
-    if (c) { pakai(c, true); segar(true); }
+    // A saved copy from an older page version may not fit any more: drop it and wait for fresh data
+    if (c) { try { pakai(c, true); segar(true); } catch (e) { console.error(e); localStorage.removeItem(key); c = null; } }
     return api(fn).then(function (r) {
       try { localStorage.setItem(key, JSON.stringify(r)); } catch (e) { /* storage full */ }
       segar(false);
