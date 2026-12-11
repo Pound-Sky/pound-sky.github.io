@@ -138,7 +138,7 @@ textarea{min-height:70px;resize:vertical}
 .rk b{font-family:Anton,sans-serif;font-weight:400;font-size:22px;line-height:1.1}
 .rk small{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
 .rk.cadangan{background:#fff6db}.rk.cadangan small{color:#a8651a}
-.rk.pensiun{background:#f1f3f5;color:#8a96a3}
+.rk.pensiun,.rk.pindah{background:#f1f3f5;color:#8a96a3}.rk.pindah small{color:var(--deep);font-weight:700}
 .nasib p{background:var(--soft);border-radius:10px;padding:9px 12px;font-size:13.5px;margin:12px 0 0}
 .dtHead{display:flex;align-items:center;gap:12px;margin-bottom:10px}.dtHead .ik{width:60px;height:60px;flex:none}.dtHead .ik svg{width:100%;height:100%}
 .dr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.dr span{color:var(--muted)}.dr b{text-align:right}
@@ -299,7 +299,7 @@ input,textarea,select,option{text-wrap:wrap}
     <div class="ok" id="kabarBaru" hidden></div>
     <div class="tiles" id="tiles"></div>
     <div class="panel"><h2>🥢 Siap dipakai</h2><div class="rgrid" id="gAktif"><p class="muted"><span class="spin"></span> Memuat…</p></div></div>
-    <div class="panel" id="pPensiun" hidden><h2>🪦 Sudah pensiun</h2><p class="muted" style="margin:-4px 0 8px;font-size:12.5px">Angkanya berhenti saat patah: itu umur sepasang ripstix.</p><div class="rgrid" id="gPensiun"></div></div>
+    <div class="panel" id="pPensiun" hidden><h2>📜 Nomor lama</h2><p class="muted" style="margin:-4px 0 8px;font-size:12.5px">Stik yang masih bagus lanjut dipakai dengan nomor baru. Angka terpakai = umur nomor itu.</p><div class="rgrid" id="gPensiun"></div></div>
     <div class="panel log"><h2>💥 Catatan patah</h2><div id="vLog"></div></div>
   </section>
 </main>
@@ -390,6 +390,8 @@ function ikon(jenis) {
 function svgEl(s) { const d = document.createElement('span'); d.className = 'ik'; d.innerHTML = s; return d; }
 function kartu(k) {
   const jenis = k.keadaan === 'aktif' ? 'utuh' : k.keadaan === 'cadangan' ? 'patah' : 'pensiun';
+  if (k.keadaan === 'pindah') return h('button', { type: 'button', class: 'rk pindah', onclick: () => detail(k), 'aria-label': 'Ripstix nomor ' + k.no + ', lanjut sebagai nomor ' + k.pindah.baru },
+    svgEl(ikon('pensiun')), h('b', {}, k.no), h('small', {}, '→ jadi no. ' + k.pindah.baru));
   return h('button', { type: 'button', class: 'rk ' + k.keadaan, onclick: () => detail(k), 'aria-label': 'Ripstix nomor ' + k.no },
     svgEl(ikon(jenis)), h('b', {}, k.no),
     h('small', {}, k.keadaan === 'cadangan' ? 'cadangan' : k.pakai + '× terpakai'));
@@ -398,10 +400,10 @@ function detail(k) {
   const baris = (l, v) => v ? h('div', { class: 'dr' }, h('span', {}, l), h('b', {}, v)) : null;
   const p = k.patah[k.patah.length - 1];
   put($('dtIsi'), h('div', { class: 'dtHead' }, svgEl(ikon(k.keadaan === 'aktif' ? 'utuh' : k.keadaan === 'cadangan' ? 'patah' : 'pensiun')), h('div', {}, h('h2', { style: 'margin:0' }, 'No. ' + k.no),
-      h('span', { class: 'chip ' + (k.keadaan === 'aktif' ? 'ok' : k.keadaan === 'cadangan' ? 'mid' : 'off') }, k.keadaan === 'aktif' ? 'siap dipakai' : k.keadaan === 'cadangan' ? 'cadangan · sisa 1 stik' : 'pensiun'))),
-    baris(k.keadaan === 'pensiun' ? 'Dipakai sampai patah' : 'Sudah dipakai', k.pakai + '× kelas'),
+      h('span', { class: 'chip ' + (k.keadaan === 'aktif' ? 'ok' : k.keadaan === 'cadangan' ? 'mid' : 'off') }, k.keadaan === 'aktif' ? 'siap dipakai' : k.keadaan === 'cadangan' ? 'cadangan · sisa 1 stik' : k.keadaan === 'pindah' ? 'stiknya lanjut di no. ' + k.pindah.baru : 'patah semua'))),
+    baris(k.keadaan === 'pensiun' || k.keadaan === 'pindah' ? 'Dipakai sampai patah' : 'Sudah dipakai', k.pakai + '× kelas'),
     baris('Pertama dipakai', k.pertama ? tgl(k.pertama) : ''),
-    baris(k.keadaan === 'pensiun' ? 'Terakhir dipakai' : 'Terakhir', k.terakhir ? tgl(k.terakhir) : ''),
+    baris(k.keadaan === 'pensiun' || k.keadaan === 'pindah' ? 'Terakhir dipakai' : 'Terakhir', k.terakhir ? tgl(k.terakhir) : ''),
     k.patah.map(x => baris('Patah ' + x.stik + ' stik', tgl(x.tgl) + (x.lokasi ? ' · ' + x.lokasi : ''))),
     k.asal ? baris('Rakitan', 'dari no. ' + k.asal.dari.join(' + ') + ' · ' + tgl(k.asal.tgl)) : null,
     k.pindah ? baris('Sisa stiknya', 'jadi no. ' + k.pindah.baru) : null,
@@ -415,10 +417,11 @@ function tampil(d) {
   const r = d.ringkas;
   put($('tiles'),
     h('div', { class: 'tile' }, h('span', {}, 'Total dipakai'), h('b', {}, r.total + '×')),
-    h('div', { class: 'tile' }, h('span', {}, 'Rata-rata sampai patah'), h('b', {}, r.rata ? r.rata + '×' : '–'), r.rata ? null : h('small', {}, 'belum ada yang pensiun')),
+    h('div', { class: 'tile' }, h('span', {}, 'Rata-rata sampai patah'), h('b', {}, r.rata ? r.rata + '×' : '–'), r.rata ? null : h('small', {}, 'belum ada yang patah')),
     h('div', { class: 'tile' }, h('span', {}, 'Biaya per pakai'), h('b', { style: r.perPakai ? 'font-size:19px;padding-top:3px' : '' }, r.perPakai ? rp(r.perPakai) : '–'), r.perPakai ? null : h('small', {}, 'isi Biaya beli di sheet')));
-  const siap = d.kartu.filter(k => k.keadaan !== 'pensiun').sort((a, b) => (a.keadaan === b.keadaan ? Number(a.no) - Number(b.no) : a.keadaan === 'aktif' ? -1 : 1));
-  const pensiun = d.kartu.filter(k => k.keadaan === 'pensiun').sort((a, b) => Number(a.no) - Number(b.no));
+  const lama = k => k.keadaan === 'pensiun' || k.keadaan === 'pindah';
+  const siap = d.kartu.filter(k => !lama(k)).sort((a, b) => (a.keadaan === b.keadaan ? Number(a.no) - Number(b.no) : a.keadaan === 'aktif' ? -1 : 1));
+  const pensiun = d.kartu.filter(lama).sort((a, b) => Number(a.no) - Number(b.no));
   put($('gAktif'), siap.length ? siap.map(kartu) : h('p', { class: 'muted' }, 'Tab Ripstix masih kosong.'));
   $('pPensiun').hidden = !pensiun.length;
   put($('gPensiun'), pensiun.map(kartu));
@@ -434,8 +437,8 @@ function nasib() {
   const cad = S.d.kartu.filter(x => x.keadaan === 'cadangan' && x.no !== k.no).sort((a, b) => Number(a.no) - Number(b.no))[0];
   const baru = Math.max(0, ...S.d.kartu.map(x => Number(x.no) || 0)) + 1;
   S.rakit = sisa === 1 && !!cad;
-  put($('ptNasib'), sisa <= 0 ? h('p', {}, '🪦 No. ' + k.no + ' pensiun setelah dipakai ' + k.pakai + '×.')
-    : S.rakit ? h('p', {}, '🔧 Sisa 1 stik no. ' + k.no + ' digabung dengan cadangan no. ' + cad.no + ' jadi ', h('b', {}, 'nomor baru ' + baru), '. No. ' + k.no + ' dan ' + cad.no + ' pensiun.')
+  put($('ptNasib'), sisa <= 0 ? h('p', {}, '🪦 Kedua stik no. ' + k.no + ' patah setelah dipakai ' + k.pakai + '×.')
+    : S.rakit ? h('p', {}, '🔧 Sisa 1 stik no. ' + k.no + ' digabung dengan cadangan no. ' + cad.no + ' jadi ', h('b', {}, 'nomor baru ' + baru), '. Nomor ' + k.no + ' dan ' + cad.no + ' tidak dipakai lagi, stiknya lanjut sebagai no. ' + baru + '.')
     : h('p', {}, '🧩 No. ' + k.no + ' jadi cadangan (sisa 1 stik). Nanti kalau ada yang patah lagi, keduanya digabung jadi nomor baru.'));
 }
 $('ptNo').onchange = nasib;
@@ -443,7 +446,7 @@ document.querySelectorAll('#ptDlg .seg button').forEach(b => { b.onclick = () =>
 $('ptTgl').onchange = () => { const k = (S.d.kelas || []).find(x => x.tgl === $('ptTgl').value); if (k) $('ptKelas').value = k.lokasi; };
 $('catatBtn').onclick = () => {
   if (!S.d) return;
-  const bisa = S.d.kartu.filter(k => k.keadaan !== 'pensiun');
+  const bisa = S.d.kartu.filter(k => k.keadaan === 'aktif' || k.keadaan === 'cadangan');
   $('ptNo').replaceChildren(...bisa.map(k => h('option', { value: k.no }, 'No. ' + k.no + (k.keadaan === 'cadangan' ? ' (cadangan)' : ''))));
   const kls = S.d.kelas || [];
   $('ptKelas').replaceChildren(...kls.map(k => h('option', { value: k.lokasi }, tgl(k.tgl) + ' · ' + k.lokasi)), h('option', { value: '' }, 'Bukan saat kelas'));
