@@ -149,6 +149,33 @@ textarea{min-height:70px;resize:vertical}
 .nasib p{background:var(--soft);border-radius:10px;padding:9px 12px;font-size:13.5px;margin:12px 0 0}
 .dtHead{display:flex;align-items:center;gap:12px;margin-bottom:10px}.dtHead .ik{width:60px;height:60px;flex:none}.dtHead .ik svg{width:100%;height:100%}
 .dr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.dr span{color:var(--muted)}.dr b{text-align:right}
+
+.bhList .kl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--soft);border:0;border-radius:14px;padding:10px 12px;margin-top:6px;cursor:pointer}
+.kl .tg{flex:none;width:46px;text-align:center;line-height:1.05}.kl .tg b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:22px;color:var(--deep)}.kl .tg small{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.kl .nm{flex:1;min-width:0}.kl .nm b{display:block;font-size:14.5px}.kl .nm small{display:block;font-size:12.5px;color:var(--muted)}
+.kl .bd{display:flex;flex-direction:column;gap:3px;align-items:flex-end;flex:none}
+.saring{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.back{font:inherit;font-weight:700;border:0;background:none;color:var(--deep);padding:4px 0;cursor:pointer;font-size:14px}
+.hasil{background:var(--deep);color:#fff;border-radius:18px;padding:16px;margin-top:12px;text-align:center}
+.hasil small{display:block;font-weight:700;opacity:.85;font-size:12.5px}.hasil b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:38px;line-height:1.1}
+.hasil .sub{font-size:13px;opacity:.9;margin-top:2px}
+.hasil.rugi{background:#a33a2c}
+.ln{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px}.ln+.ln{border-top:1px solid var(--line)}
+.ln .l{flex:1;min-width:0}.ln .l small{display:block;color:var(--muted);font-size:12px}.ln .v{flex:none;font-weight:700;white-space:nowrap}
+.ln .v.in{color:#1e6b34}.ln .v.out{color:#a8651a}.ln.tot{border-top:1.5px solid var(--ink)!important;font-weight:800}
+.auto{font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--muted);background:#eef1f4;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.tambah{width:100%;margin-top:8px;font:inherit;font-weight:700;border:1.5px dashed var(--line);background:#fff;color:var(--deep);border-radius:12px;padding:10px;cursor:pointer}
+.bhpro{display:block;background:var(--soft);border-radius:14px;padding:12px;margin-top:8px}
+.bhpro .hd{display:flex;align-items:center;gap:8px;margin-bottom:4px}.bhpro .hd b{flex:1;font-size:15px}
+.bhpro .aksi{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.bhpro .aksi .btn{flex:1;min-width:120px}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg3 button{font:inherit;font-weight:700;font-size:13px;padding:9px 4px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.seg3 button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.pilih{display:flex;gap:6px;flex-wrap:wrap}.pilih button{font:inherit;font-size:13px;font-weight:600;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.pilih button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.sp{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 12px;margin-top:6px;width:100%;text-align:left;font:inherit;color:var(--ink);border:0;cursor:pointer}
+.sp img,.sp .lg{flex:none;width:48px;height:48px;border-radius:12px;object-fit:contain;background:#fff;display:grid;place-items:center;font-size:22px}
+.sp .nm{flex:1;min-width:0}.sp .nm b{display:block}.sp .nm small{display:block;color:var(--muted);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -239,6 +266,7 @@ input,textarea,select,option{text-wrap:wrap}
     <li><a class="snav-item" data-page="jadwal" href="../jadwal/" title="Jadwal Kelas"><span class="ic">📅</span><span class="snav-lbl">Jadwal Kelas</span></a></li>
     <li><a class="snav-item" data-page="peserta" href="../peserta/" title="Database Peserta"><span class="ic">👥</span><span class="snav-lbl">Database Peserta</span></a></li>
     <li><a class="snav-item" data-page="keuangan" href="../keuangan/" title="Keuangan"><span class="ic">💰</span><span class="snav-lbl">Keuangan</span></a></li>
+    <li><a class="snav-item" data-page="bagi-hasil" href="../bagi-hasil/" title="Bagi Hasil"><span class="ic">🤝</span><span class="snav-lbl">Bagi Hasil</span></a></li>
     <li><a class="snav-item" data-page="setlist" href="../setlist/" title="Setlist"><span class="ic">🎵</span><span class="snav-lbl">Setlist</span></a></li>
     <li><a class="snav-item" data-page="pound-pro" href="../pound-pro/" title="Pound Pro"><span class="ic">✦</span><span class="snav-lbl">Pound Pro</span></a></li>
     <li class="snav-sep">PERLENGKAPAN</li>

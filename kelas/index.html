@@ -296,6 +296,7 @@ input,textarea,select,option{text-wrap:wrap}
     <li><a class="snav-item" data-page="jadwal" href="../jadwal/" title="Jadwal Kelas"><span class="ic">📅</span><span class="snav-lbl">Jadwal Kelas</span></a></li>
     <li><a class="snav-item" data-page="peserta" href="../peserta/" title="Database Peserta"><span class="ic">👥</span><span class="snav-lbl">Database Peserta</span></a></li>
     <li><a class="snav-item" data-page="keuangan" href="../keuangan/" title="Keuangan"><span class="ic">💰</span><span class="snav-lbl">Keuangan</span></a></li>
+    <li><a class="snav-item" data-page="bagi-hasil" href="../bagi-hasil/" title="Bagi Hasil"><span class="ic">🤝</span><span class="snav-lbl">Bagi Hasil</span></a></li>
     <li><a class="snav-item" data-page="setlist" href="../setlist/" title="Setlist"><span class="ic">🎵</span><span class="snav-lbl">Setlist</span></a></li>
     <li><a class="snav-item" data-page="pound-pro" href="../pound-pro/" title="Pound Pro"><span class="ic">✦</span><span class="snav-lbl">Pound Pro</span></a></li>
     <li class="snav-sep">PERLENGKAPAN</li>
@@ -417,6 +418,15 @@ input,textarea,select,option{text-wrap:wrap}
     <label class="btn blk" id="fotoAdd">➕ Tambah foto (boleh pilih banyak)<input type="file" id="fotoFile" accept="image/*" multiple hidden data-nodirty></label>
     <a class="btn ghost blk" id="fotoDrive" target="_blank" rel="noopener" style="margin-top:8px;text-decoration:none" hidden>📁 Buka folder di Drive</a>
     <button type="button" class="btn ghost" style="width:100%;margin-top:8px" onclick="this.closest('dialog').close()">Selesai</button>
+  </div>
+</dialog>
+<dialog id="pjDlg" aria-labelledby="pjTitle">
+  <div class="dlg">
+    <h2 id="pjTitle">🥢 Pinjam dari siapa?</h2>
+    <p class="muted" style="margin:0">Biaya sewanya nanti dibayarkan ke orang ini.</p>
+    <div class="chips" id="pjChips" style="flex-wrap:wrap;margin-top:10px"></div>
+    <div class="field"><label for="pjNama">Nama yang meminjamkan</label><input type="text" id="pjNama" maxlength="30" placeholder="contoh: Sari"></div>
+    <div class="row"><button type="button" class="btn ghost" id="pjBatal">Batal</button><button type="button" class="btn" id="pjOk">Simpan</button></div>
   </div>
 </dialog>
 <dialog id="lamaDlg" aria-labelledby="lamaTitle">
@@ -633,7 +643,7 @@ function stats() {
   // Sticks from the other Pros of this class cover part of the need
   const pakaiPro = p.filter(x => /^Ripstix /.test(x.ripstix)).length;
   if (rip && p.length - pakaiPro > rip) warn.push('Ripstix kurang: perlu pinjam ' + (p.length - pakaiPro - rip) + ' pasang (punya ' + rip + ').');
-  const pinjam = p.filter(x => x.ripstix === PINJAM).length;
+  const pinjam = p.filter(x => /^Pinjaman/.test(x.ripstix)).length;
   if (pinjam) warn.push('Ripstix pinjaman dipakai ' + pinjam + ' pasang.');
   $('warn').hidden = !warn.length; $('warn').textContent = '⚠️ ' + warn.join(' ');
   $('sHadir').textContent = p.filter(x => x.hadir === 'Ya').length + '/' + p.length;
@@ -832,9 +842,26 @@ function renderNew() {
 const PINJAM = 'Pinjaman', BAWA = 'Bawa sendiri', TANPA_NOMOR = [PINJAM, BAWA];
 /** Ripstix of the other Pros teaching this class: listed first, no numbers (only Ninette's sticks are numbered) */
 function ripPro() {
-  return (S.data.kelas.pengajar || []).map(p => 'Ripstix ' + (/^pro\b/i.test(p.nama) ? p.nama : 'Pro ' + p.nama));
+  return (S.data.kelas.pengajar || []).filter(p => p.id !== 'PRO-001').map(p => 'Ripstix ' + (/^pro\b/i.test(p.nama) ? p.nama : 'Pro ' + p.nama));
 }
-const tanpaNomor = no => TANPA_NOMOR.includes(no) || /^Ripstix /.test(no);
+const tanpaNomor = no => TANPA_NOMOR.includes(no) || /^(Ripstix |Pinjaman)/.test(no);
+/** "Pinjaman" asks who lent the pair, so the rental fee goes to the right person ("Pinjaman · Sari") */
+function pilihPeminjam(selesai) {
+  let simpan = []; try { simpan = JSON.parse(localStorage.getItem('psPeminjam') || '[]'); } catch (e) { simpan = []; }
+  const dariKelas = S.data.people.map(p => p.ripstix).filter(v => /^Pinjaman · /.test(v)).map(v => v.slice(11));
+  const nama = [...new Set(dariKelas.concat(simpan))].slice(0, 12);
+  put($('pjChips'), nama.map(n => h('button', { type: 'button', class: 'chip', onclick: () => { $('pjNama').value = n; $('pjOk').click(); } }, n)));
+  $('pjNama').value = '';
+  let jadi = false;
+  $('pjOk').onclick = () => {
+    const n = $('pjNama').value.trim().replace(/\s+/g, ' ');
+    if (n) localStorage.setItem('psPeminjam', JSON.stringify([n].concat(simpan.filter(x => x !== n)).slice(0, 12)));
+    jadi = true; $('pjDlg').close(); selesai(n ? PINJAM + ' · ' + n : PINJAM);
+  };
+  $('pjBatal').onclick = () => $('pjDlg').close();
+  $('pjDlg').onclose = () => { if (!jadi) selesai(null); };
+  $('pjDlg').showModal();
+}
 function used(no, except) { return !tanpaNomor(no) && S.data.people.some(p => p !== except && p.ripstix === no); }
 S.buka = new Set(); // cards whose payment part is open
 /**
@@ -862,7 +889,10 @@ function card(p) {
   if (p.ripstix && !nos.includes(p.ripstix)) nos.unshift(p.ripstix);
   nos.forEach(no => rip.append(h('option', { value: no, selected: p.ripstix === no }, (/^\d/.test(no) ? (pro.length ? 'Pro Ninette · No. ' : 'No. ') : '') + no + (used(no, p) ? ' (dipakai)' : ''))));
   // Other cards show "(dipakai)" for this number, so the whole list is redrawn
-  rip.onchange = () => { ubah(p, 'ripstix', rip.value); render(); };
+  rip.onchange = () => {
+    if (rip.value === PINJAM) { pilihPeminjam(v => { if (v) ubah(p, 'ripstix', v); render(); }); return; }
+    ubah(p, 'ripstix', rip.value); render();
+  };
   const mt = h('input', { type: 'checkbox', checked: p.matrasPakai });
   mt.onchange = () => { ubah(p, 'matrasPakai', mt.checked); if (mt.checked && !p.matras && S.data.kelas.matras) S.buka.add(p.id); perbarui(p); };
   box.append(h('div', { class: 'aksi' }, bYa, bNo, rip, h('label', { class: 'mt' + (p.matrasPakai ? ' on' : ''), title: p.matras ? 'Sewa matras sudah dibayar lewat form' : 'Pakai matras Ninette' }, mt, 'Matras')));
@@ -1088,6 +1118,14 @@ $('addOts').onclick = () => {
   put($('oMinum'), k.minuman.map(m => h('option', { value: m.nama }, m.nama + (m.tambahan ? ' (+' + rp(m.tambahan) + ')' : ''))));
   $('oMinumWrap').hidden = !k.minuman.length;
   put($('oRip'), h('option', { value: '' }, '–'), ripPro().map(x => h('option', { value: x }, x)), S.data.ripstix.filter(r => !used(r.no)).map(r => h('option', { value: r.no }, r.no)), TANPA_NOMOR.map(x => h('option', { value: x }, x)));
+  $('oRip').onchange = () => {
+    if ($('oRip').value !== PINJAM) return;
+    pilihPeminjam(v => {
+      if (!v) { $('oRip').value = ''; return; }
+      if (![...$('oRip').options].some(o => o.value === v)) $('oRip').append(h('option', { value: v }, v));
+      $('oRip').value = v;
+    });
+  };
   $('oMatrasWrap').hidden = !k.matras; $('oMatras').checked = false; $('oMatrasTxt').textContent = 'Sewa matras (+' + rp(k.matras) + ')';
   otsTotal();
   dlg.showModal(); $('oWa').focus();

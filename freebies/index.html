@@ -149,6 +149,33 @@ textarea{min-height:70px;resize:vertical}
 .nasib p{background:var(--soft);border-radius:10px;padding:9px 12px;font-size:13.5px;margin:12px 0 0}
 .dtHead{display:flex;align-items:center;gap:12px;margin-bottom:10px}.dtHead .ik{width:60px;height:60px;flex:none}.dtHead .ik svg{width:100%;height:100%}
 .dr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.dr span{color:var(--muted)}.dr b{text-align:right}
+
+.bhList .kl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--soft);border:0;border-radius:14px;padding:10px 12px;margin-top:6px;cursor:pointer}
+.kl .tg{flex:none;width:46px;text-align:center;line-height:1.05}.kl .tg b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:22px;color:var(--deep)}.kl .tg small{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.kl .nm{flex:1;min-width:0}.kl .nm b{display:block;font-size:14.5px}.kl .nm small{display:block;font-size:12.5px;color:var(--muted)}
+.kl .bd{display:flex;flex-direction:column;gap:3px;align-items:flex-end;flex:none}
+.saring{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.back{font:inherit;font-weight:700;border:0;background:none;color:var(--deep);padding:4px 0;cursor:pointer;font-size:14px}
+.hasil{background:var(--deep);color:#fff;border-radius:18px;padding:16px;margin-top:12px;text-align:center}
+.hasil small{display:block;font-weight:700;opacity:.85;font-size:12.5px}.hasil b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:38px;line-height:1.1}
+.hasil .sub{font-size:13px;opacity:.9;margin-top:2px}
+.hasil.rugi{background:#a33a2c}
+.ln{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px}.ln+.ln{border-top:1px solid var(--line)}
+.ln .l{flex:1;min-width:0}.ln .l small{display:block;color:var(--muted);font-size:12px}.ln .v{flex:none;font-weight:700;white-space:nowrap}
+.ln .v.in{color:#1e6b34}.ln .v.out{color:#a8651a}.ln.tot{border-top:1.5px solid var(--ink)!important;font-weight:800}
+.auto{font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--muted);background:#eef1f4;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.tambah{width:100%;margin-top:8px;font:inherit;font-weight:700;border:1.5px dashed var(--line);background:#fff;color:var(--deep);border-radius:12px;padding:10px;cursor:pointer}
+.bhpro{display:block;background:var(--soft);border-radius:14px;padding:12px;margin-top:8px}
+.bhpro .hd{display:flex;align-items:center;gap:8px;margin-bottom:4px}.bhpro .hd b{flex:1;font-size:15px}
+.bhpro .aksi{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.bhpro .aksi .btn{flex:1;min-width:120px}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg3 button{font:inherit;font-weight:700;font-size:13px;padding:9px 4px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.seg3 button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.pilih{display:flex;gap:6px;flex-wrap:wrap}.pilih button{font:inherit;font-size:13px;font-weight:600;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.pilih button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.sp{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 12px;margin-top:6px;width:100%;text-align:left;font:inherit;color:var(--ink);border:0;cursor:pointer}
+.sp img,.sp .lg{flex:none;width:48px;height:48px;border-radius:12px;object-fit:contain;background:#fff;display:grid;place-items:center;font-size:22px}
+.sp .nm{flex:1;min-width:0}.sp .nm b{display:block}.sp .nm small{display:block;color:var(--muted);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -239,6 +266,7 @@ input,textarea,select,option{text-wrap:wrap}
     <li><a class="snav-item" data-page="jadwal" href="../jadwal/" title="Jadwal Kelas"><span class="ic">📅</span><span class="snav-lbl">Jadwal Kelas</span></a></li>
     <li><a class="snav-item" data-page="peserta" href="../peserta/" title="Database Peserta"><span class="ic">👥</span><span class="snav-lbl">Database Peserta</span></a></li>
     <li><a class="snav-item" data-page="keuangan" href="../keuangan/" title="Keuangan"><span class="ic">💰</span><span class="snav-lbl">Keuangan</span></a></li>
+    <li><a class="snav-item" data-page="bagi-hasil" href="../bagi-hasil/" title="Bagi Hasil"><span class="ic">🤝</span><span class="snav-lbl">Bagi Hasil</span></a></li>
     <li><a class="snav-item" data-page="setlist" href="../setlist/" title="Setlist"><span class="ic">🎵</span><span class="snav-lbl">Setlist</span></a></li>
     <li><a class="snav-item" data-page="pound-pro" href="../pound-pro/" title="Pound Pro"><span class="ic">✦</span><span class="snav-lbl">Pound Pro</span></a></li>
     <li class="snav-sep">PERLENGKAPAN</li>
@@ -327,6 +355,8 @@ input,textarea,select,option{text-wrap:wrap}
       <div class="field"><label for="bMetode">Dibayar pakai</label><select id="bMetode"></select></div>
     </div>
     <label class="check"><input type="checkbox" id="bPribadi"> Pakai uang pribadi Ninette (dicatat sebagai utang Pound.Sky)</label>
+    <label class="check"><input type="checkbox" id="bGratis"> 🎁 Gratis: sisa event atau dari sponsor (tidak masuk Keuangan)</label>
+    <div class="field" id="bAsalWrap" hidden><label for="bAsal">Dari mana</label><input type="text" id="bAsal" maxlength="60" placeholder="contoh: sisa event Pound Fest, sponsor Pocari"></div>
     <div class="err" id="bErr" hidden></div>
     <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="bSimpan">Simpan</button></div>
   </div>
@@ -439,7 +469,7 @@ function tampil(d) {
   }) : h('p', { class: 'muted' }, 'Belum ada freebies yang keluar.'));
   // Bought: what, how many, total and price per piece
   put($('vBeli'), d.beli.length ? kelompok(d.beli, b => h('div', { class: 'row1' }, ikonEl(ik(b.barang), 'kecil'),
-    h('div', { class: 'nm' }, h('b', {}, judul(b.barang)), h('small', {}, rp(b.rp) + (b.qty ? ' · ' + rp(b.rp / b.qty) + '/pcs' : '') + (b.ket && !/^Dari transaksi/.test(b.ket) ? ' · ' + b.ket : ''))),
+    h('div', { class: 'nm' }, h('b', {}, judul(b.barang)), h('small', {}, !b.rp ? '🎁 ' + (b.ket || 'Gratis') : rp(b.rp) + (b.qty ? ' · ' + rp(b.rp / b.qty) + '/pcs' : '') + (b.ket && !/^Dari transaksi/.test(b.ket) ? ' · ' + b.ket : ''))),
     h('span', { class: 'qty in' }, '+' + b.qty))) : h('p', { class: 'muted' }, 'Belum ada pembelian.'));
 }
 /** "sabun cuci piring" → "Sabun Cuci Piring" (other letters stay as typed, so "Pound.Sky" keeps its look) */
@@ -503,13 +533,17 @@ $('beliBtn').onclick = () => {
   if (!S.d) return;
   $('bList').replaceChildren(...S.d.stok.map(s => h('option', { value: s.barang })));
   $('bMetode').replaceChildren(...(S.d.metode && S.d.metode.length ? S.d.metode : ['']).map(m => h('option', { value: m }, m || '—')));
-  ['bBarang', 'bQty', 'bRp'].forEach(id => { $(id).value = ''; }); $('bPribadi').checked = false; $('bMetode').disabled = false; $('bTgl').value = hariIni(); $('bErr').hidden = true; perPcs();
+  ['bBarang', 'bQty', 'bRp', 'bAsal'].forEach(id => { $(id).value = ''; }); $('bPribadi').checked = false; $('bGratis').checked = false; $('bGratis').onchange(); $('bMetode').disabled = false; $('bTgl').value = hariIni(); $('bErr').hidden = true; perPcs();
   S.bIkonManual = false; $('bBarang').oninput();
   $('bDlg').showModal();
 };
 $('bPribadi').onchange = () => { $('bMetode').disabled = $('bPribadi').checked; };
+// Free stock: no price, no Keuangan entry; its Rp0 lowers the average cost of that item
+$('bGratis').onchange = () => { const g = $('bGratis').checked; $('bAsalWrap').hidden = !g;
+  ['bRp', 'bMetode', 'bPribadi'].forEach(id => { $(id).closest('.field, label').hidden = g; }); $('bPer').hidden = g; };
 $('bSimpan').onclick = () => {
   const err = m => { $('bErr').hidden = false; $('bErr').textContent = m; };
+  if ($('bGratis').checked) return simpanGratis(err);
   const ketik = $('bBarang').value.trim(), ada = S.d.stok.find(x => x.barang.toLowerCase() === ketik.toLowerCase());
   const o = { tanggal: $('bTgl').value, kategori: 'Beli freebies', barang: ada ? ada.barang : judul(ketik), qty: Number($('bQty').value), nominal: angka($('bRp').value),
     lunas: true, metode: $('bPribadi').checked ? '' : $('bMetode').value, pribadi: $('bPribadi').checked };
@@ -528,6 +562,18 @@ $('bSimpan').onclick = () => {
     .then(() => api('adminAddTransaksi', o)).then(() => api(FN)).then(d => { tampil(d); simpanCache(d); catatan('✓ Tersimpan', 'ok'); })
     .catch(e => { catatan('⚠️ ' + e.message, 'err'); api(FN).then(tampil); });
 };
+function simpanGratis(err) {
+  const ketik = $('bBarang').value.trim(), ada = S.d.stok.find(x => x.barang.toLowerCase() === ketik.toLowerCase());
+  const o = { barang: ada ? ada.barang : judul(ketik), qty: Number($('bQty').value), tgl: $('bTgl').value, asal: $('bAsal').value.trim() };
+  if (!o.barang) return err('Isi nama barangnya.');
+  if (!(o.qty > 0)) return err('Isi jumlahnya.');
+  const ikonBaru = S.bIkon !== ikonUntuk(o.barang);
+  if (ada) { ada.sisa += o.qty; ada.dibeli += o.qty; } else S.d.stok.push({ barang: o.barang, dibeli: o.qty, dibagikan: 0, sisa: o.qty, hpp: 0, nilai: 0 });
+  S.d.ikon[o.barang] = S.bIkon; S.d.beli.unshift({ tgl: o.tgl, barang: o.barang, qty: o.qty, rp: 0, ket: 'Gratis: ' + (o.asal || 'sisa event / sponsor') }); tampil(S.d);
+  $('bDlg').close(); catatan('⟳ Menyimpan…');
+  (ikonBaru ? api('adminFreebiesIkon', o.barang, S.bIkon) : Promise.resolve()).then(() => api('adminFreebiesGratis', o))
+    .then(d => { tampil(d); simpanCache(d); catatan('✓ Masuk stok', 'ok'); }).catch(e => { catatan('⚠️ ' + e.message, 'err'); api(FN).then(tampil); });
+}
 $('keluarBtn').onclick = () => {
   if (!S.d) return;
   if (!S.d.stok.length) { catatan('Belum ada stok. Beli stok dulu.', 'err'); return; }

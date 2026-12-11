@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../logo.webp">
+<link rel="manifest" href="/admin.webmanifest">
+<meta name="theme-color" content="#2f7fc1">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Bagi Hasil · Pound.Sky</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#2f7fc1;--soft:#eef6fc;--line:#d5e3ee;--ink:#1d3d5c;--muted:#5e7489}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:linear-gradient(180deg,#e6f4fc 0%,#c9e6f7 100%) fixed;color:var(--ink);font:400 15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px 14px 110px}
+p,small,label,li{text-wrap:balance}
+h1{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;margin:0;font-size:26px;line-height:1.1;color:var(--deep)}
+h2{font-size:16px;margin:0 0 8px}
+.top{margin-bottom:12px}
+.top small{display:block;font-weight:700;letter-spacing:.2em;font-size:11px;color:#5e6c78}
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--deep);color:#fff;text-decoration:none;display:inline-block;text-align:center}
+.btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--deep)}
+.btn.small{padding:6px 10px;font-size:13px}
+.btn.wa{background:#25d366}
+.btn:disabled{opacity:.5}
+.panel{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 6px 18px rgba(29,61,92,.08)}
+.muted{color:var(--muted);font-size:13.5px}
+.info{background:#fff8e1;border-radius:14px;padding:12px 14px;font-size:13.5px}
+.info code{background:#fff;border-radius:6px;padding:1px 6px;font-weight:700}
+.pro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.pro+.pro{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.av{width:56px;height:56px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#7cc4ef,#b9a7f5,#ffb7d2,#ffd76a,#7cc4ef)}
+.av>*{width:100%;height:100%;border-radius:50%;border:2px solid #fff;object-fit:cover;display:grid;place-items:center;background:var(--soft);font-weight:800;font-size:20px}
+.pro b{font-size:15.5px}
+.chip{display:inline-block;font-size:10.5px;font-weight:800;border-radius:99px;padding:2px 8px;background:#fff1c2;color:#7a4b00;margin-left:4px;vertical-align:2px;white-space:nowrap}
+.chip.off{background:#eef1f4;color:#5e7489}
+.chip.ok{background:#e3f4e8;color:#1e6b34}
+.meta{font-size:12.5px;color:var(--muted)}
+.aksi{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+input[type=text],input[type=tel],input[type=password]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.field{margin-top:10px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:3px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{font:inherit;font-weight:700;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.check{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;margin-top:12px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--deep)}
+.err{background:#fdecea;color:#8c1d13;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
+.bubble{background:#e7fbd9;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 12px}
+.fab{position:fixed;right:16px;bottom:18px;z-index:5;box-shadow:0 8px 20px rgba(0,0,0,.25);border-radius:999px;padding:14px 20px;font-size:15px}
+dialog{border:0;border-radius:18px;padding:0;width:min(480px,calc(100% - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgba(10,20,30,.45)}
+.dlg{padding:16px}
+.dlg h2{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:22px;color:var(--deep);margin:0 0 6px}
+.row{display:flex;gap:8px;margin-top:14px}.row>*{flex:1}
+.login{max-width:360px;margin:12vh auto 0;text-align:center}
+.login h1{font-size:30px;margin-bottom:6px}
+.spin{display:inline-block;width:15px;height:15px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px}
+@keyframes s{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
+
+select,input[type=date],input[type=number],textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:0}
+input[type=date]{-webkit-appearance:none;appearance:none;height:46px}
+textarea{min-height:70px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.tile{background:#fff;border-radius:14px;padding:12px 10px;box-shadow:0 6px 18px rgba(29,61,92,.08);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tile span{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.tile b{display:block;order:-1;font-family:Anton,sans-serif;font-weight:400;font-size:32px;line-height:1.1;color:var(--deep)}
+.tile.warn b{color:#c0392b}
+.it{display:flex;align-items:center;gap:12px;padding:10px 0}
+.it+.it{border-top:1px solid var(--line)}
+.it .nm{flex:1;min-width:0}
+.it .nm b{display:block;font-size:15px}
+.it .nm small{display:block;font-size:12.5px;color:var(--muted)}
+.it .r{text-align:right;flex:none}
+.it .r b{display:block;font-size:16px}
+.it .r small{display:block;font-size:11.5px;color:var(--muted)}
+.no{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:16px;background:var(--soft);color:var(--deep)}
+.no.off{background:#eef1f4;color:#8a96a3}
+.bar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--deep)}
+.bar.low i{background:#e67e22}.bar.habis i{background:#c0392b}
+.chip.warn{background:#fdecea;color:#8c1d13}.chip.mid{background:#fff1c2;color:#7a4b00}
+.ok{background:#e3f4e8;color:#1e6b34;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tabs button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:9px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.log .it{padding:8px 0;font-size:13.5px}
+.x{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:#fdecea;color:#8c1d13;font-weight:800;cursor:pointer}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:center;padding:9px 0}
+.set+.set{border-top:1px solid var(--line)}
+.set label{font-size:13.5px;font-weight:600;margin:0}
+.set .kunci{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.set input.ubah{border-color:#f0a500;background:#fffaf0}
+.simpanBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;display:flex;gap:8px;background:#fff;padding:8px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.simpanBar .btn{border-radius:99px}
+.catatanSimpan{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-80px);z-index:60;background:#fff;color:var(--deep);font-weight:700;font-size:13px;padding:7px 16px;border-radius:99px;box-shadow:0 6px 18px rgba(20,35,50,.18);transition:transform .3s cubic-bezier(.2,1.3,.4,1);pointer-events:none;white-space:nowrap}
+.catatanSimpan.on{transform:translate(-50%,0)}.catatanSimpan.ok{color:#1e6b34}.catatanSimpan.err{color:#8c1d13}
+@media (max-width:420px){.set{grid-template-columns:1fr;gap:4px}}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.fk{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--soft);border:0;border-radius:16px;padding:12px 6px 10px;font:inherit;color:var(--ink);cursor:pointer;transition:transform .15s;min-width:0}
+.fk:active{transform:scale(.95)}
+.ik{display:block;width:52px;height:52px;flex:none}.ik svg{width:100%;height:100%;display:block}
+.ik.kecil{width:38px;height:38px}.ik.besar{width:64px;height:64px}
+.fk .fn{display:block;width:100%;font-size:13px;font-weight:700;line-height:1.3;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px;padding:0 2px}
+.fk b{font-family:Anton,sans-serif;font-weight:400;font-size:24px;line-height:1.1}
+.fk small{font-size:11px;font-weight:600;color:var(--muted)}
+.mbar{display:block;width:70%;height:5px;border-radius:99px;background:#fff;overflow:hidden;margin-top:5px}.mbar i{display:block;height:100%;border-radius:99px;background:#2e9e4f}
+.fk.tipis{background:#fff6db}.fk.tipis small{color:#a8651a}.fk.tipis .mbar i{background:#e67e22}
+.fk.habis{background:#fdecea}.fk.habis small{color:#8c1d13}.fk.habis .ik{opacity:.45}
+.tgH{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}.tgH:first-child{margin-top:0}
+.row1{display:flex;align-items:center;gap:12px;padding:8px 10px;background:var(--soft);border-radius:14px;margin-top:6px}
+.row1 .nm{flex:1;min-width:0}.row1 .nm b{display:block;font-size:14.5px}.row1 .nm small{display:block;font-size:12.5px;color:var(--muted)}
+.qty{font-family:Anton,sans-serif;font-weight:400;font-size:20px;flex:none}.qty.in{color:#1e6b34}.qty.out{color:#a8651a}
+.ipick{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x mandatory}
+.ip{flex:none;width:74px;display:flex;flex-direction:column;align-items:center;gap:3px;border:2px solid transparent;background:var(--soft);border-radius:14px;padding:7px 4px;font:inherit;cursor:pointer;scroll-snap-align:start}
+.ip .ik{width:38px;height:38px}.ip small{font-size:10.5px;font-weight:600;color:var(--muted);text-align:center;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ip.on{border-color:var(--deep);background:#fff}.ip.on small{color:var(--deep)}
+.fab2{position:fixed;right:16px;bottom:18px;z-index:5;display:flex;gap:8px}
+.fab2 .btn{border-radius:999px;padding:13px 16px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.tile small{display:block;font-size:10.5px;color:var(--muted);line-height:1.3}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.rk{display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--soft);border:0;border-radius:16px;padding:10px 4px 9px;font:inherit;color:var(--ink);cursor:pointer;transition:transform .15s}
+.rk:active{transform:scale(.95)}
+.rk .ik{width:46px;height:46px;display:block}.rk .ik svg{width:100%;height:100%;display:block}
+.rk b{font-family:Anton,sans-serif;font-weight:400;font-size:22px;line-height:1.1}
+.rk small{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
+.rk.cadangan{background:#fff6db}.rk.cadangan small{color:#a8651a}
+.subH{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:4px 0 8px}.subH~.subH{margin-top:16px}
+#logList{overflow-y:auto;overscroll-behavior:contain}
+#logList.lanjut{-webkit-mask-image:linear-gradient(#000 calc(100% - 48px),transparent);mask-image:linear-gradient(#000 calc(100% - 48px),transparent)}
+.rwMore{display:block;width:34px;height:20px;margin:2px auto 0;padding:0;border:0;background:none;color:var(--muted);cursor:pointer;animation:rwBob 1.6s ease-in-out infinite}
+.rwMore .ik,.rwMore svg{width:100%;height:100%;display:block}
+@keyframes rwBob{50%{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.rwMore{animation:none}}
+.rk.pensiun,.rk.pindah{background:#f1f3f5;color:#8a96a3}.rk.pindah small{color:var(--deep);font-weight:700}
+.nasib p{background:var(--soft);border-radius:10px;padding:9px 12px;font-size:13.5px;margin:12px 0 0}
+.dtHead{display:flex;align-items:center;gap:12px;margin-bottom:10px}.dtHead .ik{width:60px;height:60px;flex:none}.dtHead .ik svg{width:100%;height:100%}
+.dr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.dr span{color:var(--muted)}.dr b{text-align:right}
+
+.bhList .kl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--soft);border:0;border-radius:14px;padding:10px 12px;margin-top:6px;cursor:pointer}
+.kl .tg{flex:none;width:46px;text-align:center;line-height:1.05}.kl .tg b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:22px;color:var(--deep)}.kl .tg small{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.kl .nm{flex:1;min-width:0}.kl .nm b{display:block;font-size:14.5px}.kl .nm small{display:block;font-size:12.5px;color:var(--muted)}
+.kl .bd{display:flex;flex-direction:column;gap:3px;align-items:flex-end;flex:none}
+.saring{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.back{font:inherit;font-weight:700;border:0;background:none;color:var(--deep);padding:4px 0;cursor:pointer;font-size:14px}
+.hasil{background:var(--deep);color:#fff;border-radius:18px;padding:16px;margin-top:12px;text-align:center}
+.hasil small{display:block;font-weight:700;opacity:.85;font-size:12.5px}.hasil b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:38px;line-height:1.1}
+.hasil .sub{font-size:13px;opacity:.9;margin-top:2px}
+.hasil.rugi{background:#a33a2c}
+.ln{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px}.ln+.ln{border-top:1px solid var(--line)}
+.ln .l{flex:1;min-width:0}.ln .l small{display:block;color:var(--muted);font-size:12px}.ln .v{flex:none;font-weight:700;white-space:nowrap}
+.ln .v.in{color:#1e6b34}.ln .v.out{color:#a8651a}.ln.tot{border-top:1.5px solid var(--ink)!important;font-weight:800}
+.auto{font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--muted);background:#eef1f4;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.tambah{width:100%;margin-top:8px;font:inherit;font-weight:700;border:1.5px dashed var(--line);background:#fff;color:var(--deep);border-radius:12px;padding:10px;cursor:pointer}
+.bhpro{display:block;background:var(--soft);border-radius:14px;padding:12px;margin-top:8px}
+.bhpro .hd{display:flex;align-items:center;gap:8px;margin-bottom:4px}.bhpro .hd b{flex:1;font-size:15px}
+.bhpro .aksi{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.bhpro .aksi .btn{flex:1;min-width:120px}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg3 button{font:inherit;font-weight:700;font-size:13px;padding:9px 4px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.seg3 button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.pilih{display:flex;gap:6px;flex-wrap:wrap}.pilih button{font:inherit;font-size:13px;font-weight:600;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.pilih button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.sp{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 12px;margin-top:6px;width:100%;text-align:left;font:inherit;color:var(--ink);border:0;cursor:pointer}
+.sp img,.sp .lg{flex:none;width:48px;height:48px;border-radius:12px;object-fit:contain;background:#fff;display:grid;place-items:center;font-size:22px}
+.sp .nm{flex:1;min-width:0}.sp .nm b{display:block}.sp .nm small{display:block;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<!-- Admin side menu. build-web.py puts this right after <body> of every admin page, with ../logo.webp and bagi-hasil filled in. -->
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--nav-w:232px;--nav-mini:68px;--nav-bg:#ffffff;--nav-ink:#1d3d5c;--nav-accent:#2f7fc1;--nav-soft:#e6f4fc}
+.snav{position:fixed;inset:0 auto 0 0;z-index:30;width:var(--nav-w);background:linear-gradient(180deg,#fff 0%,#f3f9fd 100%);color:var(--nav-ink);box-shadow:2px 0 18px rgba(29,61,92,.08);display:flex;flex-direction:column;transition:width .2s ease,transform .2s ease;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.snav-head{display:flex;align-items:center;gap:10px;padding:16px 12px 14px;border-bottom:1px solid #e3eef6}
+.snav-head img{width:46px;height:46px;border-radius:50%;background:#fff;flex:none;object-fit:contain;box-shadow:0 4px 12px rgba(29,61,92,.16)}
+.snav-brand{line-height:1.15;min-width:0}
+.snav-brand b{display:block;font-weight:800;font-size:14px;letter-spacing:.24em;color:var(--nav-ink);text-transform:uppercase}
+.snav-brand small{font-family:"Patrick Hand",cursive;font-size:15px;color:var(--nav-accent);letter-spacing:0}
+.snav ul{list-style:none;margin:0;padding:10px 8px;flex:1;overflow-y:auto}
+.snav li{margin:2px 0}
+.snav-item{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none;font:inherit;font-size:14.5px;font-weight:600;background:none;border:0;cursor:pointer;text-align:left;white-space:nowrap}
+.snav-item .ic{font-size:19px;width:24px;text-align:center;flex:none}
+.snav-item:hover{background:var(--nav-soft);color:var(--nav-accent)}
+.snav-item[aria-current="page"]{background:var(--nav-accent);color:#fff;box-shadow:0 4px 12px rgba(47,127,193,.3)}
+.snav-item.soon{opacity:.45;cursor:default}
+.snav-item.soon:hover{background:none;color:inherit}
+.snav-item.soon{color:#7d93a6}
+.snav-item .soon-tag{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.05em;background:var(--nav-soft);color:var(--nav-accent);border-radius:999px;padding:2px 7px}
+.snav-sep{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#8aa3b8;padding:14px 12px 4px;white-space:nowrap}
+.snav-foot{padding:8px;border-top:1px solid #e3eef6}
+.snav-toggle{position:absolute;top:26px;right:-14px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--nav-accent);color:#fff;box-shadow:0 2px 8px rgba(29,61,92,.2);font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.snav-item:focus-visible,.snav-toggle:focus-visible,.snav-burger:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+body.nav-mini .snav{width:var(--nav-mini)}
+body.nav-mini .snav-brand,body.nav-mini .snav-item .snav-lbl,body.nav-mini .snav-item .soon-tag,body.nav-mini .snav-sep{display:none}
+body.nav-mini .snav-head{justify-content:center;padding:14px 8px 12px}
+body.nav-mini .snav-item{justify-content:center;padding:10px 0}
+body{padding-left:var(--nav-w);transition:padding-left .2s ease}
+body.nav-mini{padding-left:var(--nav-mini)}
+.snav-bar,.snav-backdrop{display:none}
+/* No menu on the PIN screen */
+body:has(#login:not([hidden])) .snav,body:has(#login:not([hidden])) .snav-bar{display:none!important}
+body:has(#login:not([hidden])){padding-left:0}
+@media (max-width:820px){
+  body,body.nav-mini{padding-left:0}
+  .snav,body.nav-mini .snav{width:var(--nav-w);transform:translateX(-100%)}
+  body.nav-mini .snav-brand,body.nav-mini .snav-item .snav-lbl,body.nav-mini .snav-item .soon-tag,body.nav-mini .snav-sep{display:revert}
+  body.nav-mini .snav-head{justify-content:flex-start;padding:14px 12px 12px}
+  body.nav-mini .snav-item{justify-content:flex-start;padding:10px 12px}
+  body.nav-open .snav{transform:none;box-shadow:8px 0 30px rgba(0,0,0,.3)}
+  .snav-toggle{display:none}
+  .snav-bar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--nav-ink);padding:8px 12px;box-shadow:0 2px 12px rgba(29,61,92,.08)}
+  .snav-bar img{width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(29,61,92,.15)}
+  .snav-bar b{font-weight:800;font-size:13px;letter-spacing:.22em;text-transform:uppercase}
+  .snav-bar span{font-size:12px;color:var(--nav-accent);font-weight:700;margin-left:auto}
+  .snav-burger{font:inherit;font-size:20px;line-height:1;background:var(--nav-soft);color:var(--nav-accent);border:0;border-radius:10px;width:40px;height:40px;cursor:pointer}
+  body.nav-open .snav-backdrop{display:block;position:fixed;inset:0;z-index:25;background:rgba(10,20,30,.45)}
+}
+@media print{.snav,.snav-bar,.snav-backdrop{display:none!important}body{padding-left:0!important}}
+/* Data shown from the last visit while fresh data loads: readable, but not clickable until it is current */
+#list.stale{opacity:.55;pointer-events:none;transition:opacity .2s}
+.stalebar{font-size:12.5px;color:#5e6c78;margin:6px 0}
+/* Small pill while the last saved data is shown and fresh data is on its way */
+.segarPill{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;background:#fff;color:#2f7fc1;font:700 12px "Plus Jakarta Sans",system-ui,sans-serif;padding:5px 12px;border-radius:99px;box-shadow:0 4px 14px rgba(29,61,92,.18);pointer-events:none;transition:opacity .3s}
+.segarPill[hidden]{display:block!important;opacity:0}
+/* Tags stay on one line so every card has the same height; swipe sideways to see the rest */
+.tags.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.tags.one::-webkit-scrollbar{display:none}
+.tags.one .tag{flex:none;white-space:nowrap}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* No scroll bars: Ninette mostly uses her phone */
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
+/* PC: wide page, one card per line; each page lays its card out side by side (see the page CSS). */
+@media (min-width:1100px){
+  main{max-width:1120px!important;padding-left:28px!important;padding-right:28px!important}
+}
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
+</style>
+<div class="snav-bar">
+  <button type="button" class="snav-burger" id="snavBurger" aria-label="Buka menu" aria-controls="snav" aria-expanded="false">☰</button>
+  <img src="../logo.webp" alt=""><b>Pound.Sky</b><span id="snavBarTitle"></span>
+</div>
+<div class="snav-backdrop" id="snavBackdrop"></div>
+<nav class="snav" id="snav" aria-label="Menu admin">
+  <a class="snav-head" href="../admin/" title="Menu utama" style="color:inherit;text-decoration:none"><img src="../logo.webp" alt="Logo Pound.Sky"><div class="snav-brand"><b>Pound.Sky</b><small>admin · Sky High!</small></div></a>
+  <button type="button" class="snav-toggle" id="snavToggle" aria-label="Kecilkan menu" aria-expanded="true">«</button>
+  <ul>
+    <li><a class="snav-item" data-page="kelas" href="../kelas/" title="Kelas"><span class="ic">🥁</span><span class="snav-lbl">Kelas</span></a></li>
+    <li><a class="snav-item" data-page="jadwal" href="../jadwal/" title="Jadwal Kelas"><span class="ic">📅</span><span class="snav-lbl">Jadwal Kelas</span></a></li>
+    <li><a class="snav-item" data-page="peserta" href="../peserta/" title="Database Peserta"><span class="ic">👥</span><span class="snav-lbl">Database Peserta</span></a></li>
+    <li><a class="snav-item" data-page="keuangan" href="../keuangan/" title="Keuangan"><span class="ic">💰</span><span class="snav-lbl">Keuangan</span></a></li>
+    <li><a class="snav-item" data-page="bagi-hasil" href="../bagi-hasil/" title="Bagi Hasil"><span class="ic">🤝</span><span class="snav-lbl">Bagi Hasil</span></a></li>
+    <li><a class="snav-item" data-page="setlist" href="../setlist/" title="Setlist"><span class="ic">🎵</span><span class="snav-lbl">Setlist</span></a></li>
+    <li><a class="snav-item" data-page="pound-pro" href="../pound-pro/" title="Pound Pro"><span class="ic">✦</span><span class="snav-lbl">Pound Pro</span></a></li>
+    <li class="snav-sep">PERLENGKAPAN</li>
+    <li><a class="snav-item" data-page="ripstix" href="../ripstix/" title="Ripstix"><span class="ic">🥢</span><span class="snav-lbl">Ripstix</span></a></li>
+    <li><a class="snav-item" data-page="freebies" href="../freebies/" title="Freebies"><span class="ic">🎁</span><span class="snav-lbl">Freebies</span></a></li>
+    <li><a class="snav-item" data-page="pengaturan" href="../pengaturan/" title="Pengaturan"><span class="ic">⚙️</span><span class="snav-lbl">Pengaturan</span></a></li>
+  </ul>
+  <div class="snav-foot"><button type="button" class="snav-item" id="logout" title="Keluar"><span class="ic">🚪</span><span class="snav-lbl">Keluar</span></button></div>
+</nav>
+<script>
+(function () {
+  var page = 'bagi-hasil', body = document.body, KEY = 'psNavMini';
+  var cur = document.querySelector('.snav-item[data-page="' + page + '"]');
+  if (cur) { cur.setAttribute('aria-current', 'page'); document.getElementById('snavBarTitle').textContent = cur.title; }
+  var toggle = document.getElementById('snavToggle'), burger = document.getElementById('snavBurger');
+  function setMini(on) {
+    body.classList.toggle('nav-mini', on);
+    toggle.textContent = on ? '»' : '«';
+    toggle.setAttribute('aria-label', on ? 'Lebarkan menu' : 'Kecilkan menu');
+    toggle.setAttribute('aria-expanded', String(!on));
+  }
+  setMini(localStorage.getItem(KEY) === '1');
+  toggle.onclick = function () { var on = !body.classList.contains('nav-mini'); setMini(on); localStorage.setItem(KEY, on ? '1' : '0'); };
+  function setOpen(on) { body.classList.toggle('nav-open', on); burger.setAttribute('aria-expanded', String(on)); }
+  burger.onclick = function () { setOpen(!body.classList.contains('nav-open')); };
+  document.getElementById('snavBackdrop').onclick = function () { setOpen(false); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+  /* Opening a menu page: show the last data from this phone at once, then swap in the fresh data
+     (Apps Script needs a few seconds). Used by pages that load one list: psCepat(api, 'adminJadwal', d => ...). */
+  var pill = null;
+  function segar(on) {
+    if (!pill) { pill = document.createElement('div'); pill.className = 'segarPill'; pill.setAttribute('role', 'status'); pill.textContent = '⟳ Memperbarui…'; document.body.appendChild(pill); }
+    pill.hidden = !on;
+  }
+  window.psCepat = function (api, fn, pakai) {
+    var key = 'psC:' + fn + ':[]', c = null;
+    try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { c = null; }
+    // A saved copy from an older page version may not fit any more: drop it and wait for fresh data
+    if (c) { try { pakai(c, true); segar(true); } catch (e) { console.error(e); localStorage.removeItem(key); c = null; } }
+    return api(fn).then(function (r) {
+      try { localStorage.setItem(key, JSON.stringify(r)); } catch (e) { /* storage full */ }
+      segar(false);
+      if (!c || JSON.stringify(c) !== JSON.stringify(r)) pakai(r, false);
+      return r;
+    }, function (e) { segar(false); if (c && !/PIN/.test(e.message)) return c; throw e; });
+  };
+  // Signing out removes the saved copies (finance and member data stay off a shared phone)
+  window.psHapusCache = function () { Object.keys(localStorage).filter(function (k) { return k.indexOf('psC:') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); };
+  document.getElementById('logout').addEventListener('click', window.psHapusCache);
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+})();
+</script>
+
+<main>
+  <section id="login" class="login" hidden>
+    <h1>Bagi Hasil</h1>
+    <p class="muted">Khusus Ninette. Masukkan PIN admin.</p>
+    <input type="password" id="pin" inputmode="numeric" autocomplete="current-password" placeholder="PIN" aria-label="PIN admin" style="text-align:center;letter-spacing:.3em">
+    <button type="button" class="btn" id="loginBtn" style="width:100%;margin-top:10px">Masuk</button>
+    <div class="err" id="loginErr" role="alert" hidden></div>
+  </section>
+  <section id="app" hidden>
+    <div class="top"><small>POUND.SKY · ADMIN</small><h1>Bagi Hasil</h1></div>
+    <div class="tabs" role="group" aria-label="Bagian"><button type="button" data-t="kelas" aria-pressed="true">🤝 Kelas & Event</button><button type="button" data-t="sponsor" aria-pressed="false">🏷️ Sponsor</button><button type="button" data-t="laporan" aria-pressed="false">📄 Laporan</button></div>
+    <div id="vKelas"><div class="panel"><div class="saring" id="saring"></div><div class="bhList" id="kList"><p class="muted"><span class="spin"></span> Memuat…</p></div></div></div>
+    <div id="vDetail" hidden></div>
+    <div id="vSponsor" hidden><div class="panel"><h2>🏷️ Sponsor</h2><div id="spList"></div><button type="button" class="tambah" id="spBaru">+ Sponsor baru</button></div></div>
+    <div id="vLaporan" hidden><div class="panel"><h2>📄 Laporan keuangan</h2>
+      <div class="field"><label for="lpBulan">Periode</label><select id="lpBulan"></select></div>
+      <button type="button" class="btn" id="lpUnduh" style="width:100%;margin-top:12px">📄 Unduh PDF</button>
+      <p class="muted" style="margin:10px 0 0;font-size:12.5px">Laporan per kelas atau event ada di rincian kelasnya (tab Kelas &amp; Event).</p></div></div>
+  </section>
+</main>
+<dialog id="mDlg" aria-labelledby="mT"><div class="dlg">
+  <h2 id="mT">💰 Pemasukan</h2>
+  <div class="field"><label>Jenis</label><div class="pilih" id="mJenis"></div></div>
+  <div class="field" id="mSpWrap"><label for="mSp">Sponsor</label><select id="mSp"></select></div>
+  <div class="field" id="mNamaWrap"><label for="mNama">Dari siapa</label><input type="text" id="mNama" maxlength="60" placeholder="contoh: Stand Kopi Senja"></div>
+  <div class="grid2">
+    <div class="field"><label for="mRp">Jumlah (Rp)</label><input type="text" id="mRp" inputmode="numeric" placeholder="contoh: 250000"></div>
+    <div class="field"><label for="mMet">Masuk ke</label><select id="mMet"></select></div>
+  </div>
+  <div class="field"><label for="mKet">Catatan (opsional)</label><input type="text" id="mKet" maxlength="80"></div>
+  <div class="err" id="mErr" hidden></div>
+  <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="mOk">Simpan</button></div>
+</div></dialog>
+<dialog id="bDlg" aria-labelledby="bT"><div class="dlg">
+  <h2 id="bT">🧾 Biaya event</h2>
+  <div class="field"><label>Untuk</label><div class="pilih" id="bKat"></div></div>
+  <div class="field"><label for="bKet">Keterangan (opsional)</label><input type="text" id="bKet" maxlength="80" placeholder="contoh: sound system 2 speaker"></div>
+  <div class="grid2">
+    <div class="field"><label for="bRp">Jumlah (Rp)</label><input type="text" id="bRp" inputmode="numeric" placeholder="contoh: 500000"></div>
+    <div class="field"><label for="bOleh">Dibayar oleh</label><select id="bOleh"></select></div>
+  </div>
+  <div class="field" id="bMetWrap"><label for="bMet">Dibayar pakai</label><select id="bMet"></select></div>
+  <p class="muted" id="bOlehKet" style="margin:6px 0 0;font-size:12.5px"></p>
+  <div class="err" id="bErr" hidden></div>
+  <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="bOk">Simpan</button></div>
+</div></dialog>
+<dialog id="gDlg" aria-labelledby="gT"><div class="dlg">
+  <h2 id="gT">🎁 Barang dari sponsor</h2>
+  <p class="muted" style="margin:0">Barang sponsor tidak menambah atau mengurangi pendapatan, hanya dicatat.</p>
+  <div class="field"><label for="gSp">Sponsor</label><select id="gSp"></select></div>
+  <div class="field"><label for="gBarang">Barang</label><input type="text" id="gBarang" maxlength="60" placeholder="contoh: 50 botol minuman isotonik"></div>
+  <label class="check"><input type="checkbox" id="gStok"> Ada sisa yang disimpan Ninette, masukkan ke stok freebies (gratis)</label>
+  <div class="grid2" id="gStokWrap" hidden>
+    <div class="field"><label for="gNamaStok">Nama di stok</label><input type="text" id="gNamaStok" maxlength="22" placeholder="contoh: Minuman Isotonik"></div>
+    <div class="field"><label for="gQty">Jumlah sisa</label><input type="number" id="gQty" min="1" inputmode="numeric"></div>
+  </div>
+  <div class="err" id="gErr" hidden></div>
+  <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="gOk">Simpan</button></div>
+</div></dialog>
+<dialog id="tDlg" aria-labelledby="tT"><div class="dlg">
+  <h2 id="tT">💸 Sudah ditransfer</h2>
+  <p class="muted" id="tKet" style="margin:0"></p>
+  <div class="grid2">
+    <div class="field"><label for="tTgl">Tanggal transfer</label><input type="date" id="tTgl"></div>
+    <div class="field"><label for="tMet">Dari rekening</label><select id="tMet"></select></div>
+  </div>
+  <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="tOk">Simpan</button></div>
+</div></dialog>
+<dialog id="sDlg" aria-labelledby="sT"><div class="dlg">
+  <h2 id="sT">🏷️ Sponsor</h2>
+  <div class="field"><label for="sNama">Nama PT / brand</label><input type="text" id="sNama" maxlength="60" placeholder="contoh: PT Segar Jaya / Pocari Sweat"></div>
+  <div class="field"><label for="sProduk">Produk</label><input type="text" id="sProduk" maxlength="60" placeholder="contoh: minuman isotonik"></div>
+  <div class="field"><label for="sLogo">Logo</label><input type="file" id="sLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small class="muted" id="sLogoAda"></small></div>
+  <div class="grid2">
+    <div class="field"><label for="sCp">Nama CP</label><input type="text" id="sCp" maxlength="60"></div>
+    <div class="field"><label for="sWa">WA CP</label><input type="tel" id="sWa" maxlength="20" inputmode="tel" placeholder="08…"></div>
+  </div>
+  <div class="grid2">
+    <div class="field"><label for="sIg">Instagram</label><input type="text" id="sIg" maxlength="60" placeholder="@…"></div>
+    <div class="field"><label for="sEmail">Email</label><input type="email" id="sEmail" maxlength="80"></div>
+  </div>
+  <div class="field"><label for="sCat">Catatan</label><textarea id="sCat" maxlength="300" placeholder="contoh: minta logo di poster dan story"></textarea></div>
+  <div id="sRiwayat"></div>
+  <div class="err" id="sErr" hidden></div>
+  <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="sOk">Simpan</button></div>
+</div></dialog>
+<script>
+window.POUND_API = 'https://script.google.com/macros/s/AKfycbym-CJkjd1uZvY1mi3eGNnJHnL4nTl1sLPn-GU3h-FrkeQALnT_MB_ZwrdSWff4BXIJ/exec';
+const FN = 'adminBagiHasil';
+const API_URL = window.POUND_API || '';
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) e[k] = v; else e.setAttribute(k, v); }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false && c !== '') e.append(c instanceof Node ? c : String(c));
+  return e;
+}
+const put = (el, ...kids) => el.replaceChildren(...kids.flat(Infinity).filter(x => x != null && x !== false && x !== ''));
+const rp = n => 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const tgl = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? Number(m[3]) + ' ' + BLN[Number(m[2]) - 1] : (s || ''); };
+const hariIni = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+let PIN = localStorage.getItem('psPin') || '';
+function api(fn, ...args) {
+  return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: [PIN, ...args] }) })
+    .then(r => r.json(), () => { throw new Error('Koneksi gagal. Cek internet lalu coba lagi.'); })
+    .then(j => {
+      if (j.ok) return j.result;
+      if (/PIN/.test(j.error) && !/PIN baru|PIN terlalu|PIN lama/.test(j.error)) { localStorage.removeItem('psPin'); psHapusCache(); showLogin(j.error); }
+      throw new Error(j.error);
+    });
+}
+function showLogin(msg) { $('app').hidden = true; $('login').hidden = false; $('loginErr').hidden = !msg; $('loginErr').textContent = msg || ''; $('pin').focus(); }
+function login() {
+  PIN = $('pin').value.trim(); if (!PIN) return;
+  $('loginBtn').disabled = true;
+  api(FN).then(d => { localStorage.setItem('psPin', PIN); $('login').hidden = true; $('app').hidden = false; tampil(d); try { localStorage.setItem('psC:' + FN + ':[]', JSON.stringify(d)); } catch (e) { /* full */ } })
+    .catch(e => { $('loginErr').hidden = false; $('loginErr').textContent = e.message; }).finally(() => { $('loginBtn').disabled = false; });
+}
+$('loginBtn').onclick = login;
+$('pin').onkeydown = e => { if (e.key === 'Enter') login(); };
+$('logout').onclick = () => { localStorage.removeItem('psPin'); PIN = ''; $('pin').value = ''; showLogin(); };
+/** Small note at the top for saves running behind the scenes */
+function catatan(teks, jenis) {
+  let el = $('catatanSimpan');
+  if (!el) { el = h('div', { id: 'catatanSimpan', role: 'status' }); document.body.append(el); }
+  clearTimeout(el._t);
+  el.textContent = teks; el.className = 'catatanSimpan' + (jenis ? ' ' + jenis : '') + (teks ? ' on' : '');
+  if (jenis === 'ok') el._t = setTimeout(() => el.classList.remove('on'), 1800);
+  if (jenis === 'err') el._t = setTimeout(() => el.classList.remove('on'), 6000);
+}
+function mulai() {
+  if (!API_URL) { showLogin('Halaman belum tersambung.'); return; }
+  if (!PIN) { showLogin(); return; }
+  $('app').hidden = false;
+  psCepat(api, FN, d => tampil(d)).catch(e => {
+    if (/PIN/.test(e.message)) { showLogin(e.message); return; }
+    // Anything else (e.g. the server is an older version): say so instead of loading forever
+    const box = document.querySelector('#app .panel');
+    if (box) put(box, h('div', { class: 'err' }, '⚠️ ' + (/undefined|null|reading/.test(e.message) ? 'Data dari server belum versi terbaru. Minta Ninette klik Kelola deployment → Versi baru, lalu buka lagi.' : e.message)));
+  });
+}
+// RUMUS-MULAI (this block is copied into the Bagi Hasil page so the page shows the same numbers at once)
+/**
+ * base: {pros:[{id,nama,jenis}], pendapatan, piutang, beban:[{kategori,rp}], hpp, ripstix:{proId: pasang}, tarif, ninette}
+ * data: {pemasukan:[{rp}], biaya:[{rp, oleh}], kas:{mode:'tidak'|'nominal'|'persen', nilai}}
+ */
+function bhRumus(base, data) {
+  const sum = (a, f) => a.reduce((s, x) => s + (Number(f(x)) || 0), 0);
+  const masukLain = sum(data.pemasukan || [], x => x.rp);
+  const biayaLain = sum(data.biaya || [], x => x.rp);
+  const bebanKelas = sum(base.beban || [], x => x.rp);
+  const pendapatan = base.pendapatan + masukLain;
+  const biaya = bebanKelas + base.hpp + biayaLain;
+  const n = base.pros.length || 1;
+  const ripTotal = sum(base.pros, p => (base.ripstix[p.id] || 0) * base.tarif);
+  const laba = pendapatan - biaya - ripTotal;
+  const bagian = laba > 0 ? Math.floor(laba / n / 1000) * 1000 : 0;
+  const kas = data.kas || { mode: 'tidak', nilai: 0 };
+  const per = base.pros.map(p => {
+    const sky = p.jenis === 'Pound.Sky';
+    let potKas = 0;
+    if (sky && bagian > 0 && kas.mode === 'nominal') potKas = Math.min(bagian, Math.round(Number(kas.nilai) || 0));
+    if (sky && bagian > 0 && kas.mode === 'persen') potKas = Math.round(bagian * Math.min(100, Number(kas.nilai) || 0) / 100);
+    const pasang = base.ripstix[p.id] || 0;
+    const ganti = sum((data.biaya || []).filter(b => b.oleh === p.id && p.id !== base.ninette), b => b.rp);
+    return { id: p.id, nama: p.nama, jenis: p.jenis, ninette: p.id === base.ninette, bagian: bagian, kas: potKas,
+      pasang: pasang, ripstix: pasang * base.tarif, ganti: ganti, terima: bagian - potKas + pasang * base.tarif + ganti };
+  });
+  const kasTotal = sum(per, x => x.kas);
+  const sisa = laba > 0 ? laba - bagian * n : 0;
+  const nin = per.find(x => x.ninette);
+  return { pendapatan: pendapatan, masukLain: masukLain, bebanKelas: bebanKelas, biayaLain: biayaLain, biaya: biaya,
+    ripTotal: ripTotal, laba: laba, bagian: bagian, sisa: sisa, kasTotal: kasTotal, per: per,
+    untukPound: (nin ? nin.terima : 0) + sisa + (laba < 0 ? laba : 0) };
+}
+
+const S = { d: null, saring: 'gabungan', k: null, id: '', tSave: 0 };
+const KAT_BIAYA = ['Panggung', 'Audio', 'Promosi', 'Minuman', 'Freebies', 'Dekorasi', 'Lainnya'];
+const angka = s => Number(String(s || '').replace(/\D/g, '')) || 0;
+const simpanList = d => { try { localStorage.setItem('psC:' + FN + ':[]', JSON.stringify(d)); } catch (e) { /* full */ } };
+const opsi = (el, list, pilih) => put(el, list.map(o => h('option', { value: o.v, selected: o.v === pilih }, o.l)));
+const met = () => (S.d.metode.length ? S.d.metode : ['']).map(m => ({ v: m, l: m || '—' }));
+const namaPro = id => id === 'pound' ? 'Pound.Sky' : id === 'ninette' ? 'Ninette (uang pribadi)' : ((S.k.base.pros.find(p => p.id === id) || {}).nama || id);
+const proLabel = p => p.id === S.k.base.ninette ? 'Pro Ninette' : (p.jenis === 'Bestie' ? 'Bestie Sky' : 'Pro Sky');
+
+function tampil(d) {
+  S.d = d;
+  if (!S.rwMinta) { S.rwMinta = true; api('adminSponsor').then(r => { S.riwayat = r.riwayat; }).catch(() => { S.rwMinta = false; }); }
+  const ada = d.kelas.some(k => k.gabungan);
+  if (!ada) S.saring = 'semua';
+  put($('saring'), [['gabungan', 'Gabungan & event'], ['semua', 'Semua kelas']].map(([v, l]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(S.saring === v),
+    onclick: () => { S.saring = v; tampil(S.d); } }, l)),
+    d.kas ? h('span', { class: 'chip ok', style: 'margin-left:auto' }, '🏦 Kas Pound.Sky ' + rp(d.kas)) : null);
+  const list = d.kelas.filter(k => S.saring === 'semua' || k.gabungan);
+  put($('kList'), list.length ? list.map(k => h('button', { type: 'button', class: 'kl', onclick: () => buka(k.id) },
+    h('span', { class: 'tg' }, h('b', {}, String(Number(k.tgl.slice(8)))), h('small', {}, BLN[Number(k.tgl.slice(5, 7)) - 1])),
+    h('span', { class: 'nm' }, h('b', {}, k.nama || k.lokasi), h('small', {}, k.lokasi + ' · ' + k.pros.join(', '))),
+    h('span', { class: 'bd' }, !k.tutup ? h('span', { class: 'chip mid' }, 'belum tutup buku') : k.belumBayar ? h('span', { class: 'chip warn' }, 'belum transfer') : k.gabungan && k.ada ? h('span', { class: 'chip ok' }, 'beres') : null,
+      k.gabungan ? h('span', { class: 'chip' }, /event/i.test(k.jenis) ? 'Event' : 'Gabungan') : null)))
+    : h('p', { class: 'muted' }, S.saring === 'gabungan' ? 'Belum ada kelas gabungan atau event.' : 'Belum ada kelas.'));
+  put($('lpBulan'), h('option', { value: '' }, 'Semua catatan'), d.bulan.map(b => h('option', { value: b, selected: b === d.bulan[0] }, ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][Number(b.slice(5)) - 1] + ' ' + b.slice(0, 4))));
+  tampilSponsor();
+}
+function tab(t) {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.t === t)));
+  $('vKelas').hidden = t !== 'kelas' || !!S.id; $('vDetail').hidden = t !== 'kelas' || !S.id; $('vSponsor').hidden = t !== 'sponsor'; $('vLaporan').hidden = t !== 'laporan';
+}
+document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => tab(b.dataset.t); });
+
+/* ---------- One class ---------- */
+function buka(id) {
+  S.id = id; tab('kelas'); scrollTo(0, 0);
+  let c = null; try { c = JSON.parse(localStorage.getItem('psC:adminBagiKelas:' + id) || 'null'); } catch (e) { c = null; }
+  if (c) { S.k = c; detail(); } else put($('vDetail'), h('button', { type: 'button', class: 'back', onclick: tutup }, '← Semua kelas'), h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat…'));
+  api('adminBagiKelas', id).then(k => { if (S.id !== id) return; S.k = k; simpanK(); detail(); }).catch(e => catatan('⚠️ ' + e.message, 'err'));
+}
+function tutup() { S.id = ''; S.k = null; tab('kelas'); }
+function simpanK() { try { localStorage.setItem('psC:adminBagiKelas:' + S.id, JSON.stringify(S.k)); } catch (e) { /* full */ } }
+/** Every change: numbers update at once, the sheet is written a moment later */
+function ubah() {
+  detail(); simpanK(); catatan('⟳ Menyimpan…');
+  clearTimeout(S.tSave);
+  const id = S.id;
+  S.tSave = setTimeout(() => api('adminBagiSimpan', id, S.k.data).then(k => {
+    if (S.id !== id) return;
+    S.k.base = k.base; simpanK(); detail();
+    catatan(k.peringatan && k.peringatan.length ? '⚠️ ' + k.peringatan.join(' ') : '✓ Tersimpan', k.peringatan && k.peringatan.length ? 'err' : 'ok');
+    api(FN).then(d => { simpanList(d); S.d = d; });
+  }).catch(e => catatan('⚠️ ' + e.message, 'err')), 700);
+}
+function detail() {
+  const b = S.k.base, d = S.k.data, x = bhRumus(b, d), k = b.kelas;
+  const ln = (l, v, cls, sub, hapus) => h('div', { class: 'ln' + (cls === 'tot' ? ' tot' : '') }, h('div', { class: 'l' }, l, sub ? h('small', {}, sub) : null),
+    h('span', { class: 'v ' + (cls || '') }, v), hapus ? h('button', { type: 'button', class: 'x', 'aria-label': 'Hapus', onclick: hapus }, '✕') : null);
+  const auto = () => h('span', { class: 'auto' }, 'OTOMATIS');
+  const gabung = b.pros.length > 1;
+  put($('vDetail'),
+    h('button', { type: 'button', class: 'back', onclick: tutup }, '← Semua kelas'),
+    h('h2', { style: 'margin:4px 0 0;font-size:20px' }, k.nama || k.lokasi),
+    h('p', { class: 'muted', style: 'margin:2px 0 0' }, tgl(k.tanggal) + ' · ' + k.lokasi + ' · ' + b.hadir + ' hadir'),
+    !b.tutup ? h('div', { class: 'err' }, 'Kelas ini belum tutup buku. Isian di sini tetap tersimpan, dan masuk Keuangan setelah tutup buku di menu Kelas.') : null,
+    h('div', { class: 'hasil' + (x.laba < 0 ? ' rugi' : '') }, h('small', {}, x.laba < 0 ? 'Rugi' : 'Laba bersih'), h('b', {}, rp(x.laba)),
+      gabung && x.laba > 0 ? h('div', { class: 'sub' }, rp(x.bagian) + ' per Pro · ' + b.pros.length + ' Pro' + (x.sisa ? ' · sisa ' + rp(x.sisa) + ' ke Pound.Sky' : '')) : null),
+    // Income
+    h('div', { class: 'panel' }, h('h2', {}, '💰 Pemasukan'),
+      ln(h('span', {}, 'Pendaftaran poses', auto()), rp(b.pendapatan), 'in', b.piutang ? 'belum lunas ' + rp(b.piutang) + ', belum ikut dihitung' : null),
+      d.pemasukan.map((m, i) => ln(m.jenis + (m.nama ? ': ' + m.nama : ''), rp(m.rp), 'in', [m.metode, m.ket].filter(Boolean).join(' · '), () => { d.pemasukan.splice(i, 1); ubah(); })),
+      ln('Total pemasukan', rp(x.pendapatan), 'tot'),
+      h('button', { type: 'button', class: 'tambah', onclick: tambahMasuk }, '+ Stand, sponsor, atau pemasukan lain')),
+    // Costs
+    h('div', { class: 'panel' }, h('h2', {}, '🧾 Biaya'),
+      b.beban.map(z => ln(h('span', {}, z.kategori, auto()), rp(z.rp), 'out')),
+      b.hpp ? ln(h('span', {}, 'Freebies dari stok', auto()), rp(b.hpp), 'out') : null,
+      b.pros.filter(p => b.ripstix[p.id]).map(p => ln(h('span', {}, 'Ripstix ' + p.nama, auto()), rp(b.ripstix[p.id] * b.tarif), 'out', b.ripstix[p.id] + ' pasang × ' + rp(b.tarif))),
+      d.biaya.map((z, i) => ln(z.kategori + (z.ket ? ' · ' + z.ket : ''), rp(z.rp), 'out', 'dibayar ' + namaPro(z.oleh) + (z.oleh !== 'pound' && z.oleh !== 'ninette' ? (d.transfer[z.oleh] ? ' · sudah diganti' : ' · diganti saat transfer') : ''), () => { d.biaya.splice(i, 1); ubah(); })),
+      ln('Total biaya', rp(x.biaya + x.ripTotal), 'tot'),
+      h('button', { type: 'button', class: 'tambah', onclick: tambahBiaya }, '+ Panggung, audio, promosi, dan lainnya')),
+    // Community fund (only Pro Sky shares)
+    gabung || d.kas.mode !== 'tidak' ? h('div', { class: 'panel' }, h('h2', {}, '🏦 Kas Pound.Sky'),
+      h('div', { class: 'seg3' }, [['tidak', 'Tidak ada'], ['nominal', 'Rp per Pro Sky'], ['persen', '% dari bagian']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(d.kas.mode === v),
+        onclick: () => { d.kas.mode = v; ubah(); } }, l))),
+      d.kas.mode !== 'tidak' ? h('div', { class: 'field' }, h('label', { for: 'kasNilai' }, d.kas.mode === 'persen' ? 'Persen dari bagian tiap Pro Sky' : 'Rupiah dari tiap Pro Sky'),
+        h('input', { type: 'text', id: 'kasNilai', inputmode: 'numeric', value: d.kas.nilai || '', placeholder: d.kas.mode === 'persen' ? 'contoh: 10' : 'contoh: 10000',
+          onchange: e => { d.kas.nilai = angka(e.target.value); ubah(); } })) : null,
+      d.kas.mode !== 'tidak' ? h('p', { class: 'muted', style: 'margin:8px 0 0;font-size:12.5px' }, 'Diambil dari bagian Pro Sky saja. Bestie Sky terima bagiannya penuh.' + (x.kasTotal ? ' Total kas: ' + rp(x.kasTotal) + '.' : '')) : null) : null,
+    // Payouts
+    h('div', { class: 'panel' }, h('h2', {}, gabung ? '🤝 Pembagian' : '📄 Laporan'),
+      x.per.map(p => {
+        const t = d.transfer[p.id];
+        return h('div', { class: 'bhpro' }, h('div', { class: 'hd' }, h('b', {}, p.nama), p.ninette ? null : h('span', { class: 'chip ok' }, proLabel(p))),
+          gabung ? ln('Bagian laba', rp(p.bagian)) : null,
+          p.kas ? ln('Kas Pound.Sky', '−' + rp(p.kas), 'out') : null,
+          p.ripstix ? ln('Sewa ripstix · ' + p.pasang + ' pasang', '+' + rp(p.ripstix), 'in') : null,
+          p.ganti ? ln('Ganti biaya yang ditalangi', '+' + rp(p.ganti), 'in') : null,
+          ln(p.ninette ? 'Masuk Pound.Sky' : 'Ditransfer ke ' + p.nama, rp(p.ninette ? x.untukPound : p.terima), 'tot', p.ninette && x.sisa ? 'termasuk sisa pembulatan ' + rp(x.sisa) : null),
+          h('div', { class: 'aksi' },
+            h('button', { type: 'button', class: 'btn ghost small', onclick: () => pdf(p.ninette && !gabung ? '' : p.id) }, p.ninette && !gabung ? '📄 Laporan PDF' : '📄 Slip PDF'),
+            p.ninette ? null : t ? h('button', { type: 'button', class: 'btn ghost small', onclick: () => { if (confirm('Batalkan tanda sudah ditransfer ke ' + p.nama + '?')) { delete d.transfer[p.id]; ubah(); } } }, '✓ Ditransfer ' + tgl(t.tgl))
+              : h('button', { type: 'button', class: 'btn small', onclick: () => tandai(p) }, '💸 Tandai sudah ditransfer')));
+      }),
+      gabung ? h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:12px', onclick: () => pdf('') }, '📄 Laporan lengkap PDF') : null),
+    // Sponsor goods and notes
+    h('div', { class: 'panel' }, h('h2', {}, '🎁 Barang sponsor'),
+      d.barang.length ? d.barang.map((g, i) => ln((g.nama ? g.nama + ': ' : '') + g.barang, '', '', g.ket, () => { d.barang.splice(i, 1); ubah(); })) : h('p', { class: 'muted', style: 'margin:0' }, 'Tidak ada.'),
+      h('button', { type: 'button', class: 'tambah', onclick: tambahBarang }, '+ Barang dari sponsor')),
+    h('div', { class: 'panel' }, h('h2', {}, '📝 Catatan'),
+      h('textarea', { 'aria-label': 'Catatan kelas', placeholder: 'contoh: kesepakatan dengan venue, hal yang perlu diingat', onchange: e => { d.catatan = e.target.value; ubah(); } }, d.catatan || '')));
+}
+function tambahMasuk() {
+  const set = j => { S.mJenis = j; put($('mJenis'), ['Stand', 'Sponsor', 'Lainnya'].map(v => h('button', { type: 'button', 'aria-pressed': String(v === j), onclick: () => set(v) }, v)));
+    $('mSpWrap').hidden = j !== 'Sponsor'; $('mNamaWrap').hidden = j === 'Sponsor'; };
+  opsi($('mSp'), S.d.sponsor.length ? S.d.sponsor.map(s => ({ v: s.id, l: s.nama })) : [{ v: '', l: 'Belum ada, tambah di tab Sponsor' }]);
+  opsi($('mMet'), met()); ['mNama', 'mRp', 'mKet'].forEach(i => { $(i).value = ''; }); $('mErr').hidden = true; set('Stand');
+  $('mOk').onclick = () => {
+    const sp = S.mJenis === 'Sponsor' ? S.d.sponsor.find(s => s.id === $('mSp').value) : null;
+    const o = { jenis: S.mJenis, nama: sp ? sp.nama : $('mNama').value.trim(), sponsorId: sp ? sp.id : '', rp: angka($('mRp').value), metode: $('mMet').value, ket: $('mKet').value.trim() };
+    if (S.mJenis === 'Sponsor' && !sp) { $('mErr').hidden = false; $('mErr').textContent = 'Tambah sponsornya dulu di tab Sponsor.'; return; }
+    if (!o.rp) { $('mErr').hidden = false; $('mErr').textContent = 'Isi jumlahnya.'; return; }
+    S.k.data.pemasukan.push(o); $('mDlg').close(); ubah();
+  };
+  $('mDlg').showModal();
+}
+function tambahBiaya() {
+  const b = S.k.base;
+  const set = k => { S.bKat = k; put($('bKat'), KAT_BIAYA.map(v => h('button', { type: 'button', 'aria-pressed': String(v === k), onclick: () => set(v) }, v))); };
+  opsi($('bOleh'), [{ v: 'pound', l: 'Pound.Sky' }, { v: 'ninette', l: 'Ninette (uang pribadi)' }].concat(b.pros.filter(p => p.id !== b.ninette).map(p => ({ v: p.id, l: p.nama }))));
+  opsi($('bMet'), met());
+  const oleh = () => { const v = $('bOleh').value; $('bMetWrap').hidden = v !== 'pound';
+    $('bOlehKet').textContent = v === 'ninette' ? 'Dicatat sebagai utang Pound.Sky ke Ninette.' : v !== 'pound' ? 'Jadi utang ke ' + namaPro(v) + ', diganti sekalian saat transfer bagi hasil.' : ''; };
+  $('bOleh').onchange = oleh; ['bKet', 'bRp'].forEach(i => { $(i).value = ''; }); $('bErr').hidden = true; set('Panggung'); oleh();
+  $('bOk').onclick = () => {
+    const o = { kategori: S.bKat, ket: $('bKet').value.trim(), rp: angka($('bRp').value), oleh: $('bOleh').value, metode: $('bOleh').value === 'pound' ? $('bMet').value : '' };
+    if (!o.rp) { $('bErr').hidden = false; $('bErr').textContent = 'Isi jumlahnya.'; return; }
+    S.k.data.biaya.push(o); $('bDlg').close(); ubah();
+  };
+  $('bDlg').showModal();
+}
+function tambahBarang() {
+  opsi($('gSp'), [{ v: '', l: 'Tanpa nama sponsor' }].concat(S.d.sponsor.map(s => ({ v: s.id, l: s.nama }))));
+  ['gBarang', 'gNamaStok', 'gQty'].forEach(i => { $(i).value = ''; }); $('gStok').checked = false; $('gStokWrap').hidden = true; $('gErr').hidden = true;
+  $('gStok').onchange = () => { $('gStokWrap').hidden = !$('gStok').checked; };
+  $('gOk').onclick = () => {
+    const sp = S.d.sponsor.find(s => s.id === $('gSp').value);
+    const o = { sponsorId: sp ? sp.id : '', nama: sp ? sp.nama : '', barang: $('gBarang').value.trim(), ket: '' };
+    const err = m => { $('gErr').hidden = false; $('gErr').textContent = m; };
+    if (!o.barang) return err('Isi barangnya.');
+    if ($('gStok').checked) {
+      const nm = $('gNamaStok').value.trim(), qty = Number($('gQty').value);
+      if (!nm || !(qty > 0)) return err('Isi nama di stok dan jumlah sisanya.');
+      o.ket = qty + ' sisa masuk stok freebies';
+      api('adminFreebiesGratis', { barang: nm, qty: qty, tgl: S.k.base.kelas.tanggal, asal: (sp ? sp.nama : 'sponsor') + ', ' + (S.k.base.kelas.nama || S.k.base.kelas.lokasi) })
+        .then(() => catatan('✓ Masuk stok freebies', 'ok')).catch(e => catatan('⚠️ ' + e.message, 'err'));
+    }
+    S.k.data.barang.push(o); $('gDlg').close(); ubah();
+  };
+  $('gDlg').showModal();
+}
+function tandai(p) {
+  $('tKet').textContent = rp(p.terima) + ' ke ' + p.nama + '.'; $('tTgl').value = hariIni(); opsi($('tMet'), met());
+  $('tOk').onclick = () => { S.k.data.transfer[p.id] = { tgl: $('tTgl').value, metode: $('tMet').value }; $('tDlg').close(); ubah(); };
+  $('tDlg').showModal();
+}
+/** Downloads a PDF (on a phone: the share sheet, so it can go straight to WhatsApp) */
+function unduh(r) {
+  const bin = atob(r.data), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const blob = new Blob([u8], { type: 'application/pdf' });
+  const simpan = () => { const a = h('a', { href: URL.createObjectURL(blob), download: r.nama }); document.body.append(a); a.click(); a.remove(); };
+  const file = new File([blob], r.nama, { type: 'application/pdf' });
+  if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: r.nama }).catch(e => { if (e.name !== 'AbortError') simpan(); });
+  else simpan();
+}
+function pdf(proId) {
+  catatan('⟳ Membuat PDF…');
+  clearTimeout(S.tSave);
+  api('adminBagiSimpan', S.id, S.k.data).then(() => api('adminBagiPdf', S.id, proId)).then(r => { catatan('✓ PDF siap', 'ok'); unduh(r); }).catch(e => catatan('⚠️ ' + e.message, 'err'));
+}
+$('lpUnduh').onclick = () => { catatan('⟳ Membuat PDF…'); api('adminLaporanPdf', $('lpBulan').value).then(r => { catatan('✓ PDF siap', 'ok'); unduh(r); }).catch(e => catatan('⚠️ ' + e.message, 'err')); };
+
+/* ---------- Sponsors ---------- */
+const driveId = u => (String(u).match(/[-\w]{25,}/) || [''])[0];
+function tampilSponsor() {
+  const list = S.d.sponsor || [];
+  put($('spList'), list.length ? list.map(s => h('button', { type: 'button', class: 'sp', onclick: () => sponsor(s) },
+    s.logo ? h('img', { src: 'https://drive.google.com/thumbnail?id=' + driveId(s.logo) + '&sz=w120', alt: 'Logo ' + s.nama, loading: 'lazy' }) : h('span', { class: 'lg' }, '🏷️'),
+    h('span', { class: 'nm' }, h('b', {}, s.nama), h('small', {}, [s.produk, s.cp ? 'CP ' + s.cp : '', s.wa].filter(Boolean).join(' · '))))) : h('p', { class: 'muted', style: 'margin:0' }, 'Belum ada sponsor.'));
+}
+function sponsor(s) {
+  s = s || {};
+  const f = { sNama: 'nama', sProduk: 'produk', sCp: 'cp', sWa: 'wa', sIg: 'ig', sEmail: 'email', sCat: 'catatan' };
+  Object.keys(f).forEach(i => { $(i).value = s[f[i]] || ''; });
+  $('sLogo').value = ''; $('sLogoAda').textContent = s.logo ? 'Logo sudah ada. Pilih file baru untuk mengganti.' : ''; $('sErr').hidden = true;
+  const rw = (S.riwayat || {})[s.id] || [];
+  put($('sRiwayat'), rw.length ? [h('label', { style: 'display:block;font-weight:700;font-size:13.5px;margin-top:12px' }, 'Pernah mendukung'), rw.map(x => h('div', { class: 'ln' }, h('div', { class: 'l' }, x.kelas), h('span', { class: 'v' }, /^Uang \d/.test(x.isi) ? rp(x.isi.slice(5)) : x.isi)))] : null);
+  $('sOk').onclick = () => {
+    const o = { id: s.id || '' }; Object.keys(f).forEach(i => { o[f[i]] = $(i).value.trim(); });
+    if (!o.nama) { $('sErr').hidden = false; $('sErr').textContent = 'Isi nama PT / brand.'; return; }
+    const file = $('sLogo').files[0];
+    const kirim = () => { $('sDlg').close(); catatan('⟳ Menyimpan sponsor…');
+      api('adminSponsorSimpan', o).then(r => { S.d.sponsor = r.sponsor; S.riwayat = r.riwayat; simpanList(S.d); tampilSponsor(); catatan('✓ Tersimpan', 'ok'); }).catch(e => catatan('⚠️ ' + e.message, 'err')); };
+    if (!file) return kirim();
+    if (file.size > 5 * 1024 * 1024) { $('sErr').hidden = false; $('sErr').textContent = 'File logo terlalu besar (maks. 5 MB).'; return; }
+    const rd = new FileReader(); rd.onload = () => { o.logoFile = { type: file.type, data: String(rd.result).split(',')[1] }; kirim(); }; rd.readAsDataURL(file);
+  };
+  $('sDlg').showModal();
+}
+$('spBaru').onclick = () => sponsor(null);
+
+mulai();
+</script>
+<!-- Shared pop-up behaviour, put before </body> by build-web.py:
+     a ✕ button at the top, tap outside to close, and a warning first when something was typed and not saved.
+     A page calls dlgClean(dialog) after saving, and dlgTouch(dialog) for changes that are not form fields. -->
+<style>
+dialog{position:fixed}
+/* Pop-ups glide in and out instead of jumping */
+dialog{opacity:0;transform:translateY(18px) scale(.96);transition:opacity .2s ease,transform .32s cubic-bezier(.2,1.1,.3,1),overlay .32s allow-discrete,display .32s allow-discrete}
+dialog[open]{opacity:1;transform:none}
+@starting-style{dialog[open]{opacity:0;transform:translateY(18px) scale(.96)}}
+dialog::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0);transition:background-color .25s ease,backdrop-filter .25s ease,overlay .32s allow-discrete,display .32s allow-discrete}
+dialog[open]::backdrop{background-color:rgba(15,28,40,.42)!important;backdrop-filter:blur(2px)}
+@starting-style{dialog[open]::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0)}}
+/* No lonely last words: text wraps evenly on every page */
+p,li,small,label,.muted{text-wrap:balance}
+h1,h2,h3{text-wrap:balance}
+/* Buttons give a small press, so a tap feels answered */
+button,.btn,a.btn,.tile{transition:transform .12s ease,background-color .15s,box-shadow .15s,opacity .15s}
+button:active:not(:disabled),.btn:active,.tile:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){dialog,dialog::backdrop,button,.btn,.tile{transition:none!important}dialog{transform:none}}
+.dx{position:absolute;top:10px;right:10px;z-index:5;width:34px;height:34px;border-radius:50%;border:0;background:#eef1f4;color:#33404c;font:700 16px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.dx:hover{background:#dfe5ea}
+dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
+#psConfirm{width:min(360px,calc(100% - 32px));border:0;border-radius:18px;padding:0}
+#psConfirm .in{padding:18px}
+#psConfirm h2{margin:0 0 6px;font-size:17px;padding:0;font-family:inherit;text-transform:none;color:#1f2d3a}
+#psConfirm p{margin:0 0 14px;color:#5e6c78;font-size:14px}
+#psConfirm .row2{display:flex;gap:8px}
+#psConfirm button{flex:1;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #d5e3ee;background:#fff;color:#1f2d3a;cursor:pointer}
+#psConfirm button.tutup{background:#c0392b;border-color:#c0392b;color:#fff}
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
+</style>
+<script>
+(function () {
+  // Fields that count as "something was filled in" (search boxes do not)
+  const FIELD = 'input:not([type=search]):not([type=file]):not([type=hidden]):not([data-nodirty]),select:not([data-nodirty]),textarea:not([data-nodirty])';
+  const cf = document.createElement('dialog');
+  cf.id = 'psConfirm';
+  cf.innerHTML = '<div class="in"><h2>Tutup tanpa menyimpan?</h2><p>Isian di sini belum disimpan dan akan hilang.</p>' +
+    '<div class="row2"><button type="button" data-a="stay">Lanjut isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
+  document.body.append(cf);
+  let target = null;
+  cf.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]');
+    if (!b) return;
+    cf.close();
+    if (b.dataset.a === 'close' && target) { target._touched = false; target.close(); }
+    target = null;
+  });
+  function tryClose(d) {
+    if (d._touched) { target = d; cf.showModal(); } else d.close();
+  }
+  window.dlgClean = d => { if (d) d._touched = false; };
+  window.dlgTouch = d => { if (d) d._touched = true; };
+  window.dlgTryClose = tryClose;
+  function enhance(d) {
+    if (d._enh || d === cf) return;
+    d._enh = true;
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'dx'; x.setAttribute('aria-label', 'Tutup'); x.textContent = '✕';
+    x.onclick = () => tryClose(d);
+    d.prepend(x);
+    // Only typing or picking by the user counts, not fields the page fills in itself
+    const mark = e => { if (e.isTrusted && e.target.matches && e.target.matches(FIELD)) d._touched = true; };
+    d.addEventListener('input', mark);
+    d.addEventListener('change', mark);
+    // A click on the dark area outside lands on the dialog element itself
+    d.addEventListener('pointerdown', e => { d._down = e.target === d; });
+    d.addEventListener('click', e => {
+      if (e.target !== d || !d._down) return;
+      const r = d.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) tryClose(d);
+    });
+    d.addEventListener('cancel', e => { if (d._touched) { e.preventDefault(); tryClose(d); } });
+    new MutationObserver(() => { if (!d.open) d._touched = false; }).observe(d, { attributes: true, attributeFilter: ['open'] });
+  }
+  document.querySelectorAll('dialog').forEach(enhance);
+})();
+</script>
+
+</body>
+</html>
