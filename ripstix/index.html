@@ -443,7 +443,7 @@ function tampil(d) {
     h('button', { type: 'button', class: 'rwMore', id: 'logMore', 'aria-label': 'Lihat catatan lainnya', hidden: true, onclick: () => $('logList').scrollBy({ top: $('logList').clientHeight * 0.8, behavior: 'smooth' }) },
       svgEl('<svg viewBox="0 0 34 20" aria-hidden="true"><path d="M7 6l10 9 10-9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')));
   batasLog();
-  put($('vLogInfo'), d.pinjam30 || d.bawa30 ? h('p', { class: 'muted', style: 'margin:10px 0 0;font-size:12.5px' }, '30 hari terakhir: ' + [d.pinjam30 ? d.pinjam30 + '× pinjam ripstix orang' : '', d.bawa30 ? d.bawa30 + '× Sky Squad bawa sendiri' : ''].filter(Boolean).join(' · ')) : null);
+  put($('vLogInfo'), d.pinjam30 || d.bawa30 || d.pro30 ? h('p', { class: 'muted', style: 'margin:10px 0 0;font-size:12.5px' }, '30 hari terakhir: ' + [d.pro30 ? d.pro30 + '× pakai ripstix Pro lain' : '', d.pinjam30 ? d.pinjam30 + '× pinjam ripstix orang' : '', d.bawa30 ? d.bawa30 + '× Sky Squad bawa sendiri' : ''].filter(Boolean).join(' · ')) : null);
 }
 /** Breaks log: five rows plus a peek of the sixth, fading out, with a bobbing arrow (same as Riwayat Poundku) */
 const LOG_BARIS = 5;

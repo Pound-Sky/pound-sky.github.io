@@ -630,7 +630,9 @@ function stats() {
   const p = S.data.people, kuota = S.data.kuota, rip = S.data.ripstixPunya;
   const warn = [];
   if (kuota && p.length > kuota) warn.push('Kuota penuh: ' + p.length + ' pendaftar, kuota ' + kuota + '.');
-  if (rip && p.length > rip) warn.push('Ripstix kurang: perlu pinjam ' + (p.length - rip) + ' pasang (punya ' + rip + ').');
+  // Sticks from the other Pros of this class cover part of the need
+  const pakaiPro = p.filter(x => /^Ripstix /.test(x.ripstix)).length;
+  if (rip && p.length - pakaiPro > rip) warn.push('Ripstix kurang: perlu pinjam ' + (p.length - pakaiPro - rip) + ' pasang (punya ' + rip + ').');
   const pinjam = p.filter(x => x.ripstix === PINJAM).length;
   if (pinjam) warn.push('Ripstix pinjaman dipakai ' + pinjam + ' pasang.');
   $('warn').hidden = !warn.length; $('warn').textContent = '⚠️ ' + warn.join(' ');
@@ -828,7 +830,12 @@ function renderNew() {
 }
 // Ripstix without a number: borrowed from a friend, or the poses brought their own.
 const PINJAM = 'Pinjaman', BAWA = 'Bawa sendiri', TANPA_NOMOR = [PINJAM, BAWA];
-function used(no, except) { return !TANPA_NOMOR.includes(no) && S.data.people.some(p => p !== except && p.ripstix === no); }
+/** Ripstix of the other Pros teaching this class: listed first, no numbers (only Ninette's sticks are numbered) */
+function ripPro() {
+  return (S.data.kelas.pengajar || []).map(p => 'Ripstix ' + (/^pro\b/i.test(p.nama) ? p.nama : 'Pro ' + p.nama));
+}
+const tanpaNomor = no => TANPA_NOMOR.includes(no) || /^Ripstix /.test(no);
+function used(no, except) { return !tanpaNomor(no) && S.data.people.some(p => p !== except && p.ripstix === no); }
 S.buka = new Set(); // cards whose payment part is open
 /**
  * One poses: name and short facts, then one row for what Ninette does at the door
@@ -850,9 +857,10 @@ function card(p) {
   const bNo = h('button', { type: 'button', class: 'hb tidak' + (p.hadir === 'Tidak' ? ' on' : ''), 'aria-pressed': String(p.hadir === 'Tidak'), 'aria-label': 'Tidak datang', title: 'Tidak datang', onclick: () => setHadir('Tidak') }, '✕');
   const rip = h('select', { 'aria-label': 'Nomor ripstix ' + nama });
   rip.append(h('option', { value: '' }, '🥢 Ripstix'));
-  const nos = S.data.ripstix.map(r => r.no).concat(TANPA_NOMOR);
+  const pro = ripPro();
+  const nos = pro.concat(S.data.ripstix.map(r => r.no), TANPA_NOMOR);
   if (p.ripstix && !nos.includes(p.ripstix)) nos.unshift(p.ripstix);
-  nos.forEach(no => rip.append(h('option', { value: no, selected: p.ripstix === no }, (/^\d/.test(no) ? 'No. ' : '') + no + (used(no, p) ? ' (dipakai)' : ''))));
+  nos.forEach(no => rip.append(h('option', { value: no, selected: p.ripstix === no }, (/^\d/.test(no) ? (pro.length ? 'Pro Ninette · No. ' : 'No. ') : '') + no + (used(no, p) ? ' (dipakai)' : ''))));
   // Other cards show "(dipakai)" for this number, so the whole list is redrawn
   rip.onchange = () => { ubah(p, 'ripstix', rip.value); render(); };
   const mt = h('input', { type: 'checkbox', checked: p.matrasPakai });
@@ -1079,7 +1087,7 @@ $('addOts').onclick = () => {
   $('oFound').hidden = true; $('oNew').hidden = true; $('oMore').hidden = true; $('oErr').hidden = true; $('oSimpan').disabled = true; S.found = null; S.loyalty = null;
   put($('oMinum'), k.minuman.map(m => h('option', { value: m.nama }, m.nama + (m.tambahan ? ' (+' + rp(m.tambahan) + ')' : ''))));
   $('oMinumWrap').hidden = !k.minuman.length;
-  put($('oRip'), h('option', { value: '' }, '–'), S.data.ripstix.filter(r => !used(r.no)).map(r => h('option', { value: r.no }, r.no)), TANPA_NOMOR.map(x => h('option', { value: x }, x)));
+  put($('oRip'), h('option', { value: '' }, '–'), ripPro().map(x => h('option', { value: x }, x)), S.data.ripstix.filter(r => !used(r.no)).map(r => h('option', { value: r.no }, r.no)), TANPA_NOMOR.map(x => h('option', { value: x }, x)));
   $('oMatrasWrap').hidden = !k.matras; $('oMatras').checked = false; $('oMatrasTxt').textContent = 'Sewa matras (+' + rp(k.matras) + ')';
   otsTotal();
   dlg.showModal(); $('oWa').focus();
