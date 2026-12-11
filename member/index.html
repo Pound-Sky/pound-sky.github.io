@@ -141,7 +141,7 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .plRow:first-child{border-top:0}
 .plT{flex:1;min-width:0}.plT b{display:block;font-size:15px}.plT small{font-size:12px;font-weight:700;color:var(--muted)}.plT small.bs{color:#b5651d}
 .plGo{font-size:22px;color:var(--muted)}
-.oleh small{flex:1;min-width:0;line-height:1.35;text-wrap:pretty}
+.oleh small{flex:1;min-width:0;line-height:1.35;text-wrap:balance}
 .oleh .st{display:flex}
 .oleh .st .av{margin-left:-7px;border-width:2px;box-shadow:0 0 0 1.5px #ffd76a;font-size:10px}
 .oleh .st .av:first-child{margin-left:0}
@@ -150,7 +150,7 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .proDlg{background:transparent;box-shadow:none;width:min(420px,calc(100% - 20px))}
 .proDlg>.dlg{padding:0;background:transparent}
 .proTutup{display:block;margin:10px auto 0;width:auto;background:#fff}
-.proIkut{margin-top:5px;font-size:12px;font-weight:700;color:#a8651a;background:#fff6db;border-radius:8px;padding:3px 8px;display:inline-block;text-wrap:pretty}
+.proIkut{margin-top:5px;font-size:12px;font-weight:700;color:#a8651a;background:#fff6db;border-radius:8px;padding:3px 8px;display:inline-block;text-wrap:balance}
 .proIkut .olehBtn{font-size:12px;font-weight:700;color:#a8651a;gap:5px}
 .proIkut .olehBtn b{font-weight:800;text-decoration:underline;text-underline-offset:2px}
 .proIkut .st{display:flex}.proIkut .st .av{margin-left:-7px;border-width:2px;box-shadow:0 0 0 1.5px #ffd76a;font-size:10px}.proIkut .st .av:first-child{margin-left:0}
@@ -218,7 +218,7 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
   background:linear-gradient(135deg,#ffe58f,#ffc6d9 55%,#c9e7ff);box-shadow:0 10px 24px rgba(240,120,150,.25);animation:ultahIn .7s cubic-bezier(.2,1.4,.4,1) both}
 .ultah .kue{font-size:44px;line-height:1;display:inline-block;animation:goyang 1.6s ease-in-out infinite}
 .ultah h2{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:26px;margin:6px 0 4px;color:#7a1f45}
-.ultah .isi{margin:0 auto;max-width:30ch;font-size:14.5px;font-weight:600;line-height:1.55;text-wrap:pretty}
+.ultah .isi{margin:0 auto;max-width:30ch;font-size:14.5px;font-weight:600;line-height:1.55;text-wrap:balance}
 .ultah .ttd{margin:12px auto 0;padding-top:10px;border-top:1.5px dashed rgba(122,31,69,.3);max-width:200px;color:#7a1f45;font-size:13px}
 .ultah .ttd span{display:block;font-style:italic;opacity:.85}
 .ultah .ttd b{display:block;font-size:16px}
@@ -282,7 +282,7 @@ dialog.lihat .dx{background:rgba(255,255,255,.9)}
 .ucapBox textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid #f3c6d6;border-radius:12px;resize:none;min-height:70px;color:var(--ink)}
 .ucapBox .btn{margin-top:8px}
 /* No lonely last words: lines wrap evenly everywhere on this page */
-p,li,small,span,b,a,label,.tsub,.lead{text-wrap:pretty}
+p,li,small,span,b,a,label,.tsub,.lead{text-wrap:balance}
 h1,h2,h3,.tile b,.pfName,.lead,.tsub{text-wrap:balance}
 .ubah{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:10px 12px;margin:-2px 0 14px;text-decoration:none;color:var(--ink);font-size:13px}
 .ubah b{color:var(--deep);font-size:14px}
@@ -368,7 +368,7 @@ input[type=date]::-webkit-calendar-picker-indicator{margin:0;opacity:.6}
 .pill{display:flex;align-items:center;justify-content:center;gap:4px;height:26px;width:100%;padding:0 8px;border-radius:99px;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;border:0;box-sizing:border-box;margin:0}
 .pill.foto{background:#fff4d6;color:#8a5a00;cursor:pointer}
 .pill.ok{background:#e3f4e8;color:#1e6b34}.pill.no{background:#fdecea;color:#8c1d13}.pill.abu{background:#eef1f4;color:#44515d}
-.pill.pro{background:linear-gradient(135deg,#fff1c2,#ffd76a);color:#7a4b00}
+.pill.pro{background:linear-gradient(135deg,#fff1c2,#ffd76a);color:#7a4b00;cursor:default;pointer-events:none}
 .kls .pill{width:auto;padding:0 12px}
 /* Empty avatar: a soft Pound.Sky cloud instead of a letter */
 .av.awan{background:linear-gradient(180deg,#e6f4fc,#c9e6f7)}
@@ -388,6 +388,11 @@ input[type=date]::-webkit-calendar-picker-indicator{margin:0;opacity:.6}
 .boardNote{font-size:12px;text-align:center;margin:10px 0 0}
 .posku .btn{margin-top:8px;width:auto}
 [hidden]{display:none!important}
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -451,6 +456,11 @@ input[type=date]::-webkit-calendar-picker-indicator{margin:0;opacity:.6}
 .lc-wrap.lc-terbang{animation:lc-pergi .3s ease-in forwards}
 @keyframes lc-pergi{to{transform:translateX(110%) rotate(8deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.lc-flip{transition:none!important}.lc-slot.on{animation:none}.lc-wrap{animation:none!important}}
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
 </style>
 <script>
 window.LoyaltyCard = (function () {
@@ -1723,11 +1733,13 @@ function renderBuka() {
       const ngajar = !!(S.me.pro && (c.pro || []).some(p => p.id === S.me.pro.id));
       const b = ngajar ? h('span', { class: 'pill pro', title: 'Kamu yang ngajar kelas ini' }, '✦ Ngajar')
         : h('button', { type: 'button', class: 'btn small' + (ikut || penuh ? ' ghost' : ''), 'aria-label': ikut ? 'Sudah terdaftar' : null, title: ikut ? 'Sudah terdaftar' : null }, ikut ? '✓' : penuh ? 'Penuh' : 'Daftar');
-      b.disabled = ikut || penuh;
-      b.onclick = () => {
-        localStorage.setItem('psDaftar', JSON.stringify({ kelas: c.id, wa: S.me.wa, t: Date.now() }));
-        location.href = '../';
-      };
+      if (!ngajar) {
+        b.disabled = ikut || penuh;
+        b.onclick = () => {
+          localStorage.setItem('psDaftar', JSON.stringify({ kelas: c.id, wa: S.me.wa, t: Date.now() }));
+          location.href = '../';
+        };
+      }
       return h('div', { class: 'kls' },
         h('div', { class: 'dt' }, h('b', {}, String(dd)), h('span', {}, BLN[m - 1].toUpperCase())),
         h('div', {}, h('b', {}, c.nama || 'Kelas ' + c.lokasi), h('div', { class: 'muted' }, HARI[new Date(y, m - 1, dd).getDay()] + ' · ' + c.jam + ' WIB'), c.maps ? h('a', { class: 'mapsLink', href: c.maps, target: '_blank', rel: 'noopener', 'aria-label': 'Petunjuk arah ke ' + c.lokasi }, h('span', { class: 'nm' }, '📍 ' + c.lokasi), h('span', { class: 'arah' }, 'Arah ↗')) : h('div', { class: 'muted' }, c.lokasi),
@@ -1922,7 +1934,7 @@ dialog::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blu
 dialog[open]::backdrop{background-color:rgba(15,28,40,.42)!important;backdrop-filter:blur(2px)}
 @starting-style{dialog[open]::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0)}}
 /* No lonely last words: text wraps evenly on every page */
-p,li,small,label,.muted{text-wrap:pretty}
+p,li,small,label,.muted{text-wrap:balance}
 h1,h2,h3{text-wrap:balance}
 /* Buttons give a small press, so a tap feels answered */
 button,.btn,a.btn,.tile{transition:transform .12s ease,background-color .15s,box-shadow .15s,opacity .15s}
@@ -1938,6 +1950,11 @@ dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
 #psConfirm .row2{display:flex;gap:8px}
 #psConfirm button{flex:1;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #d5e3ee;background:#fff;color:#1f2d3a;cursor:pointer}
 #psConfirm button.tutup{background:#c0392b;border-color:#c0392b;color:#fff}
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
 </style>
 <script>
 (function () {
@@ -2005,7 +2022,7 @@ dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
 /* The pop-up gives titles room on the right for its ✕; the name sits below the cover, so keep it truly centred */
 .pk h2.pkNama{padding-left:0;padding-right:0}
 .pk .pkChip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#7a4b00;background:linear-gradient(135deg,#fff1c2,#ffd76a);box-shadow:0 3px 10px rgba(245,182,49,.35);text-transform:uppercase}
-.pk .pkQuote{font-style:italic;margin:10px auto 0;max-width:28ch;font-size:14px;text-wrap:pretty}
+.pk .pkQuote{font-style:italic;margin:10px auto 0;max-width:28ch;font-size:14px;text-wrap:balance}
 .pk .pkTags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
 .pk .pkTags span{background:#eef6fc;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:700;white-space:nowrap}
 .pk .pkBtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
@@ -2033,17 +2050,22 @@ dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
 .pk .pkArah{font-size:11px;background:#eef6fc;border-radius:99px;padding:1px 8px;font-weight:700;color:#2f7fc1;white-space:nowrap;text-decoration:none}
 .pk .pkSegera{font-size:10.5px;font-weight:700;color:#5e7489;text-align:center;line-height:1.25;flex:none}
 .pk .pkDaftar{background:#b7e04a;color:#1d3d5c;border:0;border-radius:10px;padding:7px 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;flex:none}
-.pk .pkBox{background:#eef6fc;border-radius:14px;padding:12px 14px;font-size:13.5px;text-wrap:pretty;white-space:pre-line}
+.pk .pkBox{background:#eef6fc;border-radius:14px;padding:12px 14px;font-size:13.5px;text-wrap:balance;white-space:pre-line}
 .pk .pkRow{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:13.5px}
 .pk .pkRow+.pkRow{border-top:1px solid #dfeaf3}
 .pk .pkRow .ic{font-size:20px;width:26px;text-align:center}
 .pk .pkRow small{display:block;color:#5e7489;font-size:11.5px;font-weight:600}
-.pk .pkBestie{margin-top:14px;text-align:left;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#fff6db,#ffe9f1);font-size:13.5px;text-wrap:pretty}
+.pk .pkBestie{margin-top:14px;text-align:left;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#fff6db,#ffe9f1);font-size:13.5px;text-wrap:balance}
 .pk .pkBestie b.h{display:block;font-size:14.5px;margin-bottom:2px}
 .pk .pkBestie .ajak{display:block;margin-top:8px;background:#fff;border-radius:12px;padding:8px 10px;font-size:13px}
 .pk .pkBestie .pkDaftar{margin-top:6px}
 .pk .nw{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.pk .pkSlide img{transition:none}}
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
 </style>
 <script>
 (function () {

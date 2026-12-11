@@ -15,7 +15,7 @@
 html,body{margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:linear-gradient(180deg,#1b2a4a 0%,#2a3f6b 100%) fixed;color:var(--ink);font:400 15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;min-height:100vh}
 main{max-width:560px;margin:auto;padding:18px 14px 60px}
-p,small,label,li,.muted{text-wrap:pretty}
+p,small,label,li,.muted{text-wrap:balance}
 h1,h2,h3{text-wrap:balance}
 .head{text-align:center;color:#fff;margin:6px 0 16px}
 .head img{width:72px;height:72px;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25)}
@@ -77,6 +77,11 @@ dialog::backdrop{background:rgba(10,20,30,.55)}
 .bawah .btn{width:auto}
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none}
 [hidden]{display:none!important}
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -466,7 +471,7 @@ if (!API_URL) { tampilkan('masuk'); msg('Halaman ini belum tersambung ke server.
 /* The pop-up gives titles room on the right for its ✕; the name sits below the cover, so keep it truly centred */
 .pk h2.pkNama{padding-left:0;padding-right:0}
 .pk .pkChip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#7a4b00;background:linear-gradient(135deg,#fff1c2,#ffd76a);box-shadow:0 3px 10px rgba(245,182,49,.35);text-transform:uppercase}
-.pk .pkQuote{font-style:italic;margin:10px auto 0;max-width:28ch;font-size:14px;text-wrap:pretty}
+.pk .pkQuote{font-style:italic;margin:10px auto 0;max-width:28ch;font-size:14px;text-wrap:balance}
 .pk .pkTags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
 .pk .pkTags span{background:#eef6fc;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:700;white-space:nowrap}
 .pk .pkBtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
@@ -494,17 +499,22 @@ if (!API_URL) { tampilkan('masuk'); msg('Halaman ini belum tersambung ke server.
 .pk .pkArah{font-size:11px;background:#eef6fc;border-radius:99px;padding:1px 8px;font-weight:700;color:#2f7fc1;white-space:nowrap;text-decoration:none}
 .pk .pkSegera{font-size:10.5px;font-weight:700;color:#5e7489;text-align:center;line-height:1.25;flex:none}
 .pk .pkDaftar{background:#b7e04a;color:#1d3d5c;border:0;border-radius:10px;padding:7px 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;flex:none}
-.pk .pkBox{background:#eef6fc;border-radius:14px;padding:12px 14px;font-size:13.5px;text-wrap:pretty;white-space:pre-line}
+.pk .pkBox{background:#eef6fc;border-radius:14px;padding:12px 14px;font-size:13.5px;text-wrap:balance;white-space:pre-line}
 .pk .pkRow{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:13.5px}
 .pk .pkRow+.pkRow{border-top:1px solid #dfeaf3}
 .pk .pkRow .ic{font-size:20px;width:26px;text-align:center}
 .pk .pkRow small{display:block;color:#5e7489;font-size:11.5px;font-weight:600}
-.pk .pkBestie{margin-top:14px;text-align:left;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#fff6db,#ffe9f1);font-size:13.5px;text-wrap:pretty}
+.pk .pkBestie{margin-top:14px;text-align:left;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#fff6db,#ffe9f1);font-size:13.5px;text-wrap:balance}
 .pk .pkBestie b.h{display:block;font-size:14.5px;margin-bottom:2px}
 .pk .pkBestie .ajak{display:block;margin-top:8px;background:#fff;border-radius:12px;padding:8px 10px;font-size:13px}
 .pk .pkBestie .pkDaftar{margin-top:6px}
 .pk .nw{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.pk .pkSlide img{transition:none}}
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
 </style>
 <script>
 (function () {

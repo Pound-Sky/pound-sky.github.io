@@ -146,12 +146,11 @@ footer a{color:inherit}
 *::-webkit-scrollbar{display:none}
 /* Signed-in greeting, "Kenalan sama Pro Sky" chip and the floating member button */
 .proSkyLink{display:inline-flex;align-items:center;gap:6px;margin:12px 0 0;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:800;letter-spacing:.02em;text-decoration:none;color:#7a4b00;background:linear-gradient(135deg,#fff1c2,#ffd76a);box-shadow:0 3px 10px rgba(245,182,49,.35)}
-.sapa{display:flex;align-items:center;gap:12px;background:#fff;color:#1f2d3a;border-radius:18px;padding:12px 14px;margin:18px 0 0;box-shadow:0 8px 24px rgba(20,30,40,.12);text-align:left;animation:sapaIn .5s cubic-bezier(.2,1.3,.4,1) both}
-.sapa img,.sapa .awan{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.sapa{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);color:#1f2d3a;border-radius:99px;padding:5px 14px 5px 5px;margin:12px 0 0;box-shadow:0 4px 14px rgba(20,30,40,.12);animation:sapaIn .5s cubic-bezier(.2,1.3,.4,1) both;max-width:100%}
+.sapa img,.sapa .awan{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
 .sapa .awan{display:grid;place-items:center;background:linear-gradient(180deg,#e6f4fc,#c9e6f7)}
 .sapa .awan svg{width:70%}
-.sapa b{display:block;font-size:16px;line-height:1.25}
-.sapa span{font-size:13px;color:#5e6c78}
+.sapa b{font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes sapaIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
 .fabMember{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:99px;background:#fff;color:#1d3d5c;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 8px 22px rgba(20,30,40,.25);transition:transform .2s,opacity .2s}
 .fabMember i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:17px;background:var(--primary);color:var(--primary-ink);overflow:hidden;flex:none}
@@ -160,6 +159,11 @@ footer a{color:inherit}
 main{padding-bottom:96px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -213,7 +217,7 @@ main{padding-bottom:96px}
         <span id="dropText">📎 Ketuk untuk pilih foto/screenshot bukti transfer</span>
         <img id="preview" alt="Pratinjau bukti transfer" hidden></label>
       <label class="check"><input type="checkbox" id="agree">
-        <span>Aku sudah baca info kelas dan setuju dengan kebijakan <strong id="policy"></strong>.</span></label>
+        <span>Aku sudah baca info kelas dan setuju dengan kebijakan <strong id="policy" class="nw"></strong>.</span></label>
       <div class="err" id="err" role="alert" hidden></div>
       <button type="button" class="btn big" id="submit" style="margin-top:14px">Daftar sekarang</button>
     </section>
@@ -322,8 +326,7 @@ if (ME && ME.wa) {
   const ava = fotoSaya() ? h('img', { src: fotoSaya(), alt: '' }) : h('span', { class: 'awan' });
   if (!fotoSaya()) ava.innerHTML = AWAN;
   $('sapa').hidden = false;
-  put($('sapa'), h('div', { class: 'sapa' }, ava, h('div', {}, h('b', {}, 'Halo, ' + nama + '! 👋'),
-    h('span', {}, ME.hadir ? 'Yuk nge‑Pound bareng lagi! Datamu langsung terisi, tinggal pilih kelas 🥁' : 'Yuk nge‑Pound bareng! Datamu langsung terisi, tinggal pilih kelas 🥁'))));
+  put($('sapa'), h('div', { class: 'sapa' }, ava, h('b', {}, 'Halo, ' + nama + '! Yuk nge‑Pound lagi 🥁')));
   const fab = $('fabMember');
   fab.href = 'member/';
   fab.replaceChildren(h('i', { 'aria-hidden': 'true' }, fotoSaya() ? h('img', { src: fotoSaya(), alt: '' }) : '👤'), h('span', {}, 'Akunku'));

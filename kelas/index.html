@@ -98,7 +98,7 @@ input[type=search],input[type=text],input[type=tel],input[type=password],select{
 .drinkbox .btn{margin-top:4px}
 .rewardbox{background:#fff6dc;color:#7a5b00;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
 .tag.reward{background:#f0a500;color:#3d2c00}
-.probox{background:linear-gradient(135deg,#fff6db,#ffe9f1);color:#7a4b00;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px;text-wrap:pretty}
+.probox{background:linear-gradient(135deg,#fff6db,#ffe9f1);color:#7a4b00;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px;text-wrap:balance}
 .probox b{color:#5c3900}
 .tag.pro{background:linear-gradient(135deg,#fff1c2,#ffd76a);color:#7a4b00}
 .person.pro{box-shadow:0 0 0 2px #ffd76a,0 3px 10px rgba(20,30,40,.06)}
@@ -190,6 +190,11 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
 .upBar{height:8px;border-radius:99px;background:#fff;margin-top:8px;overflow:hidden}
 .upBar i{display:block;height:100%;width:0;border-radius:99px;background:var(--deep);transition:width .3s}
 [hidden]{display:none!important}
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -218,7 +223,7 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
 .snav-toggle{position:absolute;top:26px;right:-14px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--nav-accent);color:#fff;box-shadow:0 2px 8px rgba(29,61,92,.2);font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .snav-item:focus-visible,.snav-toggle:focus-visible,.snav-burger:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
 body.nav-mini .snav{width:var(--nav-mini)}
-body.nav-mini .snav-brand,body.nav-mini .snav-item .lbl,body.nav-mini .snav-item .soon-tag,body.nav-mini .snav-sep{display:none}
+body.nav-mini .snav-brand,body.nav-mini .snav-item .snav-lbl,body.nav-mini .snav-item .soon-tag,body.nav-mini .snav-sep{display:none}
 body.nav-mini .snav-head{justify-content:center;padding:14px 8px 12px}
 body.nav-mini .snav-item{justify-content:center;padding:10px 0}
 body{padding-left:var(--nav-w);transition:padding-left .2s ease}
@@ -230,7 +235,7 @@ body:has(#login:not([hidden])){padding-left:0}
 @media (max-width:820px){
   body,body.nav-mini{padding-left:0}
   .snav,body.nav-mini .snav{width:var(--nav-w);transform:translateX(-100%)}
-  body.nav-mini .snav-brand,body.nav-mini .snav-item .lbl,body.nav-mini .snav-item .soon-tag,body.nav-mini .snav-sep{display:revert}
+  body.nav-mini .snav-brand,body.nav-mini .snav-item .snav-lbl,body.nav-mini .snav-item .soon-tag,body.nav-mini .snav-sep{display:revert}
   body.nav-mini .snav-head{justify-content:flex-start;padding:14px 12px 12px}
   body.nav-mini .snav-item{justify-content:flex-start;padding:10px 12px}
   body.nav-open .snav{transform:none;box-shadow:8px 0 30px rgba(0,0,0,.3)}
@@ -258,6 +263,11 @@ body:has(#login:not([hidden])){padding-left:0}
 @media (min-width:1100px){
   main{max-width:1120px!important;padding-left:28px!important;padding-right:28px!important}
 }
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
 </style>
 <div class="snav-bar">
   <button type="button" class="snav-burger" id="snavBurger" aria-label="Buka menu" aria-controls="snav" aria-expanded="false">☰</button>
@@ -268,18 +278,18 @@ body:has(#login:not([hidden])){padding-left:0}
   <a class="snav-head" href="../admin/" title="Menu utama" style="color:inherit;text-decoration:none"><img src="../logo.webp" alt="Logo Pound.Sky"><div class="snav-brand"><b>Pound.Sky</b><small>admin · Sky High!</small></div></a>
   <button type="button" class="snav-toggle" id="snavToggle" aria-label="Kecilkan menu" aria-expanded="true">«</button>
   <ul>
-    <li><a class="snav-item" data-page="kelas" href="../kelas/" title="Kelas"><span class="ic">🥁</span><span class="lbl">Kelas</span></a></li>
-    <li><a class="snav-item" data-page="jadwal" href="../jadwal/" title="Jadwal Kelas"><span class="ic">📅</span><span class="lbl">Jadwal Kelas</span></a></li>
-    <li><a class="snav-item" data-page="peserta" href="../peserta/" title="Database Peserta"><span class="ic">👥</span><span class="lbl">Database Peserta</span></a></li>
-    <li><a class="snav-item" data-page="keuangan" href="../keuangan/" title="Keuangan"><span class="ic">💰</span><span class="lbl">Keuangan</span></a></li>
-    <li><a class="snav-item" data-page="setlist" href="../setlist/" title="Setlist"><span class="ic">🎵</span><span class="lbl">Setlist</span></a></li>
-    <li><a class="snav-item" data-page="pound-pro" href="../pound-pro/" title="Pound Pro"><span class="ic">✦</span><span class="lbl">Pound Pro</span></a></li>
+    <li><a class="snav-item" data-page="kelas" href="../kelas/" title="Kelas"><span class="ic">🥁</span><span class="snav-lbl">Kelas</span></a></li>
+    <li><a class="snav-item" data-page="jadwal" href="../jadwal/" title="Jadwal Kelas"><span class="ic">📅</span><span class="snav-lbl">Jadwal Kelas</span></a></li>
+    <li><a class="snav-item" data-page="peserta" href="../peserta/" title="Database Peserta"><span class="ic">👥</span><span class="snav-lbl">Database Peserta</span></a></li>
+    <li><a class="snav-item" data-page="keuangan" href="../keuangan/" title="Keuangan"><span class="ic">💰</span><span class="snav-lbl">Keuangan</span></a></li>
+    <li><a class="snav-item" data-page="setlist" href="../setlist/" title="Setlist"><span class="ic">🎵</span><span class="snav-lbl">Setlist</span></a></li>
+    <li><a class="snav-item" data-page="pound-pro" href="../pound-pro/" title="Pound Pro"><span class="ic">✦</span><span class="snav-lbl">Pound Pro</span></a></li>
     <li class="snav-sep">SEGERA HADIR</li>
-    <li><span class="snav-item soon" title="Ripstix (segera)"><span class="ic">🥢</span><span class="lbl">Ripstix</span><span class="soon-tag">soon</span></span></li>
-    <li><span class="snav-item soon" title="Stok Freebies (segera)"><span class="ic">🎁</span><span class="lbl">Freebies</span><span class="soon-tag">soon</span></span></li>
-    <li><span class="snav-item soon" title="Pengaturan (segera)"><span class="ic">⚙️</span><span class="lbl">Pengaturan</span><span class="soon-tag">soon</span></span></li>
+    <li><span class="snav-item soon" title="Ripstix (segera)"><span class="ic">🥢</span><span class="snav-lbl">Ripstix</span><span class="soon-tag">soon</span></span></li>
+    <li><span class="snav-item soon" title="Stok Freebies (segera)"><span class="ic">🎁</span><span class="snav-lbl">Freebies</span><span class="soon-tag">soon</span></span></li>
+    <li><span class="snav-item soon" title="Pengaturan (segera)"><span class="ic">⚙️</span><span class="snav-lbl">Pengaturan</span><span class="soon-tag">soon</span></span></li>
   </ul>
-  <div class="snav-foot"><button type="button" class="snav-item" id="logout" title="Keluar"><span class="ic">🚪</span><span class="lbl">Keluar</span></button></div>
+  <div class="snav-foot"><button type="button" class="snav-item" id="logout" title="Keluar"><span class="ic">🚪</span><span class="snav-lbl">Keluar</span></button></div>
 </nav>
 <script>
 (function () {
@@ -363,12 +373,12 @@ body:has(#login:not([hidden])){padding-left:0}
 <dialog id="fotoDlg" aria-labelledby="fotoTitle">
   <div class="dlg">
     <h2 id="fotoTitle">📸 Foto kenangan</h2>
-    <p class="muted" style="margin:0 0 10px">Foto masuk otomatis ke folder Dokumentasi di Drive kamu, sesuai lokasi dan tanggal kelas ini. Poses yang hadir bisa melihat dan mengunduhnya dari halaman member.</p>
+    <p class="muted" style="margin:0 0 10px">Foto masuk otomatis ke folder Dokumentasi di Drive kamu, sesuai lokasi dan tanggal kelas ini. Sky Squad yang hadir bisa melihat dan mengunduhnya dari halaman member.</p>
     <div class="fotoGrid" id="fotoGrid"></div>
     <div class="err" id="fotoErr" role="alert" hidden></div>
     <div class="upbox" id="fotoProg" hidden><div class="upTxt" id="fotoProgTxt"></div><div class="upBar"><i id="fotoProgBar"></i></div></div>
     <label class="btn blk" id="fotoAdd">➕ Tambah foto (boleh pilih banyak)<input type="file" id="fotoFile" accept="image/*" multiple hidden data-nodirty></label>
-    <a class="btn ghost" id="fotoDrive" target="_blank" rel="noopener" style="width:100%;margin-top:8px" hidden>📁 Buka folder di Drive</a>
+    <a class="btn ghost blk" id="fotoDrive" target="_blank" rel="noopener" style="margin-top:8px;text-decoration:none" hidden>📁 Buka folder di Drive</a>
     <button type="button" class="btn ghost" style="width:100%;margin-top:8px" onclick="this.closest('dialog').close()">Selesai</button>
   </div>
 </dialog>
@@ -1091,7 +1101,7 @@ dialog::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blu
 dialog[open]::backdrop{background-color:rgba(15,28,40,.42)!important;backdrop-filter:blur(2px)}
 @starting-style{dialog[open]::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0)}}
 /* No lonely last words: text wraps evenly on every page */
-p,li,small,label,.muted{text-wrap:pretty}
+p,li,small,label,.muted{text-wrap:balance}
 h1,h2,h3{text-wrap:balance}
 /* Buttons give a small press, so a tap feels answered */
 button,.btn,a.btn,.tile{transition:transform .12s ease,background-color .15s,box-shadow .15s,opacity .15s}
@@ -1107,6 +1117,11 @@ dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
 #psConfirm .row2{display:flex;gap:8px}
 #psConfirm button{flex:1;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #d5e3ee;background:#fff;color:#1f2d3a;cursor:pointer}
 #psConfirm button.tutup{background:#c0392b;border-color:#c0392b;color:#fff}
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
 </style>
 <script>
 (function () {

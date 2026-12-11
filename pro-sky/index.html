@@ -23,7 +23,7 @@ header{text-align:center}
 .tagline{font-family:"Patrick Hand",cursive;font-size:20px;margin:0;opacity:.9}
 h1{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(34px,10vw,48px);line-height:1.02;margin:22px 0 8px;text-wrap:balance}
 h1 span{color:#2f7fc1;display:block}
-.lead{margin:0 auto;max-width:34ch;text-wrap:pretty;font-weight:500}
+.lead{margin:0 auto;max-width:34ch;text-wrap:balance;font-weight:500}
 .angka{display:flex;justify-content:center;gap:8px;margin:18px 0 0;flex-wrap:wrap}
 .angka div{background:#fff;border-radius:16px;padding:10px 14px;min-width:96px;box-shadow:0 6px 18px rgba(29,61,92,.08)}
 .angka b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:26px;line-height:1.1;color:#2f7fc1}
@@ -31,24 +31,42 @@ h1 span{color:#2f7fc1;display:block}
 .pros{display:grid;gap:18px;margin:26px 0 0}
 .pros .pk{box-shadow:0 12px 30px rgba(29,61,92,.16)}
 h2{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:26px;line-height:1.1;margin:34px 0 4px;text-align:center;text-wrap:balance}
-.sub{text-align:center;margin:0 auto 14px;max-width:32ch;color:#4a6278;text-wrap:pretty}
-.ajak{display:grid;gap:10px}
-.aj{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:14px;text-decoration:none;color:inherit;box-shadow:0 6px 18px rgba(29,61,92,.08);transition:transform .15s}
+.sub{text-align:center;margin:0 auto 14px;max-width:32ch;color:#4a6278;text-wrap:balance}
+.ajak{display:grid;gap:10px;grid-auto-rows:1fr}
+.aj{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:14px;min-height:78px;text-decoration:none;color:inherit;box-shadow:0 6px 18px rgba(29,61,92,.08);transition:transform .15s}
 .aj:active{transform:scale(.98)}
 .aj i{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:24px;background:#eef6fc}
 .aj b{display:block;font-size:15.5px}
-.aj small{display:block;font-size:13px;color:#5e7489;text-wrap:pretty}
+.aj small{display:block;font-size:13px;color:#5e7489;margin-top:1px}
 .aj .go{margin-left:auto;font-size:22px;color:#2f7fc1}
 .aj.wa i{background:#e7fbd9}
 .aj.utama{background:#2f7fc1;color:#fff}
 .aj.utama small{color:#e3f1fb}.aj.utama .go{color:#fff}.aj.utama i{background:rgba(255,255,255,.18)}
+/* Three or more Pros: two small cards per row; the full profile opens in a pop-up */
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mn{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:0;border-radius:20px;padding:16px 10px 14px;font:inherit;color:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(29,61,92,.1);text-align:center;transition:transform .15s}
+.mn:active{transform:scale(.97)}
+.mn img,.mn .awan{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 3px #ffd76a}
+.mn .awan{display:grid;place-items:center;background:linear-gradient(180deg,#e6f4fc,#c9e6f7)}
+.mn .awan svg{width:68%}
+.mn b{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:18px;line-height:1.1}
+.mn small{font-size:12px;color:#5e7489;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mn i{font-style:normal;font-size:12px;font-weight:800;color:#2f7fc1;margin-top:2px}
+dialog.pop{border:0;padding:0;background:none;width:min(480px,94vw);max-height:92vh;overflow:auto}
+dialog.pop::backdrop{background:rgba(20,35,50,.55)}
+.tutup{position:sticky;top:8px;float:right;margin:8px 8px -44px 0;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:#fff;font-size:18px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .muat{text-align:center;color:#5e7489;margin:30px 0}
 .spin{display:inline-block;width:16px;height:16px;border:2.5px solid #b9dcf5;border-top-color:#2f7fc1;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}
 @keyframes sp{to{transform:rotate(360deg)}}
-footer{text-align:center;font-size:12.5px;color:#4a6278;margin:30px 0 0;text-wrap:pretty}
+footer{text-align:center;font-size:12.5px;color:#4a6278;margin:30px 0 0;text-wrap:balance}
 footer a{color:inherit;font-weight:700}
 .balik{display:inline-block;margin-top:14px;font-weight:700;color:#2f7fc1;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -66,9 +84,9 @@ footer a{color:inherit;font-weight:700}
   <h2>Bawa Pound.Sky ke acaramu</h2>
   <p class="sub">Semua pertanyaan dijawab langsung oleh Pro Ninette lewat WhatsApp.</p>
   <div class="ajak">
-    <a class="aj wa" id="ajPrivat" target="_blank" rel="noopener"><i>🔒</i><span><b>Kelas privat</b><small>Untuk keluarga, geng, atau acara spesial. Jadwal dan tempat bisa diatur.</small></span><span class="go">›</span></a>
-    <a class="aj wa" id="ajKerja" target="_blank" rel="noopener"><i>🤝</i><span><b>Kerja sama &amp; event</b><small>Kantor, komunitas, brand, atau event olahraga. Yuk ngobrol dulu.</small></span><span class="go">›</span></a>
-    <a class="aj utama" href="../"><i>🥁</i><span><b>Ikut kelas reguler</b><small>Lihat jadwal minggu ini dan daftar dalam satu menit.</small></span><span class="go">›</span></a>
+    <a class="aj wa" id="ajPrivat" target="_blank" rel="noopener"><i>🔒</i><span><b>Kelas privat</b><small>Keluarga, geng, atau acara spesial</small></span><span class="go">›</span></a>
+    <a class="aj wa" id="ajKerja" target="_blank" rel="noopener"><i>🤝</i><span><b>Kerja sama &amp; event</b><small>Kantor, komunitas, brand, atau event</small></span><span class="go">›</span></a>
+    <a class="aj utama" href="../"><i>🥁</i><span><b>Ikut kelas reguler</b><small>Lihat jadwal dan daftar dalam semenit</small></span><span class="go">›</span></a>
   </div>
 
   <footer>
@@ -77,6 +95,7 @@ footer a{color:inherit;font-weight:700}
     <a class="balik" href="../">← Kembali ke form daftar kelas</a>
   </footer>
 </main>
+<dialog class="pop" id="proDlg" aria-label="Profil Pro"><button type="button" class="tutup" aria-label="Tutup" onclick="this.closest('dialog').close()">✕</button><div id="proIsi"></div></dialog>
 <!-- Pound Pro profile card. build-web.py puts this before </body> of the member page, the Pro page and /pro-sky/.
      proKartu(p, opt) returns the card; opt.daftar(kelas) handles the "Daftar" buttons, opt.waAdmin is the Pound.Sky admin's
      WhatsApp for the private-class button. Every Pro gets the same design: "Pro Sky" or "Bestie Sky · brand" in the chip. -->
@@ -95,7 +114,7 @@ footer a{color:inherit;font-weight:700}
 /* The pop-up gives titles room on the right for its ✕; the name sits below the cover, so keep it truly centred */
 .pk h2.pkNama{padding-left:0;padding-right:0}
 .pk .pkChip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#7a4b00;background:linear-gradient(135deg,#fff1c2,#ffd76a);box-shadow:0 3px 10px rgba(245,182,49,.35);text-transform:uppercase}
-.pk .pkQuote{font-style:italic;margin:10px auto 0;max-width:28ch;font-size:14px;text-wrap:pretty}
+.pk .pkQuote{font-style:italic;margin:10px auto 0;max-width:28ch;font-size:14px;text-wrap:balance}
 .pk .pkTags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
 .pk .pkTags span{background:#eef6fc;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:700;white-space:nowrap}
 .pk .pkBtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
@@ -123,17 +142,22 @@ footer a{color:inherit;font-weight:700}
 .pk .pkArah{font-size:11px;background:#eef6fc;border-radius:99px;padding:1px 8px;font-weight:700;color:#2f7fc1;white-space:nowrap;text-decoration:none}
 .pk .pkSegera{font-size:10.5px;font-weight:700;color:#5e7489;text-align:center;line-height:1.25;flex:none}
 .pk .pkDaftar{background:#b7e04a;color:#1d3d5c;border:0;border-radius:10px;padding:7px 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;flex:none}
-.pk .pkBox{background:#eef6fc;border-radius:14px;padding:12px 14px;font-size:13.5px;text-wrap:pretty;white-space:pre-line}
+.pk .pkBox{background:#eef6fc;border-radius:14px;padding:12px 14px;font-size:13.5px;text-wrap:balance;white-space:pre-line}
 .pk .pkRow{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:13.5px}
 .pk .pkRow+.pkRow{border-top:1px solid #dfeaf3}
 .pk .pkRow .ic{font-size:20px;width:26px;text-align:center}
 .pk .pkRow small{display:block;color:#5e7489;font-size:11.5px;font-weight:600}
-.pk .pkBestie{margin-top:14px;text-align:left;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#fff6db,#ffe9f1);font-size:13.5px;text-wrap:pretty}
+.pk .pkBestie{margin-top:14px;text-align:left;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#fff6db,#ffe9f1);font-size:13.5px;text-wrap:balance}
 .pk .pkBestie b.h{display:block;font-size:14.5px;margin-bottom:2px}
 .pk .pkBestie .ajak{display:block;margin-top:8px;background:#fff;border-radius:12px;padding:8px 10px;font-size:13px}
 .pk .pkBestie .pkDaftar{margin-top:6px}
 .pk .nw{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.pk .pkSlide img{transition:none}}
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
 </style>
 <script>
 (function () {
@@ -281,7 +305,15 @@ Promise.all([api('getFormData').catch(() => ({})), api('proList')]).then(([form,
   $('angka').replaceChildren(h('div', {}, h('b', {}, String(pros.length)), h('span', {}, 'Pro Sky')),
     kelas ? h('div', {}, h('b', {}, String(kelas)), h('span', {}, 'kelas dipimpin')) : null);
   return Promise.all(pros.map(p => api('proProfil', p.id).catch(() => null))).then(full => {
-    $('pros').replaceChildren(...full.filter(Boolean).map(p => window.proKartu(p, { waAdmin: wa, daftar: daftar })));
+    const ada = full.filter(Boolean), opt = { waAdmin: wa, daftar: daftar };
+    // One or two Pros: full profiles straight away. More: a tidy grid, so the page does not get endlessly long.
+    if (ada.length <= 2) { $('pros').replaceChildren(...ada.map(p => window.proKartu(p, opt))); return; }
+    $('pros').replaceChildren(h('div', { class: 'mini' }, ada.map(p => {
+      const foto = p.foto ? h('img', { src: p.foto, alt: '', loading: 'lazy' }) : h('span', { class: 'awan' });
+      if (!p.foto) foto.innerHTML = '<svg viewBox="0 0 120 70"><path d="M30 62c-14 0-24-8-24-19 0-10 8-17 18-17 2-11 12-19 24-19 9 0 17 4 21 11 4-2 8-3 12-3 12 0 21 8 22 18 8 2 13 8 13 15 0 9-8 14-18 14z" fill="#fff" stroke="#9fcdf0" stroke-width="3"/></svg>';
+      return h('button', { type: 'button', class: 'mn', onclick: () => { $('proIsi').replaceChildren(window.proKartu(p, opt)); $('proDlg').showModal(); $('proDlg').scrollTop = 0; } },
+        foto, h('b', {}, p.nama), p.kalimat ? h('small', {}, '“' + p.kalimat + '”') : null, h('i', {}, 'Lihat profil →'));
+    })));
   });
 }).catch(e => $('pros').replaceChildren(h('p', { class: 'muat' }, 'Profil belum bisa dimuat. ' + e.message)));
 </script>
