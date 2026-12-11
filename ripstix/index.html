@@ -109,6 +109,18 @@ textarea{min-height:70px;resize:vertical}
 .catatanSimpan{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-80px);z-index:60;background:#fff;color:var(--deep);font-weight:700;font-size:13px;padding:7px 16px;border-radius:99px;box-shadow:0 6px 18px rgba(20,35,50,.18);transition:transform .3s cubic-bezier(.2,1.3,.4,1);pointer-events:none;white-space:nowrap}
 .catatanSimpan.on{transform:translate(-50%,0)}.catatanSimpan.ok{color:#1e6b34}.catatanSimpan.err{color:#8c1d13}
 @media (max-width:420px){.set{grid-template-columns:1fr;gap:4px}}
+.tile small{display:block;font-size:10.5px;color:var(--muted);line-height:1.3}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.rk{display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--soft);border:0;border-radius:16px;padding:10px 4px 9px;font:inherit;color:var(--ink);cursor:pointer;transition:transform .15s}
+.rk:active{transform:scale(.95)}
+.rk .ik{width:46px;height:46px;display:block}.rk .ik svg{width:100%;height:100%;display:block}
+.rk b{font-family:Anton,sans-serif;font-weight:400;font-size:22px;line-height:1.1}
+.rk small{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
+.rk.cadangan{background:#fff6db}.rk.cadangan small{color:#a8651a}
+.rk.pensiun{background:#f1f3f5;color:#8a96a3}
+.nasib p{background:var(--soft);border-radius:10px;padding:9px 12px;font-size:13.5px;margin:12px 0 0}
+.dtHead{display:flex;align-items:center;gap:12px;margin-bottom:10px}.dtHead .ik{width:60px;height:60px;flex:none}.dtHead .ik svg{width:100%;height:100%}
+.dr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.dr span{color:var(--muted)}.dr b{text-align:right}
 </style>
 </head>
 <body>
@@ -261,27 +273,31 @@ input,textarea,select,option{text-wrap:wrap}
   </section>
   <section id="app" hidden>
     <div class="top"><small>POUND.SKY · ADMIN</small><h1>Ripstix</h1></div>
-    <p class="muted" style="margin:4px 0 0">Semua pasang ripstix, seberapa sering dipakai, dan catatan stik patah.</p>
+    <p class="muted" style="margin:4px 0 0">Berapa kali tiap pasang dipakai sampai patah, supaya kelihatan ripstix-nya awet dan sepadan atau tidak.</p>
+    <div class="ok" id="kabarBaru" hidden></div>
     <div class="tiles" id="tiles"></div>
-    <div class="tabs" role="group" aria-label="Bagian"><button type="button" data-t="daftar" aria-pressed="true">🥢 Daftar</button><button type="button" data-t="patah" aria-pressed="false">💥 Patah</button></div>
-    <div class="panel" id="vDaftar"><p class="muted"><span class="spin"></span> Memuat…</p></div>
-    <div class="panel log" id="vPatah" hidden></div>
+    <div class="panel"><h2>🥢 Siap dipakai</h2><div class="rgrid" id="gAktif"><p class="muted"><span class="spin"></span> Memuat…</p></div></div>
+    <div class="panel" id="pPensiun" hidden><h2>🪦 Sudah pensiun</h2><p class="muted" style="margin:-4px 0 8px;font-size:12.5px">Angkanya berhenti saat patah: itu umur sepasang ripstix.</p><div class="rgrid" id="gPensiun"></div></div>
+    <div class="panel log"><h2>💥 Catatan patah</h2><div id="vLog"></div></div>
   </section>
 </main>
 <button class="btn fab" id="catatBtn" type="button">💥 Catat patah</button>
 <dialog id="ptDlg" aria-labelledby="ptT">
   <div class="dlg">
-    <h2 id="ptT">💥 Catat stik patah</h2>
+    <h2 id="ptT">💥 Ada yang patah</h2>
     <div class="grid2">
       <div class="field"><label for="ptNo">Nomor ripstix</label><select id="ptNo"></select></div>
       <div class="field"><label for="ptTgl">Tanggal</label><input type="date" id="ptTgl"></div>
     </div>
-    <div class="field"><label>Yang patah</label><div class="seg"><button type="button" data-s="1" aria-pressed="true">1 stik</button><button type="button" data-s="2" aria-pressed="false">2 stik (sepasang)</button></div></div>
-    <div class="field"><label for="ptKet">Catatan (opsional)</label><input type="text" id="ptKet" maxlength="120" placeholder="contoh: patah waktu kelas KFC, diganti cadangan"></div>
+    <div class="field"><label for="ptKelas">Di mana</label><select id="ptKelas"></select></div>
+    <div class="field"><label>Yang patah</label><div class="seg"><button type="button" data-s="1" aria-pressed="true">1 stik</button><button type="button" data-s="2" aria-pressed="false">2 stik</button></div></div>
+    <div class="nasib" id="ptNasib"></div>
+    <div class="field"><label for="ptKet">Catatan (opsional)</label><input type="text" id="ptKet" maxlength="120" placeholder="contoh: retak di ujung"></div>
     <div class="err" id="ptErr" hidden></div>
     <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="ptSimpan">Simpan</button></div>
   </div>
 </dialog>
+<dialog id="dtDlg" aria-labelledby="dtT"><div class="dlg" id="dtIsi"></div></dialog>
 <script>
 window.POUND_API = 'https://script.google.com/macros/s/AKfycbym-CJkjd1uZvY1mi3eGNnJHnL4nTl1sLPn-GU3h-FrkeQALnT_MB_ZwrdSWff4BXIJ/exec';
 const FN = 'adminRipstix';
@@ -334,45 +350,91 @@ function mulai() {
   psCepat(api, FN, d => tampil(d)).catch(e => showLogin(e.message));
 }
 
-const S = { d: null, tab: 'daftar', stik: 1 };
+const S = { d: null, stik: 1 };
+/** Two crossed ripstix; 'patah' = one stick snapped (a spare), 'pensiun' = the same in grey. */
+function ikon(jenis) {
+  const abu = jenis === 'pensiun', body = abu ? '#c9d1d9' : '#a8d93f', tip = abu ? '#e6ebef' : '#e2f7a1', grip = abu ? '#8e9aa6' : '#2f5d1e';
+  const utuh = r => '<g transform="rotate(' + r + ' 32 32)"><rect x="29" y="4" width="6" height="56" rx="3" fill="' + body + '"/><rect x="29" y="4" width="6" height="8" rx="3" fill="' + tip + '"/><rect x="29" y="45" width="6" height="15" rx="2.5" fill="' + grip + '"/></g>';
+  const patah = r => '<g transform="rotate(' + r + ' 32 32)"><g transform="translate(3.5 -2.5) rotate(-20 32 25)"><path d="M29 7a3 3 0 0 1 6 0v18l-1.5 1.8-1.5-1.8-1.5 1.8-1.5-1.8z" fill="' + body + '"/><rect x="29" y="4" width="6" height="8" rx="3" fill="' + tip + '"/></g>'
+    + '<path d="M29 31l1.5-1.8 1.5 1.8 1.5-1.8 1.5 1.8V57a3 3 0 0 1-6 0z" fill="' + body + '"/><rect x="29" y="45" width="6" height="15" rx="2.5" fill="' + grip + '"/></g>';
+  const kilat = jenis === 'patah' ? '<g stroke="#f0a500" stroke-width="2.6" stroke-linecap="round"><path d="M47 27l5-3M48 33h6M46 39l4 3"/></g>' : '';
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">' + utuh(-32) + (jenis === 'utuh' ? utuh(32) : patah(32)) + kilat + '</svg>';
+}
+function svgEl(s) { const d = document.createElement('span'); d.className = 'ik'; d.innerHTML = s; return d; }
+function kartu(k) {
+  const jenis = k.keadaan === 'aktif' ? 'utuh' : k.keadaan === 'cadangan' ? 'patah' : 'pensiun';
+  return h('button', { type: 'button', class: 'rk ' + k.keadaan, onclick: () => detail(k), 'aria-label': 'Ripstix nomor ' + k.no },
+    svgEl(ikon(jenis)), h('b', {}, k.no),
+    h('small', {}, k.keadaan === 'cadangan' ? 'cadangan' : k.pakai + '× terpakai'));
+}
+function detail(k) {
+  const baris = (l, v) => v ? h('div', { class: 'dr' }, h('span', {}, l), h('b', {}, v)) : null;
+  const p = k.patah[k.patah.length - 1];
+  put($('dtIsi'), h('div', { class: 'dtHead' }, svgEl(ikon(k.keadaan === 'aktif' ? 'utuh' : k.keadaan === 'cadangan' ? 'patah' : 'pensiun')), h('div', {}, h('h2', { style: 'margin:0' }, 'No. ' + k.no),
+      h('span', { class: 'chip ' + (k.keadaan === 'aktif' ? 'ok' : k.keadaan === 'cadangan' ? 'mid' : 'off') }, k.keadaan === 'aktif' ? 'siap dipakai' : k.keadaan === 'cadangan' ? 'cadangan · sisa 1 stik' : 'pensiun'))),
+    baris(k.keadaan === 'pensiun' ? 'Dipakai sampai patah' : 'Sudah dipakai', k.pakai + '× kelas'),
+    baris('Pertama dipakai', k.pertama ? tgl(k.pertama) : ''),
+    baris(k.keadaan === 'pensiun' ? 'Terakhir dipakai' : 'Terakhir', k.terakhir ? tgl(k.terakhir) : ''),
+    k.patah.map(x => baris('Patah ' + x.stik + ' stik', tgl(x.tgl) + (x.lokasi ? ' · ' + x.lokasi : ''))),
+    k.asal ? baris('Rakitan', 'dari no. ' + k.asal.dari.join(' + ') + ' · ' + tgl(k.asal.tgl)) : null,
+    k.pindah ? baris('Sisa stiknya', 'jadi no. ' + k.pindah.baru) : null,
+    !k.pakai && !k.patah.length && !k.asal ? h('p', { class: 'muted' }, 'Belum pernah dipakai di kelas.') : null,
+    h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:14px', onclick: () => $('dtDlg').close() }, 'Tutup'));
+  $('dtDlg').showModal();
+}
 function tampil(d) {
   S.d = d;
-  const aktif = d.baris.filter(r => /^aktif/i.test(r.status)).length;
-  const patah = d.patah.baris.length;
+  const r = d.ringkas;
   put($('tiles'),
-    h('div', { class: 'tile' }, h('span', {}, 'Pasang aktif'), h('b', {}, String(aktif))),
-    h('div', { class: 'tile' + (d.pinjam30 ? ' warn' : '') }, h('span', {}, 'Pinjam (30 hari)'), h('b', {}, String(d.pinjam30))),
-    h('div', { class: 'tile' }, h('span', {}, 'Catatan patah'), h('b', {}, String(patah))));
-  const maks = Math.max(1, ...d.baris.map(r => r.pakai));
-  put($('vDaftar'), d.baris.length ? d.baris.map(r => {
-    const on = /^aktif/i.test(r.status);
-    const lain = r.sel.map((v, i) => i === 0 || i === d.iStatus || !v ? null : d.kolom[i] + ': ' + v).filter(Boolean);
-    return h('div', { class: 'it' },
-      h('span', { class: 'no' + (on ? '' : ' off') }, r.no),
-      h('div', { class: 'nm' },
-        h('b', {}, r.status || '—', r.status === 'Cadangan' ? h('span', { class: 'chip mid' }, 'cadangan') : !on && r.status ? h('span', { class: 'chip warn' }, 'tidak dipinjamkan') : null),
-        lain.length ? h('small', {}, lain.join(' · ')) : null,
-        h('div', { class: 'bar' }, h('i', { style: 'width:' + Math.round(r.pakai / maks * 100) + '%' }))),
-      h('div', { class: 'r' }, h('b', {}, r.pakai + '×'), h('small', {}, r.terakhir ? 'terakhir ' + tgl(r.terakhir) : 'belum dipakai')));
-  }) : h('p', { class: 'muted' }, 'Tab Ripstix masih kosong.'),
-    h('p', { class: 'muted', style: 'margin:10px 0 0;font-size:12.5px' }, 'Angka × = berapa kali dipinjamkan di kelas. Pakai bergantian supaya ausnya merata. ' + (d.bawa30 ? d.bawa30 + ' Sky Squad bawa ripstix sendiri dalam 30 hari terakhir.' : '')));
-  put($('vPatah'), !d.adaTabPatah ? h('p', { class: 'muted' }, 'Tab "Ripstix Patah" belum ada di sheet.') : d.patah.baris.length ? d.patah.baris.map(r => h('div', { class: 'it' },
-    h('div', { class: 'nm' }, h('b', {}, r.filter(String).slice(0, 2).join(' · ')), h('small', {}, r.slice(2).filter(String).join(' · '))))) : h('p', { class: 'muted' }, 'Belum ada catatan stik patah. Semoga awet! 🥢'));
-  $('ptNo').replaceChildren(...d.baris.map(r => h('option', { value: r.no }, 'No. ' + r.no + (r.status && !/^aktif/i.test(r.status) ? ' (' + r.status + ')' : ''))));
+    h('div', { class: 'tile' }, h('span', {}, 'Total dipakai'), h('b', {}, r.total + '×')),
+    h('div', { class: 'tile' }, h('span', {}, 'Rata-rata sampai patah'), h('b', {}, r.rata ? r.rata + '×' : '–'), r.rata ? null : h('small', {}, 'belum ada yang pensiun')),
+    h('div', { class: 'tile' }, h('span', {}, 'Biaya per pakai'), h('b', { style: r.perPakai ? 'font-size:19px;padding-top:3px' : '' }, r.perPakai ? rp(r.perPakai) : '–'), r.perPakai ? null : h('small', {}, 'isi Biaya beli di sheet')));
+  const siap = d.kartu.filter(k => k.keadaan !== 'pensiun').sort((a, b) => (a.keadaan === b.keadaan ? Number(a.no) - Number(b.no) : a.keadaan === 'aktif' ? -1 : 1));
+  const pensiun = d.kartu.filter(k => k.keadaan === 'pensiun').sort((a, b) => Number(a.no) - Number(b.no));
+  put($('gAktif'), siap.length ? siap.map(kartu) : h('p', { class: 'muted' }, 'Tab Ripstix masih kosong.'));
+  $('pPensiun').hidden = !pensiun.length;
+  put($('gPensiun'), pensiun.map(kartu));
+  put($('vLog'), !d.adaTabPatah ? h('p', { class: 'muted' }, 'Tab "Ripstix Patah" belum ada di sheet.') : d.log.length ? d.log.map(x => h('div', { class: 'it' },
+    h('div', { class: 'nm' }, h('b', {}, 'No. ' + x.no + ' · ' + x.stik + ' stik'), h('small', {}, [tgl(x.tgl), x.lokasi, x.ket].filter(Boolean).join(' · '))))) : h('p', { class: 'muted' }, 'Belum ada yang patah. Semoga awet! 🥢'),
+    d.pinjam30 || d.bawa30 ? h('p', { class: 'muted', style: 'margin:10px 0 0;font-size:12.5px' }, '30 hari terakhir: ' + [d.pinjam30 ? d.pinjam30 + '× pinjam ripstix orang' : '', d.bawa30 ? d.bawa30 + '× Sky Squad bawa sendiri' : ''].filter(Boolean).join(' · ')) : null);
 }
-document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => {
-  S.tab = b.dataset.t; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  $('vDaftar').hidden = S.tab !== 'daftar'; $('vPatah').hidden = S.tab !== 'patah';
-}; });
-document.querySelectorAll('#ptDlg .seg button').forEach(b => { b.onclick = () => { S.stik = Number(b.dataset.s); document.querySelectorAll('#ptDlg .seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
-$('catatBtn').onclick = () => { if (!S.d) return; $('ptTgl').value = hariIni(); $('ptKet').value = ''; $('ptErr').hidden = true; $('ptDlg').showModal(); };
+function nasib() {
+  if (!S.d) return;
+  const k = S.d.kartu.find(x => x.no === $('ptNo').value);
+  if (!k) return;
+  const sisa = k.sisa - S.stik;
+  const cad = S.d.kartu.filter(x => x.keadaan === 'cadangan' && x.no !== k.no).sort((a, b) => Number(a.no) - Number(b.no))[0];
+  const baru = Math.max(0, ...S.d.kartu.map(x => Number(x.no) || 0)) + 1;
+  S.rakit = sisa === 1 && !!cad;
+  put($('ptNasib'), sisa <= 0 ? h('p', {}, '🪦 No. ' + k.no + ' pensiun setelah dipakai ' + k.pakai + '×.')
+    : S.rakit ? h('p', {}, '🔧 Sisa 1 stik no. ' + k.no + ' digabung dengan cadangan no. ' + cad.no + ' jadi ', h('b', {}, 'nomor baru ' + baru), '. No. ' + k.no + ' dan ' + cad.no + ' pensiun.')
+    : h('p', {}, '🧩 No. ' + k.no + ' jadi cadangan (sisa 1 stik). Nanti kalau ada yang patah lagi, keduanya digabung jadi nomor baru.'));
+}
+$('ptNo').onchange = nasib;
+document.querySelectorAll('#ptDlg .seg button').forEach(b => { b.onclick = () => { S.stik = Number(b.dataset.s); document.querySelectorAll('#ptDlg .seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); nasib(); }; });
+$('ptTgl').onchange = () => { const k = (S.d.kelas || []).find(x => x.tgl === $('ptTgl').value); if (k) $('ptKelas').value = k.lokasi; };
+$('catatBtn').onclick = () => {
+  if (!S.d) return;
+  const bisa = S.d.kartu.filter(k => k.keadaan !== 'pensiun');
+  $('ptNo').replaceChildren(...bisa.map(k => h('option', { value: k.no }, 'No. ' + k.no + (k.keadaan === 'cadangan' ? ' (cadangan)' : ''))));
+  const kls = S.d.kelas || [];
+  $('ptKelas').replaceChildren(...kls.map(k => h('option', { value: k.lokasi }, tgl(k.tgl) + ' · ' + k.lokasi)), h('option', { value: '' }, 'Bukan saat kelas'));
+  $('ptTgl').value = kls[0] ? kls[0].tgl : hariIni();
+  $('ptKet').value = ''; $('ptErr').hidden = true;
+  S.stik = 1; document.querySelectorAll('#ptDlg .seg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.s === '1')));
+  nasib(); $('ptDlg').showModal();
+};
 $('ptSimpan').onclick = () => {
-  const o = { no: $('ptNo').value, tgl: $('ptTgl').value, stik: S.stik, ket: $('ptKet').value };
+  const o = { no: $('ptNo').value, tgl: $('ptTgl').value, stik: S.stik, lokasi: $('ptKelas').value, ket: $('ptKet').value, rakit: S.rakit };
   if (!o.tgl) { $('ptErr').hidden = false; $('ptErr').textContent = 'Isi tanggalnya.'; return; }
-  // Saved behind the scenes; the list refreshes when the sheet answers
-  $('ptDlg').close(); catatan('⟳ Menyimpan catatan patah…');
-  api('adminRipstixPatah', o).then(d => { tampil(d); catatan('✓ Tersimpan', 'ok'); try { localStorage.setItem('psC:' + FN + ':[]', JSON.stringify(d)); } catch (e) { /* full */ } })
-    .catch(e => { catatan('⚠️ ' + e.message, 'err'); $('ptErr').hidden = false; $('ptErr').textContent = e.message; $('ptDlg').showModal(); });
+  $('ptDlg').close(); catatan('⟳ Menyimpan…');
+  api('adminRipstixPatah', o).then(d => {
+    tampil(d); try { localStorage.setItem('psC:' + FN + ':[]', JSON.stringify(d)); } catch (e) { /* full */ }
+    catatan('✓ Tersimpan', 'ok');
+    const b = d.baru && d.kartu.find(k => k.no === d.baru);
+    $('kabarBaru').hidden = !b;
+    if (b) $('kabarBaru').textContent = '🎉 Ripstix nomor ' + b.no + ' siap dipakai (rakitan dari no. ' + b.asal.dari.join(' + ') + '). Tulis nomor ' + b.no + ' di kedua stiknya, ya.';
+  }).catch(e => { catatan('⚠️ ' + e.message, 'err'); $('ptErr').hidden = false; $('ptErr').textContent = e.message; $('ptDlg').showModal(); });
 };
 
 mulai();
