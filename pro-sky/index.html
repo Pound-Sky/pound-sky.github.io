@@ -316,6 +316,7 @@ Promise.all([api('getFormData').catch(() => ({})), api('proList')]).then(([form,
     })));
   });
 }).catch(e => $('pros').replaceChildren(h('p', { class: 'muat' }, 'Profil belum bisa dimuat. ' + e.message)));
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
 </body>
 </html>

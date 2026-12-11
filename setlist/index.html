@@ -157,6 +157,9 @@ body:has(#login:not([hidden])){padding-left:0}
 /* Data shown from the last visit while fresh data loads: readable, but not clickable until it is current */
 #list.stale{opacity:.55;pointer-events:none;transition:opacity .2s}
 .stalebar{font-size:12.5px;color:#5e6c78;margin:6px 0}
+/* Small pill while the last saved data is shown and fresh data is on its way */
+.segarPill{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;background:#fff;color:#2f7fc1;font:700 12px "Plus Jakarta Sans",system-ui,sans-serif;padding:5px 12px;border-radius:99px;box-shadow:0 4px 14px rgba(29,61,92,.18);pointer-events:none;transition:opacity .3s}
+.segarPill[hidden]{display:block!important;opacity:0}
 /* Tags stay on one line so every card has the same height; swipe sideways to see the rest */
 .tags.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .tags.one::-webkit-scrollbar{display:none}
@@ -190,10 +193,10 @@ input,textarea,select,option{text-wrap:wrap}
     <li><a class="snav-item" data-page="keuangan" href="../keuangan/" title="Keuangan"><span class="ic">💰</span><span class="snav-lbl">Keuangan</span></a></li>
     <li><a class="snav-item" data-page="setlist" href="../setlist/" title="Setlist"><span class="ic">🎵</span><span class="snav-lbl">Setlist</span></a></li>
     <li><a class="snav-item" data-page="pound-pro" href="../pound-pro/" title="Pound Pro"><span class="ic">✦</span><span class="snav-lbl">Pound Pro</span></a></li>
-    <li class="snav-sep">SEGERA HADIR</li>
-    <li><span class="snav-item soon" title="Ripstix (segera)"><span class="ic">🥢</span><span class="snav-lbl">Ripstix</span><span class="soon-tag">soon</span></span></li>
-    <li><span class="snav-item soon" title="Stok Freebies (segera)"><span class="ic">🎁</span><span class="snav-lbl">Freebies</span><span class="soon-tag">soon</span></span></li>
-    <li><span class="snav-item soon" title="Pengaturan (segera)"><span class="ic">⚙️</span><span class="snav-lbl">Pengaturan</span><span class="soon-tag">soon</span></span></li>
+    <li class="snav-sep">PERLENGKAPAN</li>
+    <li><a class="snav-item" data-page="ripstix" href="../ripstix/" title="Ripstix"><span class="ic">🥢</span><span class="snav-lbl">Ripstix</span></a></li>
+    <li><a class="snav-item" data-page="freebies" href="../freebies/" title="Freebies"><span class="ic">🎁</span><span class="snav-lbl">Freebies</span></a></li>
+    <li><a class="snav-item" data-page="pengaturan" href="../pengaturan/" title="Pengaturan"><span class="ic">⚙️</span><span class="snav-lbl">Pengaturan</span></a></li>
   </ul>
   <div class="snav-foot"><button type="button" class="snav-item" id="logout" title="Keluar"><span class="ic">🚪</span><span class="snav-lbl">Keluar</span></button></div>
 </nav>
@@ -215,6 +218,28 @@ input,textarea,select,option{text-wrap:wrap}
   burger.onclick = function () { setOpen(!body.classList.contains('nav-open')); };
   document.getElementById('snavBackdrop').onclick = function () { setOpen(false); };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+  /* Opening a menu page: show the last data from this phone at once, then swap in the fresh data
+     (Apps Script needs a few seconds). Used by pages that load one list: psCepat(api, 'adminJadwal', d => ...). */
+  var pill = null;
+  function segar(on) {
+    if (!pill) { pill = document.createElement('div'); pill.className = 'segarPill'; pill.setAttribute('role', 'status'); pill.textContent = '⟳ Memperbarui…'; document.body.appendChild(pill); }
+    pill.hidden = !on;
+  }
+  window.psCepat = function (api, fn, pakai) {
+    var key = 'psC:' + fn + ':[]', c = null;
+    try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { c = null; }
+    if (c) { pakai(c, true); segar(true); }
+    return api(fn).then(function (r) {
+      try { localStorage.setItem(key, JSON.stringify(r)); } catch (e) { /* storage full */ }
+      segar(false);
+      if (!c || JSON.stringify(c) !== JSON.stringify(r)) pakai(r, false);
+      return r;
+    }, function (e) { segar(false); if (c && !/PIN/.test(e.message)) return c; throw e; });
+  };
+  // Signing out removes the saved copies (finance and member data stay off a shared phone)
+  window.psHapusCache = function () { Object.keys(localStorage).filter(function (k) { return k.indexOf('psC:') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); };
+  document.getElementById('logout').addEventListener('click', window.psHapusCache);
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 })();
 </script>
 

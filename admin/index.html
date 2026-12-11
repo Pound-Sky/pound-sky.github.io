@@ -132,8 +132,9 @@ function showMenu(r) {
     { ic: '🎵', label: 'Setlist', href: '../setlist/', desc: r.laguBaru && !r.laguBaru.sudah ? '🆕 Cek lagu baru rilis tgl 16' : 'Lagu per slot & link Spotify' },
     { ic: '📅', label: 'Jadwal Kelas', href: '../jadwal/', desc: 'Tambah kelas, pengajar & kelas rutin' },
     { ic: '✦', label: 'Pound Pro', href: '../pound-pro/', desc: 'Profil Pro & undangan' },
-    { ic: '🥢', label: 'Ripstix', desc: 'Segera hadir' },
-    { ic: '⚙️', label: 'Pengaturan', desc: 'Segera hadir' }
+    { ic: '🥢', label: 'Ripstix', href: '../ripstix/', desc: 'Pemakaian & stik patah' },
+    { ic: '🎁', label: 'Freebies', href: '../freebies/', desc: 'Stok hadiah & yang keluar' },
+    { ic: '⚙️', label: 'Pengaturan', href: '../pengaturan/', desc: 'Harga, teks form, PIN' }
   ];
   $('tiles').replaceChildren(...items.map(tile));
   $('tiles').hidden = false; $('logout').hidden = false;
@@ -159,6 +160,7 @@ $('logout').onclick = () => { localStorage.removeItem('psPin'); PIN = ''; $('pin
 if (!API_URL) showLogin('Halaman ini belum tersambung ke Apps Script.');
 else if (PIN) { $('loading').hidden = false; api('adminClasses').then(showMenu).catch(e => { if (/PIN/.test(e.message)) localStorage.removeItem('psPin'); showLogin(e.message); }); }
 else showLogin();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
 </body>
 </html>

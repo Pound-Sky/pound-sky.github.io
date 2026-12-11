@@ -1,6 +1,15 @@
+const C = 'ps-halaman-v1';
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
-  if (e.request.mode !== 'navigate') return;
-  e.respondWith(fetch(e.request).catch(() => new Response('<meta name=viewport content=\"width=device-width\"><p style=\"font-family:sans-serif;padding:24px\">Tidak ada internet. Coba lagi nanti ya.</p>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } })));
+  const r = e.request, u = new URL(r.url);
+  const halaman = r.mode === 'navigate' && u.origin === location.origin;
+  const aset = u.origin === location.origin && /\.(webp|png)$/.test(u.pathname) || u.host === 'fonts.gstatic.com' || u.host === 'fonts.googleapis.com';
+  if (!halaman && !aset) return;
+  const kunci = halaman ? u.origin + u.pathname : r;
+  e.respondWith(caches.open(C).then(c => c.match(kunci).then(lama => {
+    const baru = fetch(r).then(res => { if (res.ok) c.put(kunci, res.clone()); return res; });
+    if (lama) { e.waitUntil(baru.catch(() => {})); return lama; }
+    return baru.catch(() => new Response('<meta name=viewport content=\"width=device-width\"><p style=\"font-family:sans-serif;padding:24px\">Tidak ada internet. Coba lagi nanti ya.</p>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+  })));
 });

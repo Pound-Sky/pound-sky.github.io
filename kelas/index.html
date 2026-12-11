@@ -190,6 +190,17 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
 .upBar{height:8px;border-radius:99px;background:#fff;margin-top:8px;overflow:hidden}
 .upBar i{display:block;height:100%;width:0;border-radius:99px;background:var(--deep);transition:width .3s}
 [hidden]{display:none!important}
+/* Class profit summary */
+.labaTop span{font-size:13px;font-weight:600;color:#5e6c78}
+.labaTop .big{margin:0 0 10px}
+.labaGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lt{background:#fff;border-radius:12px;padding:8px 10px;min-width:0}
+.lt span{display:block;font-size:11.5px;font-weight:600;color:#5e6c78}
+.lt b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt.in b{color:#1e6b34}.lt.out b{color:#a12a1d}.lt.fb b{color:#a8651a}
+.labaFb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:12.5px}
+.labaFb>span{font-weight:700;color:#5e6c78}
+.labaFb i{font-style:normal;font-weight:600;background:#fff6db;color:#7a4b00;border-radius:99px;padding:3px 10px}
 /* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
    sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
 body{text-wrap:balance}
@@ -251,6 +262,9 @@ body:has(#login:not([hidden])){padding-left:0}
 /* Data shown from the last visit while fresh data loads: readable, but not clickable until it is current */
 #list.stale{opacity:.55;pointer-events:none;transition:opacity .2s}
 .stalebar{font-size:12.5px;color:#5e6c78;margin:6px 0}
+/* Small pill while the last saved data is shown and fresh data is on its way */
+.segarPill{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;background:#fff;color:#2f7fc1;font:700 12px "Plus Jakarta Sans",system-ui,sans-serif;padding:5px 12px;border-radius:99px;box-shadow:0 4px 14px rgba(29,61,92,.18);pointer-events:none;transition:opacity .3s}
+.segarPill[hidden]{display:block!important;opacity:0}
 /* Tags stay on one line so every card has the same height; swipe sideways to see the rest */
 .tags.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .tags.one::-webkit-scrollbar{display:none}
@@ -284,10 +298,10 @@ input,textarea,select,option{text-wrap:wrap}
     <li><a class="snav-item" data-page="keuangan" href="../keuangan/" title="Keuangan"><span class="ic">💰</span><span class="snav-lbl">Keuangan</span></a></li>
     <li><a class="snav-item" data-page="setlist" href="../setlist/" title="Setlist"><span class="ic">🎵</span><span class="snav-lbl">Setlist</span></a></li>
     <li><a class="snav-item" data-page="pound-pro" href="../pound-pro/" title="Pound Pro"><span class="ic">✦</span><span class="snav-lbl">Pound Pro</span></a></li>
-    <li class="snav-sep">SEGERA HADIR</li>
-    <li><span class="snav-item soon" title="Ripstix (segera)"><span class="ic">🥢</span><span class="snav-lbl">Ripstix</span><span class="soon-tag">soon</span></span></li>
-    <li><span class="snav-item soon" title="Stok Freebies (segera)"><span class="ic">🎁</span><span class="snav-lbl">Freebies</span><span class="soon-tag">soon</span></span></li>
-    <li><span class="snav-item soon" title="Pengaturan (segera)"><span class="ic">⚙️</span><span class="snav-lbl">Pengaturan</span><span class="soon-tag">soon</span></span></li>
+    <li class="snav-sep">PERLENGKAPAN</li>
+    <li><a class="snav-item" data-page="ripstix" href="../ripstix/" title="Ripstix"><span class="ic">🥢</span><span class="snav-lbl">Ripstix</span></a></li>
+    <li><a class="snav-item" data-page="freebies" href="../freebies/" title="Freebies"><span class="ic">🎁</span><span class="snav-lbl">Freebies</span></a></li>
+    <li><a class="snav-item" data-page="pengaturan" href="../pengaturan/" title="Pengaturan"><span class="ic">⚙️</span><span class="snav-lbl">Pengaturan</span></a></li>
   </ul>
   <div class="snav-foot"><button type="button" class="snav-item" id="logout" title="Keluar"><span class="ic">🚪</span><span class="snav-lbl">Keluar</span></button></div>
 </nav>
@@ -309,6 +323,28 @@ input,textarea,select,option{text-wrap:wrap}
   burger.onclick = function () { setOpen(!body.classList.contains('nav-open')); };
   document.getElementById('snavBackdrop').onclick = function () { setOpen(false); };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+  /* Opening a menu page: show the last data from this phone at once, then swap in the fresh data
+     (Apps Script needs a few seconds). Used by pages that load one list: psCepat(api, 'adminJadwal', d => ...). */
+  var pill = null;
+  function segar(on) {
+    if (!pill) { pill = document.createElement('div'); pill.className = 'segarPill'; pill.setAttribute('role', 'status'); pill.textContent = '⟳ Memperbarui…'; document.body.appendChild(pill); }
+    pill.hidden = !on;
+  }
+  window.psCepat = function (api, fn, pakai) {
+    var key = 'psC:' + fn + ':[]', c = null;
+    try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { c = null; }
+    if (c) { pakai(c, true); segar(true); }
+    return api(fn).then(function (r) {
+      try { localStorage.setItem(key, JSON.stringify(r)); } catch (e) { /* storage full */ }
+      segar(false);
+      if (!c || JSON.stringify(c) !== JSON.stringify(r)) pakai(r, false);
+      return r;
+    }, function (e) { segar(false); if (c && !/PIN/.test(e.message)) return c; throw e; });
+  };
+  // Signing out removes the saved copies (finance and member data stay off a shared phone)
+  window.psHapusCache = function () { Object.keys(localStorage).filter(function (k) { return k.indexOf('psC:') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); };
+  document.getElementById('logout').addEventListener('click', window.psHapusCache);
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 })();
 </script>
 
@@ -1000,9 +1036,13 @@ function tbForm(r) {
 function tbSum(r) {
   const box = $('tbSum');
   box.hidden = false;
-  put(box, h('div', {}, 'Laba bersih kelas'), h('div', { class: 'big' }, rp(Math.round(r.laba))),
-    h('div', { style: 'font-size:13px' }, 'Pendapatan ' + rp(r.pendapatan) + ' · Beban kelas ' + rp(r.beban) + ' · Freebies ' + rp(Math.round(r.hppFreebies))),
-    r.freebies ? h('div', { style: 'font-size:13px' }, 'Freebies dibagikan: ' + r.freebies) : null,
+  // Profit first, then the three parts as equal tiles, then what was given away as chips
+  put(box, h('div', { class: 'labaTop' }, h('span', {}, 'Laba bersih kelas'), h('div', { class: 'big' }, rp(Math.round(r.laba)))),
+    h('div', { class: 'labaGrid' },
+      h('div', { class: 'lt in' }, h('span', {}, 'Pendapatan'), h('b', {}, rp(r.pendapatan))),
+      h('div', { class: 'lt out' }, h('span', {}, 'Beban kelas'), h('b', {}, '−' + rp(r.beban))),
+      h('div', { class: 'lt fb' }, h('span', {}, 'Freebies'), h('b', {}, '−' + rp(Math.round(r.hppFreebies))))),
+    r.freebies ? h('div', { class: 'labaFb' }, h('span', {}, '🎁 Dibagikan'), String(r.freebies).split(/\s*,\s*/).filter(Boolean).map(x => h('i', {}, x))) : null,
     r.peringatan.length ? h('ul', { style: 'margin:6px 0 0;padding-left:18px;color:#8c1d13;font-size:13px' }, r.peringatan.map(w => h('li', {}, w))) : null,
     h('details', { style: 'margin-top:6px' }, h('summary', { style: 'cursor:pointer;font-size:13px;font-weight:600' }, 'Rincian ' + r.baris + ' baris keuangan'),
       h('table', {}, r.rincian.map(t => h('tr', {}, h('td', {}, t.kategori, h('div', { class: 'muted', style: 'font-size:11px' }, txt(t.nama) + (t.ket ? ' · ' + t.ket : ''))),

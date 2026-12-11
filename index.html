@@ -337,6 +337,7 @@ addEventListener('scroll', () => {
   $('fabMember').classList.toggle('sembunyi', !!(r && r.top < innerHeight && r.bottom > innerHeight - 90));
 }, { passive: true });
 
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 /* ---------- Load ---------- */
 applyTheme('Biru Langit');
 api('getFormData').then(data => {
