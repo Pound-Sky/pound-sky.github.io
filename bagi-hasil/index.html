@@ -475,7 +475,9 @@ function bhRumus(base, data) {
   const pendapatan = base.pendapatan + masukLain;
   const biaya = bebanKelas + base.hpp + biayaLain;
   const n = base.pros.length || 1;
-  const ripTotal = sum(base.pros, p => (base.ripstix[p.id] || 0) * base.tarif);
+  // Ninette's own pairs only count when other Pros share the profit (alone, the fee would go back to herself)
+  const pasangDari = p => (n === 1 && p.id === base.ninette ? 0 : base.ripstix[p.id] || 0);
+  const ripTotal = sum(base.pros, p => pasangDari(p) * base.tarif);
   const laba = pendapatan - biaya - ripTotal;
   const bagian = laba > 0 ? Math.floor(laba / n / 1000) * 1000 : 0;
   const kas = data.kas || { mode: 'tidak', nilai: 0 };
@@ -484,7 +486,7 @@ function bhRumus(base, data) {
     let potKas = 0;
     if (sky && bagian > 0 && kas.mode === 'nominal') potKas = Math.min(bagian, Math.round(Number(kas.nilai) || 0));
     if (sky && bagian > 0 && kas.mode === 'persen') potKas = Math.round(bagian * Math.min(100, Number(kas.nilai) || 0) / 100);
-    const pasang = base.ripstix[p.id] || 0;
+    const pasang = pasangDari(p);
     const ganti = sum((data.biaya || []).filter(b => b.oleh === p.id && p.id !== base.ninette), b => b.rp);
     return { id: p.id, nama: p.nama, jenis: p.jenis, ninette: p.id === base.ninette, bagian: bagian, kas: potKas,
       pasang: pasang, ripstix: pasang * base.tarif, ganti: ganti, terima: bagian - potKas + pasang * base.tarif + ganti };
@@ -520,7 +522,8 @@ function tampil(d) {
     h('span', { class: 'nm' }, h('b', {}, k.nama || k.lokasi), h('small', {}, k.lokasi + ' · ' + k.pros.join(', '))),
     h('span', { class: 'bd' }, !k.tutup ? h('span', { class: 'chip mid' }, 'belum tutup buku') : k.belumBayar ? h('span', { class: 'chip warn' }, 'belum transfer') : k.gabungan && k.ada ? h('span', { class: 'chip ok' }, 'beres') : null,
       k.gabungan ? h('span', { class: 'chip' }, /event/i.test(k.jenis) ? 'Event' : 'Gabungan') : null)))
-    : h('p', { class: 'muted' }, S.saring === 'gabungan' ? 'Belum ada kelas gabungan atau event.' : 'Belum ada kelas.'));
+    : h('p', { class: 'muted' }, S.saring === 'gabungan' ? 'Belum ada kelas gabungan atau event.' : 'Belum ada kelas.'),
+    h('p', { class: 'muted', style: 'margin:10px 0 0;font-size:12.5px' }, 'Kelas sebelum tanggal mulai pencatatan sudah diurus manual, jadi tidak tampil di sini.'));
   put($('lpBulan'), h('option', { value: '' }, 'Semua catatan'), d.bulan.map(b => h('option', { value: b, selected: b === d.bulan[0] }, ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][Number(b.slice(5)) - 1] + ' ' + b.slice(0, 4))));
   tampilSponsor();
 }
@@ -562,7 +565,7 @@ function detail() {
     h('h2', { style: 'margin:4px 0 0;font-size:20px' }, k.nama || k.lokasi),
     h('p', { class: 'muted', style: 'margin:2px 0 0' }, tgl(k.tanggal) + ' · ' + k.lokasi + ' · ' + b.hadir + ' hadir'),
     !b.tutup ? h('div', { class: 'err' }, 'Kelas ini belum tutup buku. Isian di sini tetap tersimpan, dan masuk Keuangan setelah tutup buku di menu Kelas.') : null,
-    h('div', { class: 'hasil' + (x.laba < 0 ? ' rugi' : '') }, h('small', {}, x.laba < 0 ? 'Rugi' : 'Laba bersih'), h('b', {}, rp(x.laba)),
+    h('div', { class: 'hasil' + (x.laba < 0 ? ' rugi' : '') }, h('small', {}, x.laba < 0 ? 'Rugi' : 'Laba bersih'), h('b', {}, rp(Math.abs(x.laba))),
       gabung && x.laba > 0 ? h('div', { class: 'sub' }, rp(x.bagian) + ' per Pro · ' + b.pros.length + ' Pro' + (x.sisa ? ' · sisa ' + rp(x.sisa) + ' ke Pound.Sky' : '')) : null),
     // Income
     h('div', { class: 'panel' }, h('h2', {}, '💰 Pemasukan'),
