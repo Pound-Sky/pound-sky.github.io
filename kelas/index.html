@@ -230,11 +230,17 @@ input,textarea,select,option{text-wrap:wrap}
 .snav-item.soon{color:#7d93a6}
 .snav-item .soon-tag{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.05em;background:var(--nav-soft);color:var(--nav-accent);border-radius:999px;padding:2px 7px}
 .snav-sep{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#8aa3b8;padding:14px 12px 4px;white-space:nowrap}
+.snav-sep:first-child{padding-top:4px}
 .snav-foot{padding:8px;border-top:1px solid #e3eef6}
+/* Sidebar stays still while the page fades to the next one (Efek.html turns on page transitions) */
+.snav{view-transition-name:snav}
+.snav-bar{view-transition-name:snavbar}
 .snav-toggle{position:absolute;top:26px;right:-14px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--nav-accent);color:#fff;box-shadow:0 2px 8px rgba(29,61,92,.2);font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .snav-item:focus-visible,.snav-toggle:focus-visible,.snav-burger:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
 body.nav-mini .snav{width:var(--nav-mini)}
-body.nav-mini .snav-brand,body.nav-mini .snav-item .snav-lbl,body.nav-mini .snav-item .soon-tag,body.nav-mini .snav-sep{display:none}
+body.nav-mini .snav-brand,body.nav-mini .snav-item .snav-lbl,body.nav-mini .snav-item .soon-tag{display:none}
+body.nav-mini .snav-sep{font-size:0;padding:0;margin:8px 14px;border-top:1px solid #dbe8f2}
+body.nav-mini .snav-sep:first-child{display:none}
 body.nav-mini .snav-head{justify-content:center;padding:14px 8px 12px}
 body.nav-mini .snav-item{justify-content:center;padding:10px 0}
 body{padding-left:var(--nav-w);transition:padding-left .2s ease}
@@ -246,7 +252,9 @@ body:has(#login:not([hidden])){padding-left:0}
 @media (max-width:820px){
   body,body.nav-mini{padding-left:0}
   .snav,body.nav-mini .snav{width:var(--nav-w);transform:translateX(-100%)}
-  body.nav-mini .snav-brand,body.nav-mini .snav-item .snav-lbl,body.nav-mini .snav-item .soon-tag,body.nav-mini .snav-sep{display:revert}
+  body.nav-mini .snav-brand,body.nav-mini .snav-item .snav-lbl,body.nav-mini .snav-item .soon-tag{display:revert}
+  body.nav-mini .snav-sep{font-size:10.5px;padding:14px 12px 4px;margin:0;border:0}
+  body.nav-mini .snav-sep:first-child{display:revert;padding-top:4px}
   body.nav-mini .snav-head{justify-content:flex-start;padding:14px 12px 12px}
   body.nav-mini .snav-item{justify-content:flex-start;padding:10px 12px}
   body.nav-open .snav{transform:none;box-shadow:8px 0 30px rgba(0,0,0,.3)}
@@ -292,19 +300,25 @@ input,textarea,select,option{text-wrap:wrap}
   <a class="snav-head" href="../admin/" title="Menu utama" style="color:inherit;text-decoration:none"><img src="../logo.webp" alt="Logo Pound.Sky"><div class="snav-brand"><b>Pound.Sky</b><small>admin · Sky High!</small></div></a>
   <button type="button" class="snav-toggle" id="snavToggle" aria-label="Kecilkan menu" aria-expanded="true">«</button>
   <ul>
+    <li class="snav-sep">KELAS</li>
     <li><a class="snav-item" data-page="kelas" href="../kelas/" title="Kelas"><span class="ic">🥁</span><span class="snav-lbl">Kelas</span></a></li>
     <li><a class="snav-item" data-page="jadwal" href="../jadwal/" title="Jadwal Kelas"><span class="ic">📅</span><span class="snav-lbl">Jadwal Kelas</span></a></li>
+    <li><a class="snav-item" data-page="setlist" href="../setlist/" title="Setlist"><span class="ic">🎵</span><span class="snav-lbl">Setlist</span></a></li>
+    <li class="snav-sep">KOMUNITAS</li>
     <li><a class="snav-item" data-page="peserta" href="../peserta/" title="Database Peserta"><span class="ic">👥</span><span class="snav-lbl">Database Peserta</span></a></li>
+    <li><a class="snav-item" data-page="pound-pro" href="../pound-pro/" title="Pound Pro"><span class="ic">✦</span><span class="snav-lbl">Pound Pro</span></a></li>
+    <li class="snav-sep">UANG</li>
     <li><a class="snav-item" data-page="keuangan" href="../keuangan/" title="Keuangan"><span class="ic">💰</span><span class="snav-lbl">Keuangan</span></a></li>
     <li><a class="snav-item" data-page="bagi-hasil" href="../bagi-hasil/" title="Bagi Hasil"><span class="ic">🤝</span><span class="snav-lbl">Bagi Hasil</span></a></li>
-    <li><a class="snav-item" data-page="setlist" href="../setlist/" title="Setlist"><span class="ic">🎵</span><span class="snav-lbl">Setlist</span></a></li>
-    <li><a class="snav-item" data-page="pound-pro" href="../pound-pro/" title="Pound Pro"><span class="ic">✦</span><span class="snav-lbl">Pound Pro</span></a></li>
     <li class="snav-sep">PERLENGKAPAN</li>
     <li><a class="snav-item" data-page="ripstix" href="../ripstix/" title="Ripstix"><span class="ic">🥢</span><span class="snav-lbl">Ripstix</span></a></li>
     <li><a class="snav-item" data-page="freebies" href="../freebies/" title="Freebies"><span class="ic">🎁</span><span class="snav-lbl">Freebies</span></a></li>
-    <li><a class="snav-item" data-page="pengaturan" href="../pengaturan/" title="Pengaturan"><span class="ic">⚙️</span><span class="snav-lbl">Pengaturan</span></a></li>
   </ul>
-  <div class="snav-foot"><button type="button" class="snav-item" id="logout" title="Keluar"><span class="ic">🚪</span><span class="snav-lbl">Keluar</span></button></div>
+  <div class="snav-foot">
+    <a class="snav-item" data-page="pengaturan" href="../pengaturan/" title="Pengaturan"><span class="ic">⚙️</span><span class="snav-lbl">Pengaturan</span></a>
+    <button type="button" class="snav-item" id="snavSuara" title="Suara & getar"><span class="ic">🔊</span><span class="snav-lbl">Suara & getar: nyala</span></button>
+    <button type="button" class="snav-item" id="logout" title="Keluar"><span class="ic">🚪</span><span class="snav-lbl">Keluar</span></button>
+  </div>
 </nav>
 <script>
 (function () {
@@ -346,6 +360,11 @@ input,textarea,select,option{text-wrap:wrap}
   // Signing out removes the saved copies (finance and member data stay off a shared phone)
   window.psHapusCache = function () { Object.keys(localStorage).filter(function (k) { return k.indexOf('psC:') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); };
   document.getElementById('logout').addEventListener('click', window.psHapusCache);
+  // Sound & vibration switch (Efek.html, loaded at the end of the page)
+  var suara = document.getElementById('snavSuara');
+  function tulisSuara() { var on = !window.psEfek || window.psEfek.nyala(); suara.querySelector('.ic').textContent = on ? '🔊' : '🔇'; suara.querySelector('.snav-lbl').textContent = 'Suara & getar: ' + (on ? 'nyala' : 'mati'); }
+  suara.onclick = function () { if (!window.psEfek) return; window.psEfek.atur(!window.psEfek.nyala()); tulisSuara(); };
+  window.addEventListener('load', tulisSuara);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.addEventListener('message', m => {
@@ -1263,6 +1282,102 @@ input,textarea,select,option{text-wrap:wrap}
     new MutationObserver(() => { if (!d.open) d._touched = false; }).observe(d, { attributes: true, attributeFilter: ['open'] });
   }
   document.querySelectorAll('dialog').forEach(enhance);
+})();
+</script>
+
+<!-- Sound, vibration and small motion for every Pound.Sky page. build-web.py puts this right before </body>.
+     Sounds are made in the browser (Web Audio), no files to download. Switch: localStorage psEfek = '0' (off).
+     window.psEfek = { tap(), ok(), salah(), nyala(), atur(bool) } for pages that want to call it themselves. -->
+<style>
+/* Soft fade between pages of the site (Chrome, Edge, Safari 18.2+; others just open the page) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+/* A message that went wrong gives a small shake */
+@keyframes psGoyang{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.psGoyang{animation:psGoyang .4s ease}
+/* A success message pops in */
+@keyframes psMuncul{0%{transform:scale(.94);opacity:.4}60%{transform:scale(1.02)}100%{transform:none;opacity:1}}
+.psMuncul{animation:psMuncul .32s cubic-bezier(.2,1.3,.4,1)}
+@media (prefers-reduced-motion:reduce){.psGoyang,.psMuncul{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
+</style>
+<script>
+(function () {
+  if (window.psEfek) return;
+  var KEY = 'psEfek';
+  var nyala = function () { return localStorage.getItem(KEY) !== '0'; };
+  var ctx = null;
+  // iPhone: mix with music and follow the silent switch
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) { /* older browser */ }
+  function audio() {
+    if (!ctx) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ctx = new A(); }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  // One short note: frequency from f1 to f2, length in seconds, starting a bit later
+  function nada(f1, f2, len, vol, jenis, mulai) {
+    var c = audio(); if (!c) return;
+    var t = c.currentTime + (mulai || 0), o = c.createOscillator(), g = c.createGain();
+    o.type = jenis || 'sine';
+    o.frequency.setValueAtTime(f1, t);
+    o.frequency.exponentialRampToValueAtTime(f2, t + len);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + len + 0.02);
+  }
+  // iPhone has no navigator.vibrate; tapping a hidden switch gives a tick there (iOS 18+, only right after a tap)
+  var sw = null;
+  function getar(pola) {
+    if (navigator.vibrate) { try { navigator.vibrate(pola); } catch (e) { /* blocked */ } return; }
+    if (!sw) {
+      sw = document.createElement('label'); sw.setAttribute('aria-hidden', 'true');
+      sw.style.cssText = 'position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+      var i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
+      sw.append(i); document.body.append(sw);
+    }
+    sw.click();
+  }
+  var E = window.psEfek = {
+    nyala: nyala,
+    atur: function (on) { localStorage.setItem(KEY, on ? '1' : '0'); if (on) E.ok(); },
+    tap: function () { if (!nyala()) return; nada(880, 620, 0.05, 0.035, 'sine'); getar(6); },
+    ok: function () { if (!nyala()) return; nada(784, 784, 0.1, 0.05, 'triangle'); nada(1175, 1175, 0.16, 0.05, 'triangle', 0.08); getar(12); },
+    salah: function () { if (!nyala()) return; nada(240, 200, 0.12, 0.05, 'square'); nada(200, 160, 0.16, 0.05, 'square', 0.13); getar([35, 50, 35]); }
+  };
+
+  // Every tap on something tappable gives a soft tick
+  var TAP = 'button,a[href],summary,select,label,[role=button],[role=tab],input[type=checkbox],input[type=radio]';
+  var tadi = 0;
+  document.addEventListener('pointerdown', function (e) {
+    if (e.button > 0 || !nyala()) return;
+    var el = e.target.closest && e.target.closest(TAP);
+    if (!el) { var t = e.target; while (t && t !== document.body && getComputedStyle(t).cursor !== 'pointer') t = t.parentElement; el = t && t !== document.body ? t : null; }
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+    tadi = Date.now();
+    E.tap();
+  }, { capture: true, passive: true });
+
+  // Messages: a red .err appearing buzzes and shakes, a green .ok (or a saved bar) chimes and pops
+  var jeda = 0;
+  function cek(el) {
+    if (!el || el.nodeType !== 1 || el.hidden || !el.classList) return;
+    var c = el.classList, salah = c.contains('err'), ok = c.contains('ok') && !c.contains('tag') && !c.contains('pill') && !c.contains('chip');
+    if (!salah && !ok) return;
+    if (!el.textContent.trim() || el.offsetParent === null) return;
+    if (Date.now() - jeda < 350) return; jeda = Date.now();
+    if (salah) { E.salah(); el.classList.remove('psGoyang'); void el.offsetWidth; el.classList.add('psGoyang'); }
+    else { E.ok(); el.classList.remove('psMuncul'); void el.offsetWidth; el.classList.add('psMuncul'); }
+  }
+  // Only after the person has used the page (no sound for messages shown while it first loads)
+  function aktif() { return tadi && Date.now() - tadi < 60000; }
+  new MutationObserver(function (list) {
+    if (!aktif()) return;
+    list.forEach(function (m) {
+      if (m.type === 'attributes') cek(m.target);
+      else m.addedNodes.forEach(function (n) { if (n.nodeType !== 1) return; cek(n); if (n.querySelectorAll) n.querySelectorAll('.err,.ok').forEach(cek); });
+    });
+  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class'] });
 })();
 </script>
 
