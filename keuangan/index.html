@@ -477,7 +477,7 @@ function alertBox(msg) { const v = $('view'); v.prepend(h('div', { class: 'err' 
 function vStok() {
   const d = S.d;
   return h('div', { class: 'panel' },
-    h('p', { class: 'muted', style: 'margin-top:0' }, 'Stok berkurang otomatis saat kelas dicatat ke keuangan (1 per poses hadir). Beli stok baru lewat "Tambah transaksi" → kategori Beli freebies.'),
+    h('p', { class: 'muted', style: 'margin-top:0' }, 'Stok berkurang otomatis saat kelas dicatat ke keuangan (1 per poses hadir). Beli stok baru paling mudah dari menu 🎁 Freebies → Beli stok (otomatis tercatat di sini juga).'),
     d.stok.length ? h('div', { class: 'scroll' }, h('table', {},
       h('thead', {}, h('tr', {}, ['Barang', 'Sisa', 'Dibeli', 'Dibagikan', 'HPP/buah', 'Nilai stok'].map(x => h('th', {}, x)))),
       h('tbody', {}, d.stok.map(s => h('tr', {}, h('td', {}, s.barang), h('td', { style: 'font-weight:700', class: s.sisa <= 3 ? 'out' : '' }, s.sisa),

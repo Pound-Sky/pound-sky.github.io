@@ -109,6 +109,8 @@ textarea{min-height:70px;resize:vertical}
 .catatanSimpan{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-80px);z-index:60;background:#fff;color:var(--deep);font-weight:700;font-size:13px;padding:7px 16px;border-radius:99px;box-shadow:0 6px 18px rgba(20,35,50,.18);transition:transform .3s cubic-bezier(.2,1.3,.4,1);pointer-events:none;white-space:nowrap}
 .catatanSimpan.on{transform:translate(-50%,0)}.catatanSimpan.ok{color:#1e6b34}.catatanSimpan.err{color:#8c1d13}
 @media (max-width:420px){.set{grid-template-columns:1fr;gap:4px}}
+.fab2{position:fixed;right:16px;bottom:18px;z-index:5;display:flex;gap:8px}
+.fab2 .btn{border-radius:999px;padding:13px 16px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 .tile small{display:block;font-size:10.5px;color:var(--muted);line-height:1.3}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
 .rk{display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--soft);border:0;border-radius:16px;padding:10px 4px 9px;font:inherit;color:var(--ink);cursor:pointer;transition:transform .15s}
@@ -282,7 +284,26 @@ input,textarea,select,option{text-wrap:wrap}
     <div class="panel log" id="vBeli" hidden></div>
   </section>
 </main>
-<button class="btn fab" id="keluarBtn" type="button">🎁 Catat keluar</button>
+<div class="fab2"><button class="btn ghost" id="beliBtn" type="button">🛒 Beli stok</button><button class="btn" id="keluarBtn" type="button">🎁 Catat keluar</button></div>
+<dialog id="bDlg" aria-labelledby="bT">
+  <div class="dlg">
+    <h2 id="bT">🛒 Beli stok</h2>
+    <p class="muted" style="margin:0 0 4px">Langsung jadi stok dan tercatat sebagai pengeluaran di Keuangan. Cukup sekali input.</p>
+    <div class="field"><label for="bBarang">Barang</label><input type="text" id="bBarang" list="bList" maxlength="40" placeholder="contoh: Sabun cuci piring"><datalist id="bList"></datalist></div>
+    <div class="grid2">
+      <div class="field"><label for="bQty">Jumlah</label><input type="number" id="bQty" inputmode="numeric" min="1" placeholder="contoh: 24"></div>
+      <div class="field"><label for="bRp">Total harga (Rp)</label><input type="text" id="bRp" inputmode="numeric" placeholder="contoh: 72000"></div>
+    </div>
+    <p class="muted" id="bPer" style="margin:6px 0 0;font-size:12.5px"></p>
+    <div class="grid2">
+      <div class="field"><label for="bTgl">Tanggal beli</label><input type="date" id="bTgl"></div>
+      <div class="field"><label for="bMetode">Dibayar pakai</label><select id="bMetode"></select></div>
+    </div>
+    <label class="check"><input type="checkbox" id="bPribadi"> Pakai uang pribadi Ninette (dicatat sebagai utang Pound.Sky)</label>
+    <div class="err" id="bErr" hidden></div>
+    <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="bSimpan">Simpan</button></div>
+  </div>
+</dialog>
 <dialog id="kDlg" aria-labelledby="kT">
   <div class="dlg">
     <h2 id="kT">🎁 Freebies keluar</h2>
@@ -360,7 +381,7 @@ function tampil(d) {
     h('div', { class: 'tile' + (tipis.length ? ' warn' : '') }, h('span', {}, 'Menipis'), h('b', {}, String(tipis.length))),
     h('div', { class: 'tile' }, h('span', {}, 'Nilai stok'), h('b', { style: 'font-size:18px;padding-top:4px' }, rp(d.stok.reduce((a, s) => a + s.nilai, 0)))));
   $('menipis').hidden = !tipis.length;
-  $('menipis').textContent = '⚠️ Stok menipis: ' + tipis.map(s => s.barang + ' (sisa ' + s.sisa + ')').join(', ') + '. Catat pembelian baru di menu Keuangan.';
+  $('menipis').textContent = '⚠️ Stok menipis: ' + tipis.map(s => s.barang + ' (sisa ' + s.sisa + ')').join(', ') + '. Beli lagi lewat tombol 🛒 Beli stok.';
   put($('vStok'), d.stok.length ? d.stok.map(s => {
     const pct = s.dibeli ? Math.max(0, Math.min(100, s.sisa / s.dibeli * 100)) : 0;
     return h('div', { class: 'it' }, h('div', { class: 'nm' }, h('b', {}, s.barang, s.sisa <= 0 ? h('span', { class: 'chip warn' }, 'habis') : s.sisa <= d.batas ? h('span', { class: 'chip mid' }, 'menipis') : null),
@@ -368,7 +389,7 @@ function tampil(d) {
       h('div', { class: 'bar' + (s.sisa <= 0 ? ' habis' : s.sisa <= d.batas ? ' low' : '') }, h('i', { style: 'width:' + pct + '%' }))),
       h('div', { class: 'r' }, h('b', {}, String(s.sisa)), h('small', {}, 'sisa')));
   }) : h('p', { class: 'muted' }, 'Belum ada barang di Stok Freebies.'),
-    h('a', { class: 'btn ghost', href: '../keuangan/', style: 'width:100%;margin-top:12px' }, '🛒 Beli stok baru: catat di Keuangan'));
+    h('p', { class: 'muted', style: 'margin:10px 0 0;font-size:12.5px' }, 'Bar = sisa dari semua yang pernah dibeli. Ditandai menipis kalau sisa ' + d.batas + ' atau kurang.'));
   put($('vKeluar'), d.keluar.length ? d.keluar.map(k => h('div', { class: 'it' },
     h('div', { class: 'nm' }, h('b', {}, k.qty + ' ' + k.barang), h('small', {}, tgl(k.tgl) + ' · ' + (k.ket.indexOf('Manual:') === 0 ? k.ket.slice(8) : (k.lokasi ? 'Kelas ' + k.lokasi : k.ket)))),
     k.ket.indexOf('Manual:') === 0 ? h('button', { type: 'button', class: 'x', 'aria-label': 'Hapus catatan ini', onclick: () => hapus(k) }, '✕') : null)) : h('p', { class: 'muted' }, 'Belum ada freebies yang keluar.'));
@@ -385,6 +406,34 @@ document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => {
   S.tab = b.dataset.t; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   $('vStok').hidden = S.tab !== 'stok'; $('vKeluar').hidden = S.tab !== 'keluar'; $('vBeli').hidden = S.tab !== 'beli';
 }; });
+// Buy stock: one entry here = stock row + expense in Keuangan (category "Beli freebies")
+const angka = s => Number(String(s || '').replace(/\D/g, '')) || 0;
+function perPcs() { const q = Number($('bQty').value), r = angka($('bRp').value); $('bPer').textContent = q > 0 && r ? '≈ ' + rp(r / q) + ' per barang. Nilai ini yang dihitung saat barang dibagikan.' : ''; }
+$('bQty').oninput = perPcs; $('bRp').oninput = perPcs;
+$('beliBtn').onclick = () => {
+  if (!S.d) return;
+  $('bList').replaceChildren(...S.d.stok.map(s => h('option', { value: s.barang })));
+  $('bMetode').replaceChildren(...(S.d.metode && S.d.metode.length ? S.d.metode : ['']).map(m => h('option', { value: m }, m || '—')));
+  ['bBarang', 'bQty', 'bRp'].forEach(id => { $(id).value = ''; }); $('bPribadi').checked = false; $('bTgl').value = hariIni(); $('bErr').hidden = true; perPcs();
+  $('bDlg').showModal();
+};
+$('bPribadi').onchange = () => { $('bMetode').disabled = $('bPribadi').checked; };
+$('bSimpan').onclick = () => {
+  const err = m => { $('bErr').hidden = false; $('bErr').textContent = m; };
+  const o = { tanggal: $('bTgl').value, kategori: 'Beli freebies', barang: $('bBarang').value.trim(), qty: Number($('bQty').value), nominal: angka($('bRp').value),
+    lunas: true, metode: $('bPribadi').checked ? '' : $('bMetode').value, pribadi: $('bPribadi').checked };
+  if (!o.barang) return err('Isi nama barangnya.');
+  if (!(o.qty > 0)) return err('Isi jumlahnya.');
+  if (!o.nominal) return err('Isi total harganya.');
+  if (S.d.adaKategori === false) return err('Kategori "Beli freebies" belum ada di Pengaturan Keuangan.');
+  // Stock goes up at once; the sheet and Keuangan are written behind the scenes
+  const s = S.d.stok.find(x => x.barang.toLowerCase() === o.barang.toLowerCase());
+  if (s) { s.sisa += o.qty; s.dibeli += o.qty; } else S.d.stok.push({ barang: o.barang, dibeli: o.qty, dibagikan: 0, sisa: o.qty, hpp: o.nominal / o.qty, nilai: o.nominal });
+  S.d.beli.unshift({ tgl: o.tanggal, barang: o.barang, qty: o.qty, rp: o.nominal, ket: '' }); tampil(S.d);
+  $('bDlg').close(); catatan('⟳ Menyimpan ke stok & Keuangan…');
+  api('adminAddTransaksi', o).then(() => api(FN)).then(d => { tampil(d); simpanCache(d); catatan('✓ Tersimpan', 'ok'); })
+    .catch(e => { catatan('⚠️ ' + e.message, 'err'); api(FN).then(tampil); });
+};
 $('keluarBtn').onclick = () => { if (!S.d) return; $('kTgl').value = hariIni(); $('kQty').value = '1'; $('kKet').value = ''; $('kErr').hidden = true; $('kDlg').showModal(); };
 $('kSimpan').onclick = () => {
   const o = { barang: $('kBarang').value, qty: $('kQty').value, tgl: $('kTgl').value, alasan: $('kAlasan').value, ket: $('kKet').value };
