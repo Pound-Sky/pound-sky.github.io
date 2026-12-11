@@ -161,6 +161,9 @@ body:has(#login:not([hidden])){padding-left:0}
 .tags.one::-webkit-scrollbar{display:none}
 .tags.one .tag{flex:none;white-space:nowrap}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* No scroll bars: Ninette mostly uses her phone */
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
 /* PC: wide page, one card per line; each page lays its card out side by side (see the page CSS). */
 @media (min-width:1100px){
   main{max-width:1120px!important;padding-left:28px!important;padding-right:28px!important}

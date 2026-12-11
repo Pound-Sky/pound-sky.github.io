@@ -348,6 +348,41 @@ dialog.pop[open] .lc{animation:popIn .55s cubic-bezier(.2,1.4,.4,1) both}
 .reward{background:linear-gradient(135deg,#fff7d6,#fff);border:2px solid #f0a500;border-radius:14px;padding:10px 12px;margin-top:12px;font-weight:600}
 .spin{display:inline-block;width:16px;height:16px;border:2.5px solid #b9dcf5;border-top-color:var(--deep);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* No scroll bars anywhere: phones scroll by touch */
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
+/* Every field the same height; a date field must not grow bigger than the rest on phones */
+input:not([type=checkbox]):not([type=range]):not([type=file]):not([type=radio]){height:52px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;line-height:1.2;text-align:left;background:#fff}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date]::-webkit-calendar-picker-indicator{margin:0;opacity:.6}
+/* Riwayat Poundku: five rows in view, the rest scrolls inside the box */
+#riwayat{overflow-y:auto;overscroll-behavior:contain}
+#riwayat li{align-items:center;min-height:60px}
+.rwMore{text-align:center;font-size:12px;margin:8px 0 0}
+.rwR{display:flex;flex-direction:column;gap:5px;flex:none;width:108px}
+.pill{display:flex;align-items:center;justify-content:center;gap:4px;height:26px;width:100%;padding:0 8px;border-radius:99px;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;border:0;box-sizing:border-box;margin:0}
+.pill.foto{background:#fff4d6;color:#8a5a00;cursor:pointer}
+.pill.ok{background:#e3f4e8;color:#1e6b34}.pill.no{background:#fdecea;color:#8c1d13}.pill.abu{background:#eef1f4;color:#44515d}
+.pill.pro{background:linear-gradient(135deg,#fff1c2,#ffd76a);color:#7a4b00}
+.kls .pill{width:auto;padding:0 12px}
+/* Empty avatar: a soft Pound.Sky cloud instead of a letter */
+.av.awan{background:linear-gradient(180deg,#e6f4fc,#c9e6f7)}
+.av.awan svg{width:68%;height:auto;display:block}
+/* Settings pop-up */
+.setList{display:grid;gap:8px}
+.setList .btn{justify-content:flex-start;gap:10px}
+.setList .btn small{margin-left:auto;font-weight:600;opacity:.7}
+.setTema{background:var(--soft);border-radius:12px;padding:10px 12px}
+.setTema b{display:block;font-size:13.5px;margin-bottom:6px}
+/* Photo crop */
+.crop{position:relative;width:min(280px,100%);aspect-ratio:1;margin:4px auto 12px;overflow:hidden;border-radius:16px;background:#223;touch-action:none;cursor:grab;user-select:none}
+.crop img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none;-webkit-user-drag:none}
+.cropMask{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(20,35,50,.55);outline:2px solid rgba(255,255,255,.9);pointer-events:none}
+.zoom{display:flex;align-items:center;gap:10px;font-size:18px}
+.zoom input{flex:1;accent-color:var(--btn);height:auto}
+.boardNote{font-size:12px;text-align:center;margin:10px 0 0}
+.posku .btn{margin-top:8px;width:auto}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -362,15 +397,13 @@ dialog.pop[open] .lc{animation:popIn .55s cubic-bezier(.2,1.4,.4,1) both}
 .lc-stack[data-behind="2"]{padding-bottom:30px}
 .lc-ghost{position:absolute;left:0;right:0;top:0;aspect-ratio:7/4;border-radius:22px;background:#efe5d3;box-shadow:0 4px 10px rgba(0,0,0,.08)}
 .lc-wrap{container-type:inline-size;position:relative;z-index:2;perspective:1400px}
-.lc-flip{position:relative;width:100%;aspect-ratio:7/4;transition:transform .6s cubic-bezier(.3,1.2,.4,1);transform-style:preserve-3d;cursor:pointer}
-.lc-flip.back{transform:rotateY(180deg)}
-.lc-face{position:absolute;inset:0;border-radius:4.5cqw;background:var(--cream);box-shadow:0 10px 26px rgba(30,40,50,.18);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;padding:4.6cqw 6cqw 4cqw}
-.lc-face.name{transform:rotateY(180deg);justify-content:space-between}
-/* Phones (Safari) let layered parts of a face show through from behind, mirrored. So the face turned away is
-   also hidden, switched halfway through the 0.6s flip. */
-.lc-face{transition:visibility 0s .3s}
-.lc-face.name,.lc-flip.back .lc-face.stamp{visibility:hidden}
-.lc-flip.back .lc-face.name{visibility:visible}
+.lc-flip{position:relative;width:100%;aspect-ratio:7/4;cursor:pointer;will-change:transform}
+.lc-face{position:absolute;inset:0;border-radius:4.5cqw;background:var(--cream);box-shadow:0 10px 26px rgba(30,40,50,.18);overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:4.6cqw 6cqw 4cqw}
+.lc-face.name{justify-content:space-between}
+/* The flip turns the card to its edge (90°), swaps the face, then turns it back. Only one face is ever drawn,
+   so phones never show a mirrored face through the card (back-face hiding is unreliable on mobile Safari). */
+.lc-face.name,.lc-flip.back .lc-face.stamp{display:none}
+.lc-flip.back .lc-face.name{display:flex}
 .lc-title{position:relative;z-index:1;text-align:center;font-family:"Bowlby One",Anton,sans-serif;font-size:7.6cqw;line-height:1;letter-spacing:.01em;white-space:nowrap}
 .lc-title .g{color:var(--green)}.lc-title .b{color:var(--blue)}
 .lc-sub{position:relative;z-index:1;margin-top:1.4cqw;text-align:center;font-weight:700;font-size:2.5cqw;letter-spacing:.08em;color:#5a5a5a;white-space:nowrap}
@@ -413,7 +446,7 @@ dialog.pop[open] .lc{animation:popIn .55s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes lc-kiri{from{transform:translateX(-110%) rotate(-8deg);opacity:0}}
 .lc-wrap.lc-terbang{animation:lc-pergi .3s ease-in forwards}
 @keyframes lc-pergi{to{transform:translateX(110%) rotate(8deg);opacity:0}}
-@media (prefers-reduced-motion:reduce){.lc-flip,.lc-face{transition:none}.lc-slot.on{animation:none}.lc-wrap{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.lc-flip{transition:none!important}.lc-slot.on{animation:none}.lc-wrap{animation:none!important}}
 </style>
 <script>
 window.LoyaltyCard = (function () {
@@ -490,9 +523,10 @@ window.LoyaltyCard = (function () {
     prev.setAttribute('aria-label', 'Kartu sebelumnya'); next.setAttribute('aria-label', 'Kartu berikutnya');
     nav.append(prev, info, next);
 
+    var balikan = false;
     function draw() {
       var card = cards[idx] || null;
-      flip.classList.remove('back');
+      flip.classList.remove('back'); flip.style.transition = 'none'; flip.style.transform = ''; balikan = false;
       flip.replaceChildren(stampFace(card), nameFace(card, data.nama));
       var behind = Math.min(2, idx);
       stack.setAttribute('data-behind', String(behind));
@@ -510,8 +544,21 @@ window.LoyaltyCard = (function () {
         : '<b>Belum ada stempel</b>Kartu mulai di kelas pertama yang dihadiri';
       prev.disabled = idx <= 0; next.disabled = idx >= cards.length - 1;
     }
-    flip.onclick = function () { if (wrap.dataset.geser) { delete wrap.dataset.geser; return; } flip.classList.toggle('back'); };
-    flip.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip.classList.toggle('back'); } };
+    /* Turn to the edge, swap the face while it is edge-on (invisible), turn back */
+    function balik() {
+      if (balikan) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { flip.classList.toggle('back'); return; }
+      balikan = true;
+      flip.style.transition = 'transform .18s ease-in'; flip.style.transform = 'rotateY(90deg)';
+      setTimeout(function () {
+        flip.classList.toggle('back');
+        flip.style.transition = 'none'; flip.style.transform = 'rotateY(-90deg)'; void flip.offsetWidth;
+        flip.style.transition = 'transform .26s cubic-bezier(.2,1.25,.4,1)'; flip.style.transform = 'rotateY(0deg)';
+        setTimeout(function () { balikan = false; }, 270);
+      }, 180);
+    }
+    flip.onclick = function () { if (wrap.dataset.geser) { delete wrap.dataset.geser; return; } balik(); };
+    flip.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); balik(); } };
     var sibuk = false;
     function ganti(arah) {
       var to = idx + arah;
@@ -562,7 +609,7 @@ window.LoyaltyCard = (function () {
       </div>
       <div id="sBaru" hidden>
         <p style="margin-top:0"><b>Nomor <span class="waTxt2"></span> belum terdaftar.</b></p>
-        <p class="muted">Akun member Pound.Sky otomatis dibuat setelah kamu ikut kelas pertama. Yuk daftar kelas dulu, nomormu sudah kami isikan di form!</p>
+        <p class="muted">Kamu otomatis jadi Sky Squad setelah ikut kelas pertama. Yuk daftar kelas dulu, nomormu sudah kami isikan di form!</p>
         <a class="btn" id="baruBtn" href="../">🥁 Daftar kelas pertama</a>
         <p style="text-align:center;margin:10px 0 0"><button class="link" type="button" data-back>Salah ketik nomor?</button></p>
       </div>
@@ -580,6 +627,7 @@ window.LoyaltyCard = (function () {
         </div>
       </div>
     </div>
+    <p class="muted" id="keFormInfo" style="text-align:center" hidden>Setelah masuk, kamu langsung kembali ke form daftar kelas dengan data yang sudah terisi 💙</p>
     <p class="muted" style="text-align:center">Belum pernah ikut kelas? <a href="../">Daftar kelas di sini</a></p>
     <p class="kredit">Kelas Pound<sup>®</sup> bersama <button type="button" class="link kreditPro" data-pro="PRO-001">Pro Ninette</button> · <a href="https://poundfit.com/" target="_blank" rel="noopener">Tentang Pound →</a></p>
   </section>
@@ -608,33 +656,31 @@ window.LoyaltyCard = (function () {
         <div class="stat"><b id="stLencana">0/9</b><span>lencana</span></div></div>
       <div class="bawah" id="bawah">
         <button class="btn" id="shareBtn" type="button">📤 Bagikan profil</button>
-        <a class="btn ghost" id="ruangPro" href="../pro/" hidden>✦ Ruang Pro: atur profil Pro-mu</a>
-        <button class="btn ghost" id="editBtn" type="button">✏️ Edit profil</button>
-        <button class="btn ghost" id="installBtn" type="button" hidden>📲 Pasang aplikasi di HP</button>
-        <button class="btn out" id="keluar" type="button">🚪 Keluar dari perangkat ini</button>
+        <button class="btn ghost" id="setBtn2" type="button">⚙️ Pengaturan</button>
       </div>
       <p class="kredit">Kelas Pound<sup>®</sup> bersama <button type="button" class="link kreditPro" data-pro="PRO-001">Pro Ninette</button> · <a href="https://poundfit.com/" target="_blank" rel="noopener">Tentang Pound →</a></p>
     </div>
     <div class="tabp" data-tab="kelas" hidden>
       <header class="tabh"><span class="tabIc" aria-hidden="true">🥁</span><h1>Kelasku</h1><p class="lead">Pilih jadwal terbangmu berikutnya dan kenang keseruannya</p></header>
+      <div class="panel">
+        <h2>📒 Riwayat Poundku</h2>
+        <ul class="list" id="riwayat"></ul>
+        <p class="muted rwMore" id="rwMore" hidden></p>
+      </div>
       <div class="panel" id="ikutPanel">
         <h2>🚀 Ikut Terbang Sky High</h2>
-        <p class="muted" style="margin:-4px 0 6px">Pilih kelas, nomor kamu langsung terisi di form. Tinggal pilih minuman, matras, dan bayar.</p>
+        <p class="muted" id="ikutKet" style="margin:-4px 0 6px">Pilih kelas, nomor kamu langsung terisi di form. Tinggal pilih minuman, matras, dan bayar.</p>
         <div id="buka"><p class="muted"><span class="spin"></span> Memuat jadwal…</p></div>
       </div>
       <div class="cuplik" id="cuplik" hidden>
-        <div class="cpHead"><h2>📸 Keseruan Pound.Sky</h2><span class="muted">Cuplikan kelas yang sudah lewat</span></div>
+        <div class="cpHead"><h2>📸 Keseruan Pound.Sky</h2><span class="muted">Cuplikan 5 kelas terakhir</span></div>
         <div class="cpFrame" id="cpFrame"></div>
         <div class="cpTitik" id="cpTitik"></div>
         <button type="button" class="btn cpAjak" id="cpAjak">Ayo nge‑Pound lagi! 🥁</button>
       </div>
-      <div class="panel">
-        <h2>📒 Riwayat Poundku</h2>
-        <ul class="list" id="riwayat"></ul>
-      </div>
     </div>
     <div class="tabp" data-tab="board" hidden>
-      <header class="tabh"><span class="tabIc" aria-hidden="true">☁️</span><h1>Sky High Board</h1><p class="lead">Poses yang paling sering nge‑Pound bareng Pound.Sky</p></header>
+      <header class="tabh"><span class="tabIc" aria-hidden="true">☁️</span><h1>Sky High Board</h1><p class="lead">Sky Squad paling rajin nge‑Pound bareng Pound.Sky</p></header>
       <div class="podium" id="podium" hidden></div>
       <div class="panel">
         <ol class="lb" id="lb"><li class="muted">Memuat…</li></ol>
@@ -642,11 +688,11 @@ window.LoyaltyCard = (function () {
       </div>
     </div>
     <div class="tabp" data-tab="teman" hidden>
-      <header class="tabh"><span class="tabIc" aria-hidden="true">👯</span><h1>Pound Buddy</h1><p class="lead">Cari, intip profil, dan kasih 💙 ke sesama poses</p></header>
+      <header class="tabh"><span class="tabIc" aria-hidden="true">👯</span><h1>Pound Buddy</h1><p class="lead">Cari, intip profil, dan kasih 💙 ke sesama Sky Squad</p></header>
       <div class="panel proPanel" id="proPanel" hidden>
-        <h2>✦ Pound Pro &amp; Bestie</h2>
+        <h2>✦ Pro Sky &amp; Bestie Sky</h2>
         <div class="proRow" id="proRow"></div>
-        <p class="muted proKet" id="proKet" hidden><b>💛 Bestie</b> · Pro dari komunitas lain</p>
+        <p class="muted proKet" id="proKet" hidden><b>💛 Bestie Sky</b> · Pro dari komunitas lain</p>
       </div>
       <div class="panel">
         <input id="cari" type="search" placeholder="Ketik nama panggilan…" autocomplete="off">
@@ -663,10 +709,10 @@ window.LoyaltyCard = (function () {
   <p id="loading" style="text-align:center;margin-top:30px"><span class="spin"></span> Memuat…</p>
 </main>
 <nav class="tabbar" id="tabbar" hidden aria-label="Menu member">
-  <button type="button" data-go="profil" aria-current="page"><span>👤</span>Profil</button>
-  <button type="button" data-go="kelas"><span>🥁</span>Kelas</button>
+  <button type="button" data-go="kelas" aria-current="page"><span>🥁</span>Kelasku</button>
   <button type="button" data-go="board"><span>☁️</span>Board</button>
   <button type="button" data-go="teman"><span>👯</span>Buddy</button>
+  <button type="button" data-go="profil"><span>👤</span>Profil</button>
 </nav>
 
 <dialog id="kenDlg" aria-labelledby="kenT">
@@ -678,7 +724,7 @@ window.LoyaltyCard = (function () {
 <dialog id="lihatDlg" class="lihat" aria-label="Foto">
   <div class="lihatIn"><img id="lihatImg" alt="Foto kelas">
     <div class="lihatNav"><button type="button" class="btn ghost small" id="lihatPrev" aria-label="Foto sebelumnya">‹</button>
-      <a class="btn small" id="lihatUnduh" target="_blank" rel="noopener">⬇️ Unduh</a>
+      <button type="button" class="btn small" id="lihatUnduh">⬇️ Simpan</button>
       <button type="button" class="btn ghost small" id="lihatNext" aria-label="Foto berikutnya">›</button></div></div>
 </dialog>
 <dialog id="barengDlg" aria-labelledby="bgT">
@@ -697,6 +743,33 @@ window.LoyaltyCard = (function () {
     <div id="shareIsi"></div>
     <p class="muted" id="shareInfo" style="margin:10px 0 0;font-size:12.5px;text-align:center" hidden></p>
     <div class="foot"><button class="btn" id="shareKirim" type="button" disabled>📤 Bagikan</button><button class="btn ghost" id="shareSimpan" type="button" disabled>⬇️ Simpan</button></div></div>
+</dialog>
+<dialog id="setDlg" aria-labelledby="setT">
+  <div class="dlg"><h2 id="setT">⚙️ Pengaturan</h2>
+    <div class="setList">
+      <a class="btn ghost" id="ruangPro" href="../pro/" hidden>✦ Ruang Pro <small>atur profil Pro</small></a>
+      <button class="btn ghost" id="editBtn" type="button">✏️ Edit profil</button>
+      <button class="btn ghost" id="pinBtn2" type="button">🔑 Ganti PIN</button>
+      <button class="btn ghost" id="installBtn" type="button" hidden>📲 Pasang aplikasi di HP</button>
+      <div class="setTema"><b>🎨 Tema tampilan</b><div class="tema" id="tema" role="group" aria-label="Pilih tema" style="justify-content:flex-start;margin:0"></div></div>
+      <button class="btn out" id="keluar" type="button">🚪 Keluar dari perangkat ini</button>
+    </div></div>
+</dialog>
+<dialog id="gpDlg" aria-labelledby="gpT">
+  <div class="dlg"><h2 id="gpT">🔑 Ganti PIN</h2>
+    <div class="field"><label for="gpLama">PIN lama</label><input id="gpLama" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
+    <div class="field"><label for="gpBaru">PIN baru (6 angka)</label><input id="gpBaru" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+    <div class="field"><label for="gpUlang">Ulangi PIN baru</label><input id="gpUlang" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+    <p class="muted" style="margin:-4px 0 12px">Lupa PIN lama? Keluar dulu, lalu pilih <b>Lupa PIN?</b> di halaman masuk.</p>
+    <div class="err" id="gpErr" role="alert" hidden></div><div class="ok" id="gpOk" role="status" hidden></div>
+    <div class="foot"><button class="btn ghost" type="button" onclick="dlgTryClose(this.closest('dialog'))">Batal</button><button class="btn" id="gpSimpan" type="button">Simpan PIN</button></div></div>
+</dialog>
+<dialog id="cropDlg" aria-labelledby="crT">
+  <div class="dlg"><h2 id="crT">✂️ Atur foto</h2>
+    <p class="muted" style="margin:-4px 0 10px">Geser fotonya dan perbesar sampai wajahmu pas di lingkaran.</p>
+    <div class="crop" id="crop"><img id="cropImg" alt=""><div class="cropMask"></div></div>
+    <div class="zoom"><span aria-hidden="true">➖</span><input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" aria-label="Perbesar foto"><span aria-hidden="true">➕</span></div>
+    <div class="foot"><button class="btn ghost" type="button" id="cropBatal">Batal</button><button class="btn" id="cropOk" type="button">Pakai foto ini</button></div></div>
 </dialog>
 <dialog id="kartuDlg" class="pop" aria-label="Loyalty card">
   <div class="dlg"><h2>🎫 Loyalty card</h2><div id="kartu"></div></div>
@@ -724,8 +797,6 @@ window.LoyaltyCard = (function () {
     <div class="field"><label for="fIg">Instagram</label><input id="fIg" placeholder="@username" autocomplete="off">
       <label class="check" style="margin:8px 0 0"><input type="checkbox" id="fTampilIg"><span>Tampilkan Instagram di profilku</span></label></div>
     <a class="ubah" id="ubahData" target="_blank" rel="noopener"><span>Ubah nama lengkap, nomor WA, dan email?</span><b>💬 Hubungi Pro Ninette</b></a>
-    <label>Tema tampilan</label>
-    <div class="tema" id="tema" role="group" aria-label="Pilih tema" style="justify-content:flex-start;margin:4px 0 12px"></div>
     <div class="err" id="edErr" role="alert" hidden></div>
     <div class="foot"><button class="btn ghost" type="button" onclick="dlgTryClose(this.closest('dialog'))">Batal</button><button class="btn" id="edSave" type="button">Simpan</button></div>
   </div>
@@ -735,10 +806,10 @@ window.LoyaltyCard = (function () {
   <div class="dlg"><h2 id="plJudul" style="margin-top:0">✦ Pengajar kelas ini</h2><div id="plIsi"></div>
     <button class="btn ghost" type="button" style="width:100%;margin-top:12px" onclick="this.closest('dialog').close()">Tutup</button></div>
 </dialog>
-<dialog id="proDlg" class="proDlg" aria-label="Profil Pound Pro">
+<dialog id="proDlg" class="proDlg" aria-label="Profil Pro">
   <div class="dlg" id="proBody"></div>
 </dialog>
-<dialog id="pfDlg" aria-label="Profil poses">
+<dialog id="pfDlg" aria-label="Profil Sky Squad">
   <div class="dlg pf" id="pfBody"></div>
 </dialog>
 <script>
@@ -814,6 +885,7 @@ function showMasuk() {
   $('brandHead').hidden = false; $('tabbar').hidden = true; document.body.classList.remove('in');
   if (!$('wa').value) $('wa').value = localStorage.getItem('psWa') || ''; // number used in the form on this device
   step('sWa');
+  $('keFormInfo').hidden = !KE_FORM;
 }
 
 $('waBtn').onclick = () => {
@@ -868,9 +940,13 @@ $('pinBtn').onclick = () => {
   api('memberLogin', S.wa, $('pin').value).then(masuk).catch(e => { msg(e.message); $('pin').value = ''; $('pin').focus(); }).finally(() => busy($('pinBtn'), false));
 };
 $('pin').onkeydown = e => { if (e.key === 'Enter') $('pinBtn').click(); };
+const KE_FORM = new URLSearchParams(location.search).get('ke') === 'daftar';
 function masuk(r) {
   S.token = r.token; localStorage.setItem('psMember', r.token);
+  try { localStorage.setItem('psMemberData', JSON.stringify(r.data)); } catch (e) { /* storage full */ }
   ['pin', 'pin1', 'pin2', 'kode'].forEach(id => { $(id).value = ''; });
+  // Came from the class form's "Masuk member" button: back to the form, now with the number filled in
+  if (KE_FORM) { location.replace('../'); return; }
   tampil(r.data);
 }
 
@@ -882,9 +958,10 @@ function tampil(d) {
   // A Pound Pro sees their Pro face here; their profile is edited in Ruang Pro (top chip + bottom button)
   const pro = d.pro;
   $('ruangPro').hidden = !pro; $('editBtn').hidden = !!pro; $('proChip').hidden = !pro;
+  $('ikutKet').textContent = pro ? 'Mau ikut kelas Pro lain sebagai Sky Squad? Daftar seperti biasa, ya. Kelas yang kamu ajar ditandai ✦.' : 'Pilih kelas, nomor kamu langsung terisi di form. Tinggal pilih minuman, matras, dan bayar.';
   if (pro) {
     $('halo').textContent = 'Halo, ' + pro.nama + '!';
-    $('proChip').replaceChildren('✦ Pound Pro · ' + pro.brand, h('span', {}, 'Atur profil di Ruang Pro →'));
+    $('proChip').replaceChildren(pro.jenis === 'Bestie' ? '✦ Bestie Sky · ' + pro.brand : '✦ Pro Sky', h('span', {}, 'Atur profil di Ruang Pro →'));
   }
   $('sejak').textContent = d.sejak ? '☁️ Terbang bareng Pound.Sky sejak ' + tgl(d.sejak) : '';
   const pr = d.profil || {};
@@ -915,16 +992,26 @@ function tampil(d) {
   $('myBadge').replaceChildren(...[badgeChip(d.hadir)].filter(Boolean));
   $('myBadges').replaceChildren(...badgeBlock(d.hadir));
   $('riwayat').replaceChildren(...(d.riwayat.length ? d.riwayat.map(x => h('li', {},
-    h('div', {}, h('b', {}, tgl(x.tgl)), h('div', { class: 'muted' }, x.lokasi)),
-    x.foto ? h('button', { type: 'button', class: 'fotoTag', onclick: () => bukaKenangan(x) }, '📸 ' + x.foto + ' foto') : null,
-    x.hadir === 'Ya' ? h('span', { class: 'tag ok' }, '✓ Hadir') : x.hadir === 'Tidak' ? h('span', { class: 'tag no' }, 'Tidak hadir') : h('span', { class: 'tag' }, 'Belum dicatat')))
-    : [h('li', { class: 'muted' }, 'Belum ada riwayat kelas.')]));
+    h('div', { style: 'min-width:0' }, h('b', {}, tgl(x.tgl)), h('div', { class: 'muted' }, x.lokasi)),
+    h('div', { class: 'rwR' },
+      x.hadir === 'Ngajar' ? h('span', { class: 'pill pro' }, '✦ Ngajar') : x.hadir === 'Ya' ? h('span', { class: 'pill ok' }, '✓ Hadir') : x.hadir === 'Tidak' ? h('span', { class: 'pill no' }, 'Tidak hadir') : h('span', { class: 'pill abu' }, 'Belum dicatat'),
+      x.foto ? h('button', { type: 'button', class: 'pill foto', onclick: () => bukaKenangan(x) }, '📸 ' + x.foto + ' foto') : null)))
+    : [h('li', { class: 'muted' }, pro ? 'Belum ada kelas yang kamu ajar.' : 'Belum ada riwayat kelas.')]));
+  batasRiwayat();
+}
+/** Riwayat Poundku shows five classes; the rest scrolls inside the box, so the class list below stays in view. */
+function batasRiwayat() {
+  const ul = $('riwayat'), li = [...ul.children], lebih = li.length - 5;
+  $('rwMore').hidden = lebih <= 0;
+  $('rwMore').textContent = lebih > 0 ? '+' + lebih + ' kelas lainnya · geser di dalam kotak ↑' : '';
+  if (lebih <= 0 || !ul.offsetParent) { ul.style.maxHeight = lebih > 0 ? '330px' : ''; return; }
+  ul.style.maxHeight = li.slice(0, 5).reduce((a, x) => a + x.offsetHeight, 0) + 'px';
 }
 
 /* ---------- Badges (9 levels by classes attended), drawn as SVG ---------- */
 let BGN = 0;
 const BADGES = [
-  { n: 1,   nama: 'Poses Baru',        desc: 'Kelas pertama bareng Pound.Sky!',        c: ['#c9f0a8', '#6cc544'], ic: 'tunas' },
+  { n: 1,   nama: 'Sky Squad Baru',    desc: 'Kelas pertama bareng Pound.Sky!',        c: ['#c9f0a8', '#6cc544'], ic: 'tunas' },
   { n: 3,   nama: 'Mulai Nge‑Pound',   desc: 'Sudah mulai ketagihan iramanya.',          c: ['#bfe6fb', '#4aa8e0'], ic: 'nada' },
   { n: 5,   nama: 'Ripstix Buddy',     desc: 'Ripstix sudah jadi teman akrab.',          c: ['#ffe7a3', '#f2ae2e'], ic: 'stik' },
   { n: 10,  nama: 'Penjelajah Langit', desc: '10 kelas, mulai terbang tinggi.',          c: ['#b9d6ff', '#2a6db5'], ic: 'awanBintang' },
@@ -1060,63 +1147,67 @@ function bukaKenangan(x) {
       fotoImg(id, 400, { loading: 'lazy' }))) : [h('p', { class: 'muted', style: 'grid-column:1/-1' }, 'Belum ada foto.')]));
   }).catch(e => $('kenList').replaceChildren(h('p', { style: 'grid-column:1/-1' }, e.message.replace(/^SESI: /, ''))));
 }
-/* Save every photo of a class at once. Phones get the share sheet ("Simpan N gambar" to the gallery);
-   computers get one .zip. Photos come straight from Drive (public link, CORS allowed). */
+/* Save the photos of a class one by one, as separate JPG files, so they land in the gallery.
+   iPhone: the share sheet ("Simpan N Gambar" puts them straight into Photos).
+   Android and computers: each photo downloads as its own file. Photos come straight from Drive (CORS allowed). */
 let KEN = { ids: [], nama: '' };
 const fotoAsli = id => 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w2560';
+const jeda = ms => new Promise(ok => setTimeout(ok, ms));
+async function ambilFoto(id, nama) {
+  const r = await fetch(fotoAsli(id));
+  if (!r.ok) throw new Error('Foto gagal diambil.');
+  return new File([await r.blob()], nama, { type: 'image/jpeg' });
+}
+function unduhFile(file) {
+  const a = h('a', { href: URL.createObjectURL(file), download: file.name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+const pakaiBagikan = files => iOS && navigator.canShare && navigator.canShare({ files: files });
 $('kenSemua').onclick = async () => {
   const btn = $('kenSemua'), prog = $('kenProg'), ids = KEN.ids.slice();
   btn.disabled = true; prog.hidden = false;
   try {
-    const files = [];
-    for (let i = 0; i < ids.length; i++) {
-      prog.textContent = 'Menyiapkan foto ' + (i + 1) + ' dari ' + ids.length + '…';
-      const r = await fetch(fotoAsli(ids[i]));
-      if (!r.ok) throw new Error('Foto ke-' + (i + 1) + ' gagal diambil.');
-      files.push(new File([await r.blob()], KEN.nama + '-' + String(i + 1).padStart(2, '0') + '.jpg', { type: 'image/jpeg' }));
-    }
-    const hp = matchMedia('(pointer:coarse)').matches;
-    if (hp && navigator.canShare && navigator.canShare({ files: files })) {
-      prog.textContent = 'Pilih "Simpan gambar" untuk menyimpan ke galeri 💙';
-      try { await navigator.share({ files: files }); prog.textContent = 'Selesai 💙'; }
-      catch (e) { if (e.name !== 'AbortError') throw e; prog.hidden = true; }
+    if (iOS) {
+      const files = [];
+      for (let i = 0; i < ids.length; i++) {
+        prog.textContent = 'Menyiapkan foto ' + (i + 1) + ' dari ' + ids.length + '…';
+        files.push(await ambilFoto(ids[i], KEN.nama + '-' + String(i + 1).padStart(2, '0') + '.jpg'));
+      }
+      if (pakaiBagikan(files)) {
+        prog.textContent = 'Pilih "Simpan ' + files.length + ' Gambar" supaya masuk ke galeri 💙';
+        try { await navigator.share({ files: files }); prog.textContent = 'Selesai 💙'; }
+        catch (e) { if (e.name !== 'AbortError') throw e; prog.hidden = true; }
+      } else { for (const f of files) { unduhFile(f); await jeda(500); } prog.textContent = 'Tersimpan ' + files.length + ' foto 💙'; }
     } else {
-      prog.textContent = 'Membuat file zip…';
-      const a = h('a', { href: URL.createObjectURL(await zipFoto(files)), download: KEN.nama + '.zip' });
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-      prog.textContent = 'Tersimpan: ' + KEN.nama + '.zip 💙';
+      // One file at a time: the browser saves each photo separately (it may ask once to allow several downloads)
+      for (let i = 0; i < ids.length; i++) {
+        prog.textContent = 'Menyimpan foto ' + (i + 1) + ' dari ' + ids.length + '…';
+        unduhFile(await ambilFoto(ids[i], KEN.nama + '-' + String(i + 1).padStart(2, '0') + '.jpg'));
+        await jeda(400);
+      }
+      prog.textContent = '✓ ' + ids.length + ' foto tersimpan di folder Download / galeri 💙';
     }
   } catch (e) { prog.textContent = (e.message || 'Gagal menyimpan foto.') + ' Coba lagi, ya.'; }
   btn.disabled = false;
 };
-/** Minimal .zip (stored, no compression: JPEGs are already compressed). */
-async function zipFoto(files) {
-  const crcT = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
-  const crc = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
-  const enc = new TextEncoder(), parts = [], pusat = [];
-  let off = 0;
-  for (const f of files) {
-    const data = new Uint8Array(await f.arrayBuffer()), nm = enc.encode(f.name), c = crc(data);
-    const lh = new DataView(new ArrayBuffer(30));
-    [[0, 0x04034b50, 4], [4, 20, 2], [14, c, 4], [18, data.length, 4], [22, data.length, 4], [26, nm.length, 2]].forEach(([o, v, n]) => n === 4 ? lh.setUint32(o, v, true) : lh.setUint16(o, v, true));
-    const ch = new DataView(new ArrayBuffer(46));
-    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [16, c, 4], [20, data.length, 4], [24, data.length, 4], [28, nm.length, 2], [42, off, 4]].forEach(([o, v, n]) => n === 4 ? ch.setUint32(o, v, true) : ch.setUint16(o, v, true));
-    parts.push(lh, nm, data); pusat.push(ch, nm);
-    off += 30 + nm.length + data.length;
-  }
-  const size = pusat.reduce((a, x) => a + x.byteLength, 0);
-  const end = new DataView(new ArrayBuffer(22));
-  [[0, 0x06054b50, 4], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, off, 4]].forEach(([o, v, n]) => n === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
-  return new Blob([...parts, ...pusat, end], { type: 'application/zip' });
-}
 function lihatFoto(ids, i) { LIHAT = { ids: ids, i: i }; tampilFoto(); if (!$('lihatDlg').open) $('lihatDlg').showModal(); }
 function tampilFoto() {
   const id = LIHAT.ids[LIHAT.i];
   $('lihatImg').src = driveFoto(id, 1600);
-  $('lihatUnduh').href = 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(id);
+
   $('lihatPrev').disabled = LIHAT.i <= 0; $('lihatNext').disabled = LIHAT.i >= LIHAT.ids.length - 1;
 }
+// One photo: share sheet on iPhone (straight to Photos), a normal download elsewhere
+$('lihatUnduh').onclick = async () => {
+  const b = $('lihatUnduh'), i = LIHAT.i; b.disabled = true; b.textContent = '⏳';
+  try {
+    const f = await ambilFoto(LIHAT.ids[i], (KEN.nama || 'PoundSky') + '-' + String(i + 1).padStart(2, '0') + '.jpg');
+    if (pakaiBagikan([f])) { try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') unduhFile(f); } } else unduhFile(f);
+    b.textContent = '✓ Tersimpan';
+  } catch (e) { b.textContent = 'Gagal, coba lagi'; }
+  setTimeout(() => { b.disabled = false; b.textContent = '⬇️ Simpan'; }, 1500);
+};
 $('lihatPrev').onclick = () => { if (LIHAT.i > 0) { LIHAT.i--; tampilFoto(); } };
 $('lihatNext').onclick = () => { if (LIHAT.i < LIHAT.ids.length - 1) { LIHAT.i++; tampilFoto(); } };
 geser($('lihatImg'), d => { d > 0 ? $('lihatPrev').click() : $('lihatNext').click(); });
@@ -1170,9 +1261,11 @@ $('laguHapus').onclick = () => { setLagu(''); dlgTouch($('edDlg')); $('fLagu').f
 $('fBio').oninput = () => { $('bioN').textContent = $('fBio').value.length + '/60'; };
 
 /* ---------- Avatar ---------- */
+const AWAN_D = 'M30 62c-14 0-24-8-24-19 0-10 8-17 18-17 2-11 12-19 24-19 9 0 17 4 21 11 4-2 8-3 12-3 12 0 21 8 22 18 8 2 13 8 13 15 0 9-8 14-18 14z';
 function avatar(foto, nama, size) {
-  const st = 'width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.42) + 'px';
-  return foto ? h('img', { class: 'av', src: foto, alt: '', style: st }) : h('span', { class: 'av', style: st, 'aria-hidden': 'true' }, (nama || '?').trim().charAt(0).toUpperCase());
+  const st = 'width:' + size + 'px;height:' + size + 'px';
+  return foto ? h('img', { class: 'av', src: foto, alt: '', style: st })
+    : h('span', { class: 'av awan', style: st, 'aria-hidden': 'true' }, svgEl('<svg viewBox="0 0 120 70"><path d="' + AWAN_D + '" fill="#fff" stroke="#9fcdf0" stroke-width="3"/></svg>'));
 }
 
 /* ---------- Share profile: a 1080×1920 PNG (Instagram story size) in the chosen theme ---------- */
@@ -1192,6 +1285,14 @@ function bungkus(x, teks, maxW, maxBaris) {
   return baris;
 }
 function pas(x, teks, maxW) { let t = String(teks); if (x.measureText(t).width <= maxW) return t; while (t && x.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; }
+/** The empty-avatar cloud on the share image: soft sky square with a white cloud. */
+function awanKanvas(x, X, Y, S2) {
+  const g = x.createLinearGradient(0, Y, 0, Y + S2); g.addColorStop(0, '#e6f4fc'); g.addColorStop(1, '#c9e6f7');
+  x.fillStyle = g; x.fillRect(X, Y, S2, S2);
+  const w = S2 * 0.68, k = w / 120;
+  x.save(); x.translate(X + (S2 - w) / 2, Y + (S2 - 70 * k) / 2); x.scale(k, k);
+  const p = new Path2D(AWAN_D); x.fillStyle = '#fff'; x.fill(p); x.strokeStyle = '#9fcdf0'; x.lineWidth = 3; x.stroke(p); x.restore();
+}
 async function gambarProfil() {
   const d = S.me, pro = d.pro, pr = d.profil || {};
   const t = TEMA[localStorage.getItem('psTema')] || TEMA['Biru Langit'];
@@ -1251,12 +1352,12 @@ async function gambarProfil() {
   const foto = await gbr(fotoSrc);
   x.save(); x.beginPath(); x.arc(W / 2, ay + AV / 2, AV / 2 - 4, 0, 7); x.clip();
   if (foto) { const s = Math.min(foto.width, foto.height); x.drawImage(foto, (foto.width - s) / 2, (foto.height - s) / 2, s, s, W / 2 - AV / 2 + 4, ay + 4, AV - 8, AV - 8); }
-  else { x.fillStyle = soft; x.fillRect(W / 2 - AV / 2, ay, AV, AV); x.fillStyle = aksen; x.font = '700 140px ' + J; x.textBaseline = 'middle'; x.fillText(nama.replace(/^pro\s+/i, '').charAt(0).toUpperCase(), W / 2, ay + AV / 2 + 6); x.textBaseline = 'alphabetic'; }
+  else { awanKanvas(x, W / 2 - AV / 2, ay, AV); }
   x.restore();
   let y = ay + AV + 110;
   x.fillStyle = '#1d3d5c'; x.font = '400 110px Anton'; x.fillText(pas(x, nama.toUpperCase(), inW), W / 2, y); y += 20;
   if (pro) {
-    x.font = '800 30px ' + J; const ct = '✦ POUND PRO · ' + String(pro.brand || '').toUpperCase(), cw = Math.min(inW, x.measureText(ct).width + 60);
+    x.font = '800 30px ' + J; const ct = pro.jenis === 'Bestie' ? '✦ BESTIE SKY · ' + String(pro.brand || '').toUpperCase() : '✦ PRO SKY', cw = Math.min(inW, x.measureText(ct).width + 60);
     bulat(x, W / 2 - cw / 2, y + 12, cw, 58, 29); x.fillStyle = '#ffe9a8'; x.fill(); x.fillStyle = '#7a5200'; x.fillText(pas(x, ct, cw - 40), W / 2, y + 52); y += 80;
   }
   if (bioB.length) { y += 14; x.fillStyle = '#4a6278'; x.font = 'italic 400 40px ' + J; bioB.forEach(b => { y += 56; x.fillText(b, W / 2, y - 8); }); }
@@ -1290,7 +1391,7 @@ async function gambarProfil() {
           x.beginPath(); x.arc(ax + 26, ry + 98, 28, 0, 7); x.fillStyle = '#fff'; x.fill();
           x.save(); x.beginPath(); x.arc(ax + 26, ry + 98, 25, 0, 7); x.clip();
           if (im) { const s = Math.min(im.width, im.height); x.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, ax + 1, ry + 73, 50, 50); }
-          else { x.fillStyle = soft; x.fill(); x.fillStyle = aksen; x.font = '700 26px ' + J; x.textAlign = 'center'; x.fillText((avs[k].panggilan || '?').charAt(0).toUpperCase(), ax + 26, ry + 107); x.textAlign = 'left'; }
+          else awanKanvas(x, ax, ry + 72, 52);
           x.restore();
         }
         tx += avs.length * 46 + 26;
@@ -1342,8 +1443,29 @@ $('kartuTile').onclick = () => {
   $('kartuDlg').showModal();
 };
 $('lencanaTile').onclick = () => { $('bInfo').textContent = 'Ketuk lencana untuk melihat namanya.'; $('lencanaDlg').showModal(); };
+/* ---------- Pengaturan: one pop-up for everything except sharing ---------- */
+$('setBtn2').onclick = () => { renderTema(); cekPasang(); $('setDlg').showModal(); };
+$('pinBtn2').onclick = () => {
+  $('setDlg').close();
+  ['gpLama', 'gpBaru', 'gpUlang'].forEach(id => { $(id).value = ''; }); $('gpErr').hidden = true; $('gpOk').hidden = true; $('gpSimpan').disabled = false;
+  $('gpDlg').showModal(); setTimeout(() => $('gpLama').focus(), 60);
+};
+$('gpSimpan').onclick = () => {
+  const lama = $('gpLama').value, baru = $('gpBaru').value, err = m => { $('gpErr').hidden = false; $('gpErr').textContent = m; };
+  $('gpErr').hidden = true;
+  if (!/^\d{6}$/.test(lama)) return err('Isi PIN lama (6 angka).');
+  if (!/^\d{6}$/.test(baru)) return err('PIN baru harus 6 angka.');
+  if (baru !== $('gpUlang').value) return err('Kedua PIN baru belum sama.');
+  busy($('gpSimpan'), true);
+  api('memberGantiPin', S.token, lama, baru).then(() => {
+    dlgClean($('gpDlg')); $('gpOk').hidden = false; $('gpOk').textContent = '✓ PIN baru tersimpan. Pakai PIN ini saat masuk berikutnya.';
+    setTimeout(() => $('gpDlg').close(), 1600);
+  }).catch(e => err(/tidak dikenal/i.test(e.message) ? 'Fitur ganti PIN sedang disiapkan. Coba lagi nanti, ya.' : e.message.replace(/^SESI: /, '')))
+    .finally(() => busy($('gpSimpan'), false));
+};
 $('editBtn').onclick = () => {
   if (S.me && S.me.pro) { location.href = '../pro/'; return; }
+  if ($('setDlg').open) $('setDlg').close();
   const d = S.me, p = d.profil || {};
   FOTO = null;
   $('edAv').replaceChildren(avatar(p.foto, d.panggilan || d.nama, 72));
@@ -1357,24 +1479,60 @@ $('editBtn').onclick = () => {
   if (!LAGU) api('memberTracks', S.token).then(l => { LAGU = l; if ($('fLagu').value) cariLagu(); }).catch(() => {});
   $('fLahir').max = new Date().toISOString().slice(0, 10);
   $('edErr').hidden = true;
-  renderTema();
   $('edDlg').showModal();
 };
-// Square crop, 192 px JPEG: about 15-30 KB, so the page stays fast
+/* Photo crop: drag to move, slider or two fingers to zoom; the circle shows what others will see.
+   Saved as a 256 px square JPEG (under ~44 KB), so the page stays fast. */
+const CR = { img: null, w: 0, h: 0, x: 0, y: 0, s: 1, s0: 1, B: 280, jari: new Map(), jarak: 0 };
 $('fFoto').onchange = () => {
-  const f = $('fFoto').files[0]; if (!f) return;
-  const img = new Image();
+  const f = $('fFoto').files[0]; $('fFoto').value = ''; if (!f) return;
+  const img = $('cropImg');
   img.onload = () => {
-    const c = document.createElement('canvas'); c.width = c.height = 192;
-    const s = Math.min(img.width, img.height);
-    c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 192, 192);
-    let q = 0.85, url = c.toDataURL('image/jpeg', q);
-    while (url.length > 44000 && q > 0.4) { q -= 0.1; url = c.toDataURL('image/jpeg', q); }
-    FOTO = url; dlgTouch($('edDlg')); $('edAv').replaceChildren(avatar(url, '', 72)); URL.revokeObjectURL(img.src);
+    CR.w = img.naturalWidth; CR.h = img.naturalHeight;
+    img.style.width = CR.w + 'px'; img.style.height = CR.h + 'px';
+    $('cropZoom').value = '1';
+    $('cropDlg').showModal();
+    requestAnimationFrame(() => { CR.B = $('crop').clientWidth || 280; CR.s0 = CR.B / Math.min(CR.w, CR.h); CR.s = CR.s0; CR.x = (CR.B - CR.w * CR.s) / 2; CR.y = (CR.B - CR.h * CR.s) / 2; cropGambar(); });
   };
   img.onerror = () => { $('edErr').hidden = false; $('edErr').textContent = 'Foto tidak bisa dibuka. Coba foto lain.'; };
-  img.src = URL.createObjectURL(f);
-  $('fFoto').value = '';
+  if (CR.url) URL.revokeObjectURL(CR.url);
+  CR.url = URL.createObjectURL(f); img.src = CR.url;
+};
+function cropGambar() {
+  // Keep the photo covering the whole square
+  CR.x = Math.min(0, Math.max(CR.B - CR.w * CR.s, CR.x)); CR.y = Math.min(0, Math.max(CR.B - CR.h * CR.s, CR.y));
+  $('cropImg').style.transform = 'translate(' + CR.x + 'px,' + CR.y + 'px) scale(' + CR.s + ')';
+}
+function cropZoom(s, cx, cy) {
+  s = Math.min(CR.s0 * 4, Math.max(CR.s0, s));
+  cx = cx == null ? CR.B / 2 : cx; cy = cy == null ? CR.B / 2 : cy;
+  const ix = (cx - CR.x) / CR.s, iy = (cy - CR.y) / CR.s;
+  CR.s = s; CR.x = cx - ix * s; CR.y = cy - iy * s;
+  $('cropZoom').value = String(s / CR.s0); cropGambar();
+}
+$('cropZoom').oninput = () => cropZoom(CR.s0 * Number($('cropZoom').value));
+$('crop').addEventListener('pointerdown', e => { $('crop').setPointerCapture(e.pointerId); CR.jari.set(e.pointerId, { x: e.clientX, y: e.clientY }); CR.jarak = 0; });
+$('crop').addEventListener('pointermove', e => {
+  const lama = CR.jari.get(e.pointerId); if (!lama) return;
+  const baru = { x: e.clientX, y: e.clientY };
+  if (CR.jari.size === 1) { CR.x += baru.x - lama.x; CR.y += baru.y - lama.y; cropGambar(); }
+  CR.jari.set(e.pointerId, baru);
+  if (CR.jari.size === 2) {
+    const [a, b] = [...CR.jari.values()], d = Math.hypot(a.x - b.x, a.y - b.y), r = $('crop').getBoundingClientRect();
+    if (CR.jarak) cropZoom(CR.s * d / CR.jarak, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+    CR.jarak = d;
+  }
+});
+['pointerup', 'pointercancel'].forEach(ev => $('crop').addEventListener(ev, e => { CR.jari.delete(e.pointerId); CR.jarak = 0; }));
+$('crop').addEventListener('wheel', e => { e.preventDefault(); const r = $('crop').getBoundingClientRect(); cropZoom(CR.s * (e.deltaY < 0 ? 1.08 : 0.93), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+$('cropBatal').onclick = () => $('cropDlg').close();
+$('cropOk').onclick = () => {
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+  c.getContext('2d').drawImage($('cropImg'), -CR.x / CR.s, -CR.y / CR.s, CR.B / CR.s, CR.B / CR.s, 0, 0, N, N);
+  let q = 0.88, url = c.toDataURL('image/jpeg', q);
+  while (url.length > 44000 && q > 0.4) { q -= 0.08; url = c.toDataURL('image/jpeg', q); }
+  FOTO = url; dlgTouch($('edDlg')); $('edAv').replaceChildren(avatar(url, '', 72));
+  $('cropDlg').close();
 };
 $('hapusFoto').onclick = () => { FOTO = ''; dlgTouch($('edDlg')); $('edAv').replaceChildren(avatar('', $('fPanggilan').value, 72)); };
 $('edSave').onclick = () => {
@@ -1394,7 +1552,8 @@ function renderKomunitas() {
   if (!KOM) KOM = api('memberCommunity', S.token).catch(() => null);
   KOM.then(k => {
     if (!k) { $('lb').replaceChildren(h('li', { class: 'muted' }, 'Belum bisa dimuat.')); return; }
-    const list = k.semua;
+    // Pros are never on the board (the old server still sent them)
+    const list = (k.semua || []).filter(m => !m.pro);
     renderPodium(list.slice(0, 3));
     const sisa = list.length >= 3 ? list.slice(3) : list;
     const awal = list.length >= 3 ? 3 : 0;
@@ -1410,7 +1569,7 @@ function renderKomunitas() {
       return li;
     }) : [h('li', { class: 'muted' }, 'Belum ada data. Ikut kelas dan jadi yang pertama!')]));
     const pos = k.posSemua;
-    $('lbMe').replaceChildren(posisiku(pos, k));
+    $('lbMe').replaceChildren(posisiku(pos, k), h('p', { class: 'muted boardNote' }, '☁️ Board berisi Sky Squad yang nge‑Pound dalam ' + (k.hariAktif || 30) + ' hari terakhir.'));
     S.orang = k.orang; S.proOf = {};
     k.orang.concat(k.semua).forEach(m => { if (m.pro) S.proOf[m.id] = m.pro; });
     cari();
@@ -1432,7 +1591,12 @@ function renderPodium(top) {
 }
 /** "Your position" card under the board: a crown at #1, otherwise how close the next person is. */
 function posisiku(pos, k) {
-  if (!pos) return h('div', { class: 'posku' }, h('span', { class: 'pkIc' }, '🚀'), h('div', {}, h('b', {}, 'Ayo masuk Sky High Board!'), h('small', {}, 'Ikut satu kelas dan namamu langsung muncul di sini.')));
+  const keKelas = () => h('button', { type: 'button', class: 'btn small', onclick: () => bukaTab('kelas') }, '🥁 Lihat jadwal kelas');
+  if (!pos && (k.alasan === 'pro' || (S.me && S.me.pro))) return h('div', { class: 'posku' }, h('span', { class: 'pkIc' }, '✦'), h('div', {}, h('b', {}, 'Board ini panggung untuk Sky Squad'), h('small', {}, 'Pro Sky tidak ikut di peringkat. Makasih sudah bikin mereka makin rajin! 💙')));
+  if (!pos && k.alasan === 'sembunyi') return h('div', { class: 'posku' }, h('span', { class: 'pkIc' }, '🙈'), h('div', {}, h('b', {}, 'Profilmu sedang tidak tampil di board'), h('small', {}, 'Mau tampil lagi? Chat Pro Ninette, ya.')));
+  if (!pos && k.alasan === 'lama') return h('div', { class: 'posku' }, h('span', { class: 'pkIc' }, '☁️'), h('div', {}, h('b', {}, 'Kamu belum kembali masuk board'),
+    h('small', {}, 'Sudah lebih dari sebulan kamu belum nge‑Pound bareng Pound.Sky. Yuk gabung lagi, satu kelas langsung bawa kamu balik ke board! 🥁'), keKelas()));
+  if (!pos) return h('div', { class: 'posku' }, h('span', { class: 'pkIc' }, '🚀'), h('div', {}, h('b', {}, 'Ayo masuk Sky High Board!'), h('small', {}, 'Ikut satu kelas dan namamu langsung muncul di sini.'), keKelas()));
   if (!k.atas) return h('div', { class: 'posku top' }, h('span', { class: 'pkIc' }, '👑'), h('div', {}, h('b', {}, 'Kamu di puncak Sky High!'), h('small', {}, 'Rocker paling rajin di Pound.Sky. Jaga posisimu, ya! 💙')));
   const kurang = k.atas.n - k.saya + 1, persen = Math.max(8, Math.min(96, Math.round(k.saya / (k.atas.n + 1) * 100)));
   return h('div', { class: 'posku' }, h('span', { class: 'pkIc pkNo' }, '#' + pos), h('div', { style: 'flex:1;min-width:0' },
@@ -1450,7 +1614,7 @@ function cari() {
       l.b ? h('span', { class: 'muted', style: 'font-size:12px' }, l.b.nama) : null), h('span', { class: 'muted' }, m.hadir + ' kelas'));
     b.onclick = () => bukaProfil(m.id);
     return b;
-  }) : [h('p', { class: 'muted', style: 'margin:8px 0 0' }, 'Tidak ketemu. Mungkin dia belum punya akun member, atau memilih tidak tampil.')]));
+  }) : [h('p', { class: 'muted', style: 'margin:8px 0 0' }, 'Tidak ketemu. Mungkin dia belum punya akun member.')]));
 }
 $('cari').oninput = cari;
 function ucapBox(id, nama, sudah) {
@@ -1510,7 +1674,7 @@ function bukaProfil(id) {
   api('memberProfile', S.token, id).then(p => {
     if (p.pro) { $('pfDlg').close(); bukaPro(p.pro); return; }
     const l = lencana(p.hadir);
-    $('pfBody').replaceChildren(...[sendiri ? h('p', { class: 'muted', style: 'margin:0 0 10px;font-size:12.5px' }, '👀 Begini profilmu terlihat oleh poses lain') : null,
+    $('pfBody').replaceChildren(...[sendiri ? h('p', { class: 'muted', style: 'margin:0 0 10px;font-size:12.5px' }, '👀 Begini profilmu terlihat oleh Sky Squad lain') : null,
       avatar(p.foto, p.panggilan, 104), h('h2', { class: 'pfName' }, p.panggilan),
       p.ultah && (!p.bolehUcap || sendiri) ? h('div', { class: 'ultahChip' }, '🎂 Hari ini ulang tahun!') : null,
       p.bio ? h('p', { class: 'bio', style: 'margin:4px auto 2px' }, '“' + p.bio + '”') : null,
@@ -1545,7 +1709,9 @@ function renderBuka() {
     $('buka').replaceChildren(...list.map(c => {
       const [y, m, dd] = c.tanggal.split('-').map(Number);
       const penuh = c.sisa === 0, ikut = sudah.has(c.id);
-      const b = h('button', { type: 'button', class: 'btn small' + (ikut || penuh ? ' ghost' : ''), 'aria-label': ikut ? 'Sudah terdaftar' : null, title: ikut ? 'Sudah terdaftar' : null }, ikut ? '✓' : penuh ? 'Penuh' : 'Daftar');
+      const ngajar = !!(S.me.pro && (c.pro || []).some(p => p.id === S.me.pro.id));
+      const b = ngajar ? h('span', { class: 'pill pro', title: 'Kamu yang ngajar kelas ini' }, '✦ Ngajar')
+        : h('button', { type: 'button', class: 'btn small' + (ikut || penuh ? ' ghost' : ''), 'aria-label': ikut ? 'Sudah terdaftar' : null, title: ikut ? 'Sudah terdaftar' : null }, ikut ? '✓' : penuh ? 'Penuh' : 'Daftar');
       b.disabled = ikut || penuh;
       b.onclick = () => {
         localStorage.setItem('psDaftar', JSON.stringify({ kelas: c.id, wa: S.me.wa, t: Date.now() }));
@@ -1575,7 +1741,7 @@ function renderProRow() {
     if (!list || !list.length) return;
     $('proRow').replaceChildren(...list.map(p => h('button', { type: 'button', class: 'proIt', onclick: () => bukaPro(p.id) },
       h('span', { class: 'proRg' }, proAv(p, 60), p.jenis === 'Bestie' ? h('span', { class: 'pin' }, '💛') : null),
-      h('b', {}, p.nama), h('small', { class: p.jenis === 'Bestie' ? 'bs' : '' }, p.jenis === 'Bestie' ? ['💛 Bestie', h('br'), p.brand] : 'Pound.Sky'))));
+      h('b', {}, p.nama), h('small', { class: p.jenis === 'Bestie' ? 'bs' : '' }, p.jenis === 'Bestie' ? ['💛 Bestie Sky', h('br'), p.brand] : '✦ Pro Sky'))));
     $('proKet').hidden = !list.some(p => p.jenis === 'Bestie');
     $('proPanel').hidden = false;
   });
@@ -1595,7 +1761,7 @@ function olehPro(pro) {
     const full = proLengkap(pro, list);
     box.replaceChildren(full.length === 1
       ? h('button', { type: 'button', class: 'olehBtn', onclick: () => bukaPro(full[0].id) }, proAv(full[0], 24), h('small', {}, 'bersama ', h('b', {}, full[0].nama)))
-      : h('button', { type: 'button', class: 'olehBtn', 'aria-label': 'Lihat ' + full.length + ' Pound Pro yang ngajar', onclick: () => daftarPro(full, '✦ Pengajar kelas ini') }, h('small', {}, 'bersama'), tumpuk(full)));
+      : h('button', { type: 'button', class: 'olehBtn', 'aria-label': 'Lihat ' + full.length + ' Pro yang ngajar', onclick: () => daftarPro(full, '✦ Pengajar kelas ini') }, h('small', {}, 'bersama'), tumpuk(full)));
   });
   return box;
 }
@@ -1607,7 +1773,7 @@ function proIkutBaris(pro) {
     const full = proLengkap(pro, list);
     box.replaceChildren(full.length === 1
       ? h('button', { type: 'button', class: 'olehBtn', onclick: () => bukaPro(full[0].id) }, '✨ ', h('b', {}, full[0].nama), ' ', h('span', { style: 'white-space:nowrap' }, 'ikut nge‑Pound!'))
-      : h('button', { type: 'button', class: 'olehBtn', 'aria-label': full.length + ' Pound Pro ikut nge‑Pound bareng', onclick: () => daftarPro(full, '✨ Ikut nge‑Pound bareng') }, tumpuk(full), h('span', { style: 'white-space:nowrap' }, 'ikut nge‑Pound!')));
+      : h('button', { type: 'button', class: 'olehBtn', 'aria-label': full.length + ' Pro ikut nge‑Pound bareng', onclick: () => daftarPro(full, '✨ Ikut nge‑Pound bareng') }, tumpuk(full), h('span', { style: 'white-space:nowrap' }, 'ikut nge‑Pound!')));
   });
   return box;
 }
@@ -1615,7 +1781,7 @@ function daftarPro(list, judul) {
   $('plJudul').textContent = judul;
   $('plIsi').replaceChildren(...list.map(p => h('button', { type: 'button', class: 'plRow', onclick: () => { $('proListDlg').close(); bukaPro(p.id); } },
     h('span', { class: 'proRg' }, proAv(p, 44)),
-    h('span', { class: 'plT' }, h('b', {}, p.nama), h('small', { class: p.jenis === 'Bestie' ? 'bs' : '' }, p.jenis === 'Bestie' ? '💛 Bestie · ' + p.brand : '✦ Pound.Sky')),
+    h('span', { class: 'plT' }, h('b', {}, p.nama), h('small', { class: p.jenis === 'Bestie' ? 'bs' : '' }, p.jenis === 'Bestie' ? '💛 Bestie Sky · ' + p.brand : '✦ Pro Sky')),
     h('span', { class: 'plGo', 'aria-hidden': 'true' }, '›'))));
   $('proListDlg').showModal();
 }
@@ -1623,7 +1789,7 @@ function bukaPro(id) {
   $('proBody').replaceChildren(h('p', { class: 'muted', style: 'background:#fff;border-radius:20px;padding:20px;text-align:center' }, h('span', { class: 'spin' }), ' Memuat profil…'));
   $('proDlg').showModal();
   api('proProfil', id).then(p => {
-    $('proBody').replaceChildren(window.proKartu(p, { daftar: k => {
+    $('proBody').replaceChildren(window.proKartu(p, { waAdmin: (S.me && S.me.waAdmin) || S.waAdmin, daftar: k => {
       localStorage.setItem('psDaftar', JSON.stringify({ kelas: k.id, wa: S.me && S.me.wa, t: Date.now() }));
       location.href = '../';
     } }), h('button', { class: 'btn ghost proTutup', type: 'button', onclick: () => $('proDlg').close() }, 'Tutup'));
@@ -1639,6 +1805,7 @@ function muatCuplikan() {
   CP = { list: [], i: 0, t: null };
   api('memberCuplikan', S.token).then(list => {
     if (!list || !list.length) return;
+    list = list.slice().sort((a, b) => (a.tgl < b.tgl ? 1 : -1)).slice(0, 5);
     CP.list = list;
     $('cpFrame').replaceChildren(...list.map((c, i) => h('figure', { class: 'cpSlide' + (i === 0 ? ' on' : '') },
       fotoImg(c.id, 480, { alt: 'Kelas ' + c.lokasi + ' ' + tgl(c.tgl), loading: i < 2 ? 'eager' : 'lazy', decoding: 'async' }),
@@ -1688,11 +1855,11 @@ function bukaTab(t) {
   document.querySelectorAll('[data-go]').forEach(b => { if (b.dataset.go === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   sessionStorage.setItem('psTab', t); window.scrollTo(0, 0);
   if (t === 'teman') setTimeout(() => $('cari').focus(), 50);
-  if (t === 'kelas' && S.token) muatCuplikan();
+  if (t === 'kelas' && S.token) { muatCuplikan(); if (S.me) batasRiwayat(); }
   if (t === 'teman') { siapkanAjak(); renderProRow(); }
 }
 document.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => bukaTab(b.dataset.go); });
-bukaTab(sessionStorage.getItem('psTab') || 'profil');
+bukaTab(sessionStorage.getItem('psTab') || 'kelas');
 
 /* ---------- Install on the phone (home-screen icon, full screen) ---------- */
 let installEvt = null;
@@ -1715,6 +1882,7 @@ $('installBtn').onclick = () => {
 addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
 
 $('keluar').onclick = () => {
+  if ($('setDlg').open) $('setDlg').close();
   api('memberLogout', S.token).catch(() => {});
   localStorage.removeItem('psMember'); localStorage.removeItem('psMemberData'); S.token = ''; KOM = null; CP = null; $('cuplik').hidden = true;
   showMasuk();
@@ -1723,6 +1891,7 @@ $('keluar').onclick = () => {
 /* ---------- Start: last data at once, then fresh ---------- */
 renderTema();
 if (!API_URL) { $('loading').textContent = 'Halaman belum tersambung.'; }
+else if (S.token && KE_FORM) location.replace('../');
 else if (S.token) {
   try { const c = JSON.parse(localStorage.getItem('psMemberData') || 'null'); if (c) tampil(c); } catch (e) { /* ignore */ }
   api('memberMe', S.token).then(d => { localStorage.setItem('psMemberData', JSON.stringify(d)); tampil(d); })
@@ -1807,8 +1976,9 @@ dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
 })();
 </script>
 
-<!-- Pound Pro profile card. build-web.py puts this before </body> of the member page and the Pro page.
-     proKartu(p, opt) returns the card; opt.daftar(kelas) handles the "Daftar" buttons. Every Pro gets the same design. -->
+<!-- Pound Pro profile card. build-web.py puts this before </body> of the member page, the Pro page and /pro-sky/.
+     proKartu(p, opt) returns the card; opt.daftar(kelas) handles the "Daftar" buttons, opt.waAdmin is the Pound.Sky admin's
+     WhatsApp for the private-class button. Every Pro gets the same design: "Pro Sky" or "Bestie Sky · brand" in the chip. -->
 <style>
 .pk{background:#fff;border-radius:24px;overflow:hidden;color:#1d3d5c;text-align:center}
 .pk *{box-sizing:border-box}
@@ -1923,7 +2093,7 @@ dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
     var kini = (p.jadwal || []), nanti = kini[0];
     var stats = [];
     if (p.kelas) stats.push(el('div', {}, el('b', {}, String(p.kelas)), el('span', {}, bestie ? 'collab bareng' : 'kelas dipimpin')));
-    if (p.poses) stats.push(el('div', {}, el('b', {}, String(p.poses)), el('span', {}, bestie ? 'poses Pound.Sky' : 'poses diajar')));
+    if (p.poses) stats.push(el('div', {}, el('b', {}, String(p.poses)), el('span', {}, 'Sky Squad diajar')));
     if (p.ikut) stats.push(el('div', {}, el('b', {}, String(p.ikut)), el('span', {}, 'kelas nge‑Pound bareng')));
     if (p.sejak) stats.push(el('div', {}, el('b', {}, String(p.sejak)), el('span', {}, 'Pound Pro sejak')));
     var bestieBox = null;
@@ -1938,11 +2108,17 @@ dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
         ajak = el('span', { class: 'ajak' }, '🌈 Semoga Pound.Sky bisa secepatnya collab lagi bareng ', el('span', { class: 'nw' }, p.brand), ', ya!');
       }
       bestieBox = el('div', { class: 'pkBestie' },
-        el('b', { class: 'h' }, '💛 Bestie Pound.Sky dari ', el('span', { class: 'nw' }, p.brand)),
+        el('b', { class: 'h' }, '💛 Bestie Sky dari ', el('span', { class: 'nw' }, p.brand)),
         (p.collab && p.collab.length ? p.nama + ' pernah collab bareng Pound.Sky. Makasih udah bikin kelas kita makin seru! 🤝' : 'Senang banget bisa collab bareng ' + p.nama + '! 🤝'),
         ajak);
     }
     var ig = (p.ig || '').replace(/^@/, '');
+    // Private classes always go through the Pound.Sky admin (Pro Ninette), only for Pro Sky; never a Pro's own number
+    var waAdmin = bestie ? '' : String(opt.waAdmin || p.waAdmin || '').replace(/\D/g, '').replace(/^62/, '').replace(/^0/, '');
+    var ninette = /ninette/i.test(p.nama || '');
+    var privat = waAdmin ? 'https://wa.me/62' + waAdmin + '?text=' + encodeURIComponent(ninette
+      ? 'Halo Pro Ninette! Aku lihat profilmu di Pound.Sky, mau tanya soal kelas privat dong 😊'
+      : 'Halo Pro Ninette! Aku lihat profil ' + p.nama + ' di Pound.Sky, mau tanya soal kelas privat dong 😊') : '';
     var info = [];
     if (p.lagu) info.push(el('div', { class: 'pkRow' }, el('span', { class: 'ic' }, '🎵'), el('div', {}, el('small', {}, 'Lagu andalan'), el('b', {}, p.lagu))));
     if (p.ngajar) info.push(el('div', { class: 'pkRow' }, el('span', { class: 'ic' }, '📍'), el('div', {}, el('small', {}, 'Ngajar di'), el('b', {}, p.ngajar))));
@@ -1951,12 +2127,12 @@ dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
       el('div', { class: 'pkRing' }, p.foto ? el('img', { src: p.foto, alt: 'Foto ' + p.nama }) : el('span', {}, depan)),
       el('div', { class: 'pkBody' },
         el('h2', { class: 'pkNama' }, p.nama),
-        el('span', { class: 'pkChip' }, '✦ Pound Pro · ' + p.brand),
+        el('span', { class: 'pkChip' }, bestie ? '✦ Bestie Sky · ' + p.brand : '✦ Pro Sky'),
         p.kalimat ? el('p', { class: 'pkQuote' }, '“' + p.kalimat + '”') : null,
         p.gaya && p.gaya.length ? el('div', { class: 'pkTags' }, p.gaya.map(function (g) { return el('span', {}, g); })) : null,
-        (ig || p.wa) ? el('div', { class: 'pkBtns' },
+        (ig || privat) ? el('div', { class: 'pkBtns' },
           ig ? el('a', { href: 'https://instagram.com/' + encodeURIComponent(ig), target: '_blank', rel: 'noopener' }, '📷 @' + ig) : null,
-          p.wa ? el('a', { class: 'wa', href: 'https://wa.me/62' + p.wa.replace(/^0/, '') + '?text=' + encodeURIComponent('Halo ' + p.nama + '! Aku lihat profilmu di Pound.Sky, mau tanya soal kelas privat dong 😊'), target: '_blank', rel: 'noopener' }, '💬 Kelas privat') : null) : null,
+          privat ? el('a', { class: 'wa', href: privat, target: '_blank', rel: 'noopener' }, '💬 Kelas privat') : null) : null,
         bestieBox,
         stats.length ? el('div', { class: 'pkStats' }, stats) : null,
         p.momen && p.momen.length ? el('div', { class: 'pkSec' }, el('h3', {}, '📸 Momen kebanggaan'), slideshow(p.momen)) : null,

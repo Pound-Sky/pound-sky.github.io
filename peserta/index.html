@@ -152,6 +152,9 @@ body:has(#login:not([hidden])){padding-left:0}
 .tags.one::-webkit-scrollbar{display:none}
 .tags.one .tag{flex:none;white-space:nowrap}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* No scroll bars: Ninette mostly uses her phone */
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
 /* PC: wide page, one card per line; each page lays its card out side by side (see the page CSS). */
 @media (min-width:1100px){
   main{max-width:1120px!important;padding-left:28px!important;padding-right:28px!important}
@@ -210,15 +213,13 @@ body:has(#login:not([hidden])){padding-left:0}
 .lc-stack[data-behind="2"]{padding-bottom:30px}
 .lc-ghost{position:absolute;left:0;right:0;top:0;aspect-ratio:7/4;border-radius:22px;background:#efe5d3;box-shadow:0 4px 10px rgba(0,0,0,.08)}
 .lc-wrap{container-type:inline-size;position:relative;z-index:2;perspective:1400px}
-.lc-flip{position:relative;width:100%;aspect-ratio:7/4;transition:transform .6s cubic-bezier(.3,1.2,.4,1);transform-style:preserve-3d;cursor:pointer}
-.lc-flip.back{transform:rotateY(180deg)}
-.lc-face{position:absolute;inset:0;border-radius:4.5cqw;background:var(--cream);box-shadow:0 10px 26px rgba(30,40,50,.18);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;padding:4.6cqw 6cqw 4cqw}
-.lc-face.name{transform:rotateY(180deg);justify-content:space-between}
-/* Phones (Safari) let layered parts of a face show through from behind, mirrored. So the face turned away is
-   also hidden, switched halfway through the 0.6s flip. */
-.lc-face{transition:visibility 0s .3s}
-.lc-face.name,.lc-flip.back .lc-face.stamp{visibility:hidden}
-.lc-flip.back .lc-face.name{visibility:visible}
+.lc-flip{position:relative;width:100%;aspect-ratio:7/4;cursor:pointer;will-change:transform}
+.lc-face{position:absolute;inset:0;border-radius:4.5cqw;background:var(--cream);box-shadow:0 10px 26px rgba(30,40,50,.18);overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:4.6cqw 6cqw 4cqw}
+.lc-face.name{justify-content:space-between}
+/* The flip turns the card to its edge (90°), swaps the face, then turns it back. Only one face is ever drawn,
+   so phones never show a mirrored face through the card (back-face hiding is unreliable on mobile Safari). */
+.lc-face.name,.lc-flip.back .lc-face.stamp{display:none}
+.lc-flip.back .lc-face.name{display:flex}
 .lc-title{position:relative;z-index:1;text-align:center;font-family:"Bowlby One",Anton,sans-serif;font-size:7.6cqw;line-height:1;letter-spacing:.01em;white-space:nowrap}
 .lc-title .g{color:var(--green)}.lc-title .b{color:var(--blue)}
 .lc-sub{position:relative;z-index:1;margin-top:1.4cqw;text-align:center;font-weight:700;font-size:2.5cqw;letter-spacing:.08em;color:#5a5a5a;white-space:nowrap}
@@ -261,7 +262,7 @@ body:has(#login:not([hidden])){padding-left:0}
 @keyframes lc-kiri{from{transform:translateX(-110%) rotate(-8deg);opacity:0}}
 .lc-wrap.lc-terbang{animation:lc-pergi .3s ease-in forwards}
 @keyframes lc-pergi{to{transform:translateX(110%) rotate(8deg);opacity:0}}
-@media (prefers-reduced-motion:reduce){.lc-flip,.lc-face{transition:none}.lc-slot.on{animation:none}.lc-wrap{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.lc-flip{transition:none!important}.lc-slot.on{animation:none}.lc-wrap{animation:none!important}}
 </style>
 <script>
 window.LoyaltyCard = (function () {
@@ -338,9 +339,10 @@ window.LoyaltyCard = (function () {
     prev.setAttribute('aria-label', 'Kartu sebelumnya'); next.setAttribute('aria-label', 'Kartu berikutnya');
     nav.append(prev, info, next);
 
+    var balikan = false;
     function draw() {
       var card = cards[idx] || null;
-      flip.classList.remove('back');
+      flip.classList.remove('back'); flip.style.transition = 'none'; flip.style.transform = ''; balikan = false;
       flip.replaceChildren(stampFace(card), nameFace(card, data.nama));
       var behind = Math.min(2, idx);
       stack.setAttribute('data-behind', String(behind));
@@ -358,8 +360,21 @@ window.LoyaltyCard = (function () {
         : '<b>Belum ada stempel</b>Kartu mulai di kelas pertama yang dihadiri';
       prev.disabled = idx <= 0; next.disabled = idx >= cards.length - 1;
     }
-    flip.onclick = function () { if (wrap.dataset.geser) { delete wrap.dataset.geser; return; } flip.classList.toggle('back'); };
-    flip.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip.classList.toggle('back'); } };
+    /* Turn to the edge, swap the face while it is edge-on (invisible), turn back */
+    function balik() {
+      if (balikan) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { flip.classList.toggle('back'); return; }
+      balikan = true;
+      flip.style.transition = 'transform .18s ease-in'; flip.style.transform = 'rotateY(90deg)';
+      setTimeout(function () {
+        flip.classList.toggle('back');
+        flip.style.transition = 'none'; flip.style.transform = 'rotateY(-90deg)'; void flip.offsetWidth;
+        flip.style.transition = 'transform .26s cubic-bezier(.2,1.25,.4,1)'; flip.style.transform = 'rotateY(0deg)';
+        setTimeout(function () { balikan = false; }, 270);
+      }, 180);
+    }
+    flip.onclick = function () { if (wrap.dataset.geser) { delete wrap.dataset.geser; return; } balik(); };
+    flip.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); balik(); } };
     var sibuk = false;
     function ganti(arah) {
       var to = idx + arah;
@@ -437,7 +452,7 @@ window.LoyaltyCard = (function () {
     <div class="field"><label for="fIg">Instagram</label><input type="text" id="fIg" placeholder="@username" autocomplete="off"><div class="hint" id="hIg"></div></div>
     <div class="field"><label for="fEmail">Email</label><input type="email" id="fEmail" autocomplete="off"><div class="hint" id="hEmail"></div></div>
     <div class="field" id="catatanWrap"><label for="fCatatan">Catatan</label><textarea id="fCatatan"></textarea></div>
-    <label class="check"><input type="checkbox" id="fTamu"><span>💙 Tamu Ninette: daftar lewat form tanpa transfer, harganya Ninette tentukan di halaman Kelas (tanpa promo loyalty)</span></label>
+    <label class="check"><input type="checkbox" id="fTamu"><span>💙 Tim Sky (tamu Ninette): daftar lewat form tanpa transfer, harganya Ninette tentukan di halaman Kelas (tanpa promo loyalty)</span></label>
     <label class="check" id="periksaWrap"><input type="checkbox" id="fPeriksa"><span>Sudah dicek, hapus tanda "<span id="periksaTxt"></span>"</span></label>
     <div class="row" style="margin-top:12px;flex-wrap:wrap" id="dWaBtns"></div>
     <div id="dCard" style="margin-top:14px"></div>
@@ -587,7 +602,7 @@ const FILTERS = [
   ['lama', 'Lama tidak datang', p => p.lama],
   ['baru', 'Baru 1x ikut', p => p.baru],
   ['setia', 'Setia (5x+)', p => p.hadir >= 5],
-  ['tamu', '💙 Tamu Ninette', p => p.tamu]
+  ['tamu', '💙 Tim Sky', p => p.tamu]
 ];
 function render() {
   const ultahMinggu = S.list.filter(p => p.ultah === 'minggu').length;
@@ -626,7 +641,7 @@ function card(p) {
       p.kurang.length ? h('span', { class: 'tag warn', title: 'Kurang: ' + p.kurang.join(', ') }, 'Kurang ' + p.kurang.length + ' data') : h('span', { class: 'tag ok' }, 'Data lengkap'),
       p.ultah ? h('span', { class: 'tag bday' }, '🎂 ' + tgl(p.lahir, false) + (p.ultah === 'minggu' ? ' · minggu ini' : '')) : null,
       p.baru ? h('span', { class: 'tag new' }, 'Baru') : null,
-      p.tamu ? h('span', { class: 'tag', style: 'background:#e3f0fb;color:#1d5a8f' }, '💙 Tamu Ninette') : null,
+      p.tamu ? h('span', { class: 'tag', style: 'background:#e3f0fb;color:#1d5a8f' }, '💙 Tim Sky') : null,
       p.terakhir ? h('span', { class: 'tag' + (p.lama ? ' warn' : '') }, (p.terakhir > S.today ? 'Sudah daftar ' : 'Terakhir ') + tgl(p.terakhir) + (p.lama ? ' · ' + p.absen + ' hari' : '')) : null,
       null));
 }

@@ -63,10 +63,10 @@ input[type=search],input[type=text],input[type=tel],input[type=password],select{
 .person.flash{animation:fl 1.4s ease}
 /* PC: who they are on the left, what Ninette ticks on the right */
 @media (min-width:1100px){
-  .person{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;grid-auto-flow:row dense;align-items:start;padding:14px 18px}
-  .person>.prow,.person>.tags,.person>.more,.person>.tamubox{grid-column:1}
-  .person>.att,.person>.grid2,.person>.mrow,.person>.nrow,.person>.saved{grid-column:2}
-  .person>.att{margin-top:0}
+  .person{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:18px;grid-auto-flow:row dense;align-items:center;padding:10px 14px}
+  .person>.prow{grid-column:1}
+  .person>.aksi{grid-column:2;grid-row:1;margin-top:0}
+  .person>.bayar{grid-column:1/-1}
 }
 @keyframes fl{0%,60%{box-shadow:0 0 0 4px #f0a500}100%{box-shadow:0 3px 10px rgba(20,30,40,.06)}}
 .tag.tamu{background:#e3f0fb;color:#1d5a8f}
@@ -117,7 +117,7 @@ input[type=search],input[type=text],input[type=tel],input[type=password],select{
 .muted{color:#5e6c78;font-size:13.5px}
 .err{background:#fdecea;color:#8c1d13;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
 a{color:var(--deep)}
-.fab{position:fixed;right:16px;bottom:18px;z-index:5;box-shadow:0 8px 20px rgba(0,0,0,.25);border-radius:999px;padding:14px 20px;font-size:15px}
+.fab{position:fixed;right:16px;bottom:18px;z-index:5;box-shadow:0 8px 20px rgba(0,0,0,.25);border-radius:999px;padding:12px 18px;font-size:15px}
 dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px)}
 dialog::backdrop{background:rgba(10,20,30,.45)}
 .fotoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:50vh;overflow:auto}
@@ -137,6 +137,58 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
 .lamaMonth{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#5e6c78;margin:16px 0 6px}
 .lamaRow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;width:100%;text-align:left;font:inherit;font-size:14px;color:#1f2d3a;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;cursor:pointer}
 .lamaRow:hover{border-color:var(--deep)}
+/* Compact top: counters that also filter the list */
+.headp{padding:10px 12px;margin:8px 0}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.sumb{font:inherit;border:1.5px solid transparent;background:var(--soft);border-radius:12px;padding:6px 2px;text-align:center;cursor:pointer;color:#1f2d3a;min-width:0}
+.sumb.diam{cursor:default}
+.sumb b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:21px;line-height:1.1;color:var(--deep)}
+.sumb span{display:block;font-size:10.5px;font-weight:700;color:#5e6c78;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sumb[aria-pressed="true"]{border-color:var(--deep);background:#fff}
+.kabar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px}
+.kabar::-webkit-scrollbar{display:none}
+.kabar button{flex:none;font:inherit;font-size:12px;font-weight:700;border:0;border-radius:99px;padding:4px 10px;background:#fff3cd;color:#7a5b00;cursor:pointer;white-space:nowrap}
+.cariBar{position:sticky;top:0;z-index:4;display:flex;gap:8px;align-items:center;padding:6px 0;background:linear-gradient(180deg,#d8edf9 70%,rgba(216,237,249,0))}
+.cariBar input{flex:1;padding:8px 12px;font-size:16px}
+.filterTag{flex:none;font-size:12px;font-weight:700;background:var(--deep);color:#fff;border-radius:99px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.ph{font-size:15px;margin:0 0 8px}
+#infoPanel>div:first-of-type,#infoPanel>section:first-of-type{margin-top:0}
+/* Compact person card: name, then one row with attendance, ripstix and mat */
+.person{padding:9px 10px;margin:7px 0}
+.pname{font-size:15px}
+.psub{font-size:12px;color:#5e6c78;margin-top:1px}
+.ic1{font-size:12px;margin-left:3px}
+.aksi{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:6px;align-items:center;margin-top:8px}
+.hb{font:inherit;font-weight:700;font-size:14px;min-width:44px;height:40px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:#1f2d3a}
+.hb.ya.on{background:#2e9e4f;border-color:#2e9e4f;color:#fff}
+.hb.tidak.on{background:#c0392b;border-color:#c0392b;color:#fff}
+.aksi select{height:40px;padding:0 8px;font-size:15px}
+.mt{display:flex;align-items:center;gap:6px;height:40px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;background:#fff;white-space:nowrap}
+.mt input{width:18px;height:18px;margin:0;accent-color:var(--deep)}
+.mt.on{border-color:var(--deep);background:var(--soft)}
+.bayar{margin-top:7px;border:0;padding:0}
+.bayar>summary{list-style:none;cursor:pointer;display:flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600;color:#44515d}
+.bayar>summary::-webkit-details-marker{display:none}
+.bayar>summary::after{content:"▾";margin-left:auto;color:#8a99a6}
+.bayar[open]>summary::after{content:"▴"}
+.bayar.todo>summary{color:#7a5b00}
+.bayar .isi{margin-top:6px;padding:8px;border-radius:10px;background:#f6f9fb}
+.bayar .isi .grid2{margin-top:6px}
+.bayar .isi .nrow{margin-top:8px}
+.savebar{position:fixed;left:12px;bottom:22px;z-index:6;max-width:calc(100% - 140px);font-size:13px;font-weight:700;border-radius:99px;padding:9px 14px;background:#fff;color:#1f2d3a;box-shadow:0 6px 18px rgba(0,0,0,.18);display:flex;gap:8px;align-items:center}
+.savebar.ok{background:#e3f4e8;color:#1e6b34}
+.savebar.err{background:#fdecea;color:#8c1d13}
+.savebar button{font:inherit;font-size:12.5px;font-weight:800;border:0;border-radius:99px;padding:4px 10px;background:#8c1d13;color:#fff;cursor:pointer}
+@media (min-width:821px){.savebar{left:calc(var(--nav-w,232px) + 16px)}body.nav-mini .savebar{left:calc(var(--nav-mini,68px) + 16px)}}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;font:inherit;font-size:13.5px;font-weight:600;padding:8px 6px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:#1f2d3a}
+.seg button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff}
+/* Photo upload: tidy progress with a bar */
+.btn.blk{display:block;width:100%;text-align:center;margin-top:12px;cursor:pointer}
+.upbox{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 12px}
+.upTxt{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600}
+.upBar{height:8px;border-radius:99px;background:#fff;margin-top:8px;overflow:hidden}
+.upBar i{display:block;height:100%;width:0;border-radius:99px;background:var(--deep);transition:width .3s}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -199,6 +251,9 @@ body:has(#login:not([hidden])){padding-left:0}
 .tags.one::-webkit-scrollbar{display:none}
 .tags.one .tag{flex:none;white-space:nowrap}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* No scroll bars: Ninette mostly uses her phone */
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
 /* PC: wide page, one card per line; each page lays its card out side by side (see the page CSS). */
 @media (min-width:1100px){
   main{max-width:1120px!important;padding-left:28px!important;padding-right:28px!important}
@@ -261,32 +316,47 @@ body:has(#login:not([hidden])){padding-left:0}
       <div><small>POUND.SKY · ADMIN</small><h1 id="judul">Kelas</h1></div>
     </div>
     <div class="chips" id="classes" role="group" aria-label="Pilih kelas"></div>
-    <div class="panel">
+    <!-- Top stays small: class line, three counters (tap = filter) and one line of short notices -->
+    <div class="panel headp">
       <div class="muted" id="info"></div>
-      <div class="slbox" id="slbox"></div>
-      <div class="stats" style="margin-top:10px">
-        <div class="stat"><b id="sDaftar">0</b><span>Daftar</span></div>
-        <div class="stat"><b id="sHadir">0</b><span>Hadir</span></div>
-        <div class="stat"><b id="sMatras">0</b><span>Matras</span></div>
-        <div class="stat"><b id="sCek">0</b><span>Cek bayar</span></div>
+      <div class="sum" role="group" aria-label="Ringkasan dan saring">
+        <button type="button" class="sumb" data-f="semua"><b id="sHadir">0/0</b><span>Hadir</span></button>
+        <button type="button" class="sumb" data-f="absen"><b id="sAbsen">0</b><span>Belum diabsen</span></button>
+        <button type="button" class="sumb" data-f="lunas"><b id="sCek">0</b><span>Belum lunas</span></button>
+        <div class="sumb diam"><b id="sMatras">0</b><span>Matras</span></div>
       </div>
+      <div class="kabar" id="kabar" hidden></div>
+    </div>
+    <div class="cariBar">
+      <input type="search" id="cari" placeholder="🔍 Cari nama…" aria-label="Cari nama">
+      <span class="filterTag" id="filterTag" hidden></span>
+    </div>
+    <div id="list"><p class="muted"><span class="spin"></span> Memuat…</p></div>
+
+    <!-- Everything that is not needed while taking attendance lives below the list -->
+    <div class="panel" id="infoPanel">
+      <h2 class="ph">📣 Info kelas</h2>
       <div class="err" id="warn" role="status" hidden></div>
       <div class="bdaybox" id="bday" hidden></div>
       <div class="probox" id="probox" hidden></div>
       <div class="rewardbox" id="reward" hidden></div>
+      <section class="newbox" id="newbox" hidden aria-labelledby="newTitle"></section>
       <div class="drinkbox" id="drinks" hidden></div>
+      <p class="muted" id="infoKosong" style="margin:0">Tidak ada info khusus untuk kelas ini.</p>
+    </div>
+    <div class="panel">
+      <h2 class="ph">🧰 Alat kelas</h2>
+      <div class="slbox" id="slbox"></div>
       <div class="tools">
-        <input type="search" id="cari" placeholder="Cari nama…" aria-label="Cari nama" style="flex:1 1 100%">
-        <button type="button" class="btn ghost small" id="refresh">↻ Muat ulang</button>
+        <button type="button" class="btn ghost small" id="fotoBtn">📸 Foto kenangan</button>
         <button type="button" class="btn ghost small" id="copyWa">Salin nomor WA</button>
-        <button type="button" class="btn ghost small" id="fotoBtn" style="flex:1 1 100%">📸 Foto kenangan</button>
+        <button type="button" class="btn ghost small" id="refresh">↻ Muat ulang</button>
         <button type="button" class="btn small" id="catat" style="flex:1 1 100%">📒 Tutup buku kelas ini</button>
       </div>
       <div id="catatHasil" hidden></div>
     </div>
-    <section class="newbox" id="newbox" hidden aria-labelledby="newTitle"></section>
-    <div id="list"><p class="muted"><span class="spin"></span> Memuat…</p></div>
-    <button type="button" class="btn fab" id="addOts">＋ Tambah OTS</button>
+    <div class="savebar" id="savebar" role="status" aria-live="polite" hidden></div>
+    <button type="button" class="btn fab" id="addOts">＋ OTS</button>
   </section>
 </main>
 
@@ -296,8 +366,8 @@ body:has(#login:not([hidden])){padding-left:0}
     <p class="muted" style="margin:0 0 10px">Foto masuk otomatis ke folder Dokumentasi di Drive kamu, sesuai lokasi dan tanggal kelas ini. Poses yang hadir bisa melihat dan mengunduhnya dari halaman member.</p>
     <div class="fotoGrid" id="fotoGrid"></div>
     <div class="err" id="fotoErr" role="alert" hidden></div>
-    <p class="muted" id="fotoProg" style="margin:10px 0 0" hidden></p>
-    <label class="btn" id="fotoAdd" style="margin-top:12px;cursor:pointer">➕ Tambah foto (boleh pilih banyak)<input type="file" id="fotoFile" accept="image/*" multiple hidden data-nodirty></label>
+    <div class="upbox" id="fotoProg" hidden><div class="upTxt" id="fotoProgTxt"></div><div class="upBar"><i id="fotoProgBar"></i></div></div>
+    <label class="btn blk" id="fotoAdd">➕ Tambah foto (boleh pilih banyak)<input type="file" id="fotoFile" accept="image/*" multiple hidden data-nodirty></label>
     <a class="btn ghost" id="fotoDrive" target="_blank" rel="noopener" style="width:100%;margin-top:8px" hidden>📁 Buka folder di Drive</a>
     <button type="button" class="btn ghost" style="width:100%;margin-top:8px" onclick="this.closest('dialog').close()">Selesai</button>
   </div>
@@ -343,7 +413,17 @@ body:has(#login:not([hidden])){padding-left:0}
         <div><label for="oMetode">Bayar</label><select id="oMetode"><option>Tunai</option><option>Transfer</option><option>QRIS</option></select></div>
       </div>
       <label class="check" id="oMatrasWrap"><input type="checkbox" id="oMatras"> <span id="oMatrasTxt">Sewa matras</span></label>
-      <label class="check"><input type="checkbox" id="oLunas" checked> Sudah bayar</label>
+      <div class="field"><label>Harga kelas</label>
+        <div class="seg" id="oHargaSeg" role="radiogroup" aria-label="Harga kelas">
+          <button type="button" data-h="normal" aria-pressed="true">Harga OTS</button>
+          <button type="button" data-h="gratis" aria-pressed="false">Gratis</button>
+          <button type="button" data-h="khusus" aria-pressed="false">Harga lain</button>
+        </div></div>
+      <div class="grid2" id="oKhususWrap" hidden>
+        <div id="oHkWrap"><label for="oHk">Harga dibayar (Rp)</label><input type="text" id="oHk" inputmode="numeric" placeholder="contoh: 20000"></div>
+        <div><label for="oAlasan">Alasan (opsional)</label><input type="text" id="oAlasan" placeholder="contoh: bantu foto"></div>
+      </div>
+      <label class="check" id="oLunasWrap"><input type="checkbox" id="oLunas" checked> Sudah bayar</label>
       <p class="muted" id="oTotal" style="margin:10px 0 0"></p>
     </div>
     <div class="err" id="oErr" role="alert" hidden></div>
@@ -479,6 +559,7 @@ function load() {
   put($('list'), h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat…'));
   cached('adminRoster', [id], d => {
     if (id !== S.kelasId) return; // another class was picked meanwhile
+    pakaiAntrean(d);
     S.data = d;
     document.body.style.setProperty('--deep', DEEP[d.kelas.tema] || DEEP['Biru Langit']);
     document.body.style.setProperty('--soft', SOFT[d.kelas.tema] || SOFT['Biru Langit']);
@@ -494,32 +575,95 @@ $('refresh').onclick = load;
 $('cari').oninput = render;
 
 /* ---------- Roster ---------- */
+// Not paid yet, or the price is still open: worth a look before tutup buku (it is booked as piutang otherwise)
+const belumLunas = x => ['Menunggu cek', 'Belum bayar', 'Diatur Ninette'].includes(x.statusBayar) ||
+  (x.statusBayar === 'Harga khusus' && (x.hargaKhusus === '' || x.hargaKhusus == null));
+S.filter = 'semua';
 function stats() {
   const p = S.data.people, kuota = S.data.kuota, rip = S.data.ripstixPunya;
-  $('sDaftar').textContent = p.length + (kuota ? '/' + kuota : '');
   const warn = [];
   if (kuota && p.length > kuota) warn.push('Kuota penuh: ' + p.length + ' pendaftar, kuota ' + kuota + '.');
   if (rip && p.length > rip) warn.push('Ripstix kurang: perlu pinjam ' + (p.length - rip) + ' pasang (punya ' + rip + ').');
   const pinjam = p.filter(x => x.ripstix === PINJAM).length;
-  if (pinjam) warn.push('Ripstix pinjaman dipakai ' + pinjam + ' pasang. Sewanya ikut tercatat saat tutup buku.');
+  if (pinjam) warn.push('Ripstix pinjaman dipakai ' + pinjam + ' pasang.');
   $('warn').hidden = !warn.length; $('warn').textContent = '⚠️ ' + warn.join(' ');
-  $('sHadir').textContent = p.filter(x => x.hadir === 'Ya').length;
+  $('sHadir').textContent = p.filter(x => x.hadir === 'Ya').length + '/' + p.length;
+  $('sAbsen').textContent = p.filter(x => !x.hadir).length;
   $('sMatras').textContent = p.filter(x => x.matras || x.matrasPakai).length + '/' + S.data.kuotaMatras;
-  $('sCek').textContent = p.filter(x => x.statusBayar === 'Menunggu cek' || x.statusBayar === 'Belum bayar' || x.statusBayar === 'Diatur Ninette').length;
+  $('sCek').textContent = p.filter(belumLunas).length;
+  document.querySelectorAll('.sumb[data-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === S.filter && S.filter !== 'semua')));
   const hadiah = p.filter(x => x.loyalty && x.loyalty.hadiah);
   $('reward').hidden = !hadiah.length;
-  $('reward').textContent = '🎁 Hadiah loyalty card kelas ini: ' + hadiah.map(x => txt(x.panggilan || x.nama) + ' (' + x.loyalty.hadiah + ')').join(', ') +
-    '. Diskonnya sudah otomatis dipotong dari tagihan.';
-  renderDrinks();
+  $('reward').textContent = '🎁 Hadiah loyalty card: ' + hadiah.map(x => txt(x.panggilan || x.nama) + ' (' + x.loyalty.hadiah + ')').join(', ') + '. Sudah otomatis dipotong.';
+  const minum = renderDrinks();
   const ultah = p.filter(x => x.ultah).sort((a, b) => a.ultah.selisih - b.ultah.selisih);
   $('bday').hidden = !ultah.length;
   $('bday').textContent = '🎂 Ulang tahun minggu ini: ' + ultah.map(x => txt(x.panggilan || x.nama) + ' (' + ultahText(x.ultah) + ')').join(', ');
   // Pound Pros who come as poses: a special guest, worth a shout-out in class
   const pros = p.filter(x => x.pro);
   $('probox').hidden = !pros.length;
-  if (pros.length) $('probox').replaceChildren('✦ Ada Pound Pro yang ikut nge‑Pound: ',
-    ...pros.map((x, i) => [i ? ', ' : '', h('b', {}, x.pro.nama), ' (' + x.pro.brand + ')']).flat(),
-    '. Sapa dan sounding namanya waktu kelas, ya! 🎤');
+  if (pros.length) $('probox').replaceChildren('✦ Pro yang ikut nge‑Pound: ',
+    ...pros.map((x, i) => [i ? ', ' : '', h('b', {}, x.pro.nama), ' (' + x.pro.brand + ')']).flat(), '. Sapa namanya waktu kelas! 🎤');
+  const baru = p.filter(x => x.baru).length;
+  // One short line at the top; a tap jumps to the full info below the list
+  const kabar = [[warn.length, '⚠️ ' + warn.length + ' peringatan', 'warn'], [baru, '🎉 ' + baru + ' member baru', 'newbox'],
+    [ultah.length, '🎂 ' + ultah.length + ' ultah', 'bday'], [pros.length, '✦ ' + pros.length + ' Pro ikut', 'probox'],
+    [hadiah.length, '🎁 ' + hadiah.length + ' hadiah loyalty', 'reward'], [minum, '🥤 ' + minum + ' minuman', 'drinks']].filter(x => x[0]);
+  $('kabar').hidden = !kabar.length;
+  put($('kabar'), kabar.map(([, t, id]) => h('button', { type: 'button', onclick: () => sorot($(id)) }, t)));
+  $('infoKosong').hidden = !!(warn.length || baru || ultah.length || pros.length || hadiah.length || minum);
+}
+function sorot(el) {
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+}
+document.querySelectorAll('.sumb[data-f]').forEach(b => {
+  b.onclick = () => { S.filter = b.dataset.f === S.filter || b.dataset.f === 'semua' ? 'semua' : b.dataset.f; render(); };
+});
+$('filterTag').onclick = () => { S.filter = 'semua'; render(); };
+
+/* ---------- Saving in the background ----------
+   A tap changes the card at once; the sheet is updated behind it (Apps Script needs ~3 s per call),
+   up to 3 at a time. A later change to the same field replaces one that has not been sent yet. */
+const Q = { list: [], jalan: 0, ok: 0, timer: 0 };
+function simpan(p, kunci, patch, kirim) {
+  Q.list = Q.list.filter(x => !(x.kunci === p.id + '|' + kunci && !x.kirim));
+  Q.list.push({ kunci: p.id + '|' + kunci, id: p.id, patch: patch, run: kirim, nama: txt(p.panggilan || p.nama) });
+  jalanQ();
+}
+const ubah = (p, field, value) => { p[field] = value; simpan(p, field, { [field]: value }, () => api('adminUpdate', p.id, field, value)); };
+function jalanQ() {
+  while (Q.jalan < 3) {
+    const sibuk = new Set(Q.list.filter(x => x.kirim).map(x => x.kunci));
+    const x = Q.list.find(y => !y.kirim && !y.gagal && !sibuk.has(y.kunci));
+    if (!x) break;
+    x.kirim = true; Q.jalan++;
+    x.run().then(() => { Q.list.splice(Q.list.indexOf(x), 1); Q.ok++; }, e => { x.kirim = false; x.gagal = e.message || 'gagal'; })
+      .finally(() => { Q.jalan--; jalanQ(); saveBar(); });
+  }
+  saveBar();
+}
+function saveBar() {
+  const b = $('savebar'), gagal = Q.list.filter(x => x.gagal), antre = Q.list.length - gagal.length;
+  clearTimeout(Q.timer);
+  if (gagal.length && !antre) {
+    b.hidden = false; b.className = 'savebar err';
+    put(b, h('span', {}, '⚠️ ' + gagal.length + ' perubahan belum tersimpan (' + gagal.map(x => x.nama).filter((v, i, a) => a.indexOf(v) === i).join(', ') + ')'),
+      h('button', { type: 'button', onclick: () => { Q.list.forEach(x => { delete x.gagal; }); jalanQ(); } }, 'Coba lagi'));
+    return;
+  }
+  if (antre) { b.hidden = false; b.className = 'savebar'; put(b, h('span', { class: 'spin' }), ' Menyimpan ' + antre + '…'); return; }
+  if (Q.ok) { b.hidden = false; b.className = 'savebar ok'; put(b, '✓ Semua tersimpan'); Q.ok = 0; Q.timer = setTimeout(() => { b.hidden = true; }, 1600); }
+}
+// Fresh data from the sheet must not undo changes that are still on their way
+function pakaiAntrean(d) { Q.list.forEach(x => { const p = d.people.find(y => y.id === x.id); if (p) Object.assign(p, x.patch); }); }
+addEventListener('beforeunload', e => { if (Q.list.length) { e.preventDefault(); e.returnValue = ''; } });
+/** Redraw one card (and the counters) after a change, without touching the rest of the list. */
+function perbarui(p) {
+  const el = document.getElementById('card-' + p.id);
+  if (el) el.replaceWith(card(p));
+  stats(); renderNew();
 }
 /**
  * Drinks to order from the venue. Venues paid per registrant (Mubar) get the list in the morning:
@@ -536,17 +680,15 @@ function renderDrinks() {
   const item = Object.keys(c).sort((a, b) => c[b] - c[a]), total = item.reduce((a, n) => a + c[n], 0);
   const box = $('drinks');
   box.hidden = !total;
-  if (!total) return;
+  if (!total) return 0;
   const [y, m, d] = k.tanggal.split('-'), NL = String.fromCharCode(10);
   const teks = 'Pesanan Pound.Sky ' + d + '/' + m + '/' + y + ' jam ' + k.jam + ':' + NL + item.map(n => '- ' + n + ': ' + c[n]).join(NL) + NL + 'Total ' + total + ' gelas';
   const btn = h('button', { type: 'button', class: 'btn ghost small' }, '📋 Salin pesanan untuk venue');
   btn.onclick = () => navigator.clipboard && navigator.clipboard.writeText(teks).then(() => { btn.textContent = 'Tersalin ✓'; setTimeout(() => { btn.textContent = '📋 Salin pesanan untuk venue'; }, 1500); });
   const tItem = Object.keys(tambah);
   put(box, h('b', {}, '🥤 Pesanan minuman: ' + total + ' gelas'), h('ul', {}, item.map(n => h('li', {}, n + ': ', h('b', {}, String(c[n]))))),
-    tItem.length ? h('div', { class: 'hello', style: 'margin:4px 0 6px;font-size:13px' }, '➕ Tambahan setelah setor pagi: ' + tItem.map(n => n + ' ' + tambah[n]).join(', ')) : null,
-    h('div', { class: 'muted', style: 'font-size:12px' }, perHadir
-      ? 'Dipesan setelah kelas, sesuai yang hadir. Yang ditandai Tidak datang tidak dihitung.'
-      : 'Disetor pagi hari: semua pendaftar dihitung, termasuk yang nanti tidak datang. Rekap dikirim ke email jam 9 pagi.'), btn);
+    tItem.length ? h('div', { class: 'hello', style: 'margin:4px 0 6px;font-size:13px' }, '➕ Tambahan setelah setor pagi: ' + tItem.map(n => n + ' ' + tambah[n]).join(', ')) : null, btn);
+  return total;
 }
 /** The setlist used in this class: one per class, required before tutup buku. */
 function renderSetlist(ganti) {
@@ -584,23 +726,22 @@ function renderSetlist(ganti) {
 }
 /** Ninette's guest: one tap sets the price (free, drink only, normal) or a custom price. */
 function tamuBox(p) {
-  const k = S.data.kelas, minum = k.minumVenue && k.minumVenue.harga, siapa = p.pro && !p.tamu ? 'Pound Pro' : 'Tamu Ninette';
+  const k = S.data.kelas, minum = k.minumVenue && k.minumVenue.harga, siapa = p.pro && !p.tamu ? 'Pound Pro' : 'Tim Sky';
   const pilih = [['Gratis', 0, siapa + ': gratis']]
     .concat(minum ? [['Bayar minum saja (' + rp(minum) + ')', minum, siapa + ': bayar minum saja']] : [])
     .concat([['Harga normal (' + rp(p.tagihan) + ')', p.tagihan, siapa + ': harga normal'], ['Harga khusus…', '', siapa]]);
-  const status = h('span', { class: 'saved', role: 'status' });
   const btns = pilih.map(([label, harga, alasan]) => {
-    const on = p.statusBayar === 'Harga khusus' && txt(p.alasanKhusus) === alasan && (harga === '' || String(p.hargaKhusus) === String(harga));
+    const on = p.statusBayar === 'Harga khusus' && txt(p.alasanKhusus).replace(/^Tamu Ninette/, 'Tim Sky') === alasan && (harga === '' || String(p.hargaKhusus) === String(harga));
     const b = h('button', { type: 'button', class: 'btn small' + (on ? ' on' : ' ghost') }, label);
     b.onclick = () => {
-      status.textContent = 'Menyimpan…';
-      api('adminHargaKhusus', p.id, harga, alasan).then(() => {
-        p.statusBayar = 'Harga khusus'; p.hargaKhusus = harga; p.alasanKhusus = alasan; render();
-      }).catch(e => { status.textContent = 'Gagal: ' + e.message; });
+      const patch = { statusBayar: 'Harga khusus', hargaKhusus: harga, alasanKhusus: alasan };
+      Object.assign(p, patch); S.buka.add(p.id);
+      simpan(p, 'harga', patch, () => api('adminHargaKhusus', p.id, harga, alasan));
+      perbarui(p);
     };
     return b;
   });
-  return h('div', { class: 'tamubox' }, h('b', {}, (siapa === 'Pound Pro' ? '✦ ' + p.pro.nama + ' datang sebagai poses: berapa yang dibayar?' : '💙 Tamu Ninette: berapa yang dibayar?')), h('div', { class: 'tamubtn' }, btns), status);
+  return h('div', { class: 'tamubox' }, h('b', {}, (siapa === 'Pound Pro' ? '✦ ' + p.pro.nama + ' datang sebagai poses: berapa yang dibayar?' : '💙 Tim Sky: berapa yang dibayar?')), h('div', { class: 'tamubtn' }, btns));
 }
 /** "hari ini", "12 Des · 2 hari lagi", "8 Des · lewat 3 hari" (relative to the class date). */
 function ultahText(u) {
@@ -611,12 +752,17 @@ function ultahText(u) {
 function render() {
   stats();
   const q = $('cari').value.trim().toLowerCase();
-  const list = S.data.people.filter(p => !q || (txt(p.panggilan) + ' ' + txt(p.nama)).toLowerCase().includes(q))
-    .sort((a, b) => txt(a.panggilan || a.nama).localeCompare(txt(b.panggilan || b.nama)));
-  if (!S.data.people.length) { put($('list'), h('div', { class: 'panel muted' }, 'Belum ada pendaftar untuk kelas ini. Peserta OTS bisa ditambah dengan tombol di bawah.')); return; }
-  put($('list'), h('p', { class: 'muted', style: 'margin:4px 0;font-size:12px' }, 'Salah pilih hadir? Ketuk tombol yang menyala sekali lagi untuk membatalkan.' +
-    (S.data.ripstix.length ? '' : ' Daftar ripstix masih kosong: isi tab Ripstix dulu supaya nomornya muncul.')), list.map(card));
+  let list = S.data.people.filter(p => !q || (txt(p.panggilan) + ' ' + txt(p.nama)).toLowerCase().includes(q));
+  if (S.filter === 'absen') list = list.filter(p => !p.hadir);
+  if (S.filter === 'lunas') list = list.filter(belumLunas);
+  list.sort((a, b) => txt(a.panggilan || a.nama).localeCompare(txt(b.panggilan || b.nama)));
+  $('filterTag').hidden = S.filter === 'semua';
+  $('filterTag').textContent = (S.filter === 'absen' ? 'Belum diabsen' : 'Belum lunas') + ' ✕';
   renderNew();
+  if (!S.data.people.length) { put($('list'), h('div', { class: 'panel muted' }, 'Belum ada pendaftar untuk kelas ini. Peserta OTS bisa ditambah dengan tombol ＋ OTS.')); return; }
+  put($('list'), list.length ? list.map(card) : h('p', { class: 'muted', style: 'text-align:center;margin:14px 0' },
+    S.filter === 'absen' ? '✓ Semua sudah diabsen.' : S.filter === 'lunas' ? '✓ Semua sudah lunas.' : 'Tidak ada nama yang cocok.'),
+    S.data.ripstix.length ? null : h('p', { class: 'muted', style: 'font-size:12px' }, 'Daftar ripstix masih kosong: isi tab Ripstix dulu supaya nomornya muncul.'));
 }
 /** Celebrates first-timers so Ninette can learn their nicknames before they arrive. */
 function renderNew() {
@@ -629,119 +775,107 @@ function renderNew() {
     h('h2', { id: 'newTitle' }, '🎉 ' + baru.length + ' member baru'),
     h('p', {}, 'Hafalkan panggilannya, lalu sapa namanya waktu mereka datang ✨' + (datang ? ' · ' + datang + ' sudah datang' : '')),
     h('div', { class: 'newlist' }, baru.map(p => h('button', { type: 'button', class: 'newname' + (p.hadir === 'Ya' ? ' datang' : ''),
-      onclick: () => {
-        const el = document.getElementById('card-' + p.id);
-        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
-      } },
+      onclick: () => { if (!document.getElementById('card-' + p.id)) { S.filter = 'semua'; $('cari').value = ''; render(); } sorot(document.getElementById('card-' + p.id)); } },
       h('b', {}, (p.hadir === 'Ya' ? '✓ ' : '') + (txt(p.panggilan) || txt(p.nama).split(' ')[0])),
       h('span', {}, txt(p.nama) + (p.ultah ? ' · 🎂' : ''))))));
 }
 // Ripstix without a number: borrowed from a friend, or the poses brought their own.
 const PINJAM = 'Pinjaman', BAWA = 'Bawa sendiri', TANPA_NOMOR = [PINJAM, BAWA];
 function used(no, except) { return !TANPA_NOMOR.includes(no) && S.data.people.some(p => p !== except && p.ripstix === no); }
+S.buka = new Set(); // cards whose payment part is open
+/**
+ * One poses: name and short facts, then one row for what Ninette does at the door
+ * (attendance, ripstix, mat). Payment, special price and notes are folded below.
+ */
 function card(p) {
-  const status = h('div', { class: 'saved', 'aria-live': 'polite' });
-  const save = (field, value, after) => {
-    status.className = 'saved'; status.textContent = 'Menyimpan…';
-    api('adminUpdate', p.id, field, value).then(() => { status.textContent = 'Tersimpan ✓'; setTimeout(() => { if (status.textContent === 'Tersimpan ✓') status.textContent = ''; }, 1500); if (after) after(); })
-      .catch(e => { status.className = 'saved err'; status.textContent = 'Gagal: ' + e.message; });
-  };
+  const nama = txt(p.panggilan) || txt(p.nama);
   const box = h('article', { class: 'person' + (p.hadir === 'Ya' ? ' hadir' : p.hadir === 'Tidak' ? ' absen' : '') + (p.ultah ? ' ultah' : '') + (p.pro ? ' pro' : ''), id: 'card-' + p.id });
-  const bayarCls = p.statusBayar === 'Lunas' ? 'ok' : p.statusBayar === 'Menunggu cek' ? 'warn' : p.statusBayar === 'Belum bayar' ? 'bad' : '';
-  box.append(
-    h('div', { class: 'prow' },
-      h('div', { class: 'ell' }, h('div', { class: 'pname ell' }, (p.ultah ? '🎂 ' : '') + (txt(p.panggilan) || txt(p.nama))), h('div', { class: 'pfull ell' }, txt(p.nama) + ' · ' + txt(p.pid))),
-      p.wa ? h('a', { class: 'btn ghost small', href: 'https://wa.me/62' + p.wa.replace(/\D/g, '').replace(/^0/, ''), target: '_blank', rel: 'noopener', 'aria-label': 'WhatsApp ' + txt(p.panggilan) }, 'WA') : null),
-    h('div', { class: 'tags one' },
-      h('span', { class: 'tag ' + bayarCls }, txt(p.statusBayar) || 'Status bayar?'),
-      h('span', { class: 'tag' }, rp(p.tagihan)),
-      p.cek ? h('span', { class: 'tag warn', title: p.cek }, '⚠ Perlu dicek') : null,
-      p.loyalty && p.loyalty.hadiah ? h('span', { class: 'tag reward' }, '🎁 Kelas ke-' + p.loyalty.ke + ' · ' + p.loyalty.hadiah) : null,
-      p.ultah ? h('span', { class: 'tag bday' }, '🎂 Ultah ' + ultahText(p.ultah) + (p.ultah.umur ? ' · ' + p.ultah.umur + ' th' : '')) : null,
-      p.sumber === 'OTS' ? h('span', { class: 'tag ots' }, 'OTS') : null,
-      p.baru ? h('span', { class: 'tag ots' }, '🎉 Member baru') : null,
-      p.pro ? h('span', { class: 'tag pro' }, '✦ ' + p.pro.nama + ' · ' + p.pro.brand) : null,
-      p.tamu ? h('span', { class: 'tag tamu' }, '💙 Tamu Ninette') : null,
-      p.grup ? h('span', { class: 'tag' }, 'Berdua') : null,
-      p.minuman ? h('span', { class: 'tag' }, '🥤 ' + p.minuman) : null,
-      p.matras ? h('span', { class: 'tag warn' }, 'Sewa matras') : null)
-  );
-  const bYa = h('button', { type: 'button', class: 'ya' + (p.hadir === 'Ya' ? ' on' : ''), 'aria-pressed': String(p.hadir === 'Ya') }, '✓ Hadir');
-  const bNo = h('button', { type: 'button', class: 'tidak' + (p.hadir === 'Tidak' ? ' on' : ''), 'aria-pressed': String(p.hadir === 'Tidak') }, '✕ Tidak datang');
-  const setHadir = v => { const nv = p.hadir === v ? '' : v; save('hadir', nv, () => { p.hadir = nv; render(); }); };
-  bYa.onclick = () => setHadir('Ya'); bNo.onclick = () => setHadir('Tidak');
-  box.append(h('div', { class: 'att' }, bYa, bNo));
+  const ikon = [p.baru ? '🎉' : '', p.ultah ? '🎂' : '', p.pro ? '✦' : '', p.tamu ? '💙' : '', p.loyalty && p.loyalty.hadiah ? '🎁' : ''].filter(Boolean).join('');
+  const sub = [txt(p.nama) && txt(p.nama) !== nama ? txt(p.nama) : '', p.sumber === 'OTS' ? 'OTS' : '', p.minuman ? '🥤 ' + p.minuman : '', p.grup ? 'Berdua' : '',
+    p.matras ? 'Sewa matras' : '', p.loyalty && p.loyalty.hadiah ? '🎁 ' + p.loyalty.hadiah : ''].filter(Boolean).join(' · ');
+  box.append(h('div', { class: 'prow' },
+    h('div', { class: 'ell' }, h('div', { class: 'pname ell' }, nama, ikon ? h('span', { class: 'ic1' }, ikon) : null), sub ? h('div', { class: 'psub ell' }, sub) : null),
+    p.wa ? h('a', { class: 'btn ghost small', href: 'https://wa.me/62' + p.wa.replace(/\D/g, '').replace(/^0/, ''), target: '_blank', rel: 'noopener', 'aria-label': 'WhatsApp ' + nama }, 'WA') : null));
 
-  const rip = h('select', { 'aria-label': 'Nomor ripstix ' + txt(p.panggilan) });
-  rip.append(h('option', { value: '' }, '–'));
+  // Door row: tap again to undo
+  const setHadir = v => { ubah(p, 'hadir', p.hadir === v ? '' : v); perbarui(p); };
+  const bYa = h('button', { type: 'button', class: 'hb ya' + (p.hadir === 'Ya' ? ' on' : ''), 'aria-pressed': String(p.hadir === 'Ya'), onclick: () => setHadir('Ya') }, '✓ Hadir');
+  const bNo = h('button', { type: 'button', class: 'hb tidak' + (p.hadir === 'Tidak' ? ' on' : ''), 'aria-pressed': String(p.hadir === 'Tidak'), 'aria-label': 'Tidak datang', title: 'Tidak datang', onclick: () => setHadir('Tidak') }, '✕');
+  const rip = h('select', { 'aria-label': 'Nomor ripstix ' + nama });
+  rip.append(h('option', { value: '' }, '🥢 Ripstix'));
   const nos = S.data.ripstix.map(r => r.no).concat(TANPA_NOMOR);
   if (p.ripstix && !nos.includes(p.ripstix)) nos.unshift(p.ripstix);
-  nos.forEach(no => rip.append(h('option', { value: no, selected: p.ripstix === no }, no + (used(no, p) ? ' (dipakai)' : ''))));
-  rip.onchange = () => save('ripstix', rip.value, () => { p.ripstix = rip.value; render(); });
-  const bayar = h('select', { 'aria-label': 'Status bayar ' + txt(p.panggilan) });
+  nos.forEach(no => rip.append(h('option', { value: no, selected: p.ripstix === no }, (/^\d/.test(no) ? 'No. ' : '') + no + (used(no, p) ? ' (dipakai)' : ''))));
+  // Other cards show "(dipakai)" for this number, so the whole list is redrawn
+  rip.onchange = () => { ubah(p, 'ripstix', rip.value); render(); };
+  const mt = h('input', { type: 'checkbox', checked: p.matrasPakai });
+  mt.onchange = () => { ubah(p, 'matrasPakai', mt.checked); if (mt.checked && !p.matras && S.data.kelas.matras) S.buka.add(p.id); perbarui(p); };
+  box.append(h('div', { class: 'aksi' }, bYa, bNo, rip, h('label', { class: 'mt' + (p.matrasPakai ? ' on' : ''), title: p.matras ? 'Sewa matras sudah dibayar lewat form' : 'Pakai matras Ninette' }, mt, 'Matras')));
+
+  // Payment and notes, folded; opens by itself while something still has to be filled in
+  const isi = [];
+  const tags = [
+    p.cek ? h('span', { class: 'tag warn', title: p.cek }, '⚠ Perlu dicek: ' + p.cek) : null,
+    p.ultah ? h('span', { class: 'tag bday' }, '🎂 Ultah ' + ultahText(p.ultah) + (p.ultah.umur ? ' · ' + p.ultah.umur + ' th' : '')) : null,
+    p.loyalty && p.loyalty.hadiah ? h('span', { class: 'tag reward' }, '🎁 Kelas ke-' + p.loyalty.ke + ' · ' + p.loyalty.hadiah) : null,
+    p.pro ? h('span', { class: 'tag pro' }, '✦ ' + p.pro.nama + ' · ' + p.pro.brand) : null,
+    p.tamu ? h('span', { class: 'tag tamu' }, '💙 Tim Sky') : null,
+    p.baru ? h('span', { class: 'tag ots' }, '🎉 Member baru') : null].filter(Boolean);
+  if (tags.length) isi.push(h('div', { class: 'tags' }, tags));
+  if (p.tamu || p.pro || p.statusBayar === 'Diatur Ninette') isi.push(tamuBox(p));
+  const bayar = h('select', { 'aria-label': 'Status bayar ' + nama });
   ['Menunggu cek', 'Lunas', 'Belum bayar', 'Pakai credit', 'Harga khusus'].concat(p.statusBayar === 'Diatur Ninette' ? ['Diatur Ninette'] : [])
     .forEach(s => bayar.append(h('option', { selected: p.statusBayar === s }, s)));
   bayar.onchange = () => {
     const v = bayar.value;
     // One transfer pays for both people in a "berdua" booking, so the partner gets the same status.
-    // Harga khusus and Pakai credit stay per person.
     const mates = p.grup && ['Lunas', 'Menunggu cek', 'Belum bayar'].includes(v) ? S.data.people.filter(x => x !== p && x.grup === p.grup && x.statusBayar !== v) : [];
-    save('statusBayar', v, () => {
-      p.statusBayar = v;
-      Promise.all(mates.map(m => api('adminUpdate', m.id, 'statusBayar', v).then(() => { m.statusBayar = v; })))
-        .catch(e => alertMsg('Status pasangan berdua gagal disimpan: ' + e.message)).finally(render);
-    });
+    ubah(p, 'statusBayar', v); mates.forEach(m => { ubah(m, 'statusBayar', v); perbarui(m); });
+    perbarui(p);
   };
-  box.append(h('div', { class: 'grid2' },
-    h('div', {}, h('label', {}, 'Ripstix no.'), rip),
-    h('div', {}, h('label', {}, 'Status bayar'), bayar)));
-  const more = [];
-  if (p.tamu || p.pro || p.statusBayar === 'Diatur Ninette') more.push(tamuBox(p));
+  isi.push(h('div', { class: 'grid2' }, h('div', {}, h('label', {}, 'Status bayar'), bayar),
+    h('div', {}, h('label', {}, 'Tagihan'), h('div', { style: 'font-weight:700;padding-top:6px' }, rp(p.tagihan)))));
   if (p.statusBayar === 'Harga khusus') {
-    const hk = h('input', { type: 'text', inputmode: 'numeric', value: p.hargaKhusus === '' || p.hargaKhusus == null ? '' : String(p.hargaKhusus), placeholder: 'contoh: 10000 (0 = gratis)', 'aria-label': 'Harga khusus ' + txt(p.panggilan) });
-    const al = h('input', { type: 'text', value: txt(p.alasanKhusus), placeholder: 'contoh: bantu admin, hadiah ulang tahun, undangan', 'aria-label': 'Alasan harga khusus ' + txt(p.panggilan) });
-    hk.onchange = () => save('hargaKhusus', hk.value.replace(/\D/g, ''), () => { p.hargaKhusus = hk.value.replace(/\D/g, ''); });
-    al.onchange = () => save('alasanKhusus', al.value, () => { p.alasanKhusus = al.value; });
+    const hk = h('input', { type: 'text', inputmode: 'numeric', value: p.hargaKhusus === '' || p.hargaKhusus == null ? '' : String(p.hargaKhusus), placeholder: 'contoh: 10000 (0 = gratis)', 'aria-label': 'Harga khusus ' + nama });
+    const al = h('input', { type: 'text', value: txt(p.alasanKhusus), placeholder: 'contoh: bantu admin, hadiah ulang tahun', 'aria-label': 'Alasan harga khusus ' + nama });
+    hk.onchange = () => { ubah(p, 'hargaKhusus', hk.value.replace(/\D/g, '')); stats(); };
+    al.onchange = () => ubah(p, 'alasanKhusus', al.value);
     // Discount helper: "20" → 20% off the normal bill
-    const pct = h('input', { type: 'text', inputmode: 'numeric', placeholder: 'contoh: 20', 'aria-label': 'Diskon persen ' + txt(p.panggilan) });
+    const pct = h('input', { type: 'text', inputmode: 'numeric', placeholder: 'contoh: 20', 'aria-label': 'Diskon persen ' + nama });
     pct.onchange = () => {
       const n = Math.min(100, Math.max(0, Number(pct.value.replace(/[^\d.]/g, '')) || 0));
       hk.value = String(Math.round(p.tagihan * (100 - n) / 100));
       hk.onchange();
     };
-    const mtd = h('select', { 'aria-label': 'Cara bayar ' + txt(p.panggilan) },
+    const mtd = h('select', { 'aria-label': 'Cara bayar ' + nama },
       [['Tunai', 'Cash'], ['Transfer', 'Transfer']].map(([v, l]) => h('option', { value: v, selected: (p.metode === 'Transfer') === (v === 'Transfer') }, l)));
-    mtd.onchange = () => save('metode', mtd.value, () => { p.metode = mtd.value; });
-    more.push(h('div', { class: 'grid2' },
+    mtd.onchange = () => ubah(p, 'metode', mtd.value);
+    isi.push(h('div', { class: 'grid2' },
       h('div', {}, h('label', {}, 'Harga yang dibayar (Rp)'), hk),
       h('div', {}, h('label', {}, 'Alasan'), al),
       h('div', {}, h('label', {}, 'Atau diskon % dari ' + rp(p.tagihan)), pct),
       h('div', {}, h('label', {}, 'Dibayar dengan'), mtd)));
   }
-  if (more.length) {
-    // Folded into one line; opens by itself while something still has to be filled in
-    const kosong = p.statusBayar === 'Diatur Ninette' || (p.statusBayar === 'Harga khusus' && (p.hargaKhusus === '' || p.hargaKhusus == null));
-    const ring = p.statusBayar === 'Diatur Ninette' ? 'belum dipilih' : p.statusBayar === 'Harga khusus'
-      ? (kosong ? 'harga belum diisi' : rp(Number(p.hargaKhusus) || 0) + (txt(p.alasanKhusus) ? ' · ' + txt(p.alasanKhusus).replace(/^(Tamu Ninette|Pound Pro):?\s*/, '') : '')) : txt(p.statusBayar);
-    const det = h('details', { class: 'more' + (kosong ? ' todo' : '') }, h('summary', { class: 'ell' }, (p.tamu ? '💙 Tamu Ninette: ' : p.pro ? '✦ Pound Pro: ' : '💸 Harga khusus: ') + ring), more);
-    det.open = kosong;
-    box.append(det);
-  }
-
-  const mt = h('input', { type: 'checkbox', checked: p.matrasPakai });
-  // A mat rented on the spot (not booked in the form) is paid separately, in cash or by transfer
+  // A mat used on the spot (not booked in the form) is paid separately, in cash or by transfer
   const sewa = S.data.kelas.matras;
-  const bm = h('select', { 'aria-label': 'Bayar sewa matras ' + txt(p.panggilan) },
-    [['Cash', 'Cash'], ['Transfer', 'Transfer']].map(([v, l]) => h('option', { value: v, selected: (txt(p.bayarMatras) || 'Cash') === v }, l)));
-  bm.onchange = () => save('bayarMatras', bm.value, () => { p.bayarMatras = bm.value; });
-  const bmRow = h('span', { class: 'bmrow' }, ' · ' + (sewa ? rp(sewa) : '') + ' ', bm);
-  bmRow.hidden = !(p.matrasPakai && !p.matras && sewa);
-  mt.onchange = () => save('matrasPakai', mt.checked, () => { p.matrasPakai = mt.checked; bmRow.hidden = !(p.matrasPakai && !p.matras && sewa); stats(); renderDrinks(); });
-  box.append(h('div', { class: 'mrow' }, h('label', { class: 'check' }, mt, h('span', {}, 'Pakai matras', p.matras ? h('span', { class: 'muted' }, ' (sudah dibayar)') : null)), bmRow));
-  const cat = h('input', { type: 'text', value: txt(p.catatan), placeholder: 'Catatan (opsional)', 'aria-label': 'Catatan ' + txt(p.panggilan) });
-  cat.onchange = () => save('catatan', cat.value, () => { p.catatan = cat.value; });
-  // Proof link and note share one row, so a card with or without a transfer proof is the same height
-  box.append(h('div', { class: 'nrow' }, cat, p.bukti ? h('a', { class: 'btn ghost small', href: p.bukti, target: '_blank', rel: 'noopener', title: 'Lihat bukti transfer' }, '📎 Bukti') : null), status);
+  if (p.matrasPakai && !p.matras && sewa) {
+    const bm = h('select', { 'aria-label': 'Bayar sewa matras ' + nama },
+      [['Cash', 'Cash'], ['Transfer', 'Transfer']].map(([v, l]) => h('option', { value: v, selected: (txt(p.bayarMatras) || 'Cash') === v }, l)));
+    bm.onchange = () => ubah(p, 'bayarMatras', bm.value);
+    isi.push(h('div', { class: 'grid2' }, h('div', {}, h('label', {}, 'Sewa matras di tempat (' + rp(sewa) + ')'), bm)));
+  }
+  const cat = h('input', { type: 'text', value: txt(p.catatan), placeholder: 'Catatan (opsional)', 'aria-label': 'Catatan ' + nama });
+  cat.onchange = () => ubah(p, 'catatan', cat.value);
+  isi.push(h('div', { class: 'nrow' }, cat, p.bukti ? h('a', { class: 'btn ghost small', href: p.bukti, target: '_blank', rel: 'noopener', title: 'Lihat bukti transfer' }, '📎 Bukti') : null));
+
+  const kosong = p.statusBayar === 'Diatur Ninette' || (p.statusBayar === 'Harga khusus' && (p.hargaKhusus === '' || p.hargaKhusus == null));
+  const harga = p.statusBayar === 'Harga khusus' ? (kosong ? 'harga belum diisi' : rp(Number(p.hargaKhusus) || 0)) : rp(p.tagihan);
+  const ring = (p.tamu ? '💙 Tim Sky · ' : '') + (p.statusBayar === 'Diatur Ninette' ? 'harga belum dipilih' : (txt(p.statusBayar) || 'Status bayar?') + ' · ' + harga);
+  const det = h('details', { class: 'bayar' + (kosong || p.cek ? ' todo' : '') },
+    h('summary', {}, h('span', { class: 'ell' }, (kosong || p.cek ? '⚠️ ' : p.statusBayar === 'Lunas' ? '✓ ' : '💳 ') + ring)), h('div', { class: 'isi' }, isi));
+  det.open = kosong || S.buka.has(p.id);
+  det.ontoggle = () => { if (det.open) S.buka.add(p.id); else S.buka.delete(p.id); };
+  box.append(det);
   return box;
 }
 /* ---------- Tutup buku ---------- */
@@ -786,7 +920,8 @@ $('fotoFile').onchange = async () => {
   fotoErr(''); $('fotoAdd').hidden = true; $('fotoProg').hidden = false;
   let gagal = 0;
   for (let i = 0; i < files.length; i++) {
-    $('fotoProg').replaceChildren(h('span', { class: 'spin' }), ' Mengunggah foto ' + (i + 1) + ' dari ' + files.length + '…');
+    $('fotoProgTxt').replaceChildren(h('span', { class: 'spin' }), h('span', {}, 'Mengunggah foto ' + (i + 1) + ' dari ' + files.length + '…'));
+    $('fotoProgBar').style.width = Math.round(i / files.length * 100) + '%';
     try { await api('adminAddFoto', S.kelasId, { name: files[i].name, type: 'image/jpeg', data: await fotoSiap(files[i]) }); }
     catch (e) { gagal++; fotoErr(e.message); }
   }
@@ -875,12 +1010,21 @@ function otsTotal() {
   const k = S.data.kelas, m = k.minuman.find(x => x.nama === $('oMinum').value);
   const l = S.loyalty, diskon = !l ? 0 : l.hadiah === 'FREE POUND' ? k.hargaOts : l.hadiah === '50% OFF' ? Math.round(k.hargaOts / 2) : 0;
   const t = k.hargaOts - diskon + (m ? m.tambahan : 0) + ($('oMatras').checked ? k.matras : 0);
+  const hj = S.otsHarga;
+  $('oKhususWrap').hidden = hj === 'normal'; $('oHkWrap').hidden = hj !== 'khusus'; $('oLunasWrap').hidden = hj === 'gratis';
+  document.querySelectorAll('#oHargaSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.h === hj)));
+  if (hj === 'gratis') { $('oTotal').textContent = 'Gratis: tidak ada yang dibayar.'; return; }
+  if (hj === 'khusus') { $('oTotal').textContent = 'Dibayar: ' + ($('oHk').value.replace(/\D/g, '') ? rp($('oHk').value.replace(/\D/g, '')) : 'isi harganya') + ' (harga OTS biasa ' + rp(t) + ')'; return; }
   $('oTotal').textContent = 'Tagihan OTS: ' + rp(t) + ' (HTM OTS ' + rp(k.hargaOts) + (diskon ? ', loyalty ' + l.hadiah + ' −' + rp(diskon) : '') + ')';
 }
+// Walk-ins can pay the OTS price, come free (e.g. helping with photos), or pay another amount
+document.querySelectorAll('#oHargaSeg button').forEach(b => { b.onclick = () => { S.otsHarga = b.dataset.h; otsTotal(); if (b.dataset.h === 'khusus') $('oHk').focus(); }; });
+$('oHk').oninput = otsTotal;
 $('addOts').onclick = () => {
   if (!S.data) return;
   const k = S.data.kelas;
-  ['oWa', 'oNama', 'oPanggilan', 'oIg'].forEach(id => { $(id).value = ''; });
+  ['oWa', 'oNama', 'oPanggilan', 'oIg', 'oHk', 'oAlasan'].forEach(id => { $(id).value = ''; });
+  S.otsHarga = 'normal'; $('oLunas').checked = true;
   $('oFound').hidden = true; $('oNew').hidden = true; $('oMore').hidden = true; $('oErr').hidden = true; $('oSimpan').disabled = true; S.found = null; S.loyalty = null;
   put($('oMinum'), k.minuman.map(m => h('option', { value: m.nama }, m.nama + (m.tambahan ? ' (+' + rp(m.tambahan) + ')' : ''))));
   $('oMinumWrap').hidden = !k.minuman.length;
@@ -910,10 +1054,14 @@ $('oCek').onclick = () => {
 $('oWa').oninput = () => { $('oMore').hidden = true; $('oFound').hidden = true; $('oNew').hidden = true; $('oSimpan').disabled = true; };
 $('oSimpan').onclick = () => {
   if (!S.found && (!$('oNama').value.trim() || !$('oPanggilan').value.trim())) { $('oErr').hidden = false; $('oErr').textContent = 'Isi nama lengkap dan nama panggilan.'; return; }
+  const hj = S.otsHarga, hk = $('oHk').value.replace(/\D/g, '');
+  if (hj === 'khusus' && !hk) { $('oErr').hidden = false; $('oErr').textContent = 'Isi harga yang dibayar (tulis 0 kalau gratis).'; $('oHk').focus(); return; }
   $('oSimpan').disabled = true; $('oErr').hidden = true;
+  const alasan = 'OTS: ' + ($('oAlasan').value.trim() || (hj === 'gratis' ? 'gratis' : 'harga khusus'));
   api('adminAddOts', S.kelasId, { wa: $('oWa').value, nama: $('oNama').value, panggilan: $('oPanggilan').value, ig: $('oIg').value,
-    minuman: $('oMinum').value, matras: $('oMatras').checked, ripstix: $('oRip').value, metode: $('oMetode').value, lunas: $('oLunas').checked })
-    .then(() => { dlg.close(); load(); })
+    minuman: $('oMinum').value, matras: $('oMatras').checked, ripstix: $('oRip').value, metode: $('oMetode').value, lunas: hj === 'gratis' || $('oLunas').checked })
+    .then(r => hj === 'normal' ? r : api('adminHargaKhusus', r.id, hj === 'gratis' ? 0 : hk, alasan, $('oMetode').value))
+    .then(() => { dlgClean(dlg); dlg.close(); load(); })
     .catch(e => { $('oErr').hidden = false; $('oErr').textContent = e.message; $('oSimpan').disabled = false; });
 };
 
