@@ -406,7 +406,8 @@ function detail(k) {
     k.asal ? baris('Rakitan', 'dari no. ' + k.asal.dari.join(' + ') + ' · ' + tgl(k.asal.tgl)) : null,
     k.pindah ? baris('Sisa stiknya', 'jadi no. ' + k.pindah.baru) : null,
     !k.pakai && !k.patah.length && !k.asal ? h('p', { class: 'muted' }, 'Belum pernah dipakai di kelas.') : null,
-    h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:14px', onclick: () => $('dtDlg').close() }, 'Tutup'));
+    k.patah.length && (!k.pindah || k.pindah.dari[0] === k.no) ? h('button', { type: 'button', class: 'btn ghost', style: 'width:100%;margin-top:14px', onclick: () => batal(k) }, '↩️ Salah catat? Batalkan patah terakhir') : null,
+    h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:8px', onclick: () => $('dtDlg').close() }, 'Tutup'));
   $('dtDlg').showModal();
 }
 function tampil(d) {
@@ -451,6 +452,16 @@ $('catatBtn').onclick = () => {
   S.stik = 1; document.querySelectorAll('#ptDlg .seg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.s === '1')));
   nasib(); $('ptDlg').showModal();
 };
+/** Undo the latest break of this number (and the new number it made, if it is still unused) */
+function batal(k) {
+  const p = k.patah[k.patah.length - 1];
+  if (!confirm('Batalkan catatan patah no. ' + k.no + ' (' + tgl(p.tgl) + (p.lokasi ? ', ' + p.lokasi : '') + ')?' + (k.pindah ? ' Nomor ' + k.pindah.baru + ' hasil rakitannya juga ikut dihapus.' : ''))) return;
+  $('dtDlg').close(); catatan('⟳ Membatalkan…');
+  api('adminRipstixPatahBatal', k.no).then(d => {
+    tampil(d); try { localStorage.setItem('psC:' + FN + ':[]', JSON.stringify(d)); } catch (e) { /* full */ }
+    $('kabarBaru').hidden = true; catatan('✓ Dibatalkan', 'ok');
+  }).catch(e => { catatan('⚠️ ' + e.message, 'err'); alert(e.message); });
+}
 $('ptSimpan').onclick = () => {
   const o = { no: $('ptNo').value, tgl: $('ptTgl').value, stik: S.stik, lokasi: $('ptKelas').value, ket: $('ptKet').value, rakit: S.rakit };
   if (!o.tgl) { $('ptErr').hidden = false; $('ptErr').textContent = 'Isi tanggalnya.'; return; }
