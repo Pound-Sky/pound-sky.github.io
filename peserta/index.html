@@ -214,6 +214,11 @@ body:has(#login:not([hidden])){padding-left:0}
 .lc-flip.back{transform:rotateY(180deg)}
 .lc-face{position:absolute;inset:0;border-radius:4.5cqw;background:var(--cream);box-shadow:0 10px 26px rgba(30,40,50,.18);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;padding:4.6cqw 6cqw 4cqw}
 .lc-face.name{transform:rotateY(180deg);justify-content:space-between}
+/* Phones (Safari) let layered parts of a face show through from behind, mirrored. So the face turned away is
+   also hidden, switched halfway through the 0.6s flip. */
+.lc-face{transition:visibility 0s .3s}
+.lc-face.name,.lc-flip.back .lc-face.stamp{visibility:hidden}
+.lc-flip.back .lc-face.name{visibility:visible}
 .lc-title{position:relative;z-index:1;text-align:center;font-family:"Bowlby One",Anton,sans-serif;font-size:7.6cqw;line-height:1;letter-spacing:.01em;white-space:nowrap}
 .lc-title .g{color:var(--green)}.lc-title .b{color:var(--blue)}
 .lc-sub{position:relative;z-index:1;margin-top:1.4cqw;text-align:center;font-weight:700;font-size:2.5cqw;letter-spacing:.08em;color:#5a5a5a;white-space:nowrap}
@@ -256,7 +261,7 @@ body:has(#login:not([hidden])){padding-left:0}
 @keyframes lc-kiri{from{transform:translateX(-110%) rotate(-8deg);opacity:0}}
 .lc-wrap.lc-terbang{animation:lc-pergi .3s ease-in forwards}
 @keyframes lc-pergi{to{transform:translateX(110%) rotate(8deg);opacity:0}}
-@media (prefers-reduced-motion:reduce){.lc-flip{transition:none}.lc-slot.on{animation:none}.lc-wrap{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.lc-flip,.lc-face{transition:none}.lc-slot.on{animation:none}.lc-wrap{animation:none!important}}
 </style>
 <script>
 window.LoyaltyCard = (function () {

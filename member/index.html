@@ -336,7 +336,9 @@ h1,h2,h3,.tile b,.pfName,.lead,.tsub{text-wrap:balance}
 .mini .dots u.on.r5{background:#7ed957}
 .tb svg{width:74px;height:74px;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,.15));transition:transform .25s}
 .tile:hover .tb svg{transform:rotate(-8deg) scale(1.06)}
-.tile .bar{width:80%;height:7px;margin-top:6px}
+.tile .bar{width:80%;height:7px;margin:7px auto 0}
+#shareIsi img{display:block;width:auto;max-width:100%;max-height:58vh;margin:0 auto;border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+#shareIsi .muted{text-align:center;padding:40px 0}
 .stats.one{background:#fff;border-radius:18px;padding:10px;box-shadow:0 6px 18px rgba(29,61,92,.08)}
 .bawah{display:grid;gap:10px;margin:18px 0 8px}
 .btn.out{background:#fff;color:#b23b30;border:1.5px solid #f0c9c4}
@@ -364,6 +366,11 @@ dialog.pop[open] .lc{animation:popIn .55s cubic-bezier(.2,1.4,.4,1) both}
 .lc-flip.back{transform:rotateY(180deg)}
 .lc-face{position:absolute;inset:0;border-radius:4.5cqw;background:var(--cream);box-shadow:0 10px 26px rgba(30,40,50,.18);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;padding:4.6cqw 6cqw 4cqw}
 .lc-face.name{transform:rotateY(180deg);justify-content:space-between}
+/* Phones (Safari) let layered parts of a face show through from behind, mirrored. So the face turned away is
+   also hidden, switched halfway through the 0.6s flip. */
+.lc-face{transition:visibility 0s .3s}
+.lc-face.name,.lc-flip.back .lc-face.stamp{visibility:hidden}
+.lc-flip.back .lc-face.name{visibility:visible}
 .lc-title{position:relative;z-index:1;text-align:center;font-family:"Bowlby One",Anton,sans-serif;font-size:7.6cqw;line-height:1;letter-spacing:.01em;white-space:nowrap}
 .lc-title .g{color:var(--green)}.lc-title .b{color:var(--blue)}
 .lc-sub{position:relative;z-index:1;margin-top:1.4cqw;text-align:center;font-weight:700;font-size:2.5cqw;letter-spacing:.08em;color:#5a5a5a;white-space:nowrap}
@@ -406,7 +413,7 @@ dialog.pop[open] .lc{animation:popIn .55s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes lc-kiri{from{transform:translateX(-110%) rotate(-8deg);opacity:0}}
 .lc-wrap.lc-terbang{animation:lc-pergi .3s ease-in forwards}
 @keyframes lc-pergi{to{transform:translateX(110%) rotate(8deg);opacity:0}}
-@media (prefers-reduced-motion:reduce){.lc-flip{transition:none}.lc-slot.on{animation:none}.lc-wrap{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.lc-flip,.lc-face{transition:none}.lc-slot.on{animation:none}.lc-wrap{animation:none!important}}
 </style>
 <script>
 window.LoyaltyCard = (function () {
@@ -600,6 +607,7 @@ window.LoyaltyCard = (function () {
         <div class="stat"><b id="stSuka">0</b><span>💙 disukai</span></div>
         <div class="stat"><b id="stLencana">0/9</b><span>lencana</span></div></div>
       <div class="bawah" id="bawah">
+        <button class="btn" id="shareBtn" type="button">📤 Bagikan profil</button>
         <a class="btn ghost" id="ruangPro" href="../pro/" hidden>✦ Ruang Pro: atur profil Pro-mu</a>
         <button class="btn ghost" id="editBtn" type="button">✏️ Edit profil</button>
         <button class="btn ghost" id="installBtn" type="button" hidden>📲 Pasang aplikasi di HP</button>
@@ -683,6 +691,12 @@ window.LoyaltyCard = (function () {
     <p>Setelah dipasang, Pound.Sky muncul sebagai ikon di layar HP dan terbuka layar penuh, seperti aplikasi.</p>
     <ol id="pasangLangkah" style="padding-left:20px;margin:0 0 14px"></ol>
     <button class="btn" type="button" onclick="this.closest('dialog').close()">Oke</button></div>
+</dialog>
+<dialog id="shareDlg" aria-labelledby="shT">
+  <div class="dlg"><h2 id="shT">📤 Bagikan profil</h2>
+    <div id="shareIsi"></div>
+    <p class="muted" id="shareInfo" style="margin:10px 0 0;font-size:12.5px;text-align:center" hidden></p>
+    <div class="foot"><button class="btn" id="shareKirim" type="button" disabled>📤 Bagikan</button><button class="btn ghost" id="shareSimpan" type="button" disabled>⬇️ Simpan</button></div></div>
 </dialog>
 <dialog id="kartuDlg" class="pop" aria-label="Loyalty card">
   <div class="dlg"><h2>🎫 Loyalty card</h2><div id="kartu"></div></div>
@@ -1161,6 +1175,165 @@ function avatar(foto, nama, size) {
   return foto ? h('img', { class: 'av', src: foto, alt: '', style: st }) : h('span', { class: 'av', style: st, 'aria-hidden': 'true' }, (nama || '?').trim().charAt(0).toUpperCase());
 }
 
+/* ---------- Share profile: a 1080×1920 PNG (Instagram story size) in the chosen theme ---------- */
+// Only the profile itself: no loyalty card, no badge tile, no stats, no buttons.
+const SHARE = { blob: null };
+function gbr(src) {
+  return new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+}
+function warnaTema(t) { const c = t[0].match(/#[0-9a-f]{3,6}/gi) || ['#e6f4fc']; return c.length > 1 ? c : [c[0], c[0]]; }
+function bulat(x, X, Y, W, H, r) { x.beginPath(); x.roundRect(X, Y, W, H, r); }
+function bungkus(x, teks, maxW, maxBaris) {
+  const kata = String(teks).split(/\s+/), baris = [];
+  let cur = '';
+  kata.forEach(k => { const t = cur ? cur + ' ' + k : k; if (x.measureText(t).width > maxW && cur) { baris.push(cur); cur = k; } else cur = t; });
+  if (cur) baris.push(cur);
+  if (baris.length > maxBaris) { baris.length = maxBaris; let b = baris[maxBaris - 1]; while (x.measureText(b + '…').width > maxW && b) b = b.slice(0, -1); baris[maxBaris - 1] = b.trimEnd() + '…'; }
+  return baris;
+}
+function pas(x, teks, maxW) { let t = String(teks); if (x.measureText(t).width <= maxW) return t; while (t && x.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; }
+async function gambarProfil() {
+  const d = S.me, pro = d.pro, pr = d.profil || {};
+  const t = TEMA[localStorage.getItem('psTema')] || TEMA['Biru Langit'];
+  const [ink, btn, aksen, soft] = [t[1], t[2], t[4], t[5]];
+  await Promise.all(['400 80px Anton', '400 30px "Plus Jakarta Sans"', '700 30px "Plus Jakarta Sans"', 'italic 400 30px "Plus Jakarta Sans"', '400 40px "Patrick Hand"']
+    .map(f => document.fonts.load(f).catch(() => null)));
+  const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), J = '"Plus Jakarta Sans", system-ui, sans-serif';
+  // Background: the theme's own gradient, with soft clouds
+  const g = x.createLinearGradient(0, 0, W * 0.35, H), cs = warnaTema(t);
+  cs.forEach((w, i) => g.addColorStop(i / (cs.length - 1), w));
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(255,255,255,.14)';
+  [[140, 330, 120], [960, 250, 160], [90, 1500, 150], [1000, 1700, 190], [880, 1180, 90]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); });
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  // Top: logo, brand, tagline
+  const logo = await gbr(document.querySelector('img.logo') ? document.querySelector('img.logo').src : '../logo.webp');
+  x.save(); x.beginPath(); x.arc(W / 2, 170, 74, 0, 7); x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = 24; x.fill(); x.restore();
+  if (logo) { x.save(); x.beginPath(); x.arc(W / 2, 170, 70, 0, 7); x.clip(); x.drawImage(logo, W / 2 - 70, 100, 140, 140); x.restore(); }
+  x.fillStyle = ink; x.font = '800 38px ' + J; x.letterSpacing = '12px'; x.fillText('POUND.SKY', W / 2 + 6, 305); x.letterSpacing = '0px';
+  x.font = '44px "Patrick Hand", cursive'; x.globalAlpha = .9; x.fillText('Sky High, Rock Harder!', W / 2, 362); x.globalAlpha = 1;
+  // Measure the card first, then draw it
+  const nama = pro ? pro.nama : (d.panggilan || d.nama.split(' ')[0]);
+  const fotoSrc = pro ? pro.foto : pr.foto;
+  const bio = !pro && pr.bio ? pr.bio : '';
+  const ig = !pro && pr.tampilIg && d.ig && d.ig !== 'tidak ada' ? (d.ig[0] === '@' ? d.ig : '@' + d.ig) : '';
+  const lc = lencana(d.hadir);
+  const akhir = (d.riwayat || []).filter(r => r.hadir === 'Ya' && r.tgl).sort((a, b) => (a.tgl < b.tgl ? 1 : -1))[0];
+  const lagu = pro ? pro.lagu : pr.lagu;
+  const bareng = (d.bareng || []).slice(0, 3);
+  const rows = [];
+  if (lagu) rows.push(['🎵', pro ? 'Lagu andalan' : 'Lagu Pound favorit', lagu]);
+  if (akhir) rows.push(['🥁', 'Terakhir nge‑Pound', tgl(akhir.tgl) + ' · ' + akhir.lokasi]);
+  if (bareng.length) rows.push(['👯', 'Paling sering nge‑Pound bareng', bareng.map(m => m.panggilan).join(', '), bareng]);
+  const CX = 80, CW = W - 160, inW = CW - 120;
+  x.font = 'italic 400 40px ' + J; const bioB = bio ? bungkus(x, '“' + bio + '”', inW, 2) : [];
+  // Card height, block by block (same numbers as the drawing below)
+  let h1 = 390;                                // avatar + name
+  if (pro) h1 += 80;                           // Pro chip
+  if (bioB.length) h1 += 14 + bioB.length * 56;
+  if (!pro && lc.b) h1 += 118;                 // badge chip
+  if (ig) h1 += 86;
+  if (d.sejak) h1 += 66;
+  if (rows.length) h1 += 30 + rows.length * 140;
+  h1 += 56;
+  // The card lives between the header and the footer; a long profile is shrunk a little to fit
+  const muat = 1660 - 500, sk = Math.min(1, muat / h1);
+  const CY = sk < 1 ? 500 : Math.round(Math.max(500, 470 + (1660 - 470 - h1) / 2));
+  x.save(); x.translate(W / 2, CY - 60); x.scale(sk, sk); x.translate(-W / 2, -(CY - 60));
+  // Card
+  x.save(); x.shadowColor = 'rgba(20,35,50,.22)'; x.shadowBlur = 50; x.shadowOffsetY = 18; bulat(x, CX, CY, CW, h1, 56); x.fillStyle = '#fff'; x.fill(); x.restore();
+  // Avatar with a ring in the theme colour, half over the card's top edge
+  const AV = 320, ay = CY - 60;
+  x.save(); const rg = x.createLinearGradient(W / 2 - AV / 2, ay, W / 2 + AV / 2, ay + AV); rg.addColorStop(0, btn); rg.addColorStop(1, aksen);
+  x.beginPath(); x.arc(W / 2, ay + AV / 2, AV / 2 + 12, 0, 7); x.fillStyle = rg; x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = 20; x.fill(); x.restore();
+  x.beginPath(); x.arc(W / 2, ay + AV / 2, AV / 2 + 4, 0, 7); x.fillStyle = '#fff'; x.fill();
+  const foto = await gbr(fotoSrc);
+  x.save(); x.beginPath(); x.arc(W / 2, ay + AV / 2, AV / 2 - 4, 0, 7); x.clip();
+  if (foto) { const s = Math.min(foto.width, foto.height); x.drawImage(foto, (foto.width - s) / 2, (foto.height - s) / 2, s, s, W / 2 - AV / 2 + 4, ay + 4, AV - 8, AV - 8); }
+  else { x.fillStyle = soft; x.fillRect(W / 2 - AV / 2, ay, AV, AV); x.fillStyle = aksen; x.font = '700 140px ' + J; x.textBaseline = 'middle'; x.fillText(nama.replace(/^pro\s+/i, '').charAt(0).toUpperCase(), W / 2, ay + AV / 2 + 6); x.textBaseline = 'alphabetic'; }
+  x.restore();
+  let y = ay + AV + 110;
+  x.fillStyle = '#1d3d5c'; x.font = '400 110px Anton'; x.fillText(pas(x, nama.toUpperCase(), inW), W / 2, y); y += 20;
+  if (pro) {
+    x.font = '800 30px ' + J; const ct = '✦ POUND PRO · ' + String(pro.brand || '').toUpperCase(), cw = Math.min(inW, x.measureText(ct).width + 60);
+    bulat(x, W / 2 - cw / 2, y + 12, cw, 58, 29); x.fillStyle = '#ffe9a8'; x.fill(); x.fillStyle = '#7a5200'; x.fillText(pas(x, ct, cw - 40), W / 2, y + 52); y += 80;
+  }
+  if (bioB.length) { y += 14; x.fillStyle = '#4a6278'; x.font = 'italic 400 40px ' + J; bioB.forEach(b => { y += 56; x.fillText(b, W / 2, y - 8); }); }
+  if (!pro && lc.b) {
+    const bi = await gbr('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(badgeSvg(lc.b, lc.i).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" ')));
+    x.font = '700 38px ' + J; const tw = x.measureText(lc.b.nama.replace('‑', '-')).width, cw = tw + 76 + 50, cx0 = W / 2 - cw / 2;
+    bulat(x, cx0, y + 30, cw, 84, 42); x.fillStyle = soft; x.fill();
+    if (bi) x.drawImage(bi, cx0 + 6, y + 34, 76, 76);
+    x.fillStyle = '#1d3d5c'; x.textAlign = 'left'; x.fillText(lc.b.nama.replace('‑', '-'), cx0 + 94, y + 85); x.textAlign = 'center';
+    y += 118;
+  }
+  if (ig) {
+    x.font = '700 34px ' + J; const tw = x.measureText('📷 ' + ig).width + 64;
+    bulat(x, W / 2 - tw / 2, y + 18, tw, 64, 32); x.strokeStyle = '#d5e3ee'; x.lineWidth = 3; x.stroke();
+    x.fillStyle = '#1d3d5c'; x.fillText('📷 ' + ig, W / 2, y + 62); y += 86;
+  }
+  if (d.sejak) { x.fillStyle = '#5e7489'; x.font = '500 32px ' + J; x.fillText(pas(x, '☁️ Terbang bareng Pound.Sky sejak ' + tgl(d.sejak), inW), W / 2, y + 56); y += 66; }
+  if (rows.length) {
+    y += 30;
+    bulat(x, CX + 40, y, CW - 80, rows.length * 140, 32); x.fillStyle = soft; x.fill();
+    x.textAlign = 'left';
+    for (let i = 0; i < rows.length; i++) {
+      const [ic, label, isi, avs] = rows[i], ry = y + i * 140;
+      if (i) { x.fillStyle = 'rgba(29,61,92,.08)'; x.fillRect(CX + 80, ry, CW - 160, 2); }
+      x.fillStyle = '#000'; x.font = '60px ' + J; x.fillText(ic, CX + 72, ry + 94);
+      x.fillStyle = '#5e7489'; x.font = '600 30px ' + J; x.fillText(label, CX + 168, ry + 56);
+      let tx = CX + 168;
+      if (avs) {
+        for (let k = 0; k < avs.length; k++) {
+          const ax = tx + k * 46, im = await gbr(avs[k].foto);
+          x.beginPath(); x.arc(ax + 26, ry + 98, 28, 0, 7); x.fillStyle = '#fff'; x.fill();
+          x.save(); x.beginPath(); x.arc(ax + 26, ry + 98, 25, 0, 7); x.clip();
+          if (im) { const s = Math.min(im.width, im.height); x.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, ax + 1, ry + 73, 50, 50); }
+          else { x.fillStyle = soft; x.fill(); x.fillStyle = aksen; x.font = '700 26px ' + J; x.textAlign = 'center'; x.fillText((avs[k].panggilan || '?').charAt(0).toUpperCase(), ax + 26, ry + 107); x.textAlign = 'left'; }
+          x.restore();
+        }
+        tx += avs.length * 46 + 26;
+      }
+      x.fillStyle = '#1d3d5c'; x.font = '700 38px ' + J; x.fillText(pas(x, isi, CX + CW - 70 - tx), tx, ry + 111);
+    }
+    x.textAlign = 'center';
+  }
+  x.restore();
+  // Footer
+  x.fillStyle = ink; x.font = '400 64px Anton'; x.fillText('YUK NGE-POUND BARENG!', W / 2, H - 170);
+  x.font = '700 38px ' + J; x.globalAlpha = .85; x.fillText('pound-sky.github.io', W / 2, H - 106); x.globalAlpha = 1;
+  return new Promise(ok => c.toBlob(ok, 'image/png'));
+}
+$('shareBtn').onclick = async () => {
+  SHARE.blob = null; $('shareKirim').disabled = $('shareSimpan').disabled = true; $('shareInfo').hidden = true;
+  $('shareIsi').replaceChildren(h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Menyiapkan gambar…'));
+  $('shareDlg').showModal();
+  try {
+    SHARE.blob = await gambarProfil();
+    if (SHARE.url) URL.revokeObjectURL(SHARE.url);
+    SHARE.url = URL.createObjectURL(SHARE.blob);
+    $('shareIsi').replaceChildren(h('img', { src: SHARE.url, alt: 'Gambar profil untuk dibagikan' }));
+    const f = new File([SHARE.blob], 'profil-pound-sky.png', { type: 'image/png' });
+    const bisa = !!(navigator.canShare && navigator.canShare({ files: [f] }));
+    $('shareKirim').hidden = !bisa; $('shareKirim').disabled = false; $('shareSimpan').disabled = false;
+    $('shareInfo').hidden = false;
+    $('shareInfo').textContent = bisa ? 'Bagikan langsung ke Story IG, Status WA, atau simpan ke galeri. 💙' : 'Simpan gambarnya, lalu pasang di Story IG atau Status WA. 💙';
+  } catch (e) {
+    $('shareIsi').replaceChildren(h('p', { class: 'muted' }, 'Gambar belum bisa dibuat. Coba lagi, ya.'));
+  }
+};
+$('shareKirim').onclick = async () => {
+  if (!SHARE.blob) return;
+  const f = new File([SHARE.blob], 'profil-pound-sky.png', { type: 'image/png' });
+  try { await navigator.share({ files: [f] }); }
+  catch (e) { if (e.name !== 'AbortError') { $('shareInfo').hidden = false; $('shareInfo').textContent = 'Belum bisa membagikan. Pakai tombol Simpan, ya.'; } }
+};
+$('shareSimpan').onclick = () => {
+  if (!SHARE.url) return;
+  const a = h('a', { href: SHARE.url, download: 'profil-pound-sky.png' }); document.body.append(a); a.click(); a.remove();
+};
+
 /* ---------- Edit profile ---------- */
 let FOTO = null; // new photo (data URL), '' = removed, null = unchanged
 $('kartuTile').onclick = () => {
@@ -1329,28 +1502,30 @@ function semburHati(el) {
   }
 }
 function bukaProfil(id) {
-  if (id === S.me.id) { $('editBtn').click(); return; }
+  // Own profile opens just like anyone else's, so you see how others see you. Editing stays on the Profil tab.
+  const sendiri = id === S.me.id;
   if (S.proOf && S.proOf[id]) { bukaPro(S.proOf[id]); return; }
   $('pfBody').replaceChildren(h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat…'));
   $('pfDlg').showModal();
   api('memberProfile', S.token, id).then(p => {
     if (p.pro) { $('pfDlg').close(); bukaPro(p.pro); return; }
     const l = lencana(p.hadir);
-    $('pfBody').replaceChildren(...[avatar(p.foto, p.panggilan, 104), h('h2', { class: 'pfName' }, p.panggilan),
-      p.ultah && !p.bolehUcap ? h('div', { class: 'ultahChip' }, '🎂 Hari ini ulang tahun!') : null,
+    $('pfBody').replaceChildren(...[sendiri ? h('p', { class: 'muted', style: 'margin:0 0 10px;font-size:12.5px' }, '👀 Begini profilmu terlihat oleh poses lain') : null,
+      avatar(p.foto, p.panggilan, 104), h('h2', { class: 'pfName' }, p.panggilan),
+      p.ultah && (!p.bolehUcap || sendiri) ? h('div', { class: 'ultahChip' }, '🎂 Hari ini ulang tahun!') : null,
       p.bio ? h('p', { class: 'bio', style: 'margin:4px auto 2px' }, '“' + p.bio + '”') : null,
       p.ig ? h('a', { class: 'igChip', href: 'https://instagram.com/' + p.ig.replace(/^@/, ''), target: '_blank', rel: 'noopener' }, '📷 ' + (p.ig[0] === '@' ? p.ig : '@' + p.ig)) : null,
       badgeChip(p.hadir),
-      tombolSuka(id, p.panggilan, p.suka || { n: 0, aku: false }),
+      sendiri ? h('div', { class: 'muted', style: 'margin-top:8px;font-weight:700' }, '💙 ' + ((p.suka && p.suka.n) || 0) + ' suka') : tombolSuka(id, p.panggilan, p.suka || { n: 0, aku: false }),
       h('p', { class: 'muted', style: 'margin:6px 0 0' }, p.sejak ? '☁️ Terbang bareng Pound.Sky sejak ' + tgl(p.sejak) : ''),
       h('div', { class: 'stats pfStats' }, h('div', { class: 'stat' }, h('b', {}, String(p.hadir)), h('span', {}, 'kelas dihadiri')),
         h('div', { class: 'stat' }, h('b', {}, (l.i + 1) + '/' + BADGES.length), h('span', {}, 'lencana')),
         h('div', { class: 'stat' }, h('b', { class: 'kecil' }, p.favorit || '–'), h('span', {}, 'paling sering'))),
-      p.bareng && p.bareng.n ? h('div', { class: 'duo' }, h('div', { class: 'avs' }, avatar(S.me.profil && S.me.profil.foto, S.me.panggilan || S.me.nama, 46), h('span', { class: 'ik' }, '🥁'), avatar(p.foto, p.panggilan, 46)),
+      sendiri ? null : p.bareng && p.bareng.n ? h('div', { class: 'duo' }, h('div', { class: 'avs' }, avatar(S.me.profil && S.me.profil.foto, S.me.panggilan || S.me.nama, 46), h('span', { class: 'ik' }, '🥁'), avatar(p.foto, p.panggilan, 46)),
         h('p', {}, 'Kamu dan ' + p.panggilan + ' sudah ' + p.bareng.n + ' kali nge‑Pound bareng!'),
         h('small', {}, 'Pertama bareng ' + tgl(p.bareng.pertama.tgl) + ' · ' + p.bareng.pertama.lokasi))
         : h('div', { class: 'duo' }, h('p', {}, 'Belum pernah nge‑Pound bareng. Yuk, ketemu di kelas berikutnya! 🥁')),
-      p.bolehUcap ? ucapBox(id, p.panggilan, p.sudahUcap) : null,
+      p.bolehUcap && !sendiri ? ucapBox(id, p.panggilan, p.sudahUcap) : null,
       (p.lagu || p.terakhir) ? h('div', { class: 'info', style: 'box-shadow:none;background:var(--soft);margin-top:12px' }, ...infoRows(p.lagu, p.terakhir, false)) : null,
       badgeBlock(p.hadir),
       h('button', { class: 'btn', type: 'button', style: 'margin-top:10px', onclick: () => $('pfDlg').close() }, 'Tutup')].flat().filter(Boolean));
@@ -1646,6 +1821,8 @@ dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
 .pk .pkRing>*{width:100%;height:100%;border-radius:50%;border:4px solid #fff;object-fit:cover;display:grid;place-items:center;background:#eef6fc;font-weight:800;font-size:38px;color:#1d3d5c}
 .pk .pkBody{padding:8px 16px 18px}
 .pk .pkNama{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:28px;margin:6px 0 0;line-height:1.1;text-wrap:balance}
+/* The pop-up gives titles room on the right for its ✕; the name sits below the cover, so keep it truly centred */
+.pk h2.pkNama{padding-left:0;padding-right:0}
 .pk .pkChip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#7a4b00;background:linear-gradient(135deg,#fff1c2,#ffd76a);box-shadow:0 3px 10px rgba(245,182,49,.35);text-transform:uppercase}
 .pk .pkQuote{font-style:italic;margin:10px auto 0;max-width:28ch;font-size:14px;text-wrap:pretty}
 .pk .pkTags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
