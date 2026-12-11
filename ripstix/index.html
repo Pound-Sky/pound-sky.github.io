@@ -75,9 +75,9 @@ input[type=date]{-webkit-appearance:none;appearance:none;height:46px}
 textarea{min-height:70px;resize:vertical}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.tile{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 6px 18px rgba(29,61,92,.08);min-width:0}
-.tile span{display:block;font-size:11.5px;font-weight:700;color:var(--muted)}
-.tile b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:24px;line-height:1.15;color:var(--deep)}
+.tile{background:#fff;border-radius:14px;padding:12px 10px;box-shadow:0 6px 18px rgba(29,61,92,.08);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tile span{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.tile b{display:block;order:-1;font-family:Anton,sans-serif;font-weight:400;font-size:32px;line-height:1.1;color:var(--deep)}
 .tile.warn b{color:#c0392b}
 .it{display:flex;align-items:center;gap:12px;padding:10px 0}
 .it+.it{border-top:1px solid var(--line)}
@@ -138,6 +138,13 @@ textarea{min-height:70px;resize:vertical}
 .rk b{font-family:Anton,sans-serif;font-weight:400;font-size:22px;line-height:1.1}
 .rk small{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
 .rk.cadangan{background:#fff6db}.rk.cadangan small{color:#a8651a}
+.subH{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:4px 0 8px}.subH~.subH{margin-top:16px}
+#logList{overflow-y:auto;overscroll-behavior:contain}
+#logList.lanjut{-webkit-mask-image:linear-gradient(#000 calc(100% - 48px),transparent);mask-image:linear-gradient(#000 calc(100% - 48px),transparent)}
+.rwMore{display:block;width:34px;height:20px;margin:2px auto 0;padding:0;border:0;background:none;color:var(--muted);cursor:pointer;animation:rwBob 1.6s ease-in-out infinite}
+.rwMore .ik,.rwMore svg{width:100%;height:100%;display:block}
+@keyframes rwBob{50%{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.rwMore{animation:none}}
 .rk.pensiun,.rk.pindah{background:#f1f3f5;color:#8a96a3}.rk.pindah small{color:var(--deep);font-weight:700}
 .nasib p{background:var(--soft);border-radius:10px;padding:9px 12px;font-size:13.5px;margin:12px 0 0}
 .dtHead{display:flex;align-items:center;gap:12px;margin-bottom:10px}.dtHead .ik{width:60px;height:60px;flex:none}.dtHead .ik svg{width:100%;height:100%}
@@ -295,12 +302,11 @@ input,textarea,select,option{text-wrap:wrap}
   </section>
   <section id="app" hidden>
     <div class="top"><small>POUND.SKY · ADMIN</small><h1>Ripstix</h1></div>
-    <p class="muted" style="margin:4px 0 0">Berapa kali tiap pasang dipakai sampai patah, supaya kelihatan ripstix-nya awet dan sepadan atau tidak.</p>
     <div class="ok" id="kabarBaru" hidden></div>
     <div class="tiles" id="tiles"></div>
     <div class="panel"><h2>🥢 Siap dipakai</h2><div class="rgrid" id="gAktif"><p class="muted"><span class="spin"></span> Memuat…</p></div></div>
-    <div class="panel" id="pPensiun" hidden><h2>📜 Nomor lama</h2><p class="muted" style="margin:-4px 0 8px;font-size:12.5px">Stik yang masih bagus lanjut dipakai dengan nomor baru. Angka terpakai = umur nomor itu.</p><div class="rgrid" id="gPensiun"></div></div>
-    <div class="panel log"><h2>💥 Catatan patah</h2><div id="vLog"></div></div>
+    <div class="panel" id="pPensiun" hidden><h2>📜 Nomor lama</h2><div id="gPensiun"></div></div>
+    <div class="panel log"><h2>💥 Catatan patah</h2><div id="vLog"></div><div id="vLogInfo"></div></div>
   </section>
 </main>
 <button class="btn fab" id="catatBtn" type="button">💥 Catat patah</button>
@@ -378,33 +384,37 @@ function mulai() {
 }
 
 const S = { d: null, stik: 1 };
-/** Two crossed ripstix; 'patah' = one stick snapped (a spare), 'pensiun' = the same in grey. */
+/** Two crossed ripstix. 'patah' = one stick snapped (a spare); 'pindah' = grey, its good stick lives on in a new number
+    (green arrow badge); 'habis' = both sticks snapped, grey (the pair has ended). */
 function ikon(jenis) {
-  const abu = jenis === 'pensiun', body = abu ? '#c9d1d9' : '#a8d93f', tip = abu ? '#e6ebef' : '#e2f7a1', grip = abu ? '#8e9aa6' : '#2f5d1e';
+  if (jenis === 'pensiun') jenis = 'habis';
+  const abu = jenis === 'pindah' || jenis === 'habis', body = abu ? '#c9d1d9' : '#a8d93f', tip = abu ? '#e6ebef' : '#e2f7a1', grip = abu ? '#8e9aa6' : '#2f5d1e';
   const utuh = r => '<g transform="rotate(' + r + ' 32 32)"><rect x="29" y="4" width="6" height="56" rx="3" fill="' + body + '"/><rect x="29" y="4" width="6" height="8" rx="3" fill="' + tip + '"/><rect x="29" y="45" width="6" height="15" rx="2.5" fill="' + grip + '"/></g>';
   const patah = r => '<g transform="rotate(' + r + ' 32 32)"><g transform="translate(3.5 -2.5) rotate(-20 32 25)"><path d="M29 7a3 3 0 0 1 6 0v18l-1.5 1.8-1.5-1.8-1.5 1.8-1.5-1.8z" fill="' + body + '"/><rect x="29" y="4" width="6" height="8" rx="3" fill="' + tip + '"/></g>'
     + '<path d="M29 31l1.5-1.8 1.5 1.8 1.5-1.8 1.5 1.8V57a3 3 0 0 1-6 0z" fill="' + body + '"/><rect x="29" y="45" width="6" height="15" rx="2.5" fill="' + grip + '"/></g>';
   const kilat = jenis === 'patah' ? '<g stroke="#f0a500" stroke-width="2.6" stroke-linecap="round"><path d="M47 27l5-3M48 33h6M46 39l4 3"/></g>' : '';
-  return '<svg viewBox="0 0 64 64" aria-hidden="true">' + utuh(-32) + (jenis === 'utuh' ? utuh(32) : patah(32)) + kilat + '</svg>';
+  const kiri = jenis === 'habis' ? '<g transform="translate(64 0) scale(-1 1)">' + patah(32) + '</g>' : utuh(-32);
+  const panah = jenis === 'pindah' ? '<circle cx="50" cy="50" r="11" fill="#2e9e4f" stroke="#fff" stroke-width="2.5"/><path d="M44.5 50h10M51 45.5l4.5 4.5-4.5 4.5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' : '';
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">' + kiri + (jenis === 'utuh' ? utuh(32) : patah(32)) + kilat + panah + '</svg>';
 }
 function svgEl(s) { const d = document.createElement('span'); d.className = 'ik'; d.innerHTML = s; return d; }
 function kartu(k) {
   const jenis = k.keadaan === 'aktif' ? 'utuh' : k.keadaan === 'cadangan' ? 'patah' : 'pensiun';
   if (k.keadaan === 'pindah') return h('button', { type: 'button', class: 'rk pindah', onclick: () => detail(k), 'aria-label': 'Ripstix nomor ' + k.no + ', lanjut sebagai nomor ' + k.pindah.baru },
-    svgEl(ikon('pensiun')), h('b', {}, k.no), h('small', {}, '→ jadi no. ' + k.pindah.baru));
+    svgEl(ikon('pindah')), h('b', {}, k.no), h('small', {}, 'jadi no. ' + k.pindah.baru));
   return h('button', { type: 'button', class: 'rk ' + k.keadaan, onclick: () => detail(k), 'aria-label': 'Ripstix nomor ' + k.no },
     svgEl(ikon(jenis)), h('b', {}, k.no),
-    h('small', {}, k.keadaan === 'cadangan' ? 'cadangan' : k.pakai + '× terpakai'));
+    h('small', {}, k.keadaan === 'cadangan' ? 'cadangan' : k.keadaan === 'pensiun' ? 'selesai · ' + k.pakai + '×' : k.pakai + '× terpakai'));
 }
 function detail(k) {
   const baris = (l, v) => v ? h('div', { class: 'dr' }, h('span', {}, l), h('b', {}, v)) : null;
   const p = k.patah[k.patah.length - 1];
-  put($('dtIsi'), h('div', { class: 'dtHead' }, svgEl(ikon(k.keadaan === 'aktif' ? 'utuh' : k.keadaan === 'cadangan' ? 'patah' : 'pensiun')), h('div', {}, h('h2', { style: 'margin:0' }, 'No. ' + k.no),
+  put($('dtIsi'), h('div', { class: 'dtHead' }, svgEl(ikon(k.keadaan === 'aktif' ? 'utuh' : k.keadaan === 'cadangan' ? 'patah' : k.keadaan)), h('div', {}, h('h2', { style: 'margin:0' }, 'No. ' + k.no),
       h('span', { class: 'chip ' + (k.keadaan === 'aktif' ? 'ok' : k.keadaan === 'cadangan' ? 'mid' : 'off') }, k.keadaan === 'aktif' ? 'siap dipakai' : k.keadaan === 'cadangan' ? 'cadangan · sisa 1 stik' : k.keadaan === 'pindah' ? 'stiknya lanjut di no. ' + k.pindah.baru : 'patah semua'))),
     baris(k.keadaan === 'pensiun' || k.keadaan === 'pindah' ? 'Dipakai sampai patah' : 'Sudah dipakai', k.pakai + '× kelas'),
     baris('Pertama dipakai', k.pertama ? tgl(k.pertama) : ''),
     baris(k.keadaan === 'pensiun' || k.keadaan === 'pindah' ? 'Terakhir dipakai' : 'Terakhir', k.terakhir ? tgl(k.terakhir) : ''),
-    k.patah.map(x => baris('Patah ' + x.stik + ' stik', tgl(x.tgl) + (x.lokasi ? ' · ' + x.lokasi : ''))),
+    k.patah.map(x => baris('Patah ' + x.stik + ' stik', x.tgl ? tgl(x.tgl) + (x.lokasi ? ' · ' + x.lokasi : '') : '–')),
     k.asal ? baris('Rakitan', 'dari no. ' + k.asal.dari.join(' + ') + ' · ' + tgl(k.asal.tgl)) : null,
     k.pindah ? baris('Sisa stiknya', 'jadi no. ' + k.pindah.baru) : null,
     !k.pakai && !k.patah.length && !k.asal ? h('p', { class: 'muted' }, 'Belum pernah dipakai di kelas.') : null,
@@ -416,18 +426,37 @@ function tampil(d) {
   S.d = d;
   const r = d.ringkas;
   put($('tiles'),
-    h('div', { class: 'tile' }, h('span', {}, 'Total dipakai'), h('b', {}, r.total + '×')),
-    h('div', { class: 'tile' }, h('span', {}, 'Rata-rata sampai patah'), h('b', {}, r.rata ? r.rata + '×' : '–'), r.rata ? null : h('small', {}, 'belum ada yang patah')),
-    h('div', { class: 'tile' }, h('span', {}, 'Biaya per pakai'), h('b', { style: r.perPakai ? 'font-size:19px;padding-top:3px' : '' }, r.perPakai ? rp(r.perPakai) : '–'), r.perPakai ? null : h('small', {}, 'isi Biaya beli di sheet')));
+    h('div', { class: 'tile' }, h('span', {}, 'kali dipakai'), h('b', {}, r.total + '×')),
+    h('div', { class: 'tile' }, h('span', {}, 'awet rata-rata'), h('b', {}, r.rata ? r.rata + '×' : '–')),
+    h('div', { class: 'tile' }, h('span', {}, 'biaya sekali pakai'), h('b', { style: r.perPakai ? 'font-size:22px;padding:5px 0 3px' : '' }, r.perPakai ? rp(r.perPakai) : '–')));
   const lama = k => k.keadaan === 'pensiun' || k.keadaan === 'pindah';
   const siap = d.kartu.filter(k => !lama(k)).sort((a, b) => (a.keadaan === b.keadaan ? Number(a.no) - Number(b.no) : a.keadaan === 'aktif' ? -1 : 1));
   const pensiun = d.kartu.filter(lama).sort((a, b) => Number(a.no) - Number(b.no));
   put($('gAktif'), siap.length ? siap.map(kartu) : h('p', { class: 'muted' }, 'Tab Ripstix masih kosong.'));
   $('pPensiun').hidden = !pensiun.length;
-  put($('gPensiun'), pensiun.map(kartu));
-  put($('vLog'), !d.adaTabPatah ? h('p', { class: 'muted' }, 'Tab "Ripstix Patah" belum ada di sheet.') : d.log.length ? d.log.map(x => h('div', { class: 'it' },
-    h('div', { class: 'nm' }, h('b', {}, 'No. ' + x.no + ' · ' + x.stik + ' stik'), h('small', {}, [tgl(x.tgl), x.lokasi, x.ket].filter(Boolean).join(' · '))))) : h('p', { class: 'muted' }, 'Belum ada yang patah. Semoga awet! 🥢'),
-    d.pinjam30 || d.bawa30 ? h('p', { class: 'muted', style: 'margin:10px 0 0;font-size:12.5px' }, '30 hari terakhir: ' + [d.pinjam30 ? d.pinjam30 + '× pinjam ripstix orang' : '', d.bawa30 ? d.bawa30 + '× Sky Squad bawa sendiri' : ''].filter(Boolean).join(' · ')) : null);
+  const lanjut = pensiun.filter(k => k.keadaan === 'pindah'), habis = pensiun.filter(k => k.keadaan === 'pensiun');
+  put($('gPensiun'), lanjut.length ? [h('h3', { class: 'subH' }, '🔁 Lanjut di nomor baru'), h('div', { class: 'rgrid' }, lanjut.map(kartu))] : null,
+    habis.length ? [h('h3', { class: 'subH' }, '🪦 Patah semua'), h('div', { class: 'rgrid' }, habis.map(kartu))] : null);
+  // Old entries from before the web have no date: show a dash instead of their setup note
+  put($('vLog'), !d.adaTabPatah ? h('p', { class: 'muted' }, 'Tab "Ripstix Patah" belum ada di sheet.') : d.log.length ? h('div', { id: 'logList' }, d.log.map(x => h('div', { class: 'it' },
+    h('div', { class: 'nm' }, h('b', {}, 'No. ' + x.no + ' · ' + x.stik + ' stik'), h('small', {}, x.tgl ? [tgl(x.tgl), x.lokasi, x.ket].filter(Boolean).join(' · ') : '–'))))) : h('p', { class: 'muted' }, 'Belum ada yang patah. Semoga awet! 🥢'),
+    h('button', { type: 'button', class: 'rwMore', id: 'logMore', 'aria-label': 'Lihat catatan lainnya', hidden: true, onclick: () => $('logList').scrollBy({ top: $('logList').clientHeight * 0.8, behavior: 'smooth' }) },
+      svgEl('<svg viewBox="0 0 34 20" aria-hidden="true"><path d="M7 6l10 9 10-9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')));
+  batasLog();
+  put($('vLogInfo'), d.pinjam30 || d.bawa30 ? h('p', { class: 'muted', style: 'margin:10px 0 0;font-size:12.5px' }, '30 hari terakhir: ' + [d.pinjam30 ? d.pinjam30 + '× pinjam ripstix orang' : '', d.bawa30 ? d.bawa30 + '× Sky Squad bawa sendiri' : ''].filter(Boolean).join(' · ')) : null);
+}
+/** Breaks log: five rows plus a peek of the sixth, fading out, with a bobbing arrow (same as Riwayat Poundku) */
+const LOG_BARIS = 5;
+function batasLog() {
+  const ul = $('logList'); if (!ul) return;
+  requestAnimationFrame(() => {
+    const li = [...ul.children];
+    if (li.length <= LOG_BARIS) { ul.style.maxHeight = ''; ul.classList.remove('lanjut'); $('logMore').hidden = true; return; }
+    const gap = li[1].offsetTop - li[0].offsetTop - li[0].offsetHeight;
+    ul.style.maxHeight = Math.round(li.slice(0, LOG_BARIS).reduce((a, x) => a + x.offsetHeight + gap, 0) + li[LOG_BARIS].offsetHeight * 0.45) + 'px';
+    const cek = () => { const ujung = ul.scrollTop + ul.clientHeight >= ul.scrollHeight - 4; ul.classList.toggle('lanjut', !ujung); $('logMore').hidden = ujung; };
+    ul.onscroll = cek; cek();
+  });
 }
 function nasib() {
   if (!S.d) return;
