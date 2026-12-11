@@ -32,8 +32,8 @@ h1,h2,h3{text-wrap:balance}
 .field>label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:4px}
 .field>label em{font-style:normal;font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 8px;flex:none}
 em.w{background:#ffe3e3;color:#a12b2b}em.o{background:#eef3f7;color:#5e7489}
-input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fbfdff;color:var(--ink)}
-input:focus,textarea:focus{outline:none;border-color:var(--deep);box-shadow:0 0 0 3px rgba(47,127,193,.15)}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fbfdff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--deep);box-shadow:0 0 0 3px rgba(47,127,193,.15)}
 input[readonly]{background:#f1f5f9;color:var(--muted)}
 textarea{min-height:90px;resize:vertical}
 .hint{font-size:12px;color:var(--muted);margin:4px 0 0}
@@ -157,6 +157,14 @@ dialog::backdrop{background:rgba(10,20,30,.55)}
       <p class="hint" id="momenProg" hidden></p>
     </div>
 
+    <div class="panel" id="fkPanel" hidden>
+      <h2>🥁 Foto kelas</h2>
+      <p class="muted" style="margin:-4px 0 10px">Foto kelas yang kamu ajar. Poses yang hadir bisa melihatnya di Riwayat Poundku.</p>
+      <div class="field" style="margin-top:0"><label for="fkKelas">Kelas</label><select id="fkKelas"></select></div>
+      <div class="momen" id="fkFoto" style="margin-top:12px"></div>
+      <p class="hint" id="fkProg" hidden></p>
+    </div>
+
     <div class="err" id="sErr" hidden></div>
     <div class="ok" id="sOk" hidden>Profil tersimpan! ✨</div>
     <button class="btn save" id="simpan" type="button">Simpan profil</button>
@@ -273,7 +281,7 @@ function isi(d) {
   $('brandHint').textContent = ps ? 'Kamu Pro Pound.Sky, jadi chip-mu bertuliskan ✦ POUND PRO · POUND.SKY.' : 'Tampil di chip profilmu: ✦ POUND PRO · ' + (p.brand || 'NAMA KOMUNITAS').toUpperCase();
   S.gaya = (p.gaya || []).slice(); renderGaya(d.gayaPilihan);
   setLagu(p.lagu || '');
-  renderGambar(); renderMomen();
+  renderGambar(); renderMomen(); renderKelasFoto();
   tampilkan('app');
 }
 function renderGambar() {
@@ -325,14 +333,14 @@ function gambarKecil(file, size, type) {
     img.src = url;
   });
 }
-function gambarBesar(file) {
+function gambarBesar(file, maks) {
   return new Promise((ok, no) => {
     const img = new Image(); const url = URL.createObjectURL(file);
     img.onload = () => {
-      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const k = Math.min(1, (maks || 1600) / Math.max(img.width, img.height));
       const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      ok(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+      ok(c.toDataURL('image/jpeg', maks ? 0.9 : 0.85).split(',')[1]);
     };
     img.onerror = () => no(new Error('Foto tidak bisa dibuka.'));
     img.src = url;
@@ -373,6 +381,57 @@ async function tambahMomen(files) {
     }
     $('momenProg').textContent = 'Foto tersimpan ✓';
   } catch (e) { $('momenProg').textContent = e.message; }
+}
+
+/* Class photos: classes this Pro taught (collab included), into the same album poses see in Riwayat Poundku */
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const fotoUrl = (id, w) => 'https://lh3.googleusercontent.com/d/' + id + '=w' + w;
+function renderKelasFoto(tanpaMuat) {
+  const list = S.d.kelasFoto || [];
+  $('fkPanel').hidden = !list.length;
+  if (!list.length) return;
+  const pilih = list.some(k => k.id === S.fkId) ? S.fkId : list[0].id;
+  $('fkKelas').replaceChildren(...list.map(k => {
+    const [, m, d] = k.tgl.split('-').map(Number);
+    return h('option', { value: k.id }, d + ' ' + BLN[m - 1] + ' · ' + (k.nama || 'Kelas') + ' · ' + k.lokasi + (k.n ? ' · 📸 ' + k.n : ''));
+  }));
+  $('fkKelas').value = pilih;
+  if (!tanpaMuat && (pilih !== S.fkId || !S.fk)) muatFotoKelas(pilih);
+}
+$('fkKelas').onchange = () => muatFotoKelas($('fkKelas').value);
+function muatFotoKelas(id) {
+  S.fkId = id; S.fk = null;
+  $('fkFoto').replaceChildren(h('p', { class: 'muted', style: 'grid-column:1/-1;margin:0' }, h('span', { class: 'spin' }), ' Memuat foto…'));
+  api('proFotoKelas', S.token, id).then(d => { if (S.fkId === id) { S.fk = d; gambarFotoKelas(); } })
+    .catch(e => { $('fkFoto').replaceChildren(h('p', { class: 'muted', style: 'grid-column:1/-1;margin:0' }, e.message)); });
+}
+function gambarFotoKelas() {
+  const d = S.fk, n = d.foto.length;
+  const k = (S.d.kelasFoto || []).find(x => x.id === S.fkId);
+  if (k && k.n !== n) { k.n = n; renderKelasFoto(true); }
+  $('fkFoto').replaceChildren(...d.foto.map(f => h('div', { class: 'm' },
+    h('img', { src: fotoUrl(f.id, 400), alt: 'Foto kelas', loading: 'lazy' }),
+    f.milik ? h('span', { class: 'ak' }, h('button', { type: 'button', 'aria-label': 'Hapus foto', onclick: () => hapusFotoKelas(f.id) }, '🗑️')) : null)),
+    n < d.maks ? h('label', { class: 'add' }, h('span', {}, h('b', {}, '＋'), 'Tambah foto'), h('input', { type: 'file', accept: 'image/*', multiple: '', hidden: '', onchange: e => tambahFotoKelas([...e.target.files]) })) : null);
+}
+async function tambahFotoKelas(files) {
+  const id = S.fkId, sisa = S.fk.maks - S.fk.foto.length;
+  files = files.slice(0, sisa);
+  $('fkProg').hidden = false;
+  let gagal = 0;
+  for (let i = 0; i < files.length; i++) {
+    $('fkProg').textContent = 'Mengunggah foto ' + (i + 1) + ' dari ' + files.length + '…';
+    try { await api('proTambahFotoKelas', S.token, id, { type: 'image/jpeg', data: await gambarBesar(files[i], 2560) }); }
+    catch (e) { gagal++; $('fkProg').textContent = e.message; }
+  }
+  if (!gagal) $('fkProg').textContent = 'Foto tersimpan ✓';
+  if (S.fkId === id) muatFotoKelas(id);
+}
+function hapusFotoKelas(fileId) {
+  if (!confirm('Hapus foto ini?')) return;
+  $('fkProg').hidden = false; $('fkProg').textContent = 'Menghapus…';
+  api('proHapusFotoKelas', S.token, S.fkId, fileId).then(d => { S.fk = d; gambarFotoKelas(); $('fkProg').hidden = true; })
+    .catch(e => { $('fkProg').textContent = e.message; });
 }
 
 $('simpan').onclick = () => {

@@ -1370,7 +1370,7 @@ function renderBuka() {
     $('buka').replaceChildren(...list.map(c => {
       const [y, m, dd] = c.tanggal.split('-').map(Number);
       const penuh = c.sisa === 0, ikut = sudah.has(c.id);
-      const b = h('button', { type: 'button', class: 'btn small' + (ikut || penuh ? ' ghost' : '') }, ikut ? '✓ Terdaftar' : penuh ? 'Penuh' : 'Daftar');
+      const b = h('button', { type: 'button', class: 'btn small' + (ikut || penuh ? ' ghost' : ''), 'aria-label': ikut ? 'Sudah terdaftar' : null, title: ikut ? 'Sudah terdaftar' : null }, ikut ? '✓' : penuh ? 'Penuh' : 'Daftar');
       b.disabled = ikut || penuh;
       b.onclick = () => {
         localStorage.setItem('psDaftar', JSON.stringify({ kelas: c.id, wa: S.me.wa, t: Date.now() }));

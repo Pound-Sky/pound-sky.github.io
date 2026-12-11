@@ -134,6 +134,9 @@ input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px color-
 .spin{display:inline-block;width:15px;height:15px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px}
 @keyframes s{to{transform:rotate(360deg)}}
 .done{text-align:center}
+.done .hero.one{font-size:clamp(30px,8.5vw,44px);margin:26px 0 18px;text-wrap:balance}
+.done .hero.one b{font-weight:400;color:var(--accent);white-space:nowrap}
+.nw{white-space:nowrap}
 footer{text-align:center;font-size:13px;margin-top:22px;opacity:.9}
 footer a{color:inherit}
 [hidden]{display:none!important}
@@ -571,12 +574,14 @@ function done(r) {
   $('app').hidden = true;
   const v = $('doneView'); v.hidden = false;
   v.replaceChildren(
-    h('h1', { class: 'hero' }, h('span', { class: 'l1' }, 'See you,'), h('span', { class: 'l2' }, r.nama.join(' & ') + '!')),
+    // One line: nicknames are short. Name kept whole (nowrap) so it never splits.
+    h('h1', { class: 'hero one' }, 'See you, ', h('b', {}, r.nama.join(' & ') + '!')),
     h('div', { class: 'panel', style: 'text-align:left' },
       h('p', { style: 'margin:0;font-weight:600' }, '✅ Pendaftaran diterima'),
       h('p', { class: 'cname', style: 'margin:8px 0 0' }, className(c)),
-      h('p', { style: 'margin:2px 0 10px' }, p.hari + ', ' + p.d + ' ' + p.bulan + ' ' + p.y + ' · ' + txt(c.jam) + ' WIB · ' + txt(c.lokasi)),
-      h('p', { class: 'muted', style: 'margin:0 0 12px' }, (r.total ? 'Admin akan mengecek bukti transfer kamu. Total: ' + rp(r.total) + '.' : S.people.some(isTamu) ? 'Pembayarannya diatur langsung dengan Pro Ninette. 💙' : 'Kelas ini gratis dari loyalty card kamu. 🎉') + ' Pengingat dikirim ke email kamu sebelum kelas.'),
+      // Date on one line, time + place on the next: no stray word dropping to its own line
+      h('p', { style: 'margin:2px 0 14px' }, h('span', { class: 'nw' }, p.hari + ', ' + p.d + ' ' + p.bulan + ' ' + p.y), h('br'),
+        h('span', { class: 'nw' }, txt(c.jam) + ' WIB · ' + txt(c.lokasi))),
       h('a', { class: 'btn big', href: r.calendarUrl, target: '_blank', rel: 'noopener' }, '📅 Simpan ke Calendar'),
       c.maps ? h('a', { class: 'btn big', href: c.maps, target: '_blank', rel: 'noopener', style: 'margin-top:8px;background:#fff;color:#2f7fc1;border:2px solid #2f7fc1' }, '🗺️ Petunjuk arah ke ' + txt(c.lokasi)) : null,
       h('p', { class: 'muted', style: 'margin:14px 0 0' }, 'Jangan lupa bawa KTP/SIM ya! 🥁')),
