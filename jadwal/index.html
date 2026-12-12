@@ -507,7 +507,7 @@ input,textarea,select,option{text-wrap:wrap}
         <div class="field"><label for="eMatras">Sewa Matras (Rp)</label><input type="text" id="eMatras" inputmode="numeric" placeholder="5000"></div>
         <div class="field"><label for="eKuota">Kuota (Slot)</label><input type="text" id="eKuota" inputmode="numeric" placeholder="Kosong = bebas"></div>
       </div>
-      <p class="hint">OTS = harga kalau daftar di tempat. Harga berdua muncul sebagai pilihan di form.</p>
+      <p class="hint">Kuota = kapasitas nyaman tempatnya (Mubar 18, KFC 26). Kalau sudah terisi, form menampilkan Penuh; tambah lewat ＋ Slot Tambahan. OTS = harga kalau daftar di tempat.</p>
     </div>
 
     <div class="step" data-step="2" hidden>
@@ -553,6 +553,20 @@ input,textarea,select,option{text-wrap:wrap}
     <div class="warnBox" id="liburWarn" hidden></div>
     <div class="err" id="liburErr" hidden></div>
     <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="liburSimpan">🌴 Liburkan</button></div>
+  </div>
+</dialog>
+
+<!-- Extra slots for a full class -->
+<dialog id="slotDlg" aria-labelledby="slotT">
+  <div class="dlg">
+    <h2 id="slotT">Slot Tambahan</h2>
+    <div class="ringkas" id="slotKelas"></div>
+    <div class="field"><span class="lb">Tambah Berapa Slot?</span><div class="chipPilih" id="slotPilih"></div>
+      <input type="text" id="slotLain" inputmode="numeric" placeholder="Atau tulis jumlahnya" style="margin-top:8px" aria-label="Jumlah slot tambahan"></div>
+    <p class="hint" id="slotHasil"></p>
+    <p class="hint">Pastikan tempat dan ripstix masih cukup. Kuota awal tetap tercatat.</p>
+    <div class="err" id="slotErr" hidden></div>
+    <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="slotSimpan">Buka Slot Tambahan</button></div>
   </div>
 </dialog>
 
@@ -721,7 +735,7 @@ function kartu(k, lewat) {
       mati ? null : pengajar(k.pro),
       !mati && k.proIkut && k.proIkut.length ? h('div', { class: 'ikut' }, '✨ ' + k.proIkut.map(p => p.nama).join(' & ') + ' ikut sebagai poses') : null,
       mati ? null : kuota ? [h('div', { class: 'bar' }, h('i', { style: 'width:' + pct + '%' })),
-        h('div', { class: 'mt' }, h('b', { style: 'color:var(--ink)' }, String(isi)), ' dari ' + kuota + ' slot terisi', pct >= 100 ? ' · Penuh' : pct >= 80 ? ' · Hampir Penuh' : '')]
+        h('div', { class: 'mt' }, h('b', { style: 'color:var(--ink)' }, String(isi)), ' dari ' + kuota + ' slot terisi' + (k.tambah ? ' (termasuk ' + k.tambah + ' tambahan)' : ''), pct >= 100 ? ' · Penuh' : pct >= 80 ? ' · Hampir Penuh' : '')]
         : h('div', { class: 'mt', style: 'margin-top:4px' }, '👥 ' + isi + ' pendaftar' + (k.harga !== '' ? ' · ' + rp(k.harga) : '')),
       k.status === 'Libur' ? h('div', {}, h('span', { class: 'cap' }, '🌴 ' + (k.alasan || 'Libur')), arah ? h('div', { class: 'mt', style: 'margin-top:3px' }, '→ Diarahkan ke ' + tglTeks(arah.tgl) + ' · ' + arah.lokasi) : null) : null,
       k.refund && k.refund.perlu ? h('button', { type: 'button', class: 'cap warn', onclick: () => bukaRefund(k.id) }, '💸 ' + k.refund.perlu + ' perlu refund →')
@@ -731,6 +745,7 @@ function kartu(k, lewat) {
           : h('button', { type: 'button', class: 'btn small', onclick: () => bukaEd('kelas', k, 'ubah') }, '✏️ Ubah'),
         !mati ? h('a', { class: 'btn small ghost', href: '../poster/?kelas=' + encodeURIComponent(k.id) }, '🖼️ Poster') : null,
         !mati && !lewat && k.status === 'Buka' ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => salinLink(k) }, '🔗 Link Daftar') : null,
+        kuota && pct >= 80 && !mati && !lewat ? h('button', { type: 'button', class: 'btn small' + (pct >= 100 ? '' : ' ghost'), onclick: () => bukaSlot(k) }, '＋ Slot Tambahan') : null,
         rutin && !mati && !lewat ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => bukaLibur(k) }, '🌴 Libur') : null,
         k.status === 'Libur' ? null : lebih)));
 }
@@ -1031,6 +1046,26 @@ $('edHapus').onclick = () => {
   if (!confirm('Hapus kelas ini dari jadwal? Kelas yang belum punya pendaftar saja yang bisa dihapus.')) return;
   api('adminJadwalHapus', S.ed.id).then(d => { S.d = d; render(); dlgClean($('edDlg')); $('edDlg').close(); ok('Kelas dihapus ✓'); })
     .catch(e => { $('edErr').hidden = false; $('edErr').textContent = e.message; });
+};
+
+/* ---------- Slot Tambahan: more room for a full class, shown as such in the form ---------- */
+function bukaSlot(k) {
+  S.slot = { k: k, n: 5 };
+  $('slotKelas').replaceChildren(h('b', {}, k.nama), tglTeks(k.tgl) + ' · ' + k.terdaftar + ' dari ' + k.kuota + ' slot terisi');
+  $('slotLain').value = ''; $('slotErr').hidden = true;
+  renderSlot(); $('slotDlg').showModal();
+}
+function renderSlot() {
+  const n = angka($('slotLain').value) || S.slot.n;
+  $('slotPilih').replaceChildren(...[2, 5, 10].map(x => h('button', { type: 'button', 'aria-pressed': String(!angka($('slotLain').value) && S.slot.n === x), onclick: () => { S.slot.n = x; $('slotLain').value = ''; renderSlot(); } }, '+' + x)));
+  $('slotHasil').textContent = 'Kuota jadi ' + (Number(S.slot.k.kuota) + n) + ' slot. Di form tampil “🔥 Slot Tambahan · Sisa ' + (Number(S.slot.k.kuota) + n - S.slot.k.terdaftar) + ' Slot”.';
+  $('slotSimpan').textContent = 'Buka ' + n + ' Slot Tambahan';
+}
+$('slotLain').oninput = renderSlot;
+$('slotSimpan').onclick = () => {
+  const n = angka($('slotLain').value) || S.slot.n, b = $('slotSimpan'); b.disabled = true; $('slotErr').hidden = true;
+  api('adminSlotTambah', S.slot.k.id, n).then(d => { S.d = d; render(); $('slotDlg').close(); ok('🔥 ' + n + ' slot tambahan dibuka untuk ' + S.slot.k.nama + ' ✓'); })
+    .catch(e => { $('slotErr').hidden = false; $('slotErr').textContent = e.message; }).finally(() => { b.disabled = false; });
 };
 
 /* ---------- Libur: a Kelas Rutin date off, shown to poses struck through ---------- */

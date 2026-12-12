@@ -62,6 +62,7 @@ ul.list li:last-child{border-bottom:0}
 .kls:last-child{border-bottom:0}
 .kls.libur .dt{background:#eef1f4}.kls.libur .dt b{color:#9aa7b2}
 .kls .coret{color:#7d8b97;text-decoration:line-through;text-decoration-color:#b9c4cd}
+.tambahSlot{font-size:12px;font-weight:800;color:#c2410c}
 .liburCap{display:inline-block;margin-top:3px;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;background:#fff1d6;color:#a35a00}
 .kls .dt{width:50px;text-align:center;background:var(--soft);border-radius:10px;padding:5px 0;line-height:1.1}
 .kls .dt b{display:block;font-size:19px;color:var(--deep)}
@@ -1929,7 +1930,7 @@ function renderBuka() {
       }
       return h('div', { class: 'kls' },
         h('div', { class: 'dt' }, h('b', {}, String(dd)), h('span', {}, BLN[m - 1].toUpperCase())),
-        h('div', {}, h('b', {}, c.nama || 'Kelas ' + c.lokasi), h('div', { class: 'muted' }, HARI[new Date(y, m - 1, dd).getDay()] + ', ' + c.jam + ' WIB'), c.maps ? h('a', { class: 'mapsLink', href: c.maps, target: '_blank', rel: 'noopener', 'aria-label': 'Petunjuk arah ke ' + c.lokasi }, h('span', { class: 'nm' }, '📍 ' + c.lokasi), h('span', { class: 'arah' }, 'Arah ↗')) : h('div', { class: 'muted' }, c.lokasi),
+        h('div', {}, h('b', {}, c.nama || 'Kelas ' + c.lokasi), h('div', { class: 'muted' }, HARI[new Date(y, m - 1, dd).getDay()] + ', ' + c.jam + ' WIB'), c.tambahan && c.sisa ? h('div', { class: 'tambahSlot' }, '🔥 Slot Tambahan · Sisa ' + c.sisa) : null, c.maps ? h('a', { class: 'mapsLink', href: c.maps, target: '_blank', rel: 'noopener', 'aria-label': 'Petunjuk arah ke ' + c.lokasi }, h('span', { class: 'nm' }, '📍 ' + c.lokasi), h('span', { class: 'arah' }, 'Arah ↗')) : h('div', { class: 'muted' }, c.lokasi),
           olehPro(c.pro),
           proIkutBaris(c.proIkut)),
         b);

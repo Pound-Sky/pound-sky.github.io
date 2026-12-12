@@ -419,7 +419,7 @@ function renderCards() {
         c.proIkut && c.proIkut.length ? h('span', { class: 'cikut' }, '✨ ' + (c.proIkut.length === 1 ? txt(c.proIkut[0].nama) : c.proIkut.length + ' Pro') + ' ikut nge‑Pound bareng!') : null,
         h('span', { class: 'ckanan' }, h('span', { class: 'charga' }, k(c.harga), h('small', {}, 'per orang')),
           c.sisa != null ? h('span', { class: 'csisa' + (penuh ? ' penuh' : on ? '' : c.sisa <= 3 ? ' tipis' : '') },
-            penuh ? 'Penuh' : (on ? '✓ Dipilih · ' : '') + 'Sisa ' + c.sisa + ' Slot') : (on ? h('span', { class: 'csisa' }, '✓ Dipilih') : null))));
+            penuh ? 'Penuh' : (on ? '✓ Dipilih · ' : c.tambahan ? '🔥 Slot Tambahan · ' : '') + 'Sisa ' + c.sisa + ' Slot') : (on ? h('span', { class: 'csisa' }, '✓ Dipilih') : null))));
     // Event classes: the ticket design Ninette picked in Jadwal Kelas (TiketEvent.html)
     if (c.jenis === 'Event' && window.tiketHias) window.tiketHias(card, c.desain || 'bintang', th.deep, th.soft);
     return card;
