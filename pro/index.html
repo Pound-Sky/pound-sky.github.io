@@ -505,6 +505,12 @@ if (!API_URL) { tampilkan('masuk'); msg('Halaman ini belum tersambung ke server.
 .pk .pkRow .ic{font-size:20px;width:26px;text-align:center}
 .pk .pkRow small{display:block;color:#5e7489;font-size:11.5px;font-weight:600}
 .pk .nw{white-space:nowrap}
+.pk .pkCerita{margin-bottom:6px;text-align:left}.pk .pkCerita+.pkRow{border-top:1px solid #dfeaf3}
+.pk .pkKosong{background:#eef6fc;border-radius:14px;padding:14px;font-size:13.5px;text-align:center;text-wrap:balance}
+.pk .pkMore{display:block;width:100%;border:0;border-top:1px solid #edf2f6;background:none;padding:10px 0;font:inherit;font-size:12.5px;font-weight:700;color:#2f7fc1;cursor:pointer}
+.pk .pkAjak{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.pk .pkAjak a{display:flex;align-items:center;justify-content:center;text-align:center;border-radius:14px;padding:12px 8px;font-weight:800;font-size:13.5px;text-decoration:none;color:#1d3d5c;background:#fff;border:1.5px solid #d5e3ee;line-height:1.25}
+.pk .pkAjak a.wa{background:#25d366;border-color:#25d366;color:#fff}
 @media (prefers-reduced-motion:reduce){.pk .pkSlide img{transition:none}}
 /* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
    sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
@@ -543,10 +549,27 @@ input,textarea,select,option{text-wrap:wrap}
     return el('div', { class: 'pkKls' },
       el('div', { class: 'pkDt' }, el('b', {}, String(t.d)), el('span', {}, t.m.toUpperCase())),
       el('div', { class: 't' + (lewat ? ' lewat' : '') }, el('b', {}, k.nama || 'Kelas ' + k.lokasi),
-        lewat ? k.lokasi : [t.hari + ' · ', el('span', { class: 'nw' }, k.jam + ' WIB'), el('br'), '📍 ' + k.lokasi + ' ',
+        lewat ? [k.lokasi, k.n ? el('span', { class: 'nw' }, ' · 👥 ' + k.n + ' Sky Squad') : null] : [t.hari + ' · ', el('span', { class: 'nw' }, k.jam + ' WIB'), el('br'), '📍 ' + k.lokasi + ' ',
           k.maps ? el('a', { class: 'pkArah', href: k.maps, target: '_blank', rel: 'noopener' }, 'Arah ↗') : null]),
       !lewat && opt.daftar && bisaDaftar(k) ? el('button', { type: 'button', class: 'pkDaftar', onclick: function () { opt.daftar(k); } }, 'Daftar')
         : !lewat && opt.daftar ? el('span', { class: 'pkSegera' }, 'Dibuka', el('br'), 'Senin') : null);
+  }
+  // Shows 4, then 4 more each time the end of the list scrolls into view (or is tapped)
+  function riwayatList(list) {
+    var box = el('div', { class: 'pkList' }), shown = 0, io = null;
+    var more = el('button', { type: 'button', class: 'pkMore' }, 'Riwayat lainnya ⌄');
+    function tambah() {
+      list.slice(shown, shown + 4).forEach(function (k) { box.insertBefore(kelasRow(k, {}, true), more); });
+      shown += 4;
+      if (shown >= list.length) { more.remove(); if (io) io.disconnect(); }
+      else if (io) { io.unobserve(more); io.observe(more); }
+    }
+    more.onclick = tambah;
+    box.appendChild(more);
+    if ('IntersectionObserver' in window) io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; }) && box.isConnected) tambah(); });
+    tambah();
+    if (io && more.isConnected) io.observe(more);
+    return box;
   }
   function slideshow(ids) {
     var box = el('div', { class: 'pkSlide' }), dots = el('div', { class: 'pkDots' }), i = 0, t = null;
@@ -587,15 +610,24 @@ input,textarea,select,option{text-wrap:wrap}
     if (p.ikut && !bestie) stats.push(el('div', {}, el('b', {}, String(p.ikut)), el('span', {}, 'kelas nge‑Pound bareng')));
     if (p.sejak) stats.push(el('div', {}, el('b', {}, String(p.sejak)), el('span', {}, 'Pound Pro sejak')));
     var ig = (p.ig || '').replace(/^@/, '');
-    // Private classes always go through the Pound.Sky admin (Pro Ninette), only for Pro Sky; never a Pro's own number
+    // Private classes, partnerships and events always go through the Pound.Sky admin (Pro Ninette), only for Pro Sky;
+    // never a Pro's own number
     var waAdmin = bestie ? '' : String(opt.waAdmin || p.waAdmin || '').replace(/\D/g, '').replace(/^62/, '').replace(/^0/, '');
     var ninette = /ninette/i.test(p.nama || '');
-    var privat = waAdmin ? 'https://wa.me/62' + waAdmin + '?text=' + encodeURIComponent(ninette
-      ? 'Halo Pro Ninette! Aku lihat profilmu di Pound.Sky, mau tanya soal kelas privat dong 😊'
-      : 'Halo Pro Ninette! Aku lihat profil ' + p.nama + ' di Pound.Sky, mau tanya soal kelas privat dong 😊') : '';
+    var keAdmin = function (soal) {
+      return 'https://wa.me/62' + waAdmin + '?text=' + encodeURIComponent('Halo Pro Ninette! Aku lihat ' + (ninette ? 'profilmu' : 'profil ' + p.nama) + ' di Pound.Sky, mau tanya soal ' + soal + ' dong 😊');
+    };
     var info = [];
     if (p.lagu) info.push(el('div', { class: 'pkRow' }, el('span', { class: 'ic' }, '🎵'), el('div', {}, el('small', {}, 'Lagu andalan'), el('b', {}, p.lagu))));
     if (p.ngajar) info.push(el('div', { class: 'pkRow' }, el('span', { class: 'ic' }, '📍'), el('div', {}, el('small', {}, 'Ngajar di'), el('b', {}, p.ngajar))));
+    // Jadwal Kelas (Pro Sky) / Jadwal Collab (Bestie): upcoming classes, or a friendly note when there is none
+    var jadwalSec = el('div', { class: 'pkSec' }, el('h3', {}, bestie ? '🤝 Jadwal Collab' : '🗓️ Jadwal Kelas'),
+      kini.length ? el('div', { class: 'pkList' }, kini.map(function (k) { return kelasRow(k, opt, false); }))
+        : el('div', { class: 'pkKosong' }, bestie
+          ? ['Belum ada Collab lagi nih, semoga Pound.Sky bisa secepatnya collab lagi bareng ', el('span', { class: 'nw' }, p.brand + '!'), ' Doain ya! 🤞']
+          : ['Jadwal kelas berikutnya lagi disiapkan. ', el('span', { class: 'nw' }, 'Pantengin terus, ya! 🥁')]));
+    // Riwayat Mengajar / Riwayat Collab: the old server only sent the last 5 collabs of a Bestie
+    var riwayat = p.riwayat || (bestie ? p.collab : null) || [];
     return el('div', { class: 'pk' },
       el('div', { class: 'pkCover' }, el('span', { class: 'pkLogo' }, p.logo ? el('img', { src: p.logo, alt: '' }) : el('i', {}, bestie ? '💛' : '☁️'), el('span', {}, p.brand))),
       el('div', { class: 'pkRing' }, p.foto ? el('img', { src: p.foto, alt: 'Foto ' + p.nama }) : el('span', {}, depan)),
@@ -604,16 +636,18 @@ input,textarea,select,option{text-wrap:wrap}
         el('span', { class: 'pkChip' }, window.proHati(bestie, 15), bestie ? 'Bestie Sky · ' + p.brand : 'Pro Sky'),
         p.kalimat ? el('p', { class: 'pkQuote' }, '“' + p.kalimat + '”') : null,
         p.gaya && p.gaya.length ? el('div', { class: 'pkTags' }, p.gaya.map(function (g) { return el('span', {}, g); })) : null,
-        (ig || privat) ? el('div', { class: 'pkBtns' },
+        el('div', { class: 'pkBtns' },
           ig ? el('a', { href: 'https://instagram.com/' + encodeURIComponent(ig), target: '_blank', rel: 'noopener' }, '📷 @' + ig) : null,
-          privat ? el('a', { class: 'wa', href: privat, target: '_blank', rel: 'noopener' }, '💬 Kelas privat') : null) : null,
+          el('a', { href: '#', onclick: function (e) { e.preventDefault(); jadwalSec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, bestie ? '🤝 Jadwal Collab' : '🗓️ Jadwal Kelas')),
         stats.length ? el('div', { class: 'pkStats' }, stats) : null,
-        p.momen && p.momen.length ? el('div', { class: 'pkSec' }, el('h3', {}, '📸 Momen kebanggaan'), slideshow(p.momen)) : null,
-        kini.length ? el('div', { class: 'pkSec' }, el('h3', {}, bestie ? '🤝 Collab bareng Pound.Sky' : '🗓️ Jadwal ngajar'),
-          el('div', { class: 'pkList' }, kini.map(function (k) { return kelasRow(k, opt, false); }), bestie ? (p.collab || []).map(function (k) { return kelasRow(k, opt, true); }) : null))
-          : bestie && p.collab && p.collab.length ? el('div', { class: 'pkSec' }, el('h3', {}, '🤝 Collab bareng Pound.Sky'), el('div', { class: 'pkList' }, p.collab.map(function (k) { return kelasRow(k, opt, true); }))) : null,
-        p.cerita ? el('div', { class: 'pkSec' }, el('h3', {}, '💬 Cerita ' + p.nama), el('div', { class: 'pkBox' }, p.cerita)) : null,
-        info.length ? el('div', { class: 'pkSec' }, el('div', { class: 'pkBox' }, info)) : null));
+        (p.cerita || info.length) ? el('div', { class: 'pkSec' }, el('h3', {}, '👋 Kenalan Sama ' + p.nama),
+          el('div', { class: 'pkBox' }, p.cerita ? el('div', { class: 'pkCerita' }, p.cerita) : null, info)) : null,
+        p.momen && p.momen.length ? el('div', { class: 'pkSec' }, el('h3', {}, '📸 Momen Kebanggaan'), slideshow(p.momen)) : null,
+        jadwalSec,
+        riwayat.length ? el('div', { class: 'pkSec' }, el('h3', {}, bestie ? '🌈 Riwayat Collab' : '📖 Riwayat Mengajar'), riwayatList(riwayat)) : null,
+        waAdmin ? el('div', { class: 'pkAjak' },
+          el('a', { class: 'wa', href: keAdmin('kelas privat'), target: '_blank', rel: 'noopener' }, '💬 Kelas Privat'),
+          el('a', { href: keAdmin('kerja sama & event'), target: '_blank', rel: 'noopener' }, '🤝 Kerja Sama & Event')) : null));
   };
 })();
 </script>
