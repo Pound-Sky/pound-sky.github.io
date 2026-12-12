@@ -51,6 +51,13 @@ header{text-align:center}
 .card:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
 .card[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--t),0 8px 20px rgba(20,40,60,.18)}
 .card[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+.card.libur{cursor:default;background:repeating-linear-gradient(-45deg,#fbfcfd 0 10px,#f3f6f8 10px 20px)}
+.card.libur:hover{transform:none}
+.card.libur .stub{background:#b7c3cd}
+.card.libur .cname{color:#7d8b97;text-decoration:line-through;text-decoration-color:#b9c4cd}
+.liburCap{display:inline-block;align-self:flex-start;margin:4px 0 2px;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 10px;background:#fff1d6;color:#a35a00}
+.card .ganti{all:unset;display:block;cursor:pointer;margin-top:6px;font-size:13px;font-weight:800;color:#2f7fc1}
+.card .ganti:focus-visible{outline:3px solid #f0a500;outline-offset:2px;border-radius:6px}
 .card .stub{background-color:var(--t);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:14px 0;line-height:1}
 .card .stub small{font-size:10.5px;font-weight:800;letter-spacing:.12em;opacity:.92}
 .card .stub b{font:400 38px/1.05 Anton,sans-serif}
@@ -383,12 +390,18 @@ api('getFormData').then(data => {
   const pc = fresh && pre.kelas ? data.classes.find(x => x.id === pre.kelas && x.sisa !== 0) : null;
   if (pc) { pickClass(pc); startForm(); if (pre.wa && norm(S.people[0].wa) !== norm(pre.wa)) { S.people[0].wa = pre.wa; renderPeople(); check(0); } }
   else if (fresh && pre.wa) S.people[0].wa = pre.wa; // new number from the member page: filled in once a class is picked
+  // A class link shared by Ninette (Jadwal Kelas · Link Daftar): pound-sky.github.io/?kelas=ID
+  const lk = !pc && new URLSearchParams(location.search).get('kelas'), lc = lk && data.classes.find(x => x.id === lk && x.sisa !== 0);
+  if (lc) { pickClass(lc); startForm(); }
 }).catch(e => $('cards').replaceChildren(h('div', { class: 'err' }, 'Jadwal gagal dimuat. Coba muat ulang halaman.', e && e.message ? ' (' + e.message + ')' : '')));
 
 function renderCards() {
-  const list = S.data.classes;
-  if (!list.length) { $('cards').replaceChildren(h('p', { class: 'muted' }, 'Belum ada kelas yang dibuka minggu ini. Pantau Instagram ', txt(S.data.instagram), ' untuk jadwal berikutnya ya!')); return; }
-  $('cards').replaceChildren(...list.map(c => {
+  const list = S.data.classes, libur = S.data.libur || [];
+  if (!list.length && !libur.length) { $('cards').replaceChildren(h('p', { class: 'muted' }, 'Belum ada kelas yang dibuka minggu ini. Pantau Instagram ', txt(S.data.instagram), ' untuk jadwal berikutnya ya!')); return; }
+  // A Kelas Rutin day off stays in its place, struck through, so nobody wonders where it went
+  const semua = list.map(c => ({ c: c, t: c.tanggal + c.jam })).concat(libur.map(c => ({ c: c, t: c.tanggal + c.jam, libur: true }))).sort((a, b) => (a.t < b.t ? -1 : 1));
+  $('cards').replaceChildren(...semua.map(({ c, libur }) => {
+    if (libur) return tiketLibur(c);
     const p = dParts(c.tanggal), penuh = c.sisa === 0, on = S.kelas === c, th = theme(c.tema);
     const pilih = () => { if (!penuh) pickClass(c); };
     // A div with role=button (not a <button>) so the "Arah" link can sit inside it
@@ -412,6 +425,18 @@ function renderCards() {
     return card;
   }));
   isiFotoPro();
+}
+function tiketLibur(c) {
+  const p = dParts(c.tanggal), ganti = c.arah && S.data.classes.find(x => x.id === c.arah);
+  const tgl = iso => { const q = dParts(iso); return q.hari + ', ' + q.d + ' ' + q.m.charAt(0) + q.m.slice(1).toLowerCase(); };
+  return h('div', { class: 'card libur', 'aria-label': txt(className(c)) + ' ' + tgl(c.tanggal) + ' libur' },
+    h('span', { class: 'stub' }, h('small', {}, p.hari.toUpperCase()), h('b', {}, p.d), h('i', {}, p.m)),
+    h('span', { class: 'isi' },
+      h('span', { class: 'cname' }, className(c)),
+      h('span', { class: 'liburCap' }, '🌴 Libur' + (c.alasan ? ' · ' + txt(c.alasan) : '')),
+      c.lagi ? h('span', { class: 'cmeta' }, 'Masuk lagi ' + tgl(c.lagi)) : null,
+      ganti ? h('button', { type: 'button', class: 'ganti', onclick: () => { pickClass(ganti); } },
+        '→ Ikut ' + tgl(ganti.tanggal) + ' di ' + txt(ganti.lokasi.split(' ')[0])) : null));
 }
 /* Pro photos come from proList (the class data only carries names); loaded once, then filled into every ticket */
 let FOTO_PRO = null;

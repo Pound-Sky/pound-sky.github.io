@@ -772,7 +772,9 @@ function pas(root) {
 function pakaiJadwal(d) {
   S.d = d;
   const kini = d.hariIni || new Date().toISOString().slice(0, 10);
-  const list = (d.kelas || []).filter(k => String(k.status) !== 'Batal');
+  const list = (d.kelas || []).filter(k => String(k.status) !== 'Batal' && String(k.status) !== 'Libur');
+  // Opened from Jadwal Kelas right after saving a class: ../poster/?kelas=ID
+  if (!S.kelasId) S.kelasId = new URLSearchParams(location.search).get('kelas') || '';
   const nanti = list.filter(k => k.tgl >= kini), lewat = list.filter(k => k.tgl < kini).reverse();
   if (!list.find(k => k.id === S.kelasId)) S.kelasId = (nanti[0] || lewat[0] || {}).id || '';
   const opt = k => h('option', { value: k.id }, tglTeks(k.tgl) + ' · ' + (k.nama || 'Kelas') + ' · ' + k.lokasi);

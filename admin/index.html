@@ -134,7 +134,7 @@ function showMenu(r) {
     { ic: '🥁', label: label, main: true, href: '../kelas/',
       desc: (next ? tgl(next.tanggal) + ' · ' + next.lokasi + ' · ' + next.terdaftar + ' pendaftar' : 'Belum ada kelas minggu ini') + (belum ? ' · ⚠️ ' + belum + ' kelas belum beres' : '') },
     { grup: 'Kelas' },
-    { ic: '📅', label: 'Jadwal Kelas', href: '../jadwal/', desc: 'Tambah kelas, pengajar & kelas rutin' },
+    { ic: '📅', label: 'Jadwal Kelas', href: r.refund ? '../jadwal/#refund' : '../jadwal/', desc: r.refund ? '💸 ' + r.refund + ' refund belum dicatat' : 'Tambah kelas, pengajar & kelas rutin' },
     { ic: '🎵', label: 'Setlist', href: '../setlist/', desc: r.laguBaru && !r.laguBaru.sudah ? '🆕 Cek lagu baru rilis tgl 16' : 'Lagu per slot & link Spotify' },
     { ic: '🖼️', label: 'Buat Poster', href: '../poster/', desc: 'Poster kelas otomatis dari jadwal' },
     { grup: 'Komunitas' },

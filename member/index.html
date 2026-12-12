@@ -60,6 +60,9 @@ ul.list li:last-child{border-bottom:0}
 .tag.ok{background:#e3f4e8;color:#1e6b34}.tag.no{background:#fdecea;color:#8c1d13}.tag.warn{background:#fff3cd;color:#7a5b00}
 .kls{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .kls:last-child{border-bottom:0}
+.kls.libur .dt{background:#eef1f4}.kls.libur .dt b{color:#9aa7b2}
+.kls .coret{color:#7d8b97;text-decoration:line-through;text-decoration-color:#b9c4cd}
+.liburCap{display:inline-block;margin-top:3px;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;background:#fff1d6;color:#a35a00}
 .kls .dt{width:50px;text-align:center;background:var(--soft);border-radius:10px;padding:5px 0;line-height:1.1}
 .kls .dt b{display:block;font-size:19px;color:var(--deep)}
 .kls .dt span{font-size:11px;font-weight:700;color:var(--muted)}
@@ -1892,16 +1895,26 @@ function bukaProfil(id) {
 }
 
 /* ---------- Open classes: pick one, the form opens with it chosen and the number filled in ---------- */
-let JADWAL = null;
+let JADWAL = null, LIBUR = [];
 function renderBuka() {
   if (!JADWAL) {
-    JADWAL = cepat('getFormData', [], d => { JADWAL = Promise.resolve(d.classes); renderBuka(); }).then(d => d.classes).catch(() => null);
+    JADWAL = cepat('getFormData', [], d => { LIBUR = d.libur || []; JADWAL = Promise.resolve(d.classes); renderBuka(); }).then(d => { LIBUR = d.libur || []; return d.classes; }).catch(() => null);
   }
   JADWAL.then(list => {
     if (!list) { $('buka').replaceChildren(h('p', { class: 'muted' }, 'Jadwal belum bisa dimuat. '), h('a', { class: 'btn ghost', href: '../' }, 'Buka Form Pendaftaran')); return; }
     const sudah = new Set((S.me.nanti || []).map(x => x.kelasId));
-    if (!list.length) { $('buka').replaceChildren(h('p', { class: 'muted' }, 'Belum ada kelas yang dibuka. Pantau Instagram Pound.Sky ya!')); return; }
-    $('buka').replaceChildren(...list.map(c => {
+    if (!list.length && !LIBUR.length) { $('buka').replaceChildren(h('p', { class: 'muted' }, 'Belum ada kelas yang dibuka. Pantau Instagram Pound.Sky ya!')); return; }
+    // A Kelas Rutin day off stays in the list, struck through, so nobody wonders where it went
+    const semua = list.concat(LIBUR.map(c => Object.assign({ libur: true }, c))).sort((a, b) => (a.tanggal + a.jam < b.tanggal + b.jam ? -1 : 1));
+    $('buka').replaceChildren(...semua.map(c => {
+      if (c.libur) {
+        const [y, m, dd] = c.tanggal.split('-').map(Number);
+        return h('div', { class: 'kls libur' },
+          h('div', { class: 'dt' }, h('b', {}, String(dd)), h('span', {}, BLN[m - 1].toUpperCase())),
+          h('div', {}, h('b', { class: 'coret' }, c.nama || 'Kelas ' + c.lokasi), h('div', { class: 'muted' }, HARI[new Date(y, m - 1, dd).getDay()] + ', ' + c.jam + ' WIB'),
+            h('span', { class: 'liburCap' }, '🌴 Libur' + (c.alasan ? ' · ' + c.alasan : ''))),
+          h('span'));
+      }
       const [y, m, dd] = c.tanggal.split('-').map(Number);
       const penuh = c.sisa === 0, ikut = sudah.has(c.id);
       const ngajar = !!(S.me.pro && (c.pro || []).some(p => p.id === S.me.pro.id));
@@ -2056,7 +2069,7 @@ function pesanAjak(list) {
     N + N + 'Daftarnya gampang, di sini ya: ' + form + N + N + 'Yuk ikut yuk! 💙';
 }
 function siapkanAjak() {
-  if (!JADWAL) JADWAL = cepat('getFormData', [], d => { JADWAL = Promise.resolve(d.classes); renderBuka(); }).then(d => d.classes).catch(() => null);
+  if (!JADWAL) JADWAL = cepat('getFormData', [], d => { LIBUR = d.libur || []; JADWAL = Promise.resolve(d.classes); renderBuka(); }).then(d => { LIBUR = d.libur || []; return d.classes; }).catch(() => null);
   JADWAL.then(list => {
     const t = pesanAjak(list);
     $('ajakBtn').href = 'https://wa.me/?text=' + encodeURIComponent(t);

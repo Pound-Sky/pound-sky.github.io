@@ -213,6 +213,7 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
 body{text-wrap:balance}
 input,textarea,select,option{text-wrap:wrap}
 .nw{white-space:nowrap}
+.refundBar{display:block;background:#fff4e0;color:#8a4b00;border:1.5px solid #ffd79a;border-radius:12px;padding:10px 12px;font-weight:700;font-size:13.5px;text-decoration:none;margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -431,6 +432,7 @@ input,textarea,select,option{text-wrap:wrap}
     <div class="top">
       <div><small>POUND.SKY · ADMIN</small><h1 id="judul">Kelas</h1></div>
     </div>
+    <a class="refundBar" id="refundBar" href="../jadwal/#refund" hidden></a>
     <div class="chips" id="classes" role="group" aria-label="Pilih kelas"></div>
     <!-- Top stays small: class line, three counters (tap = filter) and one line of short notices -->
     <div class="panel headp">
@@ -635,11 +637,13 @@ function login() {
   api('adminClasses').then(r => {
     localStorage.setItem('psPin', PIN);
     $('login').hidden = true; $('app').hidden = false;
-    S.classes = r.classes; S.lama = r.lama || []; renderClasses(); pick(r.pilih);
+    S.classes = r.classes; S.lama = r.lama || []; refundBar(r.refund); renderClasses(); pick(r.pilih);
   }).catch(e => { $('loginErr').hidden = false; $('loginErr').textContent = e.message; })
     .finally(() => { $('loginBtn').disabled = false; });
 }
 $('loginBtn').onclick = login;
+/** Paid registrations of a class that did not happen (libur / batal) wait for Ninette to refund and record it. */
+function refundBar(n) { $('refundBar').hidden = !n; $('refundBar').textContent = '💸 ' + n + ' poses perlu refund (kelas libur/batal) · Catat di Jadwal Kelas →'; }
 $('pin').onkeydown = e => { if (e.key === 'Enter') login(); };
 $('logout').onclick = () => { localStorage.removeItem('psPin'); clearCache(); PIN = ''; $('pin').value = ''; showLogin(); };
 
@@ -1256,7 +1260,7 @@ else if (PIN) {
   let picked = false;
   cached('adminClasses', [], r => {
     $('app').hidden = false;
-    S.classes = r.classes; S.lama = r.lama || [];
+    S.classes = r.classes; S.lama = r.lama || []; refundBar(r.refund);
     if (!picked) { picked = true; pick(r.pilih); } else renderClasses();
   }).catch(e => { if ($('app').hidden || /PIN/.test(e.message)) showLogin(e.message); });
 }
