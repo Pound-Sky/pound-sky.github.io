@@ -8,7 +8,8 @@ self.addEventListener('fetch', e => {
   if (!halaman && !aset) return;
   const kunci = halaman ? u.origin + u.pathname : r;
   e.respondWith(caches.open(C).then(c => c.match(kunci).then(lama => {
-    const baru = fetch(r).then(res => { if (res.ok) c.put(kunci, res.clone()); return res; });
+    // Pages always ask the server (no 10-minute browser cache), so the reload notice comes on the very next visit
+    const baru = (halaman ? fetch(u.href, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(r)).then(res => { if (res.ok) c.put(kunci, res.clone()); return res; });
     if (lama) {
       // The saved copy is shown at once; when the fresh one differs, the page is told so it can offer a reload
       e.waitUntil(Promise.all([lama.clone().text(), baru.then(x => x.clone().text())]).then(([a, b]) => {
