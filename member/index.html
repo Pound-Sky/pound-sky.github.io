@@ -702,7 +702,7 @@ window.LoyaltyCard = (function () {
       <div class="tiles">
         <button class="tile" id="kartuTile" type="button" aria-label="Buka loyalty card">
           <span class="mini" id="miniKartu"></span>
-          <b>Loyalty card</b><span class="tsub" id="kartuTxt"></span></button>
+          <b>Loyalty Card</b><span class="tsub" id="kartuTxt"></span></button>
         <button class="tile" id="lencanaTile" type="button" aria-label="Lihat semua lencana">
           <span class="tb" id="tileBadge"></span>
           <b id="tileNama">Lencana</b><span class="tsub" id="lencanaTxt"></span></button>
@@ -2325,6 +2325,28 @@ input,textarea,select,option{text-wrap:wrap}
   }
   // Like Riwayat Poundku on the member page: three short rows plus a peek of the fourth, the rest scrolls inside
   // the box; the fade and the bobbing arrow go away at the bottom
+  /* Older logos were saved as a padded square, so a long logo became a thin line. Trim the white or
+     transparent edges once the picture loads, so every logo shows big enough to read. */
+  function logoRapi(img) {
+    img.addEventListener('load', function trim() {
+      img.removeEventListener('load', trim);
+      try {
+        var W = img.naturalWidth, H = img.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
+        var x = c.getContext('2d'); x.drawImage(img, 0, 0);
+        var d = x.getImageData(0, 0, W, H).data, x0 = W, y0 = H, x1 = -1, y1 = -1;
+        for (var y = 0; y < H; y++) for (var xx = 0; xx < W; xx++) {
+          var k = (y * W + xx) * 4;
+          if (d[k + 3] > 20 && !(d[k] > 238 && d[k + 1] > 238 && d[k + 2] > 238)) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        }
+        if (x1 < 0 || (x1 - x0 > W * 0.9 && y1 - y0 > H * 0.9)) return;
+        var p = 2; x0 = Math.max(0, x0 - p); y0 = Math.max(0, y0 - p); x1 = Math.min(W - 1, x1 + p); y1 = Math.min(H - 1, y1 + p);
+        var o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+        o.getContext('2d').drawImage(img, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+        img.src = o.toDataURL('image/png');
+      } catch (e) { /* keep it as it is */ }
+    });
+    return img;
+  }
   function riwayatList(list) {
     var box = el('div', { class: 'pkRw' + (list.length > 3 ? ' lanjut' : '') }, list.map(function (k) {
       var t = tglParts(k.tgl);
@@ -2402,7 +2424,7 @@ input,textarea,select,option{text-wrap:wrap}
     // Riwayat Mengajar / Riwayat Collab: the old server only sent the last 5 collabs of a Bestie
     var riwayat = p.riwayat || (bestie ? p.collab : null) || [];
     return el('div', { class: 'pk' },
-      el('div', { class: 'pkCover' }, el('span', { class: 'pkLogo' }, p.logo ? el('img', { src: p.logo, alt: '' }) : el('i', {}, bestie ? '💛' : '☁️'), el('span', {}, p.brand))),
+      el('div', { class: 'pkCover' }, el('span', { class: 'pkLogo' }, p.logo ? logoRapi(el('img', { src: p.logo, alt: '' })) : el('i', {}, bestie ? '💛' : '☁️'), el('span', {}, p.brand))),
       el('div', { class: 'pkRing' }, p.foto ? el('img', { src: p.foto, alt: 'Foto ' + p.nama }) : el('span', {}, depan)),
       el('div', { class: 'pkBody' },
         el('h2', { class: 'pkNama' }, p.nama),

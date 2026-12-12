@@ -427,7 +427,7 @@ function pickClass(c) {
     perks.length ? h('div', { class: 'perks' }, h('h3', {}, '🎉 Bonus Ikut Kelas Ini'), h('p', { class: 'lead' }, 'Sudah termasuk HTM ' + k(c.harga) + ', tanpa biaya tambahan'),
       perks.map(p => h('div', { class: 'perk' }, ikonEl(p[0]), h('span', {}, p[1])))) : null,
     c.catatan ? h('div', { class: 'box' }, h('h3', {}, '📌 Catatan Kelas'), txt(c.catatan)) : null,
-    S.data.wajib.map(x => h('div', { class: 'must' }, h('i', {}, '🪪'), h('div', {}, h('b', {}, 'Wajib dibawa'), h('span', {}, x)))),
+    S.data.wajib.map(x => h('div', { class: 'must' }, h('i', {}, '🪪'), h('div', {}, h('b', {}, 'Wajib Dibawa'), h('span', {}, x)))),
     h('div', { class: 'box' }, h('h3', {}, '👜 Disarankan Bawa'), h('ul', {},
       c.matras ? h('li', {}, 'Matras pribadi. Tidak punya? Bisa sewa ' + k(c.matras) + ' di langkah berikutnya ', h('span', { class: 'sisa' + (c.matrasSisa ? '' : ' habis') }, c.matrasSisa ? 'sisa ' + c.matrasSisa : 'sewa habis')) : null,
       S.data.saran.filter(x => !(c.matras && /matras/i.test(x))).map(x => h('li', {}, x)))),
