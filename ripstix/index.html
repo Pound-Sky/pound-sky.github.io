@@ -32,13 +32,21 @@ h2{font-size:16px;margin:0 0 8px}
 .panel{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 6px 18px rgba(29,61,92,.08)}
 .muted{color:var(--muted);font-size:13.5px}
 .info{background:#fff8e1;border-radius:14px;padding:12px 14px;font-size:13.5px}
+/* How it works: three short steps side by side (stacked on a phone) */
+.langkah{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.langkah div{background:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px;box-shadow:0 3px 12px rgba(29,61,92,.06)}
+.langkah i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#2f7fc1;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;margin-bottom:4px}
+.langkah b{font-size:14px}.langkah span{font-size:12.5px;color:#5e7489}
+@media (max-width:560px){.langkah{grid-template-columns:1fr}.langkah div{flex-direction:row;align-items:center;gap:10px}.langkah i{margin:0;flex:none}.langkah span::before{content:"· "}}
+.kecil{font-size:12.5px;margin:8px 2px 12px}.hati{vertical-align:-2px}
 .info code{background:#fff;border-radius:6px;padding:1px 6px;font-weight:700}
 .pro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .pro+.pro{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 .av{width:56px;height:56px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#7cc4ef,#b9a7f5,#ffb7d2,#ffd76a,#7cc4ef)}
 .av>*{width:100%;height:100%;border-radius:50%;border:2px solid #fff;object-fit:cover;display:grid;place-items:center;background:var(--soft);font-weight:800;font-size:20px}
 .pro b{font-size:15.5px}
-.chip{display:inline-block;font-size:10.5px;font-weight:800;border-radius:99px;padding:2px 8px;background:#fff1c2;color:#7a4b00;margin-left:4px;vertical-align:2px;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;border-radius:99px;padding:2px 8px;background:#fff1c2;color:#7a4b00;margin-left:4px;vertical-align:2px;white-space:nowrap}
+.chip.sky{background:#e3f2fc;color:#1f6fa8}
 .chip.off{background:#eef1f4;color:#5e7489}
 .chip.ok{background:#e3f4e8;color:#1e6b34}
 .meta{font-size:12.5px;color:var(--muted)}
@@ -347,7 +355,7 @@ input,textarea,select,option{text-wrap:wrap}
     var d = document.getElementById('psLinkDlg');
     if (!d) {
       d = document.createElement('dialog'); d.id = 'psLinkDlg'; d.setAttribute('aria-labelledby', 'psLinkT');
-      d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
+      d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link Member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
         '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim lewat WhatsApp</a>' +
         '<button type="button" id="psLinkX" style="display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #cfe0ee;background:#fff;color:#2f7fc1;cursor:pointer">Tutup</button></div>';
       document.body.append(d);
@@ -395,15 +403,15 @@ input,textarea,select,option{text-wrap:wrap}
     <div class="top"><small>POUND.SKY · ADMIN</small><h1>Ripstix</h1></div>
     <div class="ok" id="kabarBaru" hidden></div>
     <div class="tiles" id="tiles"></div>
-    <div class="panel"><h2>🥢 Siap dipakai</h2><div class="rgrid" id="gAktif"><p class="muted"><span class="spin"></span> Memuat…</p></div></div>
-    <div class="panel" id="pPensiun" hidden><h2>📜 Nomor lama</h2><div id="gPensiun"></div></div>
-    <div class="panel log"><h2>💥 Catatan patah</h2><div id="vLog"></div><div id="vLogInfo"></div></div>
+    <div class="panel"><h2>🥢 Siap Dipakai</h2><div class="rgrid" id="gAktif"><p class="muted"><span class="spin"></span> Memuat…</p></div></div>
+    <div class="panel" id="pPensiun" hidden><h2>📜 Nomor Lama</h2><div id="gPensiun"></div></div>
+    <div class="panel log"><h2>💥 Catatan Patah</h2><div id="vLog"></div><div id="vLogInfo"></div></div>
   </section>
 </main>
 <button class="btn fab" id="catatBtn" type="button">💥 Catat patah</button>
 <dialog id="ptDlg" aria-labelledby="ptT">
   <div class="dlg">
-    <h2 id="ptT">💥 Ada yang patah</h2>
+    <h2 id="ptT">💥 Ada Yang Patah</h2>
     <div class="grid2">
       <div class="field"><label for="ptNo">Nomor ripstix</label><select id="ptNo"></select></div>
       <div class="field"><label for="ptTgl">Tanggal</label><input type="date" id="ptTgl"></div>
@@ -517,7 +525,7 @@ function tampil(d) {
   S.d = d;
   const r = d.ringkas;
   put($('tiles'),
-    h('div', { class: 'tile' }, h('span', {}, 'kali dipakai'), h('b', {}, r.total + '×')),
+    h('div', { class: 'tile' }, h('span', {}, 'total terpakai'), h('b', {}, r.total + '×')),
     h('div', { class: 'tile' }, h('span', {}, 'awet rata-rata'), h('b', {}, r.rata ? r.rata + '×' : '–')),
     h('div', { class: 'tile' }, h('span', {}, 'biaya sekali pakai'), h('b', { style: r.perPakai ? 'font-size:22px;padding:5px 0 3px' : '' }, r.perPakai ? rp(r.perPakai) : '–')));
   const lama = k => k.keadaan === 'pensiun' || k.keadaan === 'pindah';
@@ -526,8 +534,8 @@ function tampil(d) {
   put($('gAktif'), siap.length ? siap.map(kartu) : h('p', { class: 'muted' }, 'Tab Ripstix masih kosong.'));
   $('pPensiun').hidden = !pensiun.length;
   const lanjut = pensiun.filter(k => k.keadaan === 'pindah'), habis = pensiun.filter(k => k.keadaan === 'pensiun');
-  put($('gPensiun'), lanjut.length ? [h('h3', { class: 'subH' }, '🔁 Lanjut di nomor baru'), h('div', { class: 'rgrid' }, lanjut.map(kartu))] : null,
-    habis.length ? [h('h3', { class: 'subH' }, '🪦 Patah semua'), h('div', { class: 'rgrid' }, habis.map(kartu))] : null);
+  put($('gPensiun'), lanjut.length ? [h('h3', { class: 'subH' }, '🔁 Lanjut Di Nomor Baru'), h('div', { class: 'rgrid' }, lanjut.map(kartu))] : null,
+    habis.length ? [h('h3', { class: 'subH' }, '🪦 Patah Semua'), h('div', { class: 'rgrid' }, habis.map(kartu))] : null);
   // Old entries from before the web have no date: show a dash instead of their setup note
   put($('vLog'), !d.adaTabPatah ? h('p', { class: 'muted' }, 'Tab "Ripstix Patah" belum ada di sheet.') : d.log.length ? h('div', { id: 'logList' }, d.log.map(x => h('div', { class: 'it' },
     h('div', { class: 'nm' }, h('b', {}, 'No. ' + x.no + ' · ' + x.stik + ' stik'), h('small', {}, x.tgl ? [tgl(x.tgl), x.lokasi, x.ket].filter(Boolean).join(' · ') : '–'))))) : h('p', { class: 'muted' }, 'Belum ada yang patah. Semoga awet! 🥢'),

@@ -32,13 +32,21 @@ h2{font-size:16px;margin:0 0 8px}
 .panel{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 6px 18px rgba(29,61,92,.08)}
 .muted{color:var(--muted);font-size:13.5px}
 .info{background:#fff8e1;border-radius:14px;padding:12px 14px;font-size:13.5px}
+/* How it works: three short steps side by side (stacked on a phone) */
+.langkah{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.langkah div{background:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px;box-shadow:0 3px 12px rgba(29,61,92,.06)}
+.langkah i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#2f7fc1;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;margin-bottom:4px}
+.langkah b{font-size:14px}.langkah span{font-size:12.5px;color:#5e7489}
+@media (max-width:560px){.langkah{grid-template-columns:1fr}.langkah div{flex-direction:row;align-items:center;gap:10px}.langkah i{margin:0;flex:none}.langkah span::before{content:"· "}}
+.kecil{font-size:12.5px;margin:8px 2px 12px}.hati{vertical-align:-2px}
 .info code{background:#fff;border-radius:6px;padding:1px 6px;font-weight:700}
 .pro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .pro+.pro{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 .av{width:56px;height:56px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#7cc4ef,#b9a7f5,#ffb7d2,#ffd76a,#7cc4ef)}
 .av>*{width:100%;height:100%;border-radius:50%;border:2px solid #fff;object-fit:cover;display:grid;place-items:center;background:var(--soft);font-weight:800;font-size:20px}
 .pro b{font-size:15.5px}
-.chip{display:inline-block;font-size:10.5px;font-weight:800;border-radius:99px;padding:2px 8px;background:#fff1c2;color:#7a4b00;margin-left:4px;vertical-align:2px;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;border-radius:99px;padding:2px 8px;background:#fff1c2;color:#7a4b00;margin-left:4px;vertical-align:2px;white-space:nowrap}
+.chip.sky{background:#e3f2fc;color:#1f6fa8}
 .chip.off{background:#eef1f4;color:#5e7489}
 .chip.ok{background:#e3f4e8;color:#1e6b34}
 .meta{font-size:12.5px;color:var(--muted)}
@@ -238,7 +246,7 @@ input,textarea,select,option{text-wrap:wrap}
     var d = document.getElementById('psLinkDlg');
     if (!d) {
       d = document.createElement('dialog'); d.id = 'psLinkDlg'; d.setAttribute('aria-labelledby', 'psLinkT');
-      d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
+      d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link Member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
         '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim lewat WhatsApp</a>' +
         '<button type="button" id="psLinkX" style="display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #cfe0ee;background:#fff;color:#2f7fc1;cursor:pointer">Tutup</button></div>';
       document.body.append(d);
@@ -285,13 +293,12 @@ input,textarea,select,option{text-wrap:wrap}
 
   <section id="app" hidden>
     <div class="top"><small>POUND.SKY · ADMIN</small><h1>Pound Pro</h1></div>
-    <div class="info">
-      <b>Cara kerjanya</b><br>
-      1. Tambah Pro di sini (Pro Pound.Sky atau 💛 Bestie Pro dari komunitas lain). Isi emailnya supaya dia bisa buat PIN.<br>
-      2. Ketuk <b>💬 Kirim info masuk</b>, lalu kirim pesannya lewat WhatsApp.<br>
-      3. Pro masuk ke <b>pound-sky.github.io/pro</b> pakai nomor WA &amp; PIN, sama persis seperti poses masuk Member. Satu PIN untuk dua-duanya.<br>
-      Siapa yang ngajar di tiap kelas diatur di menu <b>📅 Jadwal Kelas</b>.
+    <div class="langkah">
+      <div><i>1</i><b>Tambah Pro</b><span>Isi nomor WA dan email</span></div>
+      <div><i>2</i><b>Kirim Info Masuk</b><span>Lewat WhatsApp</span></div>
+      <div><i>3</i><b>Pro Atur Profil</b><span>Di Ruang Pro, PIN sama dengan Member</span></div>
     </div>
+    <p class="muted kecil"><svg class="hati" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 20.6s-7.6-4.6-9.9-9.2C.5 8.1 2.4 4.3 6.1 4.3c2.1 0 3.3 1.1 3.9 2.2.6-1.1 1.8-2.2 3.9-2.2 3.7 0 5.6 3.8 4 7.1-2.3 4.6-5.9 9.2-5.9 9.2z" fill="#5ab8ee" stroke="#2f9be0" stroke-width="1.2"/></svg> Pro Sky · <svg class="hati" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 20.6s-7.6-4.6-9.9-9.2C.5 8.1 2.4 4.3 6.1 4.3c2.1 0 3.3 1.1 3.9 2.2.6-1.1 1.8-2.2 3.9-2.2 3.7 0 5.6 3.8 4 7.1-2.3 4.6-5.9 9.2-5.9 9.2z" fill="#ffc531" stroke="#e9a400" stroke-width="1.2"/></svg> Bestie Sky (Pro dari komunitas lain). Pengajar tiap kelas dipilih di <b>Jadwal Kelas</b>.</p>
     <div class="panel"><div id="list"><p class="muted"><span class="spin"></span> Memuat…</p></div></div>
   </section>
 </main>
@@ -300,7 +307,7 @@ input,textarea,select,option{text-wrap:wrap}
 <dialog id="edDlg" aria-labelledby="edT">
   <div class="dlg">
     <h2 id="edT">Tambah Pro</h2>
-    <div class="field"><label>Jenis</label><div class="seg"><button type="button" id="jPS" aria-pressed="true">✦ Pro Pound.Sky</button><button type="button" id="jBS" aria-pressed="false">💛 Bestie Pro</button></div></div>
+    <div class="field"><label>Jenis</label><div class="seg"><button type="button" id="jPS" aria-pressed="true"><svg class="hati" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 20.6s-7.6-4.6-9.9-9.2C.5 8.1 2.4 4.3 6.1 4.3c2.1 0 3.3 1.1 3.9 2.2.6-1.1 1.8-2.2 3.9-2.2 3.7 0 5.6 3.8 4 7.1-2.3 4.6-5.9 9.2-5.9 9.2z" fill="#5ab8ee" stroke="#2f9be0" stroke-width="1.2"/></svg> Pro Sky</button><button type="button" id="jBS" aria-pressed="false"><svg class="hati" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 20.6s-7.6-4.6-9.9-9.2C.5 8.1 2.4 4.3 6.1 4.3c2.1 0 3.3 1.1 3.9 2.2.6-1.1 1.8-2.2 3.9-2.2 3.7 0 5.6 3.8 4 7.1-2.3 4.6-5.9 9.2-5.9 9.2z" fill="#ffc531" stroke="#e9a400" stroke-width="1.2"/></svg> Bestie Sky</button></div></div>
     <div class="field"><label for="eNama">Nama panggung</label><input type="text" id="eNama" maxlength="30" placeholder="Contoh: Pro Dita"></div>
     <div class="field"><label for="eWa">Nomor WhatsApp</label><input type="tel" id="eWa" inputmode="tel" placeholder="081234567890"></div>
     <div class="field" id="brandF" hidden><label for="eBrand">Nama komunitas</label><input type="text" id="eBrand" maxlength="40" placeholder="Contoh: Rockin Bandung"></div>
@@ -314,7 +321,7 @@ input,textarea,select,option{text-wrap:wrap}
 </dialog>
 <dialog id="unDlg" aria-labelledby="unT">
   <div class="dlg">
-    <h2 id="unT">💬 Info masuk</h2>
+    <h2 id="unT">💬 Info Masuk</h2>
     <p class="muted" style="margin:0">Pro masuk pakai nomor WA dan PIN yang sama dengan Member Pound.Sky.</p>
     <div class="err" id="unWarn" hidden></div>
     <div class="bubble" id="unPesan"></div>
@@ -360,7 +367,7 @@ function render(d) {
   S.list = d.pro;
   $('list').replaceChildren(...(S.list.length ? S.list.map(p => h('div', { class: 'pro' },
     h('span', { class: 'av' }, p.foto ? h('img', { src: p.foto, alt: '' }) : h('span', {}, p.nama.replace(/^pro\s+/i, '').charAt(0).toUpperCase())),
-    h('div', {}, h('b', {}, p.nama), h('span', { class: 'chip' }, p.jenis === 'Bestie' ? '💛 ' + p.brand : '✦ Pound.Sky'),
+    h('div', {}, h('b', {}, p.nama), (c => { c.innerHTML = (p.jenis === 'Bestie' ? '<svg class="hati" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 20.6s-7.6-4.6-9.9-9.2C.5 8.1 2.4 4.3 6.1 4.3c2.1 0 3.3 1.1 3.9 2.2.6-1.1 1.8-2.2 3.9-2.2 3.7 0 5.6 3.8 4 7.1-2.3 4.6-5.9 9.2-5.9 9.2z" fill="#ffc531" stroke="#e9a400" stroke-width="1.2"/></svg> Bestie Sky · ' : '<svg class="hati" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 20.6s-7.6-4.6-9.9-9.2C.5 8.1 2.4 4.3 6.1 4.3c2.1 0 3.3 1.1 3.9 2.2.6-1.1 1.8-2.2 3.9-2.2 3.7 0 5.6 3.8 4 7.1-2.3 4.6-5.9 9.2-5.9 9.2z" fill="#5ab8ee" stroke="#2f9be0" stroke-width="1.2"/></svg> Pro Sky') ; if (p.jenis === 'Bestie') c.append(p.brand || ''); return c; })(h('span', { class: p.jenis === 'Bestie' ? 'chip' : 'chip sky' })),
       !p.aktif ? h('span', { class: 'chip off' }, 'Disembunyikan') : null,
       h('div', { class: 'meta' }, p.id + ' · ' + p.wa + ' · ' + p.kelas + ' kelas'),
       h('div', { class: 'meta' }, p.punyaPin ? h('span', { class: 'chip ok', style: 'margin:0' }, '✓ Sudah punya PIN') : p.email ? 'Belum buat PIN · email ' + p.email : h('span', { class: 'chip off', style: 'margin:0;background:#fff3cd;color:#7a5b00' }, '⚠ Email belum ada, isi lewat ✏️ Ubah'))),
@@ -392,7 +399,7 @@ $('edSimpan').onclick = () => {
     .catch(e => { $('edErr').hidden = false; $('edErr').textContent = e.message; }).finally(() => { $('edSimpan').disabled = false; });
 };
 function undang(p) {
-  $('unT').textContent = '💬 Info masuk ' + p.nama;
+  $('unT').textContent = '💬 Info Masuk ' + p.nama;
   $('unPesan').textContent = 'Menyiapkan pesan…'; $('unWa').removeAttribute('href'); $('unWarn').hidden = true; $('unDlg').showModal();
   api('adminProPesan', p.id).then(r => {
     $('unPesan').textContent = r.pesan;

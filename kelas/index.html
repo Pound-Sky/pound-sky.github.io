@@ -176,8 +176,8 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
 .bayar{margin-top:7px;border:0;padding:0}
 .bayar>summary{list-style:none;cursor:pointer;display:flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600;color:#44515d}
 .bayar>summary::-webkit-details-marker{display:none}
-.bayar>summary::after{content:"▾";margin-left:auto;color:#8a99a6}
-.bayar[open]>summary::after{content:"▴"}
+.bayar>summary::after{content:"";margin-left:auto;flex:none;width:26px;height:26px;border-radius:50%;background:#eef3f7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%2344515d' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;transition:transform .2s}
+.bayar[open]>summary::after{transform:rotate(180deg)}
 .bayar.todo>summary{color:#7a5b00}
 .bayar .isi{margin-top:6px;padding:8px;border-radius:10px;background:#f6f9fb}
 .bayar .isi .grid2{margin-top:6px}
@@ -382,7 +382,7 @@ input,textarea,select,option{text-wrap:wrap}
     var d = document.getElementById('psLinkDlg');
     if (!d) {
       d = document.createElement('dialog'); d.id = 'psLinkDlg'; d.setAttribute('aria-labelledby', 'psLinkT');
-      d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
+      d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link Member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
         '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim lewat WhatsApp</a>' +
         '<button type="button" id="psLinkX" style="display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #cfe0ee;background:#fff;color:#2f7fc1;cursor:pointer">Tutup</button></div>';
       document.body.append(d);
@@ -451,7 +451,7 @@ input,textarea,select,option{text-wrap:wrap}
 
     <!-- Everything that is not needed while taking attendance lives below the list -->
     <div class="panel" id="infoPanel">
-      <h2 class="ph">📣 Info kelas</h2>
+      <h2 class="ph">📣 Info Kelas</h2>
       <div class="err" id="warn" role="status" hidden></div>
       <div class="bdaybox" id="bday" hidden></div>
       <div class="probox" id="probox" hidden></div>
@@ -462,7 +462,7 @@ input,textarea,select,option{text-wrap:wrap}
       <p class="muted" id="infoKosong" style="margin:0">Tidak ada info khusus untuk kelas ini.</p>
     </div>
     <div class="panel">
-      <h2 class="ph">🧰 Alat kelas</h2>
+      <h2 class="ph">🧰 Alat Kelas</h2>
       <div class="slbox" id="slbox"></div>
       <div class="tools">
         <button type="button" class="btn ghost small" id="fotoBtn">📸 Foto kenangan</button>
@@ -479,7 +479,7 @@ input,textarea,select,option{text-wrap:wrap}
 
 <dialog id="fotoDlg" aria-labelledby="fotoTitle">
   <div class="dlg">
-    <h2 id="fotoTitle">📸 Foto kenangan</h2>
+    <h2 id="fotoTitle">📸 Foto Kenangan</h2>
     <p class="muted" style="margin:0 0 10px">Foto masuk otomatis ke folder Dokumentasi di Drive kamu, sesuai lokasi dan tanggal kelas ini. Sky Squad yang hadir bisa melihat dan mengunduhnya dari halaman member.</p>
     <div class="fotoGrid" id="fotoGrid"></div>
     <div class="err" id="fotoErr" role="alert" hidden></div>
@@ -500,7 +500,7 @@ input,textarea,select,option{text-wrap:wrap}
 </dialog>
 <dialog id="lamaDlg" aria-labelledby="lamaTitle">
   <div class="dlg">
-    <h2 id="lamaTitle">Kelas sebelumnya</h2>
+    <h2 id="lamaTitle">Kelas Sebelumnya</h2>
     <p class="muted" style="margin:0">Kelas yang belum beres tetap tampil di deretan atas sampai tutup buku.</p>
     <div id="lamaList"></div>
     <button type="button" class="btn ghost" style="width:100%;margin-top:14px" onclick="this.closest('dialog').close()">Tutup</button>
@@ -509,7 +509,7 @@ input,textarea,select,option{text-wrap:wrap}
 
 <dialog id="tbDlg" aria-labelledby="tbTitle">
   <div class="dlg">
-    <h2 id="tbTitle">📒 Tutup buku</h2>
+    <h2 id="tbTitle">📒 Tutup Buku</h2>
     <div id="tbBody"></div>
     <div id="tbSum" class="tbsum" hidden></div>
     <div id="tbOut"></div>
@@ -522,7 +522,7 @@ input,textarea,select,option{text-wrap:wrap}
 
 <dialog id="otsDlg" aria-labelledby="otsTitle">
   <form method="dialog" class="dlg" id="otsForm">
-    <h2 id="otsTitle">Tambah peserta OTS</h2>
+    <h2 id="otsTitle">Tambah Peserta OTS</h2>
     <div class="field"><label for="oWa">Nomor WhatsApp</label>
       <div class="row"><input type="tel" id="oWa" inputmode="tel" placeholder="08xxxxxxxxxx" style="flex:1"><button type="button" class="btn" id="oCek">Cek</button></div></div>
     <div id="oFound" class="hello" hidden></div>
@@ -1110,7 +1110,7 @@ function fotoDel(id) {
 $('catat').onclick = () => {
   if (!S.data) return;
   TB.r = null; put($('tbOut')); $('tbSum').hidden = true;
-  $('tbTitle').textContent = '📒 Tutup buku · ' + tgl(S.data.kelas.tanggal) + ' · ' + S.data.kelas.lokasi;
+  $('tbTitle').textContent = '📒 Tutup Buku · ' + tgl(S.data.kelas.tanggal) + ' · ' + S.data.kelas.lokasi;
   $('tbDlg').showModal();
   tbHitung(false);
 };
@@ -1145,19 +1145,19 @@ function tbForm(r) {
   const m = r.minum;
   put($('tbBody'),
     r.tutup ? h('div', { class: 'hello' }, '✓ Sudah tutup buku ' + r.tutup.waktu + '. Kalau ada yang diubah, tekan Tutup buku lagi: catatan lama diganti.') : null,
-    h('section', { class: 'tbsec' }, h('h3', {}, '1. Kehadiran & pembayaran'),
+    h('section', { class: 'tbsec' }, h('h3', {}, '1. Kehadiran & Pembayaran'),
       r.blokir.length ? h('div', { class: 'err' }, r.blokir.join(' '), h('div', { style: 'font-weight:400' }, 'Tutup dulu jendela ini, bereskan di kartu poses, lalu buka lagi.'))
         : h('p', { style: 'margin:0' }, '✓ Hadir ' + r.hadir + ' dari ' + r.daftar + ' pendaftar. Semua sudah ditandai.')),
-    h('section', { class: 'tbsec' }, h('h3', {}, '2. 🥤 Minuman wajib venue'),
+    h('section', { class: 'tbsec' }, h('h3', {}, '2. 🥤 Minuman Wajib Venue'),
       h('div', { class: 'grid2' },
         fld('Jumlah gelas', inp('tbQty', m.qty, { inputmode: 'numeric' }), 'Hitungan sistem: ' + m.auto + (m.perHadir ? ' (yang hadir)' : ' (semua pendaftar)')),
         fld('Harga per gelas hari ini', inp('tbHarga', m.harga, { inputmode: 'numeric' }), m.hargaBiasa ? 'Biasanya ' + rp(m.hargaBiasa) + '. Ubah kalau naik atau ada diskon.' : 'Belum ada harga di Pengaturan Keuangan.')),
       fld('Catatan minuman (opsional)', inp('tbMinumCat', m.catatan, { placeholder: 'contoh: diskon dari kafe' }))),
-    h('section', { class: 'tbsec' }, h('h3', {}, '3. 🎁 Freebies yang keluar'),
+    h('section', { class: 'tbsec' }, h('h3', {}, '3. 🎁 Freebies Yang Keluar'),
       r.freebiesItem.length ? h('div', { class: 'grid2' }, r.freebiesItem.map(x => fld(x.nama, inp('tbFb-' + x.nama, x.qty, { inputmode: 'numeric', 'data-fb': x.nama }), 'Hitungan sistem: ' + x.auto + ' (semua yang hadir)')))
         : h('p', { class: 'muted', style: 'margin:0' }, 'Kelas ini tidak membagikan freebies dari stok.'),
       r.freebiesItem.length ? fld('Catatan freebies (opsional)', inp('tbFbCat', r.catatanFreebies, { placeholder: 'contoh: 1 orang tidak mau stiker' })) : null),
-    h('section', { class: 'tbsec' }, h('h3', {}, '4. 📝 Catatan penutup (opsional)'), inp('tbCat', r.catatan, { placeholder: 'contoh: hujan, banyak yang telat' })));
+    h('section', { class: 'tbsec' }, h('h3', {}, '4. 📝 Catatan Penutup (Opsional)'), inp('tbCat', r.catatan, { placeholder: 'contoh: hujan, banyak yang telat' })));
 }
 function tbSum(r) {
   const box = $('tbSum');

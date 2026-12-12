@@ -103,6 +103,8 @@ body.in main{padding-bottom:96px;padding-top:12px}
 @media (prefers-reduced-motion:reduce){.tabp:not([hidden]){animation:none}}
 .install img{width:40px;height:40px;border-radius:10px}
 .btn.wa{background:#25d366}
+/* Second WhatsApp action on the same screen: outlined, so two solid green buttons do not compete */
+.btn.waGaris{background:#fff;color:#128c4a;border:1.5px solid #25d366;box-shadow:none}
 .av{border-radius:50%;object-fit:cover;background:var(--soft);color:var(--deep);display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.12)}
 .me{display:flex;flex-direction:column;align-items:center;margin-top:18px}
 .me h1{margin:10px 0 2px}
@@ -331,7 +333,7 @@ h1,h2,h3,.tile b,.pfName,.lead,.tsub{text-wrap:balance}
 .koleksi svg{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))}
 .koleksi .off svg{filter:grayscale(1);opacity:.35}
 .lb .who{min-width:0}
-.lb .who .bmini{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);font-weight:500}
+.lb .who .bmini{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:11.5px;color:var(--muted);font-weight:500}
 .lb .who .bmini svg{width:18px;height:18px;flex:none}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
 .tile{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:0;border-radius:18px;padding:14px 10px 12px;box-shadow:0 6px 18px rgba(29,61,92,.08);font:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:transform .15s}
@@ -755,14 +757,14 @@ window.LoyaltyCard = (function () {
       </div>
       <div class="panel squad">
         <span class="sqIc" aria-hidden="true">💬</span>
-        <div><h2>Gabung grup Sky Squad</h2>
+        <div><h2>Gabung Grup Sky Squad</h2>
           <p class="muted">Info kelas dan keseruan bareng Sky Squad. Chat <span class="nw">Pro Ninette</span>, nanti kamu diundang ke grupnya 💙</p></div>
         <a class="btn wa" id="squadBtn" target="_blank" rel="noopener">✋ Minta diundang ke grup</a>
       </div>
       <div class="panel ajak">
-        <h2>💌 Ajak bestie nge‑Pound</h2>
+        <h2>💌 Ajak Bestie Nge‑Pound</h2>
         <p class="muted" style="margin:-4px 0 12px">Kirim jadwal minggu ini ke temanmu. Pesannya sudah disiapkan, dan masih bisa kamu ubah di WhatsApp sebelum dikirim.</p>
-        <a class="btn wa" id="ajakBtn" target="_blank" rel="noopener">💬 Ajak lewat WhatsApp</a>
+        <a class="btn waGaris" id="ajakBtn" target="_blank" rel="noopener">💬 Ajak lewat WhatsApp</a>
       </div>
     </div>
   </section>
@@ -777,7 +779,7 @@ window.LoyaltyCard = (function () {
 </nav>
 
 <dialog id="kenDlg" aria-labelledby="kenT">
-  <div class="dlg"><h2 id="kenT">📸 Kenangan kelas</h2><p class="muted" id="kenSub" style="margin:-2px 0 10px"></p>
+  <div class="dlg"><h2 id="kenT">📸 Kenangan Kelas</h2><p class="muted" id="kenSub" style="margin:-2px 0 10px"></p>
     <div class="galeri" id="kenList"></div>
     <button type="button" class="btn" id="kenSemua" hidden style="margin-top:12px">⬇️ Simpan semua foto</button>
     <p class="muted" id="kenProg" hidden style="text-align:center;margin:8px 0 0"></p></div>
@@ -794,13 +796,13 @@ window.LoyaltyCard = (function () {
     <ul class="bgList" id="bgList"></ul></div>
 </dialog>
 <dialog id="pasangDlg" aria-labelledby="psT">
-  <div class="dlg"><h2 id="psT">📲 Pasang di HP</h2>
+  <div class="dlg"><h2 id="psT">📲 Pasang Di HP</h2>
     <p>Setelah dipasang, Pound.Sky muncul sebagai ikon di layar HP dan terbuka layar penuh, seperti aplikasi.</p>
     <ol id="pasangLangkah" style="padding-left:20px;margin:0 0 14px"></ol>
     <button class="btn" type="button" onclick="this.closest('dialog').close()">Oke</button></div>
 </dialog>
 <dialog id="shareDlg" aria-labelledby="shT">
-  <div class="dlg"><h2 id="shT">📤 Bagikan profil</h2>
+  <div class="dlg"><h2 id="shT">📤 Bagikan Profil</h2>
     <div id="shareIsi"></div>
     <p class="muted" id="shareInfo" style="margin:10px 0 0;font-size:12.5px;text-align:center" hidden></p>
     <div class="foot"><button class="btn" id="shareKirim" type="button" disabled>📤 Bagikan</button><button class="btn ghost" id="shareSimpan" type="button" disabled>⬇️ Simpan</button></div></div>
@@ -827,14 +829,14 @@ window.LoyaltyCard = (function () {
     <div class="foot"><button class="btn ghost" type="button" onclick="dlgTryClose(this.closest('dialog'))">Batal</button><button class="btn" id="gpSimpan" type="button">Simpan PIN</button></div></div>
 </dialog>
 <dialog id="cropDlg" aria-labelledby="crT">
-  <div class="dlg"><h2 id="crT">✂️ Atur foto</h2>
+  <div class="dlg"><h2 id="crT">✂️ Atur Foto</h2>
     <p class="muted" style="margin:-4px 0 10px">Geser fotonya dan perbesar sampai wajahmu pas di lingkaran.</p>
     <div class="crop" id="crop"><img id="cropImg" alt=""><div class="cropMask"></div></div>
     <div class="zoom"><span aria-hidden="true">➖</span><input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" aria-label="Perbesar foto"><span aria-hidden="true">➕</span></div>
     <div class="foot"><button class="btn ghost" type="button" id="cropBatal">Batal</button><button class="btn" id="cropOk" type="button">Pakai foto ini</button></div></div>
 </dialog>
 <dialog id="kartuDlg" class="pop" aria-label="Loyalty card">
-  <div class="dlg"><h2>🎫 Loyalty card</h2><div id="kartu"></div></div>
+  <div class="dlg"><h2>🎫 Loyalty Card</h2><div id="kartu"></div></div>
 </dialog>
 <dialog id="lencanaDlg" aria-labelledby="lcT">
   <div class="dlg"><h2 id="lcT">🏅 Lencana Pound.Sky</h2>
@@ -843,7 +845,7 @@ window.LoyaltyCard = (function () {
 </dialog>
 <dialog id="edDlg" aria-labelledby="edT">
   <div class="dlg">
-    <h2 id="edT">Edit profil</h2>
+    <h2 id="edT">Edit Profil</h2>
     <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">
       <span id="edAv"></span>
       <div style="flex:1"><label class="btn small" style="width:auto;margin:0 0 6px;cursor:pointer">📷 Ganti foto<input type="file" id="fFoto" accept="image/*" hidden></label>
@@ -866,7 +868,7 @@ window.LoyaltyCard = (function () {
 
 <dialog id="lkDlg" aria-labelledby="lkT">
   <div class="dlg">
-    <h2 id="lkT">Sedikit lagi! ✨</h2>
+    <h2 id="lkT">Sedikit Lagi! ✨</h2>
     <p class="muted" style="margin-top:0">Biar Pro Ninette bisa kasih kejutan ulang tahun dan kabar kelas 💙</p>
     <div class="field" id="lkNamaF"><label for="lkNama">Nama lengkap sesuai KTP</label><input id="lkNama" maxlength="80" autocomplete="name">
       <label class="check" style="margin:8px 0 0"><input type="checkbox" id="lkSatu"><span>Di KTP namaku memang satu kata</span></label></div>
@@ -879,7 +881,7 @@ window.LoyaltyCard = (function () {
   </div>
 </dialog>
 <dialog id="proListDlg" aria-labelledby="plJudul">
-  <div class="dlg"><h2 id="plJudul" style="margin-top:0">✦ Pengajar kelas ini</h2><div id="plIsi"></div>
+  <div class="dlg"><h2 id="plJudul" style="margin-top:0">✦ Pengajar Kelas Ini</h2><div id="plIsi"></div>
     <button class="btn ghost" type="button" style="width:100%;margin-top:12px" onclick="this.closest('dialog').close()">Tutup</button></div>
 </dialog>
 <dialog id="proDlg" class="proDlg" aria-label="Profil Pro">
@@ -1912,7 +1914,7 @@ function renderBuka() {
       }
       return h('div', { class: 'kls' },
         h('div', { class: 'dt' }, h('b', {}, String(dd)), h('span', {}, BLN[m - 1].toUpperCase())),
-        h('div', {}, h('b', {}, c.nama || 'Kelas ' + c.lokasi), h('div', { class: 'muted' }, HARI[new Date(y, m - 1, dd).getDay()] + ' · ' + c.jam + ' WIB'), c.maps ? h('a', { class: 'mapsLink', href: c.maps, target: '_blank', rel: 'noopener', 'aria-label': 'Petunjuk arah ke ' + c.lokasi }, h('span', { class: 'nm' }, '📍 ' + c.lokasi), h('span', { class: 'arah' }, 'Arah ↗')) : h('div', { class: 'muted' }, c.lokasi),
+        h('div', {}, h('b', {}, c.nama || 'Kelas ' + c.lokasi), h('div', { class: 'muted' }, HARI[new Date(y, m - 1, dd).getDay()] + ', ' + c.jam + ' WIB'), c.maps ? h('a', { class: 'mapsLink', href: c.maps, target: '_blank', rel: 'noopener', 'aria-label': 'Petunjuk arah ke ' + c.lokasi }, h('span', { class: 'nm' }, '📍 ' + c.lokasi), h('span', { class: 'arah' }, 'Arah ↗')) : h('div', { class: 'muted' }, c.lokasi),
           olehPro(c.pro),
           proIkutBaris(c.proIkut)),
         b);
@@ -1966,7 +1968,7 @@ function olehPro(pro) {
     const full = proLengkap(pro, list);
     box.replaceChildren(full.length === 1
       ? h('button', { type: 'button', class: 'olehBtn', onclick: () => bukaPro(full[0].id) }, proAv(full[0], 24), h('small', {}, 'bersama ', h('b', {}, full[0].nama)))
-      : h('button', { type: 'button', class: 'olehBtn', 'aria-label': 'Lihat ' + full.length + ' Pro yang ngajar', onclick: () => daftarPro(full, '✦ Pengajar kelas ini') }, h('small', {}, 'bersama'), tumpuk(full)));
+      : h('button', { type: 'button', class: 'olehBtn', 'aria-label': 'Lihat ' + full.length + ' Pro yang ngajar', onclick: () => daftarPro(full, '✦ Pengajar Kelas Ini') }, h('small', {}, 'bersama'), tumpuk(full)));
   });
   return box;
 }
@@ -1978,7 +1980,7 @@ function proIkutBaris(pro) {
     const full = proLengkap(pro, list);
     box.replaceChildren(full.length === 1
       ? h('button', { type: 'button', class: 'olehBtn', onclick: () => bukaPro(full[0].id) }, '✨ ', h('b', {}, full[0].nama), ' ', h('span', { style: 'white-space:nowrap' }, 'ikut nge‑Pound!'))
-      : h('button', { type: 'button', class: 'olehBtn', 'aria-label': full.length + ' Pro ikut nge‑Pound bareng', onclick: () => daftarPro(full, '✨ Ikut nge‑Pound bareng') }, tumpuk(full), h('span', { style: 'white-space:nowrap' }, 'ikut nge‑Pound!')));
+      : h('button', { type: 'button', class: 'olehBtn', 'aria-label': full.length + ' Pro ikut nge‑Pound bareng', onclick: () => daftarPro(full, '✨ Ikut Nge‑Pound Bareng') }, tumpuk(full), h('span', { style: 'white-space:nowrap' }, 'ikut nge‑Pound!')));
   });
   return box;
 }
@@ -2012,6 +2014,9 @@ function muatCuplikan() {
     if (!list || !list.length) return;
     list = list.slice().sort((a, b) => (a.tgl < b.tgl ? 1 : -1)).slice(0, 5);
     CP.list = list;
+    // Photo folders are named by the venue's first word ("KFC"); show the full venue name the poses know
+    const penuh = l => (((S.me && S.me.riwayat) || []).map(x => x.lokasi).find(x => x && x.split(' ')[0].toLowerCase() === String(l).split(' ')[0].toLowerCase())) || l;
+    list.forEach(c => { c.lokasi = penuh(c.lokasi); });
     $('cpFrame').replaceChildren(...list.map((c, i) => h('figure', { class: 'cpSlide' + (i === 0 ? ' on' : '') },
       fotoImg(c.id, 480, { alt: 'Kelas ' + c.lokasi + ' ' + tgl(c.tgl), loading: i < 2 ? 'eager' : 'lazy', decoding: 'async' }),
       h('figcaption', {}, '📍 ' + c.lokasi + ' · ' + tgl(c.tgl)))));
@@ -2063,7 +2068,6 @@ function bukaTab(t) {
   document.querySelectorAll('.tabp').forEach(p => { p.hidden = p.dataset.tab !== t; });
   document.querySelectorAll('[data-go]').forEach(b => { if (b.dataset.go === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   sessionStorage.setItem('psTab', t); window.scrollTo(0, 0);
-  if (t === 'teman') setTimeout(() => $('cari').focus(), 50);
   if (t === 'kelas' && S.token) { muatCuplikan(); if (S.me) batasRiwayat(); }
   if (t === 'teman') { siapkanAjak(); renderProRow(); }
 }
@@ -2212,7 +2216,9 @@ input,textarea,select,option{text-wrap:wrap}
 .pk .pkCover{height:112px;position:relative;background:linear-gradient(135deg,#7cc4ef 0%,#b9a7f5 55%,#ffb7d2 100%)}
 .pk .pkCover::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.55) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.5) 0 2px,transparent 3px),radial-gradient(circle at 85% 20%,rgba(255,255,255,.6) 0 1.5px,transparent 2.5px),radial-gradient(circle at 40% 75%,rgba(255,255,255,.45) 0 1.5px,transparent 2.5px)}
 .pk .pkLogo{position:absolute;left:12px;top:12px;z-index:1;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);border-radius:99px;padding:3px 10px 3px 3px;font-size:11px;font-weight:800;max-width:70%}
-.pk .pkLogo img,.pk .pkLogo i{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;background:#eef6fc}
+.pk .pkLogo i{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;background:#eef6fc}
+/* Logos keep their own shape (round, square or long); the old square crops still fit */
+.pk .pkLogo img{height:26px;width:auto;max-width:92px;object-fit:contain;border-radius:6px;flex:none}
 .pk .pkLogo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk .pkRing{width:112px;height:112px;border-radius:50%;padding:4px;margin:-58px auto 0;position:relative;z-index:1;background:conic-gradient(from 200deg,#7cc4ef,#b9a7f5,#ffb7d2,#ffd76a,#7cc4ef)}
 .pk .pkRing>*{width:100%;height:100%;border-radius:50%;border:4px solid #fff;object-fit:cover;display:grid;place-items:center;background:#eef6fc;font-weight:800;font-size:38px;color:#1d3d5c}
@@ -2312,7 +2318,7 @@ input,textarea,select,option{text-wrap:wrap}
     return el('div', { class: 'pkKls' },
       el('div', { class: 'pkDt' }, el('b', {}, String(t.d)), el('span', {}, t.m.toUpperCase())),
       el('div', { class: 't' + (lewat ? ' lewat' : '') }, el('b', {}, k.nama || 'Kelas ' + k.lokasi),
-        lewat ? k.lokasi : [t.hari + ' · ', el('span', { class: 'nw' }, k.jam + ' WIB'), el('br'), '📍 ' + k.lokasi + ' ',
+        lewat ? k.lokasi : [t.hari + ', ', el('span', { class: 'nw' }, k.jam + ' WIB'), el('br'), '📍 ' + k.lokasi + ' ',
           k.maps ? el('a', { class: 'pkArah', href: k.maps, target: '_blank', rel: 'noopener' }, 'Arah ↗') : null]),
       !lewat && opt.daftar && bisaDaftar(k) ? el('button', { type: 'button', class: 'pkDaftar', onclick: function () { opt.daftar(k); } }, 'Daftar')
         : !lewat && opt.daftar ? el('span', { class: 'pkSegera' }, 'Dibuka', el('br'), 'Senin') : null);
@@ -2412,7 +2418,8 @@ input,textarea,select,option{text-wrap:wrap}
         p.momen && p.momen.length ? el('div', { class: 'pkSec' }, el('h3', {}, '📸 Momen Kebanggaan'), slideshow(p.momen)) : null,
         jadwalSec,
         riwayat.length ? el('div', { class: 'pkSec' }, el('h3', {}, bestie ? '🌈 Riwayat Collab' : '📖 Riwayat Mengajar'), riwayatList(riwayat)) : null,
-        waAdmin ? el('div', { class: 'pkAjak' },
+        // The /pro-sky/ page has its own Kelas Privat / Kerja Sama buttons at the bottom, so it passes tanpaAjak
+        waAdmin && !opt.tanpaAjak ? el('div', { class: 'pkAjak' },
           el('a', { class: 'wa', href: keAdmin('kelas privat'), target: '_blank', rel: 'noopener' }, '💬 Kelas Privat'),
           el('a', { href: keAdmin('kerja sama & event'), target: '_blank', rel: 'noopener' }, '🤝 Kerja Sama & Event')) : null));
   };

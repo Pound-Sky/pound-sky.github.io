@@ -186,14 +186,14 @@ input,textarea,select,option{text-wrap:wrap}
     </div>
 
     <section class="panel" aria-labelledby="s1">
-      <div class="step"><b>1</b><h2 id="s1">Pilih kelas</h2></div>
+      <div class="step"><b>1</b><h2 id="s1">Pilih Kelas</h2></div>
       <div class="cards" id="cards"><p class="muted"><span class="spin"></span> Memuat jadwal…</p></div>
     </section>
 
     <section class="panel" id="classInfo" hidden aria-label="Info kelas"></section>
 
     <section class="panel" id="secPeople" hidden aria-labelledby="s2">
-      <div class="step"><b>2</b><h2 id="s2">Data peserta</h2></div>
+      <div class="step"><b>2</b><h2 id="s2">Data Peserta</h2></div>
       <div id="modeBox" hidden>
         <p class="muted" style="margin:0 0 8px">Daftar sendiri atau berdua?</p>
         <div class="toggle" role="radiogroup" aria-label="Jumlah peserta">
@@ -332,7 +332,7 @@ if (ME && ME.wa) {
   put($('sapa'), h('div', { class: 'sapa' }, ava, h('b', {}, 'Halo, ' + nama + '! Yuk nge‑Pound lagi 🥁')));
   const fab = $('fabMember');
   fab.href = 'member/';
-  fab.replaceChildren(h('i', { 'aria-hidden': 'true' }, fotoSaya() ? h('img', { src: fotoSaya(), alt: '' }) : '👤'), h('span', {}, 'Akunku'));
+  fab.replaceChildren(h('i', { 'aria-hidden': 'true' }, fotoSaya() ? h('img', { src: fotoSaya(), alt: '' }) : '👤'), h('span', {}, 'Profil'));
 }
 // The floating button steps aside while the payment part is on screen, so it never covers "Daftar sekarang"
 addEventListener('scroll', () => {
@@ -355,7 +355,7 @@ api('getFormData').then(data => {
   S.data = data;
   $('tagline').textContent = txt(data.tagline);
   const wa = txt(data.waAdmin).replace(/\D/g, '').replace(/^0/, '');
-  $('foot').replaceChildren('Info: ', h('a', { href: 'https://wa.me/62' + wa, target: '_blank', rel: 'noopener' }, 'WhatsApp admin'),
+  $('foot').replaceChildren('Info: ', h('a', { href: 'https://wa.me/62' + wa, target: '_blank', rel: 'noopener' }, 'Pro Ninette'),
     data.instagram ? ' · ' : '', data.instagram ? h('a', { href: 'https://instagram.com/' + txt(data.instagram).replace('@', ''), target: '_blank', rel: 'noopener' }, data.instagram) : '');
   $('policy').textContent = txt(data.kebijakan);
   renderCards();
@@ -422,13 +422,13 @@ function pickClass(c) {
   const info = $('classInfo');
   info.hidden = false;
   put(info,
-    c.maps ? h('div', { class: 'box lokBox' }, h('div', {}, h('h3', {}, '📍 Lokasi kelas'), h('span', {}, txt(c.lokasi))),
+    c.maps ? h('div', { class: 'box lokBox' }, h('div', {}, h('h3', {}, '📍 Lokasi Kelas'), h('span', {}, txt(c.lokasi))),
       h('a', { class: 'btn small', href: c.maps, target: '_blank', rel: 'noopener' }, '🗺️ Petunjuk arah')) : null,
-    perks.length ? h('div', { class: 'perks' }, h('h3', {}, '🎉 Bonus ikut kelas ini'), h('p', { class: 'lead' }, 'Sudah termasuk HTM ' + k(c.harga) + ', tanpa biaya tambahan'),
+    perks.length ? h('div', { class: 'perks' }, h('h3', {}, '🎉 Bonus Ikut Kelas Ini'), h('p', { class: 'lead' }, 'Sudah termasuk HTM ' + k(c.harga) + ', tanpa biaya tambahan'),
       perks.map(p => h('div', { class: 'perk' }, ikonEl(p[0]), h('span', {}, p[1])))) : null,
-    c.catatan ? h('div', { class: 'box' }, h('h3', {}, '📌 Catatan kelas'), txt(c.catatan)) : null,
+    c.catatan ? h('div', { class: 'box' }, h('h3', {}, '📌 Catatan Kelas'), txt(c.catatan)) : null,
     S.data.wajib.map(x => h('div', { class: 'must' }, h('i', {}, '🪪'), h('div', {}, h('b', {}, 'Wajib dibawa'), h('span', {}, x)))),
-    h('div', { class: 'box' }, h('h3', {}, '👜 Disarankan bawa'), h('ul', {},
+    h('div', { class: 'box' }, h('h3', {}, '👜 Disarankan Bawa'), h('ul', {},
       c.matras ? h('li', {}, 'Matras pribadi. Tidak punya? Bisa sewa ' + k(c.matras) + ' di langkah berikutnya ', h('span', { class: 'sisa' + (c.matrasSisa ? '' : ' habis') }, c.matrasSisa ? 'sisa ' + c.matrasSisa : 'sewa habis')) : null,
       S.data.saran.filter(x => !(c.matras && /matras/i.test(x))).map(x => h('li', {}, x)))),
     h('button', { type: 'button', id: 'lanjut', class: 'btn big', style: 'margin-top:16px', onclick: startForm }, 'Lanjut isi data ↓'));

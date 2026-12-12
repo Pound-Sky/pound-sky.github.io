@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="description" content="Kenalan sama Pro Sky, Pound Pro yang mengajar di Pound.Sky. Ikut kelas, pesan kelas privat, atau ajak kerja sama.">
-<meta property="og:title" content="Kenalan sama Pro Sky · Pound.Sky">
+<meta property="og:title" content="Kenalan Sama Pro Sky · Pound.Sky">
 <meta property="og:description" content="Pound Pro yang mengajar di Pound.Sky. Ikut kelas, kelas privat, atau kerja sama.">
 <meta name="theme-color" content="#2f7fc1">
 <link rel="icon" href="../logo.webp">
@@ -74,19 +74,19 @@ input,textarea,select,option{text-wrap:wrap}
   <header>
     <img class="logo" src="../logo.webp" alt="Logo Pound.Sky">
     <p class="brand">POUND.SKY</p><p class="tagline">Sky High, Rock Harder!</p>
-    <h1>Kenalan sama <span>Pro Sky</span></h1>
+    <h1>Kenalan Sama <span>Pro Sky</span></h1>
     <p class="lead">Pound Pro yang memimpin setiap kelas Pound.Sky: penuh energi, ramah pemula, dan bikin keringetan sambil senyum.</p>
     <div class="angka" id="angka" hidden></div>
   </header>
 
   <section class="pros" id="pros"><p class="muat"><span class="spin"></span> Memuat profil…</p></section>
 
-  <h2>Bawa Pound.Sky ke acaramu</h2>
+  <h2>Bawa Pound.Sky Ke Acaramu</h2>
   <p class="sub">Semua pertanyaan dijawab langsung oleh Pro Ninette lewat WhatsApp.</p>
   <div class="ajak">
-    <a class="aj wa" id="ajPrivat" target="_blank" rel="noopener"><i>🔒</i><span><b>Kelas privat</b><small>Keluarga, geng, atau acara spesial</small></span><span class="go">›</span></a>
-    <a class="aj wa" id="ajKerja" target="_blank" rel="noopener"><i>🤝</i><span><b>Kerja sama &amp; event</b><small>Kantor, komunitas, brand, atau event</small></span><span class="go">›</span></a>
-    <a class="aj utama" href="../"><i>🥁</i><span><b>Ikut kelas reguler</b><small>Lihat jadwal dan daftar dalam semenit</small></span><span class="go">›</span></a>
+    <a class="aj wa" id="ajPrivat" target="_blank" rel="noopener"><i>🔒</i><span><b>Kelas Privat</b><small>Keluarga, geng, atau acara spesial</small></span><span class="go">›</span></a>
+    <a class="aj wa" id="ajKerja" target="_blank" rel="noopener"><i>🤝</i><span><b>Kerja Sama &amp; Event</b><small>Kantor, komunitas, brand, atau event</small></span><span class="go">›</span></a>
+    <a class="aj utama" href="../"><i>🥁</i><span><b>Ikut Kelas Reguler</b><small>Lihat jadwal dan daftar dalam semenit</small></span><span class="go">›</span></a>
   </div>
 
   <footer>
@@ -105,7 +105,9 @@ input,textarea,select,option{text-wrap:wrap}
 .pk .pkCover{height:112px;position:relative;background:linear-gradient(135deg,#7cc4ef 0%,#b9a7f5 55%,#ffb7d2 100%)}
 .pk .pkCover::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.55) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.5) 0 2px,transparent 3px),radial-gradient(circle at 85% 20%,rgba(255,255,255,.6) 0 1.5px,transparent 2.5px),radial-gradient(circle at 40% 75%,rgba(255,255,255,.45) 0 1.5px,transparent 2.5px)}
 .pk .pkLogo{position:absolute;left:12px;top:12px;z-index:1;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);border-radius:99px;padding:3px 10px 3px 3px;font-size:11px;font-weight:800;max-width:70%}
-.pk .pkLogo img,.pk .pkLogo i{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;background:#eef6fc}
+.pk .pkLogo i{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;background:#eef6fc}
+/* Logos keep their own shape (round, square or long); the old square crops still fit */
+.pk .pkLogo img{height:26px;width:auto;max-width:92px;object-fit:contain;border-radius:6px;flex:none}
 .pk .pkLogo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk .pkRing{width:112px;height:112px;border-radius:50%;padding:4px;margin:-58px auto 0;position:relative;z-index:1;background:conic-gradient(from 200deg,#7cc4ef,#b9a7f5,#ffb7d2,#ffd76a,#7cc4ef)}
 .pk .pkRing>*{width:100%;height:100%;border-radius:50%;border:4px solid #fff;object-fit:cover;display:grid;place-items:center;background:#eef6fc;font-weight:800;font-size:38px;color:#1d3d5c}
@@ -205,7 +207,7 @@ input,textarea,select,option{text-wrap:wrap}
     return el('div', { class: 'pkKls' },
       el('div', { class: 'pkDt' }, el('b', {}, String(t.d)), el('span', {}, t.m.toUpperCase())),
       el('div', { class: 't' + (lewat ? ' lewat' : '') }, el('b', {}, k.nama || 'Kelas ' + k.lokasi),
-        lewat ? k.lokasi : [t.hari + ' · ', el('span', { class: 'nw' }, k.jam + ' WIB'), el('br'), '📍 ' + k.lokasi + ' ',
+        lewat ? k.lokasi : [t.hari + ', ', el('span', { class: 'nw' }, k.jam + ' WIB'), el('br'), '📍 ' + k.lokasi + ' ',
           k.maps ? el('a', { class: 'pkArah', href: k.maps, target: '_blank', rel: 'noopener' }, 'Arah ↗') : null]),
       !lewat && opt.daftar && bisaDaftar(k) ? el('button', { type: 'button', class: 'pkDaftar', onclick: function () { opt.daftar(k); } }, 'Daftar')
         : !lewat && opt.daftar ? el('span', { class: 'pkSegera' }, 'Dibuka', el('br'), 'Senin') : null);
@@ -305,7 +307,8 @@ input,textarea,select,option{text-wrap:wrap}
         p.momen && p.momen.length ? el('div', { class: 'pkSec' }, el('h3', {}, '📸 Momen Kebanggaan'), slideshow(p.momen)) : null,
         jadwalSec,
         riwayat.length ? el('div', { class: 'pkSec' }, el('h3', {}, bestie ? '🌈 Riwayat Collab' : '📖 Riwayat Mengajar'), riwayatList(riwayat)) : null,
-        waAdmin ? el('div', { class: 'pkAjak' },
+        // The /pro-sky/ page has its own Kelas Privat / Kerja Sama buttons at the bottom, so it passes tanpaAjak
+        waAdmin && !opt.tanpaAjak ? el('div', { class: 'pkAjak' },
           el('a', { class: 'wa', href: keAdmin('kelas privat'), target: '_blank', rel: 'noopener' }, '💬 Kelas Privat'),
           el('a', { href: keAdmin('kerja sama & event'), target: '_blank', rel: 'noopener' }, '🤝 Kerja Sama & Event')) : null));
   };
@@ -342,12 +345,16 @@ Promise.all([api('getFormData').catch(() => ({})), api('proList')]).then(([form,
   if (form.instagram) $('ig').replaceChildren('Ikuti keseruannya di Instagram ', h('a', { href: 'https://instagram.com/' + String(form.instagram).replace('@', ''), target: '_blank', rel: 'noopener' }, form.instagram));
   const pros = (list || []).filter(p => p.jenis === 'Pound.Sky');
   if (!pros.length) { $('pros').replaceChildren(h('p', { class: 'muat' }, 'Profil Pro Sky sedang disiapkan. Sementara itu yuk ikut kelasnya dulu!')); return; }
-  const kelas = pros.reduce((a, p) => a + (Number(p.n) || 0), 0);
+  const angka = total => $('angka').replaceChildren(h('div', {}, h('b', {}, String(pros.length)), h('span', {}, 'Pro Sky')),
+    total ? h('div', {}, h('b', {}, String(total)), h('span', {}, 'total kelas')) : null);
   $('angka').hidden = false;
-  $('angka').replaceChildren(h('div', {}, h('b', {}, String(pros.length)), h('span', {}, 'Pro Sky')),
-    kelas ? h('div', {}, h('b', {}, String(kelas)), h('span', {}, 'kelas dipimpin')) : null);
+  angka(0);
   return Promise.all(pros.map(p => api('proProfil', p.id).catch(() => null))).then(full => {
-    const ada = full.filter(Boolean), opt = { waAdmin: wa, daftar: daftar };
+    const ada = full.filter(Boolean), opt = { waAdmin: wa, daftar: daftar, tanpaAjak: true };
+    // Total kelas = every class Pound.Sky has held, whoever taught it (one class with two Pros counts once)
+    const kls = new Set();
+    ada.forEach(p => (p.riwayat || []).forEach(k => kls.add(k.tgl + '|' + k.lokasi)));
+    angka(kls.size || Math.max(0, ...pros.map(p => Number(p.n) || 0)));
     // One or two Pros: full profiles straight away. More: a tidy grid, so the page does not get endlessly long.
     if (ada.length <= 2) { $('pros').replaceChildren(...ada.map(p => window.proKartu(p, opt))); return; }
     $('pros').replaceChildren(h('div', { class: 'mini' }, ada.map(p => {

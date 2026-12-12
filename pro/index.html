@@ -43,7 +43,7 @@ textarea{min-height:90px;resize:vertical}
 .pin{text-align:center;letter-spacing:.4em;font-size:20px}
 .gambar{display:flex;gap:14px;align-items:center}
 .gambar .pv{width:76px;height:76px;border-radius:50%;flex:none;background:var(--soft) center/cover;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.12);display:grid;place-items:center;font-size:26px}
-.gambar .pv.logo{border-radius:18px}
+.gambar .pv.logo{border-radius:18px;width:120px;background-size:contain;background-repeat:no-repeat;background-color:#fff}
 .gambar .aksi{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .link{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--deep);text-decoration:underline;cursor:pointer}
 .gaya{display:flex;flex-wrap:wrap;gap:6px}
@@ -129,7 +129,7 @@ input,textarea,select,option{text-wrap:wrap}
   <!-- Profile editor -->
   <section id="app" hidden>
     <div class="panel">
-      <h2>📷 Foto & logo</h2>
+      <h2>📷 Foto & Logo</h2>
       <div class="gambar"><span class="pv" id="pvFoto"></span><div class="aksi">
         <b style="font-size:13.5px">Foto profil <em class="w" style="font-style:normal;font-size:10.5px;padding:1px 8px;border-radius:99px">Wajib</em></b>
         <label class="btn small" style="cursor:pointer">Ganti foto<input type="file" id="fFoto" accept="image/*" hidden></label></div></div>
@@ -141,7 +141,7 @@ input,textarea,select,option{text-wrap:wrap}
     </div>
 
     <div class="panel">
-      <h2>✦ Profil Pro kamu</h2>
+      <h2>✦ Profil Pro Kamu</h2>
       <div class="field"><label for="fNama">Nama panggung <em class="w">Wajib</em></label><input id="fNama" maxlength="30" placeholder="Contoh: Pro Dita"></div>
       <div class="field"><label for="fBrand">Nama komunitas <em class="w">Wajib</em></label><input id="fBrand" maxlength="40"><p class="hint" id="brandHint"></p></div>
       <div class="field"><label for="fIg">Instagram <em class="w">Wajib</em></label><input id="fIg" maxlength="40" placeholder="@username" autocomplete="off"></div>
@@ -157,14 +157,14 @@ input,textarea,select,option{text-wrap:wrap}
     </div>
 
     <div class="panel">
-      <h2>📸 Momen kebanggaan</h2>
+      <h2>📸 Momen Kebanggaan</h2>
       <p class="muted" style="margin:-4px 0 10px" id="momenInfo">Foto terbaikmu saat ngajar. Foto pertama tampil paling depan.</p>
       <div class="momen" id="momen"></div>
       <p class="hint" id="momenProg" hidden></p>
     </div>
 
     <div class="panel" id="fkPanel" hidden>
-      <h2>🥁 Foto kelas</h2>
+      <h2>🥁 Foto Kelas</h2>
       <p class="muted" style="margin:-4px 0 10px">Foto kelas yang kamu ajar. Sky Squad yang hadir bisa melihatnya di Riwayat Poundku.</p>
       <div class="field" style="margin-top:0"><label for="fkKelas">Kelas</label><select id="fkKelas"></select></div>
       <div class="momen" id="fkFoto" style="margin-top:12px"></div>
@@ -323,10 +323,38 @@ $('laguHapus').onclick = () => { setLagu(''); $('fLagu').focus(); };
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.field')) $('laguHasil').replaceChildren(); });
 
 /* Pictures: profile photo and logo are small squares kept in the sheet; "momen" photos go to Drive */
-function gambarKecil(file, size, type) {
+// A logo keeps its whole shape (long logos too): empty transparent edges trimmed, fitted inside 240×120
+function logoUtuh(img, type) {
+  const t = document.createElement('canvas'); t.width = img.width; t.height = img.height;
+  const tx = t.getContext('2d'); tx.drawImage(img, 0, 0);
+  let x0 = 0, y0 = 0, x1 = img.width, y1 = img.height;
+  try {
+    const d = tx.getImageData(0, 0, img.width, img.height).data, W = img.width, H = img.height, isi = (x, y) => d[(y * W + x) * 4 + 3] > 16;
+    while (y0 < H - 1 && ![...Array(W).keys()].some(x => isi(x, y0))) y0++;
+    while (y1 > y0 + 1 && ![...Array(W).keys()].some(x => isi(x, y1 - 1))) y1--;
+    while (x0 < W - 1 && ![...Array(y1 - y0).keys()].some(y => isi(x0, y + y0))) x0++;
+    while (x1 > x0 + 1 && ![...Array(y1 - y0).keys()].some(y => isi(x1 - 1, y + y0))) x1--;
+  } catch (e) { /* keep the whole picture */ }
+  const w = x1 - x0, hh = y1 - y0, k = Math.min(1, 240 / w, 120 / hh);
+  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(hh * k);
+  const x = c.getContext('2d');
+  if (type !== 'image/png') { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
+  x.drawImage(t, x0, y0, w, hh, 0, 0, c.width, c.height);
+  let out = c.toDataURL(type, 0.9);
+  // The sheet cell takes about 48 KB: a heavy PNG becomes a JPEG on white
+  if (out.length > 46000) {
+    const j = document.createElement('canvas'); j.width = c.width; j.height = c.height;
+    const jx = j.getContext('2d'); jx.fillStyle = '#fff'; jx.fillRect(0, 0, j.width, j.height); jx.drawImage(c, 0, 0);
+    let q = 0.9; out = j.toDataURL('image/jpeg', q);
+    while (out.length > 46000 && q > 0.4) { q -= 0.1; out = j.toDataURL('image/jpeg', q); }
+  }
+  return out;
+}
+function gambarKecil(file, size, type, utuh) {
   return new Promise((ok, no) => {
     const img = new Image(); const url = URL.createObjectURL(file);
     img.onload = () => {
+      if (utuh) { URL.revokeObjectURL(url); ok(logoUtuh(img, type)); return; }
       const c = document.createElement('canvas'); c.width = c.height = size;
       const s = Math.min(img.width, img.height), x = c.getContext('2d');
       if (type === 'image/png') x.clearRect(0, 0, size, size); else { x.fillStyle = '#fff'; x.fillRect(0, 0, size, size); }
@@ -353,14 +381,14 @@ function gambarBesar(file, maks) {
     img.src = url;
   });
 }
-function simpanGambar(jenis, file, size, type) {
+function simpanGambar(jenis, file, size, type, utuh) {
   $('gambarInfo').textContent = 'Menyimpan…';
-  return (file ? gambarKecil(file, size, type) : Promise.resolve('')).then(v => api('proSimpanGambar', S.token, jenis, v))
+  return (file ? gambarKecil(file, size, type, utuh) : Promise.resolve('')).then(v => api('proSimpanGambar', S.token, jenis, v))
     .then(d => { S.d.profil.foto = d.profil.foto; S.d.profil.logo = d.profil.logo; renderGambar(); $('gambarInfo').textContent = 'Tersimpan ✓'; })
     .catch(e => { $('gambarInfo').textContent = e.message; });
 }
 $('fFoto').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) simpanGambar('foto', f, 360, 'image/jpeg'); };
-$('fLogo').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) simpanGambar('logo', f, 160, f.type === 'image/png' ? 'image/png' : 'image/jpeg'); };
+$('fLogo').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) simpanGambar('logo', f, 160, f.type === 'image/png' ? 'image/png' : 'image/jpeg', true); };
 $('hapusLogo').onclick = () => simpanGambar('logo', null);
 
 function renderMomen() {
@@ -462,7 +490,9 @@ if (!API_URL) { tampilkan('masuk'); msg('Halaman ini belum tersambung ke server.
 .pk .pkCover{height:112px;position:relative;background:linear-gradient(135deg,#7cc4ef 0%,#b9a7f5 55%,#ffb7d2 100%)}
 .pk .pkCover::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.55) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.5) 0 2px,transparent 3px),radial-gradient(circle at 85% 20%,rgba(255,255,255,.6) 0 1.5px,transparent 2.5px),radial-gradient(circle at 40% 75%,rgba(255,255,255,.45) 0 1.5px,transparent 2.5px)}
 .pk .pkLogo{position:absolute;left:12px;top:12px;z-index:1;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);border-radius:99px;padding:3px 10px 3px 3px;font-size:11px;font-weight:800;max-width:70%}
-.pk .pkLogo img,.pk .pkLogo i{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;background:#eef6fc}
+.pk .pkLogo i{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;background:#eef6fc}
+/* Logos keep their own shape (round, square or long); the old square crops still fit */
+.pk .pkLogo img{height:26px;width:auto;max-width:92px;object-fit:contain;border-radius:6px;flex:none}
 .pk .pkLogo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk .pkRing{width:112px;height:112px;border-radius:50%;padding:4px;margin:-58px auto 0;position:relative;z-index:1;background:conic-gradient(from 200deg,#7cc4ef,#b9a7f5,#ffb7d2,#ffd76a,#7cc4ef)}
 .pk .pkRing>*{width:100%;height:100%;border-radius:50%;border:4px solid #fff;object-fit:cover;display:grid;place-items:center;background:#eef6fc;font-weight:800;font-size:38px;color:#1d3d5c}
@@ -562,7 +592,7 @@ input,textarea,select,option{text-wrap:wrap}
     return el('div', { class: 'pkKls' },
       el('div', { class: 'pkDt' }, el('b', {}, String(t.d)), el('span', {}, t.m.toUpperCase())),
       el('div', { class: 't' + (lewat ? ' lewat' : '') }, el('b', {}, k.nama || 'Kelas ' + k.lokasi),
-        lewat ? k.lokasi : [t.hari + ' · ', el('span', { class: 'nw' }, k.jam + ' WIB'), el('br'), '📍 ' + k.lokasi + ' ',
+        lewat ? k.lokasi : [t.hari + ', ', el('span', { class: 'nw' }, k.jam + ' WIB'), el('br'), '📍 ' + k.lokasi + ' ',
           k.maps ? el('a', { class: 'pkArah', href: k.maps, target: '_blank', rel: 'noopener' }, 'Arah ↗') : null]),
       !lewat && opt.daftar && bisaDaftar(k) ? el('button', { type: 'button', class: 'pkDaftar', onclick: function () { opt.daftar(k); } }, 'Daftar')
         : !lewat && opt.daftar ? el('span', { class: 'pkSegera' }, 'Dibuka', el('br'), 'Senin') : null);
@@ -662,7 +692,8 @@ input,textarea,select,option{text-wrap:wrap}
         p.momen && p.momen.length ? el('div', { class: 'pkSec' }, el('h3', {}, '📸 Momen Kebanggaan'), slideshow(p.momen)) : null,
         jadwalSec,
         riwayat.length ? el('div', { class: 'pkSec' }, el('h3', {}, bestie ? '🌈 Riwayat Collab' : '📖 Riwayat Mengajar'), riwayatList(riwayat)) : null,
-        waAdmin ? el('div', { class: 'pkAjak' },
+        // The /pro-sky/ page has its own Kelas Privat / Kerja Sama buttons at the bottom, so it passes tanpaAjak
+        waAdmin && !opt.tanpaAjak ? el('div', { class: 'pkAjak' },
           el('a', { class: 'wa', href: keAdmin('kelas privat'), target: '_blank', rel: 'noopener' }, '💬 Kelas Privat'),
           el('a', { href: keAdmin('kerja sama & event'), target: '_blank', rel: 'noopener' }, '🤝 Kerja Sama & Event')) : null));
   };

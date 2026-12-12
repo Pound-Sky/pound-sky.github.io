@@ -32,13 +32,21 @@ h2{font-size:16px;margin:0 0 8px}
 .panel{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 6px 18px rgba(29,61,92,.08)}
 .muted{color:var(--muted);font-size:13.5px}
 .info{background:#fff8e1;border-radius:14px;padding:12px 14px;font-size:13.5px}
+/* How it works: three short steps side by side (stacked on a phone) */
+.langkah{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.langkah div{background:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px;box-shadow:0 3px 12px rgba(29,61,92,.06)}
+.langkah i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#2f7fc1;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;margin-bottom:4px}
+.langkah b{font-size:14px}.langkah span{font-size:12.5px;color:#5e7489}
+@media (max-width:560px){.langkah{grid-template-columns:1fr}.langkah div{flex-direction:row;align-items:center;gap:10px}.langkah i{margin:0;flex:none}.langkah span::before{content:"· "}}
+.kecil{font-size:12.5px;margin:8px 2px 12px}.hati{vertical-align:-2px}
 .info code{background:#fff;border-radius:6px;padding:1px 6px;font-weight:700}
 .pro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .pro+.pro{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 .av{width:56px;height:56px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#7cc4ef,#b9a7f5,#ffb7d2,#ffd76a,#7cc4ef)}
 .av>*{width:100%;height:100%;border-radius:50%;border:2px solid #fff;object-fit:cover;display:grid;place-items:center;background:var(--soft);font-weight:800;font-size:20px}
 .pro b{font-size:15.5px}
-.chip{display:inline-block;font-size:10.5px;font-weight:800;border-radius:99px;padding:2px 8px;background:#fff1c2;color:#7a4b00;margin-left:4px;vertical-align:2px;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;border-radius:99px;padding:2px 8px;background:#fff1c2;color:#7a4b00;margin-left:4px;vertical-align:2px;white-space:nowrap}
+.chip.sky{background:#e3f2fc;color:#1f6fa8}
 .chip.off{background:#eef1f4;color:#5e7489}
 .chip.ok{background:#e3f4e8;color:#1e6b34}
 .meta{font-size:12.5px;color:var(--muted)}
@@ -347,7 +355,7 @@ input,textarea,select,option{text-wrap:wrap}
     var d = document.getElementById('psLinkDlg');
     if (!d) {
       d = document.createElement('dialog'); d.id = 'psLinkDlg'; d.setAttribute('aria-labelledby', 'psLinkT');
-      d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
+      d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link Member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
         '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim lewat WhatsApp</a>' +
         '<button type="button" id="psLinkX" style="display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #cfe0ee;background:#fff;color:#2f7fc1;cursor:pointer">Tutup</button></div>';
       document.body.append(d);
@@ -397,7 +405,7 @@ input,textarea,select,option{text-wrap:wrap}
     <div id="vKelas"><div class="panel"><div class="saring" id="saring"></div><div class="bhList" id="kList"><p class="muted"><span class="spin"></span> Memuat…</p></div></div></div>
     <div id="vDetail" hidden></div>
     <div id="vSponsor" hidden><div class="panel"><h2>🏷️ Sponsor</h2><div id="spList"></div><button type="button" class="tambah" id="spBaru">+ Sponsor baru</button></div></div>
-    <div id="vLaporan" hidden><div class="panel"><h2>📄 Laporan keuangan</h2>
+    <div id="vLaporan" hidden><div class="panel"><h2>📄 Laporan Keuangan</h2>
       <div class="field"><label for="lpBulan">Periode</label><select id="lpBulan"></select></div>
       <button type="button" class="btn" id="lpUnduh" style="width:100%;margin-top:12px">📄 Unduh PDF</button>
       <p class="muted" style="margin:10px 0 0;font-size:12.5px">Laporan per kelas atau event ada di rincian kelasnya (tab Kelas &amp; Event).</p></div></div>
@@ -417,7 +425,7 @@ input,textarea,select,option{text-wrap:wrap}
   <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="mOk">Simpan</button></div>
 </div></dialog>
 <dialog id="bDlg" aria-labelledby="bT"><div class="dlg">
-  <h2 id="bT">🧾 Biaya event</h2>
+  <h2 id="bT">🧾 Biaya Event</h2>
   <div class="field"><label>Untuk</label><div class="pilih" id="bKat"></div></div>
   <div class="field"><label for="bKet">Keterangan (opsional)</label><input type="text" id="bKet" maxlength="80" placeholder="contoh: sound system 2 speaker"></div>
   <div class="grid2">
@@ -430,7 +438,7 @@ input,textarea,select,option{text-wrap:wrap}
   <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="bOk">Simpan</button></div>
 </div></dialog>
 <dialog id="gDlg" aria-labelledby="gT"><div class="dlg">
-  <h2 id="gT">🎁 Barang dari sponsor</h2>
+  <h2 id="gT">🎁 Barang Dari Sponsor</h2>
   <p class="muted" style="margin:0">Barang sponsor tidak menambah atau mengurangi pendapatan, hanya dicatat.</p>
   <div class="field"><label for="gSp">Sponsor</label><select id="gSp"></select></div>
   <div class="field"><label for="gBarang">Barang</label><input type="text" id="gBarang" maxlength="60" placeholder="contoh: 50 botol minuman isotonik"></div>
@@ -443,7 +451,7 @@ input,textarea,select,option{text-wrap:wrap}
   <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="gOk">Simpan</button></div>
 </div></dialog>
 <dialog id="tDlg" aria-labelledby="tT"><div class="dlg">
-  <h2 id="tT">💸 Sudah ditransfer</h2>
+  <h2 id="tT">💸 Sudah Ditransfer</h2>
   <p class="muted" id="tKet" style="margin:0"></p>
   <div class="grid2">
     <div class="field"><label for="tTgl">Tanggal transfer</label><input type="date" id="tTgl"></div>
@@ -669,7 +677,7 @@ function detail() {
       }),
       gabung ? h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:12px', onclick: () => pdf('') }, '📄 Laporan lengkap PDF') : null),
     // Sponsor goods and notes
-    h('div', { class: 'panel' }, h('h2', {}, '🎁 Barang sponsor'),
+    h('div', { class: 'panel' }, h('h2', {}, '🎁 Barang Sponsor'),
       d.barang.length ? d.barang.map((g, i) => ln((g.nama ? g.nama + ': ' : '') + g.barang, '', '', g.ket, () => { d.barang.splice(i, 1); ubah(); })) : h('p', { class: 'muted', style: 'margin:0' }, 'Tidak ada.'),
       h('button', { type: 'button', class: 'tambah', onclick: tambahBarang }, '+ Barang dari sponsor')),
     h('div', { class: 'panel' }, h('h2', {}, '📝 Catatan'),

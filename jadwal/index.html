@@ -274,7 +274,7 @@ input,textarea,select,option{text-wrap:wrap}
     var d = document.getElementById('psLinkDlg');
     if (!d) {
       d = document.createElement('dialog'); d.id = 'psLinkDlg'; d.setAttribute('aria-labelledby', 'psLinkT');
-      d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
+      d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link Member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
         '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim lewat WhatsApp</a>' +
         '<button type="button" id="psLinkX" style="display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #cfe0ee;background:#fff;color:#2f7fc1;cursor:pointer">Tutup</button></div>';
       document.body.append(d);
@@ -340,7 +340,7 @@ input,textarea,select,option{text-wrap:wrap}
 <!-- Class / Kelas Rutin editor -->
 <dialog id="edDlg" aria-labelledby="edT">
   <div class="dlg">
-    <h2 id="edT">Tambah kelas</h2>
+    <h2 id="edT">Tambah Kelas</h2>
     <p class="muted" id="edSub" style="margin:0"></p>
     <div class="g2">
       <div class="field" id="tglF"><label for="eTgl">Tanggal</label><input type="date" id="eTgl"></div>
@@ -374,7 +374,7 @@ input,textarea,select,option{text-wrap:wrap}
 <!-- Tell the registered poses about a change -->
 <dialog id="kabarDlg" aria-labelledby="kabarT">
   <div class="dlg">
-    <h2 id="kabarT">Kabari pendaftar</h2>
+    <h2 id="kabarT">Kabari Pendaftar</h2>
     <p class="muted" id="kabarSub" style="margin:0"></p>
     <div class="bubble" id="kabarPesan"></div>
     <div id="kabarList"></div>
@@ -544,7 +544,7 @@ function isi(x) {
 function bukaEd(mode, x, duplikat) {
   S.mode = mode; S.ed = x && (x.id || x.row) ? x : null;
   const rutin = mode === 'rutin';
-  $('edT').textContent = rutin ? (S.ed ? 'Ubah kelas rutin' : 'Tambah kelas rutin') : (S.ed ? 'Ubah kelas' : duplikat ? 'Duplikat kelas' : 'Tambah kelas');
+  $('edT').textContent = rutin ? (S.ed ? 'Ubah Kelas Rutin' : 'Tambah Kelas Rutin') : (S.ed ? 'Ubah Kelas' : duplikat ? 'Duplikat Kelas' : 'Tambah Kelas');
   $('edSub').textContent = S.ed && !rutin ? S.ed.id + (S.ed.terdaftar ? ' · ' + S.ed.terdaftar + ' pendaftar' : '') : duplikat ? 'Semua isian sudah disalin, tinggal pilih tanggalnya.' : '';
   $('tglF').hidden = rutin; $('hariF').hidden = !rutin; $('jenisF').hidden = rutin; $('statusF').hidden = rutin; $('aktifF').hidden = !rutin;
   $('eHari').replaceChildren(...S.d.hari.map(d => h('option', { value: d }, d)));
@@ -602,7 +602,7 @@ function kabari(k, kenapa) {
     : kenapa === 'pindah'
       ? 'Hai ' + sapa + '! 📣 Ada perubahan jadwal untuk ' + nama + ': sekarang ' + kapan + '. Sampai ketemu ya! 💙'
       : 'Hai ' + sapa + '! 💙 Info untuk ' + nama + ' (' + kapan + '): ';
-  $('kabarT').textContent = kenapa === 'batal' ? 'Kabari: kelas batal' : kenapa === 'pindah' ? 'Kabari: jadwal berubah' : 'Kabari pendaftar';
+  $('kabarT').textContent = kenapa === 'batal' ? 'Kabari: Kelas Batal' : kenapa === 'pindah' ? 'Kabari: Jadwal Berubah' : 'Kabari Pendaftar';
   $('kabarSub').textContent = nama + ' · ' + kapan;
   $('kabarPesan').textContent = pesan('<nama>');
   $('kabarList').replaceChildren(h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat pendaftar…'));

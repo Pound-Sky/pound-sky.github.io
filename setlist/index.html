@@ -270,7 +270,7 @@ input,textarea,select,option{text-wrap:wrap}
     var d = document.getElementById('psLinkDlg');
     if (!d) {
       d = document.createElement('dialog'); d.id = 'psLinkDlg'; d.setAttribute('aria-labelledby', 'psLinkT');
-      d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
+      d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link Member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
         '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim lewat WhatsApp</a>' +
         '<button type="button" id="psLinkX" style="display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #cfe0ee;background:#fff;color:#2f7fc1;cursor:pointer">Tutup</button></div>';
       document.body.append(d);
@@ -331,7 +331,7 @@ input,textarea,select,option{text-wrap:wrap}
 
 <dialog id="ed" class="wide" aria-labelledby="edTitle">
   <div class="dlg">
-    <h2 id="edTitle">Setlist baru</h2>
+    <h2 id="edTitle">Setlist Baru</h2>
     <div class="field" id="untukWrap"><label for="fUntuk">Untuk kelas (judul terisi otomatis: lokasi + tanggal)</label><select id="fUntuk"></select>
       <label class="check" id="pasangWrap" hidden><input type="checkbox" id="fPasang" checked><span>Sekalian jadikan setlist kelas ini</span></label></div>
     <div class="field"><label for="fNama">Judul setlist</label><input type="text" id="fNama" maxlength="80" placeholder="contoh: Rock Sunday Desember"></div>
@@ -361,7 +361,7 @@ input,textarea,select,option{text-wrap:wrap}
 
 <dialog id="pk" aria-labelledby="pkTitle">
   <div class="dlg">
-    <h2 id="pkTitle">Pilih lagu</h2>
+    <h2 id="pkTitle">Pilih Lagu</h2>
     <p class="muted" id="pkSub" style="margin:0"></p>
     <input type="search" id="pkCari" placeholder="Cari judul atau penyanyi…" aria-label="Cari lagu" style="margin-top:8px">
     <label class="check"><input type="checkbox" id="pkAll"><span>Tampilkan semua jenis lagu</span></label>
@@ -375,7 +375,7 @@ input,textarea,select,option{text-wrap:wrap}
 
 <dialog id="tk" aria-labelledby="tkTitle">
   <div class="dlg">
-    <h2 id="tkTitle">Tambah lagu</h2>
+    <h2 id="tkTitle">Tambah Lagu</h2>
     <p class="muted" style="margin:0">Untuk lagu resmi POUND: rilis bulanan tanggal 16, Band Practice, atau Master Class. Semua kolom wajib diisi.</p>
     <div class="field"><label for="tJudul">Judul lagu</label><input type="text" id="tJudul" maxlength="120"></div>
     <div class="field"><label for="tPenyanyi">Penyanyi</label><input type="text" id="tPenyanyi" maxlength="120"></div>
@@ -529,7 +529,7 @@ function openEd(s) {
   $('fAwal').value = S.ed.awal; $('fAkhir').value = S.ed.akhir;
   // Free songs used before, so Ninette can pick one again with one tap
   put($('dlBebas'), Array.from(new Set(S.sets.flatMap(x => [x.awal, x.akhir]).filter(Boolean))).sort().map(v => h('option', { value: v })));
-  $('edTitle').textContent = s ? 'Ubah setlist' : 'Setlist baru';
+  $('edTitle').textContent = s ? 'Ubah Setlist' : 'Setlist Baru';
   $('fNama').value = S.ed.nama; $('fSpot').value = S.ed.spotify; $('fCat').value = S.ed.catatan;
   $('delBtn').hidden = !s;
   $('untukWrap').hidden = !!s;
@@ -576,7 +576,7 @@ const pkGet = () => (S.cad != null ? S.ed.cad[S.cad] : S.ed.lagu[S.slot]);
 const pkSet = v => { if (S.cad != null) S.ed.cad[S.cad] = v; else S.ed.lagu[S.slot] = v; dlgTouch($('ed')); };
 function openPicker(i, cad) {
   S.slot = cad ? -1 : i; S.cad = cad ? i : null;
-  $('pkTitle').textContent = cad ? 'Cadangan ' + (i + 1) + ' · semua jenis lagu' : 'Slot ' + (i + 1) + ' · ' + slotLabel(i, S.ed.pola);
+  $('pkTitle').textContent = cad ? 'Cadangan ' + (i + 1) + ' · Semua Jenis Lagu' : 'Slot ' + (i + 1) + ' · ' + slotLabel(i, S.ed.pola);
   $('pkCari').value = ''; $('pkAll').checked = false;
   renderPicker();
   $('pk').showModal();
@@ -625,7 +625,7 @@ $('saveBtn').onclick = () => {
     return (k ? api('adminUseSetlist', r.id, k) : Promise.resolve()).then(load).then(() => {
       $('untukWrap').hidden = true;
       const s = S.sets.find(x => x.id === r.id);
-      if (s) { $('delBtn').hidden = false; $('edTitle').textContent = 'Ubah setlist'; }
+      if (s) { $('delBtn').hidden = false; $('edTitle').textContent = 'Ubah Setlist'; }
       dlgClean($('ed'));
       edMsg('', '✓ Tersimpan.' + (k ? ' Sudah jadi setlist kelas ' + $('fUntuk').selectedOptions[0].textContent + '.' : ''));
     });
