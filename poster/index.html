@@ -57,12 +57,6 @@ textarea{min-height:90px;resize:vertical}
 .tema{display:flex;flex-wrap:wrap;gap:8px}
 .tema button{width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer}
 .tema button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
-.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.fotos button{position:relative;font:inherit;border:2px solid var(--line);background:linear-gradient(180deg,#e6f4fc,#fff);border-radius:12px;padding:4px;cursor:pointer;aspect-ratio:1/1.05;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden}
-.fotos button img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
-.fotos button small{position:absolute;left:4px;right:4px;bottom:4px;font-size:10.5px;font-weight:700;background:rgba(255,255,255,.88);border-radius:6px;line-height:1.25;padding:1px 2px;color:var(--ink)}
-.fotos button[aria-pressed=true]{border-color:var(--deep);box-shadow:0 0 0 2px var(--deep)}
-.fotos button:disabled{opacity:.35;cursor:not-allowed}
 .fb{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.fb:first-child{border-top:0}
 .fb button{flex:none;width:52px;height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);padding:5px;cursor:pointer}
 .fb button svg{width:100%;height:100%;display:block}
@@ -300,14 +294,13 @@ input,textarea,select,option{text-wrap:wrap}
   </section>
 
   <section id="app" hidden>
-    <div class="top"><small>POUND.SKY · ADMIN</small><h1>Buat Poster</h1><p>Tanggal, harga, dan freebies diambil dari Jadwal Kelas. Tinggal pilih gaya, lalu simpan.</p></div>
+    <div class="top"><small>POUND.SKY · ADMIN</small><h1>Buat Poster</h1><p>Tanggal, harga, dan freebies diambil dari Jadwal Kelas. Tinggal pilih gaya, lalu simpan. Tiap gaya punya foto Pro Ninette sendiri.</p></div>
     <div class="wrap">
       <div class="pv"><div class="stage" id="stage"></div></div>
       <div class="panel">
         <div class="field"><label for="kelas">Kelas</label><select id="kelas"></select><p class="hint" id="kelasHint"></p></div>
         <div class="field"><span class="lb">Gaya</span><div class="gaya" id="gaya"></div></div>
         <div class="field"><span class="lb">Warna</span><div class="tema" id="tema"></div><p class="hint">Awalnya ikut tema kelas di Jadwal Kelas.</p></div>
-        <div class="field"><span class="lb">Foto Pro Ninette</span><div class="fotos" id="fotos"><p class="muted"><span class="spin"></span> Memuat foto…</p></div><p class="hint" id="fotoHint"></p></div>
         <div class="field"><span class="lb">Freebies &amp; ikonnya</span><div id="fbList"></div><p class="hint">Ketuk ikon untuk menggantinya.</p></div>
         <details class="teks" id="teksBox">
           <summary>✏️ Ubah teks poster</summary>
@@ -401,10 +394,10 @@ const PAL = {
     bgB: '#fff5ec', garis: '#f6d6c0', mid: '#b55a33', rd: '74,36,18', ru: '217,87,43', rc: '245,154,122', aksen: '#ff8fb1', neon: '#ffb36b', rn: '255,179,107',
     malam: ['#2a0f1f', '#4a1a2e', '#8a2f3c', '#e0572b'], c: ['#fff3e0', '#ffe6d2', '#ffd0b5'], burst: '#ff6f91', burstSh: '#c2456a', free: '#c2456a' }
 };
-const GAYA = [{ k: 'utama', nama: 'Klasik', ic: '🌈', foto: '07' }, { k: 'a', nama: 'Neon', ic: '✨', foto: '05' }, { k: 'b', nama: 'Lingkaran', ic: '⭕', foto: '07' }, { k: 'c', nama: 'Scrapbook', ic: '📸', foto: '04' }];
-const S = { d: null, kelasId: '', gaya: localStorage.getItem('psPosterGaya') || 'utama', tema: '', foto: {}, fotoList: null, fotoData: {}, teks: {}, ikon: {}, form: null, qr: {} };
+const GAYA = [{ k: 'utama', nama: 'Klasik', ic: '🌈', foto: '07' }, { k: 'a', nama: 'Neon', ic: '✨', foto: '05' }, { k: 'b', nama: 'Lingkaran', ic: '⭕', foto: '03' }, { k: 'c', nama: 'Scrapbook', ic: '📸', foto: '01' }];
+const S = { gratis: window.UJI_GRATIS || 'c', d: null, kelasId: '', gaya: localStorage.getItem('psPosterGaya') || 'utama', tema: '', foto: {}, fotoList: null, fotoData: {}, teks: {}, ikon: {}, form: null, qr: {} };
 try { S.ikon = JSON.parse(localStorage.getItem('psPosterIkon') || '{}'); } catch (e) { S.ikon = {}; }
-try { S.foto = JSON.parse(localStorage.getItem('psPosterFoto') || '{}'); } catch (e) { S.foto = {}; }
+localStorage.removeItem('psPosterFoto');
 
 function api(fn, ...args) {
   return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: [PIN, ...args] }) })
@@ -463,16 +456,32 @@ function ikonItem(nama) { return S.ikon[nama] || ((S.form && S.form.freebiesIkon
 const KILAU = '<path id="kilau" d="M0 -40 C 6 -8 8 -6 40 0 C 8 6 6 8 0 40 C -6 8 -8 6 -40 0 C -8 -6 -6 -8 0 -40 Z"/>';
 const kl = (x, y, s) => `<use href="#kilau" transform="translate(${x} ${y}) scale(${s})"/>`;
 /** The free picture: the main item big, up to two more as small round badges (icons from the freebies set). */
-function gambarGratis(D) {
+const KILAU_KECIL = (c, x, y, w) => `<svg class="kl" style="left:${x}%;top:${y}%;width:${w}%" viewBox="-40 -40 80 80"><path fill="${c}" d="M0 -40 C 6 -8 8 -6 40 0 C 8 6 6 8 0 40 C -6 8 -8 6 -40 0 C -8 -6 -6 -8 0 -40 Z"/></svg>`;
+/** The free picture. a = main item, tilted · b = tilted on a soft white splash with sparkles ·
+    c = stickers (white outline), the others tucked at the side · d = the others floating around it */
+function gambarGratis(D, P) {
   const ik = [D.minum].concat(D.extra).filter(Boolean).slice(0, 3).map(ikonItem);
   if (!ik.length) return '';
   const svg = k => (IKON[k] || IKON.lainnya).replace('<svg ', '<svg width="100%" height="100%" ');
-  return '<div class="gbx">' + `<span class="i0">${svg(ik[0])}</span>` + (ik[1] ? `<span class="i1">${svg(ik[1])}</span>` : '') + (ik[2] ? `<span class="i2">${svg(ik[2])}</span>` : '') + '</div>';
+  const m = S.gratis, lain = m === 'c' || m === 'd' ? ik.slice(1) : [];
+  return `<div class="gbx g${m}">` + (m === 'b' ? '<span class="blob"></span>' : '') + `<span class="i0">${svg(ik[0])}</span>`
+    + lain.map((k, i) => `<span class="ix x${i + 1}">${svg(k)}</span>`).join('')
+    + (m === 'b' || m === 'd' ? KILAU_KECIL(P.kuning, 80, 2, 16) + KILAU_KECIL('#fff', 2, 62, 11) : '') + '</div>';
 }
-const GBX = P => `.pst .gbx{position:relative}.pst .gbx span{position:absolute;display:block}
-.pst .gbx .i0{left:0;bottom:0;width:70%;height:84%;filter:drop-shadow(0 10px 14px rgba(${P.rd},.25))}
-.pst .gbx .i1,.pst .gbx .i2{background:#fff;border-radius:50%;padding:7%;box-shadow:0 8px 16px rgba(${P.rd},.2)}
-.pst .gbx .i1{right:0;top:0;width:40%;aspect-ratio:1}.pst .gbx .i2{right:6%;bottom:0;width:34%;aspect-ratio:1}`;
+const GBX = P => {
+  const bayang = `drop-shadow(0 10px 12px rgba(${P.rd},.28))`;
+  const garis = 'drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff)';
+  return `.pst .gbx{position:relative}.pst .gbx>span,.pst .gbx .kl{position:absolute;display:block}.pst .gbx svg{display:block}
+.pst .gbx .i0{left:12%;top:0;width:76%;height:100%;transform:rotate(-11deg);filter:${bayang}}
+.pst .gbx.gb .blob{left:6%;top:8%;width:88%;height:88%;border-radius:46% 54% 42% 58%/55% 45% 55% 45%;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.95),rgba(255,255,255,.45) 75%);transform:rotate(-14deg)}
+.pst .gbx.gb .i0{left:16%;top:4%;width:68%;height:92%}
+.pst .gbx.gc .i0{left:2%;top:4%;width:62%;height:90%;transform:rotate(-10deg);filter:${garis} ${bayang}}
+.pst .gbx.gc .ix{filter:${garis} drop-shadow(0 6px 8px rgba(${P.rd},.25))}
+.pst .gbx.gc .x1{left:60%;top:16%;width:28%;height:32%;transform:rotate(14deg)}.pst .gbx.gc .x2{left:61%;top:52%;width:26%;height:30%;transform:rotate(-10deg)}.pst .gbx.gc .x1:last-child{left:58%;top:28%;width:38%;height:44%}
+.pst .gbx.gd .i0{left:0;top:6%;width:70%;height:94%}
+.pst .gbx.gd .ix{filter:drop-shadow(0 6px 8px rgba(${P.rd},.25))}
+.pst .gbx.gd .x1{right:2%;top:4%;width:28%;height:34%;transform:rotate(16deg)}.pst .gbx.gd .x2{right:0;bottom:8%;width:24%;height:30%;transform:rotate(-14deg)}`;
+};
 const BASE = `.pst{position:relative;width:1414px;height:2000px;overflow:hidden;font-family:"Plus Jakarta Sans",sans-serif;text-wrap:balance;-webkit-font-smoothing:antialiased}
 .pst *{box-sizing:border-box;margin:0}.pst .lap{position:absolute;inset:0;pointer-events:none}.pst .nw{white-space:nowrap}
 .pst .foto{object-fit:contain;object-position:50% 100%}`;
@@ -497,7 +506,7 @@ function posterUtama(D, P, F, QR) {
 .pst .ots{position:absolute;z-index:3;left:96px;top:1198px;transform:rotate(-4deg);display:flex;align-items:baseline;gap:12px;white-space:nowrap;background:#fff;border:6px solid ${P.u};border-radius:999px;padding:4px 30px 10px;box-shadow:0 8px 0 ${P.sh}}
 .pst .ots span{font-family:"Patrick Hand",cursive;font-size:40px}.pst .ots b{font-family:"Lilita One",cursive;font-weight:400;font-size:64px;color:${P.u};line-height:1}
 .pst .free{position:absolute;right:84px;top:560px;width:320px;height:420px;z-index:3}
-.pst .free .s{position:absolute;left:-6px;top:-8px;font-family:Pacifico,cursive;font-size:76px;color:${P.free};transform:rotate(-12deg);text-shadow:0 4px 0 #fff;z-index:2}
+.pst .free .s{position:absolute;left:-6px;top:-44px;font-family:Pacifico,cursive;font-size:76px;color:${P.free};transform:rotate(-12deg);text-shadow:0 4px 0 #fff;z-index:2}
 .pst .free .gbx{position:absolute;right:0;top:66px;width:290px;height:236px}
 .pst .free p{position:absolute;right:-20px;top:306px;width:350px;text-align:center;font-family:"Lilita One",cursive;line-height:1.1;color:${P.u};background:#fff;border-radius:26px;padding:12px 10px 14px;box-shadow:0 8px 18px rgba(${P.rd},.15)}
 .pst .free p b{display:block;font-weight:400;font-size:42px;white-space:nowrap}
@@ -524,7 +533,7 @@ ${foto(F)}<div class="nama">Pro Ninette</div>
 <div class="stk s1"><b>${D.s1.h}</b><span>${D.s1.l}</span></div>
 ${D.s2 ? `<div class="stk s2"><b>${D.s2.h}</b><span>${D.s2.l}</span></div>` : ''}
 ${D.ots ? `<div class="ots"><span>${D.ots.l}</span><b>${D.ots.h}</b></div>` : ''}
-${D.minum ? `<div class="free"><span class="s">Free!</span>${gambarGratis(D)}<p><b data-fit="326">${esc(D.minum)}</b>${D.extra.length ? `<i data-fit="326">${extraBaris(D)}</i>` : ''}</p></div>` : ''}
+${D.minum ? `<div class="free"><span class="s">Free!</span>${gambarGratis(D, P)}<p><b data-fit="326">${esc(D.minum)}</b>${D.extra.length ? `<i data-fit="326">${extraBaris(D)}</i>` : ''}</p></div>` : ''}
 <div class="pita"><svg viewBox="0 0 1414 410" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46 C 260 0 520 70 760 34 S 1200 0 1414 40 V 410 H 0 Z" fill="${P.u}"/></svg></div>
 <div class="tgl"><b data-fit="860">${esc(D.tgl)}</b><span data-fit="860">${esc(D.info)}</span><small data-fit="860">${esc(D.kecil)}</small></div>
 <div class="qr"><b>Scan &amp; daftar!</b><img src="${QR}" alt="QR daftar pound-sky.github.io"></div>`;
@@ -542,11 +551,11 @@ function posterNeon(D, P, F, QR) {
 .pst .judul .p{display:block;font-size:200px;color:${P.mint};text-shadow:0 0 18px rgba(255,255,255,.45),0 0 46px rgba(${P.rn},.7),0 10px 0 ${P.u};white-space:nowrap}
 .pst .judul .j{display:block;font-size:112px;color:#fff;margin-top:10px;-webkit-text-stroke:3px ${P.neon};text-shadow:0 0 22px rgba(${P.rn},.9),0 8px 0 ${P.ut};white-space:nowrap}
 .pst .tag{position:absolute;left:100px;top:628px;font-family:"Patrick Hand",cursive;font-size:56px;color:${P.neon};transform:rotate(-4deg);text-shadow:0 0 16px rgba(${P.rn},.7);white-space:nowrap}
-.pst .fw{position:absolute;left:230px;top:850px;padding:80px;z-index:2;-webkit-mask:linear-gradient(#000 76%,transparent 93%);mask:linear-gradient(#000 76%,transparent 93%)}
-.pst .foto{display:block;width:1060px;height:960px;filter:drop-shadow(0 0 3px rgba(255,255,255,.7)) drop-shadow(0 0 40px rgba(${P.rn},.75))}
+.pst .fw{position:absolute;left:190px;top:740px;padding:80px;z-index:2;-webkit-mask:linear-gradient(#000 76%,transparent 93%);mask:linear-gradient(#000 76%,transparent 93%)}
+.pst .foto{display:block;width:1300px;height:1085px;filter:url(#cerah) drop-shadow(0 0 3px rgba(255,255,255,.7)) drop-shadow(0 0 40px rgba(${P.rn},.75))}
 .pst .nama{position:absolute;z-index:6;right:84px;top:1420px;transform:rotate(-6deg);font-family:Pacifico,cursive;font-size:70px;color:#fff;padding:0 36px 12px;border-radius:24px;border:5px solid ${P.neon};background:rgba(0,0,0,.45);text-shadow:0 0 14px ${P.neon};box-shadow:0 0 26px rgba(${P.rn},.8),inset 0 0 18px rgba(${P.rn},.5)}
 .pst .harga{position:absolute;left:84px;top:790px;z-index:3;display:flex;flex-direction:column;gap:26px;align-items:flex-start}
-.pst .ns{border-radius:30px;padding:14px 34px 18px;background:rgba(0,0,0,.45);display:flex;align-items:baseline;gap:16px;white-space:nowrap}
+.pst .ns{border-radius:30px;padding:14px 34px 18px;background:${m[0]}eb;display:flex;align-items:baseline;gap:16px;white-space:nowrap}
 .pst .ns b{font-family:"Lilita One",cursive;font-weight:400;line-height:1}.pst .ns span{font-family:"Patrick Hand",cursive;font-size:50px}
 .pst .n1{border:6px solid ${P.mint};box-shadow:0 0 26px rgba(255,255,255,.5),inset 0 0 20px rgba(255,255,255,.25);transform:rotate(-4deg)}
 .pst .n1 b{font-size:150px;color:${P.mint};text-shadow:0 0 20px rgba(255,255,255,.6)}
@@ -554,9 +563,9 @@ function posterNeon(D, P, F, QR) {
 .pst .n2 b{font-size:112px;color:${P.kuning};text-shadow:0 0 20px rgba(255,215,106,.8)}
 .pst .no{margin-left:10px;border:5px solid ${P.neon};box-shadow:0 0 22px rgba(${P.rn},.8),inset 0 0 16px rgba(${P.rn},.35);transform:rotate(-3deg);padding:8px 28px 12px}
 .pst .no b{font-size:76px;color:${P.neon};text-shadow:0 0 16px rgba(${P.rn},.8)}.pst .no span{font-size:42px}
-.pst .free{position:absolute;right:84px;top:470px;width:330px;text-align:center;z-index:3}
+.pst .free{position:absolute;right:84px;top:390px;width:330px;text-align:center;z-index:3}
 .pst .free .s{display:block;font-family:Pacifico,cursive;font-size:74px;color:${P.neon};transform:rotate(-10deg);text-shadow:0 0 18px rgba(${P.rn},.8)}
-.pst .free .gbx{width:270px;height:220px;margin:0 auto}
+.pst .free .gbx{width:250px;height:190px;margin:0 auto}
 .pst .free p{font-family:"Lilita One",cursive;font-size:42px;line-height:1.15;color:#fff;margin-top:8px;white-space:nowrap}
 .pst .free small{display:block;font-weight:700;font-size:25px;line-height:1.35;color:${P.pucat};margin-top:8px;white-space:nowrap}
 .pst .bawah{position:absolute;left:84px;bottom:84px;z-index:5;display:flex;align-items:center;gap:22px;background:rgba(${P.rd},.55);border:2px solid rgba(255,255,255,.28);border-radius:36px;backdrop-filter:blur(6px);padding:24px 40px 24px 24px}
@@ -576,9 +585,9 @@ ${kl(640, 250, .4)}${kl(940, 420, .35)}${kl(1340, 1260, .45)}</g>${benda}</svg>
 <div class="atas"><img src="${LOGO}" alt="Pound.Sky"><b>POUND.SKY</b></div>
 <h1 class="judul"><span class="p" data-fit="1000">${esc(D.pill)}</span><span class="j" data-fit="880">${esc(D.sisa)}</span></h1>
 <p class="tag" data-fit="880">${TAGLINE} ${D.malam ? '🤘' : '☀️'}</p>
-<div class="fw">${foto(F)}</div><div class="nama">Pro Ninette</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cerah" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="gamma" exponent=".7"/><feFuncG type="gamma" exponent=".7"/><feFuncB type="gamma" exponent=".72"/></feComponentTransfer></filter></svg><div class="fw">${foto(F)}</div><div class="nama">Pro Ninette</div>
 <div class="harga"><div class="ns n1"><b>${D.s1.h}</b><span>${D.s1.l}</span></div>${D.s2 ? `<div class="ns n2"><b>${D.s2.h}</b><span>${D.s2.l}</span></div>` : ''}${D.ots ? `<div class="ns no"><span>${D.ots.l}</span><b>${D.ots.h}</b></div>` : ''}</div>
-${D.minum ? `<div class="free"><span class="s">Free!</span>${gambarGratis(D)}<p data-fit="360">${esc(D.minum)}</p>${D.extra.length ? `<small data-fit="360">${extraBaris(D)}</small>` : ''}</div>` : ''}
+${D.minum ? `<div class="free"><span class="s">Free!</span>${gambarGratis(D, P)}<p data-fit="360">${esc(D.minum)}</p>${D.extra.length ? `<small data-fit="360">${extraBaris(D)}</small>` : ''}</div>` : ''}
 <div class="bawah"><img src="${QR}" alt="QR daftar"><div><b data-fit="760">${esc(D.tgl)}</b><span data-fit="760">${esc(D.info)}</span><small data-fit="760">Scan &amp; daftar · ${esc(kecilAwal(D.kecil))}</small></div></div>`;
   return { css, html };
 }
@@ -595,26 +604,26 @@ function posterLingkaran(D, P, F, QR) {
 .pst .judul .sp{width:.27em}
 .pst .tag{position:absolute;top:500px;width:100%;text-align:center;font-family:"Patrick Hand",cursive;font-size:60px}
 .pst .ling{position:absolute;left:252px;top:640px;width:910px;height:910px;border-radius:50%;background:radial-gradient(circle at 40% 35%,${P.ling},${P.u} 65%);box-shadow:0 0 0 18px #fff,0 0 0 30px ${P.aksen},0 30px 50px rgba(${P.rd},.3)}
-.pst .foto{position:absolute;left:252px;top:560px;width:910px;height:990px;z-index:2;
-  -webkit-mask:radial-gradient(circle 455px at 455px 535px,#000 99.5%,transparent 100%),linear-gradient(#000,#000) top/100% 535px no-repeat;
-  mask:radial-gradient(circle 455px at 455px 535px,#000 99.5%,transparent 100%),linear-gradient(#000,#000) top/100% 535px no-repeat;filter:drop-shadow(0 14px 22px rgba(${P.rd},.3))}
+.pst .foto{position:absolute;left:87px;top:660px;width:1240px;height:830px;z-index:4;
+  -webkit-mask:radial-gradient(circle 455px at 620px 435px,#000 99.5%,transparent 100%),linear-gradient(#000,#000) top/100% 560px no-repeat;
+  mask:radial-gradient(circle 455px at 620px 435px,#000 99.5%,transparent 100%),linear-gradient(#000,#000) top/100% 560px no-repeat;filter:drop-shadow(0 14px 22px rgba(${P.rd},.3))}
 .pst .nama{position:absolute;z-index:6;left:50%;top:1478px;transform:translateX(-50%) rotate(-3deg);font-family:Pacifico,cursive;font-size:68px;color:${P.ut};background:${P.kuning};padding:0 54px 14px;border-radius:20px;box-shadow:0 9px 0 rgba(0,0,0,.18);white-space:nowrap}
 .pst .stk{position:absolute;z-index:3;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 18px 30px rgba(${P.rd},.22)}
 .pst .stk b{font-family:"Lilita One",cursive;font-weight:400;line-height:.9}.pst .stk span{font-family:"Patrick Hand",cursive;line-height:1}
-.pst .s1{left:84px;top:1090px;width:290px;height:290px;background:#fff;border:10px solid ${P.u};transform:rotate(-10deg)}
+.pst .s1{left:84px;top:590px;width:290px;height:290px;background:#fff;border:10px solid ${P.u};transform:rotate(-10deg)}
 .pst .s1 b{font-size:132px;color:${P.u}}.pst .s1 span{font-size:48px}
-.pst .s2{right:84px;top:1130px;width:270px;height:270px;background:${P.kuning};border:9px solid #fff;transform:rotate(9deg)}
-.pst .s2 b{font-size:116px}.pst .s2 span{font-size:44px}
-.pst .ots{position:absolute;z-index:3;left:84px;top:1430px;transform:rotate(-5deg);display:flex;align-items:baseline;gap:10px;white-space:nowrap;background:#fff;border:6px solid ${P.u};border-radius:999px;padding:2px 26px 8px;box-shadow:0 8px 0 ${P.sh}}
+.pst .s2{left:84px;top:1225px;width:255px;height:255px;background:${P.kuning};border:9px solid #fff;transform:rotate(9deg)}
+.pst .s2 b{font-size:108px}.pst .s2 span{font-size:42px}
+.pst .ots{position:absolute;z-index:5;left:84px;top:1510px;transform:rotate(-5deg);display:flex;align-items:baseline;gap:10px;white-space:nowrap;background:#fff;border:6px solid ${P.u};border-radius:999px;padding:2px 26px 8px;box-shadow:0 8px 0 ${P.sh}}
 .pst .ots span{font-family:"Patrick Hand",cursive;font-size:36px}.pst .ots b{font-family:"Lilita One",cursive;font-weight:400;font-size:58px;color:${P.u};line-height:1}
-.pst .free{position:absolute;right:84px;top:600px;width:360px;height:360px;z-index:3;filter:drop-shadow(0 14px 20px rgba(${P.rd},.3))}
-.pst .free .lbl{position:absolute;right:0;top:330px;transform:rotate(-4deg);white-space:nowrap;text-align:center;background:${P.u};color:#fff;border:6px solid #fff;border-radius:26px;padding:8px 28px 12px;font-family:"Lilita One",cursive;line-height:1}
-.pst .free .lbl b{display:block;font-weight:400;font-size:44px;color:${P.kuning}}
-.pst .free .lbl i{display:block;font-style:normal;font-size:25px;line-height:1.3;margin-top:6px;text-align:left;font-family:"Plus Jakarta Sans",sans-serif;font-weight:800}
-.pst .free .burst{position:absolute;inset:0;background:${P.burst};clip-path:polygon(50% 0,59% 11%,73% 5%,76% 19%,91% 18%,87% 32%,100% 38%,90% 50%,100% 62%,87% 68%,91% 82%,76% 81%,73% 95%,59% 89%,50% 100%,41% 89%,27% 95%,24% 81%,9% 82%,13% 68%,0 62%,10% 50%,0 38%,13% 32%,9% 18%,24% 19%,27% 5%,41% 11%);transform:rotate(8deg)}
+.pst .free{position:absolute;right:84px;top:545px;width:330px;height:330px;z-index:5;transform:rotate(-6deg);filter:drop-shadow(0 16px 22px rgba(${P.rd},.35))}
+.pst .free p{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);white-space:nowrap;font-family:"Lilita One",cursive;font-size:44px;line-height:1;color:#fff;background:${P.burst};border:6px solid #fff;border-radius:999px;padding:8px 30px 12px;box-shadow:0 7px 0 ${P.burstSh}}
+.pst .ext{position:absolute;z-index:5;right:84px;top:1235px;width:390px;transform:rotate(4deg);background:${P.u};color:#fff;border:6px solid #fff;border-radius:26px;padding:16px 24px 18px;font-family:"Patrick Hand",cursive;font-size:36px;line-height:1.15;box-shadow:0 8px 0 ${P.sh}}
+.pst .ext b{display:block;font-family:"Lilita One",cursive;font-weight:400;color:${P.kuning}}.pst .ext .li{display:block;padding-left:22px;text-indent:-22px}.pst .ext .li::before{content:"• "}
+.pst .free .burst{position:absolute;inset:0;width:100%;height:100%}
 .pst .free .in{position:absolute;inset:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.pst .free .s{font-family:Pacifico,cursive;font-size:66px;color:#fff;line-height:1;transform:rotate(-8deg);text-shadow:0 4px 0 ${P.burstSh}}
-.pst .free .gbx{width:220px;height:180px;margin-top:4px}
+.pst .free .s{font-family:Pacifico,cursive;font-size:66px;color:#fff;line-height:1;text-shadow:0 4px 0 ${P.burstSh}}
+.pst .free .gbx{width:200px;height:165px;margin-top:6px}
 .pst .tiket{position:absolute;left:50%;bottom:84px;width:max-content;transform:translateX(-50%) rotate(-1.5deg);z-index:5;display:flex;background:#fff;border-radius:28px;box-shadow:0 18px 36px rgba(${P.rd},.25);overflow:hidden}
 .pst .tiket .k{white-space:nowrap;padding:26px 40px 26px 44px;border-right:5px dashed ${P.garis}}
 .pst .tiket .k b{display:block;font-family:"Lilita One",cursive;font-weight:400;font-size:84px;color:${P.u};line-height:1}
@@ -632,9 +641,10 @@ function posterLingkaran(D, P, F, QR) {
 <p class="tag">✦ ${TAGLINE} ✦</p>
 <div class="ling"></div>${foto(F)}<div class="nama">Pro Ninette</div>
 <div class="stk s1"><b>${D.s1.h}</b><span>${D.s1.l}</span></div>
-${D.s2 ? `<div class="stk s2"${D.ots ? ' style="top:1080px"' : ''}><b>${D.s2.h}</b><span>${D.s2.l}</span></div>` : ''}
-${D.ots ? `<div class="ots"><span>${D.ots.l}</span><b>${D.ots.h}</b></div>` : ''}
-${D.minum ? `<div class="free"><div class="burst"></div><div class="in"><span class="s">Free!</span>${gambarGratis(D)}</div><span class="lbl" data-fit="560"><b>${esc(D.minum)}</b>${D.extra.length ? `<i>${extraBaris(D)}</i>` : ''}</span></div>` : ''}
+${D.s2 ? `<div class="stk s2"><b>${D.s2.h}</b><span>${D.s2.l}</span></div>` : ''}
+${D.ots ? `<div class="ots"${D.s2 ? '' : ' style="top:1235px"'}><span>${D.ots.l}</span><b>${D.ots.h}</b></div>` : ''}
+${D.extra.length ? `<div class="ext"><b>Free juga:</b>${D.extra.map(x => `<span class="li">${esc(x)}</span>`).join('')}</div>` : ''}
+${D.minum ? `<div class="free"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><g fill="${P.burst}"><circle cx="100" cy="100" r="80"/><circle cx="178.0" cy="100.0" r="21"/><circle cx="170.3" cy="133.8" r="21"/><circle cx="148.6" cy="161.0" r="21"/><circle cx="117.4" cy="176.0" r="21"/><circle cx="82.6" cy="176.0" r="21"/><circle cx="51.4" cy="161.0" r="21"/><circle cx="29.7" cy="133.8" r="21"/><circle cx="22.0" cy="100.0" r="21"/><circle cx="29.7" cy="66.2" r="21"/><circle cx="51.4" cy="39.0" r="21"/><circle cx="82.6" cy="24.0" r="21"/><circle cx="117.4" cy="24.0" r="21"/><circle cx="148.6" cy="39.0" r="21"/><circle cx="170.3" cy="66.2" r="21"/></g></svg><div class="in"><span class="s">Free!</span>${gambarGratis(D, P)}</div><p data-fit="400">${esc(D.minum)}</p></div>` : ''}
 <div class="tiket"><div class="k"><b data-fit="700">${esc(D.tgl)}</b><span data-fit="700">${esc(D.info)}</span><small data-fit="700">${esc(D.kecil)}</small></div><div class="q"><img src="${QR}" alt="QR daftar"><p>Scan &amp;<br>daftar!</p></div></div>`;
   return { css, html };
 }
@@ -664,15 +674,14 @@ function posterScrap(D, P, F, QR) {
 .pst .polar .nama{display:block;text-align:center;font-family:Pacifico,cursive;font-size:80px;color:${P.u};margin-top:18px;transform:rotate(-2deg)}
 .pst .kartu{position:absolute;z-index:5;background:#fff;border-radius:18px;text-align:center;box-shadow:0 18px 30px rgba(${P.rd},.22)}
 .pst .kartu b{display:block;font-family:"Lilita One",cursive;font-weight:400;line-height:.9}.pst .kartu span{display:block;font-family:"Patrick Hand",cursive;line-height:1}
-.pst .k1{left:84px;top:690px;width:330px;padding:40px 20px 24px;transform:rotate(-8deg)}
-.pst .k1 b{font-size:140px;color:${P.u}}.pst .k1 span{font-size:52px;margin-top:4px}
-.pst .k2{left:104px;top:1030px;width:290px;padding:36px 20px 22px;background:${P.kuning};transform:rotate(6deg)}
+.pst .k1{left:84px;top:575px;width:330px;padding:40px 20px 24px;background:${P.u};color:#fff;transform:rotate(-8deg)}
+.pst .k1 b{font-size:140px;color:#fff}.pst .k1 span{font-size:52px;margin-top:4px;color:${P.pucat}}
+.pst .k2{left:104px;top:850px;width:290px;padding:36px 20px 22px;background:${P.kuning};transform:rotate(6deg)}
 .pst .k2 b{font-size:118px}.pst .k2 span{font-size:46px;margin-top:4px}
-.pst .ots{position:absolute;z-index:5;left:96px;top:1310px;transform:rotate(-5deg);display:flex;align-items:baseline;gap:10px;white-space:nowrap;background:${P.mint};border-radius:14px;padding:8px 26px 12px;box-shadow:0 12px 22px rgba(${P.rd},.2)}
+.pst .ots{position:absolute;z-index:5;left:96px;top:1085px;transform:rotate(-5deg);display:flex;align-items:baseline;gap:10px;white-space:nowrap;background:${P.mint};border-radius:14px;padding:8px 26px 12px;box-shadow:0 12px 22px rgba(${P.rd},.2)}
 .pst .ots span{font-family:"Patrick Hand",cursive;font-size:38px}.pst .ots b{font-family:"Lilita One",cursive;font-weight:400;font-size:62px;color:${P.u};line-height:1}
-.pst .ext{position:absolute;z-index:5;left:84px;top:1320px;width:360px;transform:rotate(-3deg);background:#fff;border-radius:14px;padding:18px 24px;font-family:"Patrick Hand",cursive;font-size:38px;line-height:1.15;box-shadow:0 12px 22px rgba(${P.rd},.2)}
-.pst .ots~.ext{top:1430px;font-size:32px}
-.pst .ext b{font-family:"Lilita One",cursive;font-weight:400;color:${P.free}}
+.pst .ext{position:absolute;z-index:5;left:84px;top:1290px;width:max-content;min-width:300px;white-space:nowrap;transform:rotate(-3deg);background:${P.c[2]};border:5px dashed #fff;outline:4px solid ${P.c[2]};border-radius:14px;padding:18px 24px;font-family:"Patrick Hand",cursive;font-size:38px;line-height:1.15;box-shadow:0 12px 22px rgba(${P.rd},.2)}
+.pst .ext b{display:block;font-family:"Lilita One",cursive;font-weight:400;color:${P.free}}.pst .ext .li{display:block;padding-left:22px;text-indent:-22px}.pst .ext .li::before{content:"• "}
 .pst .free{position:absolute;z-index:6;right:84px;top:380px;width:340px;height:340px;border-radius:50%;background:${P.mint};border:8px dashed #fff;outline:6px solid ${P.mint};display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(10deg);box-shadow:0 18px 30px rgba(${P.rd},.2)}
 .pst .free .s{font-family:Pacifico,cursive;font-size:62px;color:${P.free};line-height:1;transform:rotate(-12deg);margin-bottom:4px}
 .pst .free .gbx{width:190px;height:155px}
@@ -691,11 +700,11 @@ function posterScrap(D, P, F, QR) {
 <p class="tag" data-fit="1000">✦ <u>${TAGLINE}</u></p>
 <div class="polar"><div class="isi"><div class="awan a1"></div><div class="awan a2"></div>${foto(F)}</div><span class="nama">Pro Ninette</span></div>
 <span class="tape" style="left:705px;top:515px;transform:rotate(-4deg)"></span>
-<div class="kartu k1"><b>${D.s1.h}</b><span>${D.s1.l}</span></div><span class="tape m" style="left:160px;top:660px;transform:rotate(-14deg)"></span>
-${D.s2 ? `<div class="kartu k2"><b>${D.s2.h}</b><span>${D.s2.l}</span></div><span class="tape k" style="left:175px;top:1010px;transform:rotate(8deg);width:150px"></span>` : ''}
+<div class="kartu k1"><b>${D.s1.h}</b><span>${D.s1.l}</span></div><span class="tape m" style="left:160px;top:545px;transform:rotate(-14deg)"></span>
+${D.s2 ? `<div class="kartu k2"><b>${D.s2.h}</b><span>${D.s2.l}</span></div><span class="tape k" style="left:175px;top:830px;transform:rotate(8deg);width:150px"></span>` : ''}
 ${D.ots ? `<div class="ots"><span>${D.ots.l}</span><b>${D.ots.h}</b></div>` : ''}
-${D.extra.length ? `<div class="ext"><b>Free juga:</b> ${D.extra.map(esc).join(', ')}</div>` : ''}
-${D.minum ? `<div class="free"><span class="s">Free!</span>${gambarGratis(D)}<p data-fit="270">${esc(D.minum)}</p></div>` : ''}
+${D.extra.length ? `<div class="ext"><b>Free juga:</b>${D.extra.map(x => `<span class="li">${esc(x)}</span>`).join('')}</div>` : ''}
+${D.minum ? `<div class="free"><span class="s">Free!</span>${gambarGratis(D, P)}<p data-fit="270">${esc(D.minum)}</p></div>` : ''}
 <div class="catat"><b data-fit="630">${esc(D.tgl)}</b><span data-fit="630">${esc(D.info)}<br>${esc(kecilAwal(D.kecil).replace(/\s*·\s*@\S+$/, ''))} ya!</span></div>
 <span class="tape" style="left:330px;bottom:330px;transform:rotate(-3deg);width:160px"></span>
 <div class="qr"><img src="${QR}" alt="QR daftar"><p>scan &amp; daftar!</p></div>
@@ -780,28 +789,12 @@ function gantiKelas() {
   isiTeks(); tombol(); gambar();
 }
 $('kelas').onchange = () => { S.kelasId = $('kelas').value; gantiKelas(); };
-function fotoDipakai() {
-  const ok = id => (S.fotoList || []).find(f => f.id === id && (S.gaya !== 'b' || f.bentuk === 'ringkas'));
-  const pilih = S.foto[S.gaya], awal = GAYA.find(g => g.k === S.gaya).foto;
-  if (ok(pilih)) return pilih;
-  if (ok(awal)) return awal;
-  const f = (S.fotoList || []).find(f => S.gaya !== 'b' || f.bentuk === 'ringkas');
-  return f ? f.id : (pilih || awal);
-}
+/** Each style has its own photo: the layout is drawn around that pose. A new photo gets a new design. */
+function fotoDipakai() { return GAYA.find(g => g.k === S.gaya).foto; }
 function tombol() {
   $('gaya').replaceChildren(...GAYA.map(g => h('button', { type: 'button', 'aria-pressed': String(S.gaya === g.k), onclick: () => { S.gaya = g.k; localStorage.setItem('psPosterGaya', g.k); tombol(); gambar(); } }, h('span', {}, g.ic), h('b', {}, g.nama))));
   $('tema').replaceChildren(...Object.keys(PAL).map(t => h('button', { type: 'button', title: t, 'aria-label': 'Warna ' + t, 'aria-pressed': String(S.tema === t), style: 'background:' + DEEP[t], onclick: () => { S.tema = t; tombol(); gambar(); } })));
-  fotoTombol(); fbTombol();
-}
-function fotoTombol() {
-  if (!S.fotoList) return;
-  const pakai = fotoDipakai();
-  $('fotos').replaceChildren(...S.fotoList.map(f => {
-    const tak = S.gaya === 'b' && f.bentuk !== 'ringkas';
-    return h('button', { type: 'button', 'aria-pressed': String(f.id === pakai), disabled: tak, title: f.nama, onclick: () => { S.foto[S.gaya] = f.id; localStorage.setItem('psPosterFoto', JSON.stringify(S.foto)); fotoTombol(); gambar(); } },
-      S.fotoData[f.id] ? h('img', { src: S.fotoData[f.id], alt: '' }) : h('span', { class: 'spin', style: 'margin:auto;color:#9fcdf0' }), h('small', {}, f.nama));
-  }));
-  $('fotoHint').textContent = S.gaya === 'b' ? 'Gaya Lingkaran hanya untuk pose yang ringkas, supaya tidak terpotong.' : 'Foto baru? Kirim ke admin web dulu untuk dirapikan latarnya.';
+  fbTombol();
 }
 function fbTombol() {
   const D = dataPoster(); if (!D) return;
@@ -850,16 +843,15 @@ async function muatFoto() {
   try { r = await api('adminPosterFoto'); }
   catch (e) {
     S.fotoErr = /tidak dikenal/i.test(e.message) ? 'Foto belum bisa dimuat: menunggu Ninette deploy Apps Script.' : '⚠️ ' + e.message;
-    $('fotos').replaceChildren(h('div', { class: 'info', style: 'grid-column:1/-1;margin:0' }, S.fotoErr)); gambar(); return;
+    gambar(); return;
   }
   S.fotoList = r.foto || [];
-  fotoTombol();
-  const urut = [fotoDipakai()].concat(S.fotoList.map(f => f.id)).filter((x, i, a) => a.indexOf(x) === i);
+  const urut = [fotoDipakai()].concat(GAYA.map(g => g.foto)).filter((x, i, a) => a.indexOf(x) === i);
   for (const id of urut) {
     const f = S.fotoList.find(x => x.id === id); if (!f) continue;
     let data = await fotoSimpanan(f);
     if (!data) { try { data = (await api('adminPosterFoto', f.id)).data; fotoSimpan(f, data); } catch (e) { continue; } }
-    S.fotoData[f.id] = data; fotoTombol();
+    S.fotoData[f.id] = data;
     if (f.id === fotoDipakai()) gambar();
   }
 }
