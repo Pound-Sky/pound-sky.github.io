@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="../logo.webp">
 <link rel="manifest" href="/admin.webmanifest">
@@ -94,7 +94,11 @@ input,textarea,select,option{text-wrap:wrap}
 .snav-item .soon-tag{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.05em;background:var(--nav-soft);color:var(--nav-accent);border-radius:999px;padding:2px 7px}
 .snav-sep{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#8aa3b8;padding:14px 12px 4px;white-space:nowrap}
 .snav-sep:first-child{padding-top:4px}
-.snav-foot{padding:8px;border-top:1px solid #e3eef6}
+/* Bottom part stays put while the list above scrolls: its own tinted box so it reads as fixed */
+.snav-foot{margin:6px 8px 10px;padding:6px;border-radius:14px;background:#dcecf8;box-shadow:inset 0 0 0 1px #c6def0,0 -6px 14px -8px rgba(29,61,92,.18)}
+.snav-foot .snav-item{padding:9px 12px}
+.snav-foot .snav-item:hover{background:#fff}
+body.nav-mini .snav-foot{margin:6px 6px 10px;padding:4px}
 /* Sidebar stays still while the page fades to the next one (Efek.html turns on page transitions) */
 .snav{view-transition-name:snav}
 .snav-bar{view-transition-name:snavbar}
@@ -108,6 +112,8 @@ body.nav-mini .snav-head{justify-content:center;padding:14px 8px 12px}
 body.nav-mini .snav-item{justify-content:center;padding:10px 0}
 body{padding-left:var(--nav-w);transition:padding-left .2s ease}
 body.nav-mini{padding-left:var(--nav-mini)}
+/* Pages set html,body{overflow-x:hidden}, which stops position:sticky: clip keeps the top bar frozen while scrolling */
+html,body{overflow-x:clip!important}
 .snav-bar,.snav-backdrop{display:none}
 /* No menu on the PIN screen */
 body:has(#login:not([hidden])) .snav,body:has(#login:not([hidden])) .snav-bar{display:none!important}
@@ -128,6 +134,8 @@ body:has(#login:not([hidden])){padding-left:0}
   .snav-bar span{font-size:12px;color:var(--nav-accent);font-weight:700;margin-left:auto}
   .snav-burger{font:inherit;font-size:20px;line-height:1;background:var(--nav-soft);color:var(--nav-accent);border:0;border-radius:10px;width:40px;height:40px;cursor:pointer}
   body.nav-open .snav-backdrop{display:block;position:fixed;inset:0;z-index:25;background:rgba(10,20,30,.45)}
+  /* Sticky bits of a page (search bar, tabs) stop just under the frozen top bar */
+  .cariBar,main .tabs{top:56px}
 }
 @media print{.snav,.snav-bar,.snav-backdrop{display:none!important}body{padding-left:0!important}}
 /* Data shown from the last visit while fresh data loads: readable, but not clickable until it is current */
@@ -492,11 +500,16 @@ input,textarea,select,option{text-wrap:wrap}
 /* A success message pops in */
 @keyframes psMuncul{0%{transform:scale(.94);opacity:.4}60%{transform:scale(1.02)}100%{transform:none;opacity:1}}
 .psMuncul{animation:psMuncul .32s cubic-bezier(.2,1.3,.4,1)}
+/* No zooming: the page keeps one size (pinch and double-tap off; viewport meta set by build-web.py) */
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){.psGoyang,.psMuncul{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
 </style>
 <script>
 (function () {
   if (window.psEfek) return;
+  // iPhone Safari ignores user-scalable=no: stop the pinch gesture here (touch-action above stops double-tap zoom)
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
+  document.addEventListener('touchmove', function (e) { if (e.scale !== undefined && e.scale !== 1) e.preventDefault(); }, { passive: false });
   var KEY = 'psEfek';
   var nyala = function () { return localStorage.getItem(KEY) !== '0'; };
   var ctx = null;

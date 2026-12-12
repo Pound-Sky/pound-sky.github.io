@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#2f7fc1">
 <link rel="manifest" href="../manifest.webmanifest">
@@ -168,6 +168,12 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .mapsLink:hover{text-decoration:underline}
 .ajak .bubble{position:relative;background:#e7fbd9;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;color:#1f3a2a;max-height:190px;overflow-y:auto;margin-bottom:12px;box-shadow:0 2px 0 rgba(0,0,0,.05)}
 .ajak .btn.wa{color:#fff}
+/* Sky Squad WhatsApp group: Pro Ninette adds people by hand (a group link can be reset) */
+.squad{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;background:linear-gradient(135deg,#e9fbef,#fff 70%)}
+.squad .sqIc{font-size:30px;line-height:1;width:48px;height:48px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(37,211,102,.35)}
+.squad h2{margin:0}
+.squad .muted{margin:2px 0 0}
+.squad .btn{grid-column:1/-1;margin-top:10px;color:#fff;text-align:center;text-decoration:none}
 .cuplik{background:#fff;border-radius:20px;padding:14px;margin:0 0 14px;box-shadow:0 6px 18px rgba(29,61,92,.08)}
 .cpHead{margin-bottom:10px}.cpHead h2{margin:0}.cpHead .muted{font-size:12.5px}
 .cpFrame{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#e3edf5;touch-action:pan-y}
@@ -383,6 +389,8 @@ input[type=date]::-webkit-calendar-picker-indicator{margin:0;opacity:.6}
 .setList .btn small{margin-left:auto;font-weight:600;opacity:.7}
 .setTema{background:var(--soft);border-radius:12px;padding:10px 12px}
 .setTema b{display:block;font-size:13.5px;margin-bottom:6px}
+/* 8 themes: two even rows of 4 */
+.setTema .tema{display:grid;grid-template-columns:repeat(4,30px);justify-content:space-evenly;gap:12px 8px;padding:4px 0}
 /* Photo crop */
 .crop{position:relative;width:min(280px,100%);aspect-ratio:1;margin:4px auto 12px;overflow:hidden;border-radius:16px;background:#223;touch-action:none;cursor:grab;user-select:none}
 .crop img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none;-webkit-user-drag:none}
@@ -727,6 +735,12 @@ window.LoyaltyCard = (function () {
       <div class="panel">
         <input id="cari" type="search" placeholder="Ketik nama panggilan…" autocomplete="off">
         <div class="res" id="hasil"></div>
+      </div>
+      <div class="panel squad">
+        <span class="sqIc" aria-hidden="true">💬</span>
+        <div><h2>Gabung grup Sky Squad</h2>
+          <p class="muted">Info kelas dan keseruan bareng Sky Squad. Chat <span class="nw">Pro Ninette</span>, nanti kamu diundang ke grupnya 💙</p></div>
+        <a class="btn wa" id="squadBtn" target="_blank" rel="noopener">✋ Minta diundang ke grup</a>
       </div>
       <div class="panel ajak">
         <h2>💌 Ajak bestie nge‑Pound</h2>
@@ -2006,6 +2020,10 @@ function siapkanAjak() {
     const t = pesanAjak(list);
     $('ajakBtn').href = 'https://wa.me/?text=' + encodeURIComponent(t);
   });
+  // Join the Sky Squad group: a chat to Pro Ninette, who adds them by hand
+  const d = S.me || {}, wa = String(d.waAdmin || S.waAdmin || '085179546220').replace(/\D/g, '').replace(/^0/, '').replace(/^62/, '');
+  $('squadBtn').href = 'https://wa.me/62' + wa + '?text=' + encodeURIComponent('Halo Pro Ninette! Aku mau join grup Sky Squad dong, boleh diundang? 💙' + NL + NL +
+    'Nama: ' + (d.nama || '') + (d.panggilan ? ' (' + d.panggilan + ')' : '') + NL + 'Nomor WA: ' + (d.wa || S.wa || ''));
 }
 function bukaTab(t) {
   document.querySelectorAll('.tabp').forEach(p => { p.hidden = p.dataset.tab !== t; });
@@ -2338,11 +2356,16 @@ input,textarea,select,option{text-wrap:wrap}
 /* A success message pops in */
 @keyframes psMuncul{0%{transform:scale(.94);opacity:.4}60%{transform:scale(1.02)}100%{transform:none;opacity:1}}
 .psMuncul{animation:psMuncul .32s cubic-bezier(.2,1.3,.4,1)}
+/* No zooming: the page keeps one size (pinch and double-tap off; viewport meta set by build-web.py) */
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){.psGoyang,.psMuncul{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
 </style>
 <script>
 (function () {
   if (window.psEfek) return;
+  // iPhone Safari ignores user-scalable=no: stop the pinch gesture here (touch-action above stops double-tap zoom)
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
+  document.addEventListener('touchmove', function (e) { if (e.scale !== undefined && e.scale !== 1) e.preventDefault(); }, { passive: false });
   var KEY = 'psEfek';
   var nyala = function () { return localStorage.getItem(KEY) !== '0'; };
   var ctx = null;

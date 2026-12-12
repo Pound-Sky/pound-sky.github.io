@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="../logo.webp">
 <link rel="manifest" href="/admin.webmanifest">
@@ -196,11 +196,16 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 /* A success message pops in */
 @keyframes psMuncul{0%{transform:scale(.94);opacity:.4}60%{transform:scale(1.02)}100%{transform:none;opacity:1}}
 .psMuncul{animation:psMuncul .32s cubic-bezier(.2,1.3,.4,1)}
+/* No zooming: the page keeps one size (pinch and double-tap off; viewport meta set by build-web.py) */
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){.psGoyang,.psMuncul{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
 </style>
 <script>
 (function () {
   if (window.psEfek) return;
+  // iPhone Safari ignores user-scalable=no: stop the pinch gesture here (touch-action above stops double-tap zoom)
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
+  document.addEventListener('touchmove', function (e) { if (e.scale !== undefined && e.scale !== 1) e.preventDefault(); }, { passive: false });
   var KEY = 'psEfek';
   var nyala = function () { return localStorage.getItem(KEY) !== '0'; };
   var ctx = null;
