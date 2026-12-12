@@ -366,7 +366,7 @@ input:not([type=checkbox]):not([type=range]):not([type=file]):not([type=radio]){
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;line-height:1.2;text-align:left;background:#fff}
 input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 input[type=date]::-webkit-calendar-picker-indicator{margin:0;opacity:.6}
-/* Riwayat Poundku: four rows plus a peek of the fifth, fading out, so it reads as "scroll for more" without words */
+/* Riwayat Poundku: three rows plus a peek of the fourth, fading out, so it reads as "scroll for more" without words */
 #riwayat{overflow-y:auto;overscroll-behavior:contain}
 #riwayat li{align-items:center;min-height:60px}
 #riwayat.lanjut{-webkit-mask-image:linear-gradient(#000 calc(100% - 56px),transparent);mask-image:linear-gradient(#000 calc(100% - 56px),transparent)}
@@ -1148,13 +1148,13 @@ function tampil(d) {
     : [h('li', { class: 'muted' }, pro ? 'Belum ada kelas yang kamu ajar.' : 'Belum ada riwayat kelas.')]));
   batasRiwayat();
 }
-/** Riwayat Poundku shows four classes and a peek of the fifth; the rest scrolls inside the box.
+/** Riwayat Poundku shows three classes and a peek of the fourth; the rest scrolls inside the box.
     The fade and the bobbing arrow disappear once the bottom is reached. */
-const RW_BARIS = 4;
+const RW_BARIS = 3;
 function batasRiwayat() {
   const ul = $('riwayat'), li = [...ul.children], lebih = li.length > RW_BARIS;
   if (!lebih) { ul.style.maxHeight = ''; ul.classList.remove('lanjut'); $('rwMore').hidden = true; return; }
-  ul.style.maxHeight = ul.offsetParent ? Math.round(li.slice(0, RW_BARIS).reduce((a, x) => a + x.offsetHeight, 0) + li[RW_BARIS].offsetHeight * 0.45) + 'px' : '290px';
+  ul.style.maxHeight = ul.offsetParent ? Math.round(li.slice(0, RW_BARIS).reduce((a, x) => a + x.offsetHeight, 0) + li[RW_BARIS].offsetHeight * 0.45) + 'px' : '215px';
   rwUjung();
 }
 function rwUjung() {
