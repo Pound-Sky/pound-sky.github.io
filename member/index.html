@@ -134,7 +134,8 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .proRg{position:relative;display:inline-block;padding:3px;border-radius:50%;background:conic-gradient(from 200deg,#7cc4ef,#b9a7f5,#ffb7d2,#ffd76a,#7cc4ef)}
 .proRg .av{border-width:2px;box-shadow:none}
 .proRg img.av{display:block}
-.proRg .pin{position:absolute;right:-4px;bottom:-2px;background:#fff;border-radius:99px;font-size:12px;padding:1px 4px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.proRg .pin{position:absolute;right:-4px;bottom:-2px;background:#fff;border-radius:99px;padding:3px 4px 1px;line-height:0;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.proKet .hati{vertical-align:-2px}
 .proKet{font-size:12px;margin:12px 0 0;text-align:center;text-wrap:balance;background:#fff6db;border-radius:10px;padding:6px 10px;color:#7a4b00;display:grid;gap:2px}
 .proKet b{color:#7a4b00}
 .oleh{display:flex;align-items:center;gap:6px;margin-top:5px}
@@ -744,7 +745,7 @@ window.LoyaltyCard = (function () {
       <div class="panel proPanel" id="proPanel" hidden>
         <h2>✦ Pro Sky &amp; Bestie Sky</h2>
         <div class="proRow" id="proRow"></div>
-        <div class="muted proKet" id="proKet" hidden><span><b>❤️ Pro Sky</b> · Pro dari <span class="nw">Pound.Sky</span></span><span id="proKetB"><b>💛 Bestie Sky</b> · Pro dari komunitas lain</span></div>
+        <div class="muted proKet" id="proKet" hidden><span><b><i data-hati="s"></i> Pro Sky</b> · Pro dari <span class="nw">Pound.Sky</span></span><span id="proKetB"><b><i data-hati="b"></i> Bestie Sky</b> · Pro dari komunitas lain</span></div>
       </div>
       <div class="panel">
         <input id="cari" type="search" placeholder="Ketik nama panggilan…" autocomplete="off">
@@ -1124,7 +1125,7 @@ function tampil(d) {
   $('ikutKet').textContent = pro ? 'Mau ikut kelas Pro lain sebagai Sky Squad? Daftar seperti biasa, ya. Kelas yang kamu ajar ditandai ✦.' : 'Pilih kelas, nomor kamu langsung terisi di form. Tinggal pilih minuman, matras, dan bayar.';
   if (pro) {
     $('halo').textContent = 'Halo, ' + pro.nama + '!';
-    $('proChip').replaceChildren(pro.jenis === 'Bestie' ? '💛 Bestie Sky · ' + pro.brand : '❤️ Pro Sky', h('span', {}, 'Atur profil di Ruang Pro →'));
+    $('proChip').replaceChildren(h('b', { style: 'display:inline-flex;align-items:center;gap:5px' }, hatiSvg(pro.jenis === 'Bestie', 14), pro.jenis === 'Bestie' ? 'Bestie Sky · ' + pro.brand : 'Pro Sky'), h('span', {}, 'Atur profil di Ruang Pro →'));
   }
   $('sejak').textContent = d.sejak ? '☁️ Terbang bareng Pound.Sky sejak ' + tgl(d.sejak) : '';
   const pr = d.profil || {};
@@ -1927,7 +1928,14 @@ function proAv(p, size) {
   return p && p.foto ? h('img', { class: 'av', src: p.foto, alt: '', style: 'width:' + size + 'px;height:' + size + 'px' }) : avatar('', (p ? p.nama : '?').replace(/^pro\s+/i, ''), size);
 }
 /** ❤️ Pro Sky (Pound.Sky's own Pros), 💛 Bestie Sky (Pros from other communities): a heart on the photo, the community under the name */
-const proPin = p => h('span', { class: 'pin' }, p.jenis === 'Bestie' ? '💛' : '❤️');
+function hatiSvg(bestie, size) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'hati');
+  s.innerHTML = '<path d="M12 20.6s-7.6-4.6-9.9-9.2C.5 8.1 2.4 4.3 6.1 4.3c2.1 0 3.3 1.1 3.9 2.2.6-1.1 1.8-2.2 3.9-2.2 3.7 0 5.6 3.8 4 7.1-2.3 4.6-5.9 9.2-5.9 9.2z" fill="' + (bestie ? '#ffc531' : '#5ab8ee') + '" stroke="' + (bestie ? '#e9a400' : '#2f9be0') + '" stroke-width="1.2"/>';
+  return s;
+}
+document.querySelectorAll('.proKet [data-hati]').forEach(x => x.replaceWith(hatiSvg(x.dataset.hati === 'b', 13)));
+const proPin = p => h('span', { class: 'pin' }, hatiSvg(p.jenis === 'Bestie', 13));
 const proKomunitas = p => p.jenis === 'Bestie' ? (p.brand || 'Komunitas lain') : 'Pound.Sky';
 function renderProRow() {
   muatPro().then(list => {
@@ -2195,7 +2203,7 @@ input,textarea,select,option{text-wrap:wrap}
 
 <!-- Pound Pro profile card. build-web.py puts this before </body> of the member page, the Pro page and /pro-sky/.
      proKartu(p, opt) returns the card; opt.daftar(kelas) handles the "Daftar" buttons, opt.waAdmin is the Pound.Sky admin's
-     WhatsApp for the private-class button. Every Pro gets the same design: "❤️ Pro Sky" or "💛 Bestie Sky · brand" in the chip. -->
+     WhatsApp for the private-class button. Every Pro gets the same design: a sky-blue heart "Pro Sky" or a yellow heart "Bestie Sky · brand" in the chip. -->
 <style>
 .pk{background:#fff;border-radius:24px;overflow:hidden;color:#1d3d5c;text-align:center}
 .pk *{box-sizing:border-box}
@@ -2244,10 +2252,6 @@ input,textarea,select,option{text-wrap:wrap}
 .pk .pkRow+.pkRow{border-top:1px solid #dfeaf3}
 .pk .pkRow .ic{font-size:20px;width:26px;text-align:center}
 .pk .pkRow small{display:block;color:#5e7489;font-size:11.5px;font-weight:600}
-.pk .pkBestie{margin-top:14px;text-align:left;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#fff6db,#ffe9f1);font-size:13.5px;text-wrap:balance}
-.pk .pkBestie b.h{display:block;font-size:14.5px;margin-bottom:2px}
-.pk .pkBestie .ajak{display:block;margin-top:8px;background:#fff;border-radius:12px;padding:8px 10px;font-size:13px}
-.pk .pkBestie .pkDaftar{margin-top:6px}
 .pk .nw{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.pk .pkSlide img{transition:none}}
 /* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
@@ -2308,32 +2312,28 @@ input,textarea,select,option{text-wrap:wrap}
     jalan();
     return [box, ids.length > 1 ? dots : null];
   }
+  // ❤ Pro Sky = sky-blue heart, Bestie Sky = yellow heart. Drawn as SVG so every phone shows the same colour
+  // (the light-blue heart emoji is too new for older phones). Member.html has the same shape for the Pro row.
+  window.proHati = function (bestie, size) {
+    var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', size || 14); s.setAttribute('height', size || 14);
+    s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'hati');
+    p.setAttribute('d', 'M12 20.6s-7.6-4.6-9.9-9.2C.5 8.1 2.4 4.3 6.1 4.3c2.1 0 3.3 1.1 3.9 2.2.6-1.1 1.8-2.2 3.9-2.2 3.7 0 5.6 3.8 4 7.1-2.3 4.6-5.9 9.2-5.9 9.2z'); p.setAttribute('fill', bestie ? '#ffc531' : '#5ab8ee');
+    p.setAttribute('stroke', bestie ? '#e9a400' : '#2f9be0'); p.setAttribute('stroke-width', '1.2');
+    s.appendChild(p);
+    return s;
+  };
   window.PRO_GAYA_DEFAULT = [];
   window.proKartu = function (p, opt) {
     opt = opt || {};
     var bestie = p.jenis === 'Bestie', depan = (p.nama || '?').replace(/^pro\s+/i, '').charAt(0).toUpperCase();
-    var kini = (p.jadwal || []), nanti = kini[0];
+    var kini = (p.jadwal || []);
     var stats = [];
-    if (p.kelas) stats.push(el('div', {}, el('b', {}, String(p.kelas)), el('span', {}, bestie ? 'collab bareng' : 'kelas dipimpin')));
+    if (p.kelas) stats.push(el('div', {}, el('b', {}, String(p.kelas)), el('span', {}, bestie ? 'collab' : 'kelas dipimpin')));
     if (p.poses) stats.push(el('div', {}, el('b', {}, String(p.poses)), el('span', {}, 'Sky Squad diajar')));
-    if (p.ikut) stats.push(el('div', {}, el('b', {}, String(p.ikut)), el('span', {}, 'kelas nge‑Pound bareng')));
+    // A Bestie gets the same 3 boxes as a Pro Sky; "nge-Pound bareng" stays a Pro Sky thing
+    if (p.ikut && !bestie) stats.push(el('div', {}, el('b', {}, String(p.ikut)), el('span', {}, 'kelas nge‑Pound bareng')));
     if (p.sejak) stats.push(el('div', {}, el('b', {}, String(p.sejak)), el('span', {}, 'Pound Pro sejak')));
-    var bestieBox = null;
-    if (bestie) {
-      var ajak;
-      if (nanti) {
-        var tt = tglParts(nanti.tgl);
-        ajak = el('span', { class: 'ajak' }, '🎉 Yuk, ikut keseruan collab kita di ', el('b', {}, nanti.nama || 'kelas ' + nanti.lokasi), ', ',
-          el('span', { class: 'nw' }, tt.hari + ' ' + tt.d + ' ' + tt.m), ' di ' + nanti.lokasi + '!',
-          opt.daftar && bisaDaftar(nanti) ? [el('br'), el('button', { type: 'button', class: 'pkDaftar', onclick: function () { opt.daftar(nanti); } }, 'Ikut kelasnya')] : null);
-      } else {
-        ajak = el('span', { class: 'ajak' }, '🌈 Semoga Pound.Sky bisa secepatnya collab lagi bareng ', el('span', { class: 'nw' }, p.brand), ', ya!');
-      }
-      bestieBox = el('div', { class: 'pkBestie' },
-        el('b', { class: 'h' }, '💛 Bestie Sky dari ', el('span', { class: 'nw' }, p.brand)),
-        (p.collab && p.collab.length ? p.nama + ' pernah collab bareng Pound.Sky. Makasih udah bikin kelas kita makin seru! 🤝' : 'Senang banget bisa collab bareng ' + p.nama + '! 🤝'),
-        ajak);
-    }
     var ig = (p.ig || '').replace(/^@/, '');
     // Private classes always go through the Pound.Sky admin (Pro Ninette), only for Pro Sky; never a Pro's own number
     var waAdmin = bestie ? '' : String(opt.waAdmin || p.waAdmin || '').replace(/\D/g, '').replace(/^62/, '').replace(/^0/, '');
@@ -2349,13 +2349,12 @@ input,textarea,select,option{text-wrap:wrap}
       el('div', { class: 'pkRing' }, p.foto ? el('img', { src: p.foto, alt: 'Foto ' + p.nama }) : el('span', {}, depan)),
       el('div', { class: 'pkBody' },
         el('h2', { class: 'pkNama' }, p.nama),
-        el('span', { class: 'pkChip' }, bestie ? '💛 Bestie Sky · ' + p.brand : '❤️ Pro Sky'),
+        el('span', { class: 'pkChip' }, window.proHati(bestie, 15), bestie ? 'Bestie Sky · ' + p.brand : 'Pro Sky'),
         p.kalimat ? el('p', { class: 'pkQuote' }, '“' + p.kalimat + '”') : null,
         p.gaya && p.gaya.length ? el('div', { class: 'pkTags' }, p.gaya.map(function (g) { return el('span', {}, g); })) : null,
         (ig || privat) ? el('div', { class: 'pkBtns' },
           ig ? el('a', { href: 'https://instagram.com/' + encodeURIComponent(ig), target: '_blank', rel: 'noopener' }, '📷 @' + ig) : null,
           privat ? el('a', { class: 'wa', href: privat, target: '_blank', rel: 'noopener' }, '💬 Kelas privat') : null) : null,
-        bestieBox,
         stats.length ? el('div', { class: 'pkStats' }, stats) : null,
         p.momen && p.momen.length ? el('div', { class: 'pkSec' }, el('h3', {}, '📸 Momen kebanggaan'), slideshow(p.momen)) : null,
         kini.length ? el('div', { class: 'pkSec' }, el('h3', {}, bestie ? '🤝 Collab bareng Pound.Sky' : '🗓️ Jadwal ngajar'),
