@@ -220,7 +220,7 @@ input,textarea,select,option{text-wrap:wrap}
   </ul>
   <div class="snav-foot">
     <a class="snav-item" data-page="pengaturan" href="../pengaturan/" title="Pengaturan"><span class="ic">⚙️</span><span class="snav-lbl">Pengaturan</span></a>
-    <button type="button" class="snav-item" id="snavSuara" title="Suara & getar"><span class="ic">🔊</span><span class="snav-lbl">Suara & getar: nyala</span></button>
+    <button type="button" class="snav-item" id="snavSuara" title="Suara & getar"><span class="ic">🔊</span><span class="snav-lbl">Suara & Getar: Nyala</span></button>
     <button type="button" class="snav-item" id="logout" title="Keluar"><span class="ic">🚪</span><span class="snav-lbl">Keluar</span></button>
   </div>
 </nav>
@@ -271,7 +271,7 @@ input,textarea,select,option{text-wrap:wrap}
     if (!d) {
       d = document.createElement('dialog'); d.id = 'psLinkDlg'; d.setAttribute('aria-labelledby', 'psLinkT');
       d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link Member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
-        '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim lewat WhatsApp</a>' +
+        '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim Lewat WhatsApp</a>' +
         '<button type="button" id="psLinkX" style="display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #cfe0ee;background:#fff;color:#2f7fc1;cursor:pointer">Tutup</button></div>';
       document.body.append(d);
       d.querySelector('#psLinkX').onclick = function () { d.close(); };
@@ -291,7 +291,7 @@ input,textarea,select,option{text-wrap:wrap}
   };
   // Sound & vibration switch (Efek.html, loaded at the end of the page)
   var suara = document.getElementById('snavSuara');
-  function tulisSuara() { var on = !window.psEfek || window.psEfek.nyala(); suara.querySelector('.ic').textContent = on ? '🔊' : '🔇'; suara.querySelector('.snav-lbl').textContent = 'Suara & getar: ' + (on ? 'nyala' : 'mati'); }
+  function tulisSuara() { var on = !window.psEfek || window.psEfek.nyala(); suara.querySelector('.ic').textContent = on ? '🔊' : '🔇'; suara.querySelector('.snav-lbl').textContent = 'Suara & Getar: ' + (on ? 'Nyala' : 'Mati'); }
   suara.onclick = function () { if (!window.psEfek) return; window.psEfek.atur(!window.psEfek.nyala()); tulisSuara(); };
   window.addEventListener('load', tulisSuara);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -318,7 +318,7 @@ input,textarea,select,option{text-wrap:wrap}
   <section id="app" hidden>
     <div class="top">
       <div><small>POUND.SKY · ADMIN</small><h1>Setlist</h1></div>
-      <div class="row"><button type="button" class="btn ghost" id="trackBtn">🎶 Tambah lagu</button><button type="button" class="btn" id="newBtn">＋ Setlist baru</button></div>
+      <div class="row"><button type="button" class="btn ghost" id="trackBtn">🎶 Tambah Lagu</button><button type="button" class="btn" id="newBtn">＋ Setlist Baru</button></div>
     </div>
     <div class="baru" id="baru" hidden></div>
     <div class="panel">
@@ -367,7 +367,7 @@ input,textarea,select,option{text-wrap:wrap}
     <label class="check"><input type="checkbox" id="pkAll"><span>Tampilkan semua jenis lagu</span></label>
     <ul class="songs" id="pkList"></ul>
     <div class="foot">
-      <button type="button" class="btn ghost" id="pkSkip">Kosongkan (lewati slot ini)</button>
+      <button type="button" class="btn ghost" id="pkSkip">Kosongkan (Lewati Slot Ini)</button>
       <button type="button" class="btn ghost" onclick="$('pk').close()">Batal</button>
     </div>
   </div>
@@ -389,7 +389,7 @@ input,textarea,select,option{text-wrap:wrap}
     <div class="okmsg" id="tkOk" role="status" hidden></div>
     <div class="foot">
       <button type="button" class="btn ghost" onclick="dlgTryClose($('tk'))">Tutup</button>
-      <button type="button" class="btn" id="tkSave">Simpan lagu</button>
+      <button type="button" class="btn" id="tkSave">Simpan Lagu</button>
     </div>
   </div>
 </dialog>
@@ -401,7 +401,7 @@ input,textarea,select,option{text-wrap:wrap}
     <p class="muted">Setlist yang sudah dipakai di kelas tetap tercatat di Set List Kelas.</p>
     <div class="foot">
       <button type="button" class="btn ghost" onclick="$('delDlg').close()">Batal</button>
-      <button type="button" class="btn danger" id="delYes">Ya, hapus</button>
+      <button type="button" class="btn danger" id="delYes">Ya, Hapus</button>
     </div>
   </div>
 </dialog>
@@ -502,7 +502,7 @@ function render() {
 }
 function card(s) {
   const isi = s.lagu.filter(String).length;
-  const ed = h('button', { type: 'button', class: 'btn ghost small' }, '✏️ Lihat & ubah');
+  const ed = h('button', { type: 'button', class: 'btn ghost small' }, '✏️ Lihat & Ubah');
   ed.onclick = () => openEd(s);
   return h('article', { class: 'set' },
     h('h3', {}, s.nama),
@@ -516,7 +516,7 @@ function card(s) {
       xrow('🎧 Pembuka', s.awal), xrow('🎧 Penutup', s.akhir),
       xrow('🔁 Cadangan', (s.cad || []).filter(String).join(' · ')), xrow('📝 Catatan', s.catatan)),
     h('div', { class: 'acts' },
-      s.spotify ? h('a', { class: 'btn spot small', href: s.spotify, target: '_blank', rel: 'noopener' }, '🎧 Buka di Spotify') : h('span', { class: 'muted' }, 'Belum ada link Spotify'),
+      s.spotify ? h('a', { class: 'btn spot small', href: s.spotify, target: '_blank', rel: 'noopener' }, '🎧 Buka Di Spotify') : h('span', { class: 'muted' }, 'Belum ada link Spotify'),
       ed));
 }
 function xrow(label, v) { return h('div', { title: v || '' }, label + ': ', v ? v : h('span', { class: 'no' }, '–')); }
@@ -655,9 +655,9 @@ function renderBaru() {
   const l = S.laguBaru, box = $('baru');
   box.hidden = !l || l.sudah;
   if (box.hidden) return;
-  const add = h('button', { type: 'button', class: 'btn small' }, '🎶 Tambah lagu baru');
+  const add = h('button', { type: 'button', class: 'btn small' }, '🎶 Tambah Lagu Baru');
   add.onclick = openTrack;
-  const ok = h('button', { type: 'button', class: 'btn ghost small' }, '✓ Semua lagu baru sudah masuk');
+  const ok = h('button', { type: 'button', class: 'btn ghost small' }, '✓ Semua Lagu Baru Sudah Masuk');
   ok.onclick = () => { ok.disabled = true; api('adminLaguBaruOk').then(() => { l.sudah = true; renderBaru(); }).catch(e => { ok.disabled = false; alert(e.message); }); };
   put(box, h('b', {}, '🆕 Lagu baru POUND rilis tanggal ' + tgl(l.mulai)),
     'Website resmi biasanya menambah 3 lagu tiap tanggal 16. Masukkan semua lagu barunya dengan detail lengkap supaya bisa dipilih di setlist. ',
@@ -741,7 +741,7 @@ input,textarea,select,option{text-wrap:wrap}
   const cf = document.createElement('dialog');
   cf.id = 'psConfirm';
   cf.innerHTML = '<div class="in"><h2>Tutup tanpa menyimpan?</h2><p>Isian di sini belum disimpan dan akan hilang.</p>' +
-    '<div class="row2"><button type="button" data-a="stay">Lanjut isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
+    '<div class="row2"><button type="button" data-a="stay">Lanjut Isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
   document.body.append(cf);
   let target = null;
   cf.addEventListener('click', e => {

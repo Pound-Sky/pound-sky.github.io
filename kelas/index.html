@@ -332,7 +332,7 @@ input,textarea,select,option{text-wrap:wrap}
   </ul>
   <div class="snav-foot">
     <a class="snav-item" data-page="pengaturan" href="../pengaturan/" title="Pengaturan"><span class="ic">⚙️</span><span class="snav-lbl">Pengaturan</span></a>
-    <button type="button" class="snav-item" id="snavSuara" title="Suara & getar"><span class="ic">🔊</span><span class="snav-lbl">Suara & getar: nyala</span></button>
+    <button type="button" class="snav-item" id="snavSuara" title="Suara & getar"><span class="ic">🔊</span><span class="snav-lbl">Suara & Getar: Nyala</span></button>
     <button type="button" class="snav-item" id="logout" title="Keluar"><span class="ic">🚪</span><span class="snav-lbl">Keluar</span></button>
   </div>
 </nav>
@@ -383,7 +383,7 @@ input,textarea,select,option{text-wrap:wrap}
     if (!d) {
       d = document.createElement('dialog'); d.id = 'psLinkDlg'; d.setAttribute('aria-labelledby', 'psLinkT');
       d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link Member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
-        '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim lewat WhatsApp</a>' +
+        '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim Lewat WhatsApp</a>' +
         '<button type="button" id="psLinkX" style="display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #cfe0ee;background:#fff;color:#2f7fc1;cursor:pointer">Tutup</button></div>';
       document.body.append(d);
       d.querySelector('#psLinkX').onclick = function () { d.close(); };
@@ -403,7 +403,7 @@ input,textarea,select,option{text-wrap:wrap}
   };
   // Sound & vibration switch (Efek.html, loaded at the end of the page)
   var suara = document.getElementById('snavSuara');
-  function tulisSuara() { var on = !window.psEfek || window.psEfek.nyala(); suara.querySelector('.ic').textContent = on ? '🔊' : '🔇'; suara.querySelector('.snav-lbl').textContent = 'Suara & getar: ' + (on ? 'nyala' : 'mati'); }
+  function tulisSuara() { var on = !window.psEfek || window.psEfek.nyala(); suara.querySelector('.ic').textContent = on ? '🔊' : '🔇'; suara.querySelector('.snav-lbl').textContent = 'Suara & Getar: ' + (on ? 'Nyala' : 'Mati'); }
   suara.onclick = function () { if (!window.psEfek) return; window.psEfek.atur(!window.psEfek.nyala()); tulisSuara(); };
   window.addEventListener('load', tulisSuara);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -437,8 +437,8 @@ input,textarea,select,option{text-wrap:wrap}
       <div class="muted" id="info"></div>
       <div class="sum" role="group" aria-label="Ringkasan dan saring">
         <button type="button" class="sumb" data-f="semua"><b id="sHadir">0/0</b><span>Hadir</span></button>
-        <button type="button" class="sumb" data-f="absen"><b id="sAbsen">0</b><span>Belum diabsen</span></button>
-        <button type="button" class="sumb" data-f="lunas"><b id="sCek">0</b><span>Belum lunas</span></button>
+        <button type="button" class="sumb" data-f="absen"><b id="sAbsen">0</b><span>Belum Diabsen</span></button>
+        <button type="button" class="sumb" data-f="lunas"><b id="sCek">0</b><span>Belum Lunas</span></button>
         <div class="sumb diam"><b id="sMatras">0</b><span>Matras</span></div>
       </div>
       <div class="kabar" id="kabar" hidden></div>
@@ -465,10 +465,10 @@ input,textarea,select,option{text-wrap:wrap}
       <h2 class="ph">🧰 Alat Kelas</h2>
       <div class="slbox" id="slbox"></div>
       <div class="tools">
-        <button type="button" class="btn ghost small" id="fotoBtn">📸 Foto kenangan</button>
-        <button type="button" class="btn ghost small" id="copyWa">Salin nomor WA</button>
-        <button type="button" class="btn ghost small" id="refresh">↻ Muat ulang</button>
-        <button type="button" class="btn small" id="catat" style="flex:1 1 100%">📒 Tutup buku kelas ini</button>
+        <button type="button" class="btn ghost small" id="fotoBtn">📸 Foto Kenangan</button>
+        <button type="button" class="btn ghost small" id="copyWa">Salin Nomor WA</button>
+        <button type="button" class="btn ghost small" id="refresh">↻ Muat Ulang</button>
+        <button type="button" class="btn small" id="catat" style="flex:1 1 100%">📒 Tutup Buku Kelas Ini</button>
       </div>
       <div id="catatHasil" hidden></div>
     </div>
@@ -484,8 +484,8 @@ input,textarea,select,option{text-wrap:wrap}
     <div class="fotoGrid" id="fotoGrid"></div>
     <div class="err" id="fotoErr" role="alert" hidden></div>
     <div class="upbox" id="fotoProg" hidden><div class="upTxt" id="fotoProgTxt"></div><div class="upBar"><i id="fotoProgBar"></i></div></div>
-    <label class="btn blk" id="fotoAdd">➕ Tambah foto (boleh pilih banyak)<input type="file" id="fotoFile" accept="image/*" multiple hidden data-nodirty></label>
-    <a class="btn ghost blk" id="fotoDrive" target="_blank" rel="noopener" style="margin-top:8px;text-decoration:none" hidden>📁 Buka folder di Drive</a>
+    <label class="btn blk" id="fotoAdd">➕ Tambah Foto (Boleh Pilih Banyak)<input type="file" id="fotoFile" accept="image/*" multiple hidden data-nodirty></label>
+    <a class="btn ghost blk" id="fotoDrive" target="_blank" rel="noopener" style="margin-top:8px;text-decoration:none" hidden>📁 Buka Folder Di Drive</a>
     <button type="button" class="btn ghost" style="width:100%;margin-top:8px" onclick="this.closest('dialog').close()">Selesai</button>
   </div>
 </dialog>
@@ -515,7 +515,7 @@ input,textarea,select,option{text-wrap:wrap}
     <div id="tbOut"></div>
     <div class="row" style="margin-top:14px">
       <button type="button" class="btn ghost" style="flex:1" onclick="dlgTryClose(this.closest('dialog'))">Tutup</button>
-      <button type="button" class="btn" style="flex:2" id="tbSimpan" disabled>✓ Tutup buku</button>
+      <button type="button" class="btn" style="flex:2" id="tbSimpan" disabled>✓ Tutup Buku</button>
     </div>
   </div>
 </dialog>
@@ -543,7 +543,7 @@ input,textarea,select,option{text-wrap:wrap}
         <div class="seg" id="oHargaSeg" role="radiogroup" aria-label="Harga kelas">
           <button type="button" data-h="normal" aria-pressed="true">Harga OTS</button>
           <button type="button" data-h="gratis" aria-pressed="false">Gratis</button>
-          <button type="button" data-h="khusus" aria-pressed="false">Harga lain</button>
+          <button type="button" data-h="khusus" aria-pressed="false">Harga Lain</button>
         </div></div>
       <div class="grid2" id="oKhususWrap" hidden>
         <div id="oHkWrap"><label for="oHk">Harga dibayar (Rp)</label><input type="text" id="oHk" inputmode="numeric" placeholder="contoh: 20000"></div>
@@ -659,7 +659,7 @@ function renderClasses() {
     title: c.belum && c.belum.length ? 'Belum beres: ' + c.belum.join(', ') : null },
     (c.lewat && c.belum && c.belum.length ? '⚠️ ' : '') + tgl(c.tanggal) + ' · ' + (c.lokasi.split(' ')[0] || c.nama)));
   if (!list.length) chips.push(h('span', { class: 'muted', style: 'align-self:center' }, 'Belum ada kelas minggu ini.'));
-  if ((S.lama || []).length) chips.push(h('button', { type: 'button', class: 'chip', onclick: openLama }, '🗂 Kelas sebelumnya'));
+  if ((S.lama || []).length) chips.push(h('button', { type: 'button', class: 'chip', onclick: openLama }, '🗂 Kelas Sebelumnya'));
   put($('classes'), chips);
 }
 /** All past classes, grouped by month, with whether each is done. */
@@ -812,8 +812,8 @@ function renderDrinks() {
   if (!total) return 0;
   const [y, m, d] = k.tanggal.split('-'), NL = String.fromCharCode(10);
   const teks = 'Pesanan Pound.Sky ' + d + '/' + m + '/' + y + ' jam ' + k.jam + ':' + NL + item.map(n => '- ' + n + ': ' + c[n]).join(NL) + NL + 'Total ' + total + ' gelas';
-  const btn = h('button', { type: 'button', class: 'btn ghost small' }, '📋 Salin pesanan untuk venue');
-  btn.onclick = () => navigator.clipboard && navigator.clipboard.writeText(teks).then(() => { btn.textContent = 'Tersalin ✓'; setTimeout(() => { btn.textContent = '📋 Salin pesanan untuk venue'; }, 1500); });
+  const btn = h('button', { type: 'button', class: 'btn ghost small' }, '📋 Salin Pesanan Untuk Venue');
+  btn.onclick = () => navigator.clipboard && navigator.clipboard.writeText(teks).then(() => { btn.textContent = 'Tersalin ✓'; setTimeout(() => { btn.textContent = '📋 Salin Pesanan Untuk Venue'; }, 1500); });
   const tItem = Object.keys(tambah);
   put(box, h('b', {}, '🥤 Pesanan minuman: ' + total + ' gelas'), h('ul', {}, item.map(n => h('li', {}, n + ': ', h('b', {}, String(c[n]))))),
     tItem.length ? h('div', { class: 'hello', style: 'margin:4px 0 6px;font-size:13px' }, '➕ Tambahan setelah setor pagi: ' + tItem.map(n => n + ' ' + tambah[n]).join(', ')) : null, btn);
@@ -830,7 +830,7 @@ function renderSetlist(ganti) {
     const g = h('button', { type: 'button', class: 'btn ghost small' }, 'Ganti');
     g.onclick = () => renderSetlist(true);
     put(box, h('div', {}, '🎵 Setlist: ', h('b', {}, cur.nama), cur.hapus ? h('span', { class: 'muted' }, ' (sudah dihapus dari menu Setlist)') : null),
-      h('div', { class: 'row' }, cur.spotify ? h('a', { class: 'btn spot small', href: cur.spotify, target: '_blank', rel: 'noopener' }, '🎧 Buka di Spotify') : null, g));
+      h('div', { class: 'row' }, cur.spotify ? h('a', { class: 'btn spot small', href: cur.spotify, target: '_blank', rel: 'noopener' }, '🎧 Buka Di Spotify') : null, g));
     return;
   }
   if (!d.setlists.length) {
@@ -886,7 +886,7 @@ function render() {
   if (S.filter === 'lunas') list = list.filter(belumLunas);
   list.sort((a, b) => txt(a.panggilan || a.nama).localeCompare(txt(b.panggilan || b.nama)));
   $('filterTag').hidden = S.filter === 'semua';
-  $('filterTag').textContent = (S.filter === 'absen' ? 'Belum diabsen' : 'Belum lunas') + ' ✕';
+  $('filterTag').textContent = (S.filter === 'absen' ? 'Belum Diabsen' : 'Belum Lunas') + ' ✕';
   renderNew();
   if (!S.data.people.length) { put($('list'), h('div', { class: 'panel muted' }, 'Belum ada pendaftar untuk kelas ini. Peserta OTS bisa ditambah dengan tombol ＋ OTS.')); return; }
   put($('list'), list.length ? list.map(card) : h('p', { class: 'muted', style: 'text-align:center;margin:14px 0' },
@@ -1304,7 +1304,7 @@ input,textarea,select,option{text-wrap:wrap}
   const cf = document.createElement('dialog');
   cf.id = 'psConfirm';
   cf.innerHTML = '<div class="in"><h2>Tutup tanpa menyimpan?</h2><p>Isian di sini belum disimpan dan akan hilang.</p>' +
-    '<div class="row2"><button type="button" data-a="stay">Lanjut isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
+    '<div class="row2"><button type="button" data-a="stay">Lanjut Isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
   document.body.append(cf);
   let target = null;
   cf.addEventListener('click', e => {

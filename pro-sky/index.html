@@ -92,7 +92,7 @@ input,textarea,select,option{text-wrap:wrap}
   <footer>
     <p id="ig"></p>
     <p>Kelas Pound<sup>®</sup> bersama Pound.Sky · Pound adalah program fitness milik <a href="https://poundfit.com/" target="_blank" rel="noopener">Pound</a>.</p>
-    <a class="balik" href="../">← Kembali ke form daftar kelas</a>
+    <a class="balik" href="../">← Kembali Ke Form Daftar Kelas</a>
   </footer>
 </main>
 <dialog class="pop" id="proDlg" aria-label="Profil Pro"><button type="button" class="tutup" aria-label="Tutup" onclick="this.closest('dialog').close()">✕</button><div id="proIsi"></div></dialog>
@@ -108,6 +108,7 @@ input,textarea,select,option{text-wrap:wrap}
 .pk .pkLogo i{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;background:#eef6fc}
 /* Logos keep their own shape (round, square or long); the old square crops still fit */
 .pk .pkLogo img{height:26px;width:auto;max-width:92px;object-fit:contain;border-radius:6px;flex:none}
+.pk .pkLogo img.bulat{width:26px;border-radius:50%;object-fit:cover}
 .pk .pkLogo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk .pkRing{width:112px;height:112px;border-radius:50%;padding:4px;margin:-58px auto 0;position:relative;z-index:1;background:conic-gradient(from 200deg,#7cc4ef,#b9a7f5,#ffb7d2,#ffd76a,#7cc4ef)}
 .pk .pkRing>*{width:100%;height:100%;border-radius:50%;border:4px solid #fff;object-fit:cover;display:grid;place-items:center;background:#eef6fc;font-weight:800;font-size:38px;color:#1d3d5c}
@@ -116,6 +117,7 @@ input,textarea,select,option{text-wrap:wrap}
 /* The pop-up gives titles room on the right for its ✕; the name sits below the cover, so keep it truly centred */
 .pk h2.pkNama{padding-left:0;padding-right:0}
 .pk .pkChip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#7a4b00;background:linear-gradient(135deg,#fff1c2,#ffd76a);box-shadow:0 3px 10px rgba(245,182,49,.35);text-transform:uppercase}
+.pk .pkChip.sky{color:#1f6fa8;background:linear-gradient(135deg,#e6f4fd,#bfe3f9);box-shadow:0 3px 10px rgba(47,155,224,.25)}
 .pk .pkQuote{font-style:italic;margin:10px auto 0;max-width:28ch;font-size:14px;text-wrap:balance}
 .pk .pkTags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
 .pk .pkTags span{background:#eef6fc;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:700;white-space:nowrap}
@@ -217,6 +219,8 @@ input,textarea,select,option{text-wrap:wrap}
   /* Older logos were saved as a padded square, so a long logo became a thin line. Trim the white or
      transparent edges once the picture loads, so every logo shows big enough to read. */
   function logoRapi(img) {
+    // A (nearly) square logo stays round like before, so a round logo never shows its square corners
+    img.addEventListener('load', function () { var r = img.naturalWidth / img.naturalHeight; img.classList.toggle('bulat', r > 0.8 && r < 1.25); });
     img.addEventListener('load', function trim() {
       img.removeEventListener('load', trim);
       try {
@@ -317,7 +321,7 @@ input,textarea,select,option{text-wrap:wrap}
       el('div', { class: 'pkRing' }, p.foto ? el('img', { src: p.foto, alt: 'Foto ' + p.nama }) : el('span', {}, depan)),
       el('div', { class: 'pkBody' },
         el('h2', { class: 'pkNama' }, p.nama),
-        el('span', { class: 'pkChip' }, window.proHati(bestie, 15), bestie ? 'Bestie Sky · ' + p.brand : 'Pro Sky'),
+        el('span', { class: bestie ? 'pkChip' : 'pkChip sky' }, window.proHati(bestie, 15), bestie ? 'Bestie Sky · ' + p.brand : 'Pro Sky'),
         p.kalimat ? el('p', { class: 'pkQuote' }, '“' + p.kalimat + '”') : null,
         p.gaya && p.gaya.length ? el('div', { class: 'pkTags' }, p.gaya.map(function (g) { return el('span', {}, g); })) : null,
         el('div', { class: 'pkBtns' },

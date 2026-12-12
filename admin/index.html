@@ -84,7 +84,7 @@ input,textarea,select,option{text-wrap:wrap}
   <p id="loading" hidden><span class="spin"></span> Memuat…</p>
 
   <nav class="tiles" id="tiles" aria-label="Pilih menu" hidden></nav>
-  <div><button type="button" class="out suara" id="suara" hidden>🔊 Suara & getar: nyala</button><button type="button" class="out" id="logout" hidden>Keluar</button></div>
+  <div><button type="button" class="out suara" id="suara" hidden>🔊 Suara & Getar: Nyala</button><button type="button" class="out" id="logout" hidden>Keluar</button></div>
 </main>
 <script>
 window.POUND_API = 'https://script.google.com/macros/s/AKfycbym-CJkjd1uZvY1mi3eGNnJHnL4nTl1sLPn-GU3h-FrkeQALnT_MB_ZwrdSWff4BXIJ/exec';
@@ -152,7 +152,7 @@ function showMenu(r) {
   $('tiles').hidden = false; $('logout').hidden = false; $('suara').hidden = !window.psEfek; tulisSuara();
   const first = $('tiles').querySelector('a'); if (first) first.focus({ preventScroll: true });
 }
-function tulisSuara() { if (window.psEfek) $('suara').textContent = (psEfek.nyala() ? '🔊' : '🔇') + ' Suara & getar: ' + (psEfek.nyala() ? 'nyala' : 'mati'); }
+function tulisSuara() { if (window.psEfek) $('suara').textContent = (psEfek.nyala() ? '🔊' : '🔇') + ' Suara & Getar: ' + (psEfek.nyala() ? 'Nyala' : 'Mati'); }
 $('suara').onclick = () => { psEfek.atur(!psEfek.nyala()); tulisSuara(); };
 function showLogin(msg) {
   document.body.classList.remove('in');

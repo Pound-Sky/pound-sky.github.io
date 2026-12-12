@@ -305,7 +305,7 @@ input,textarea,select,option{text-wrap:wrap}
   </ul>
   <div class="snav-foot">
     <a class="snav-item" data-page="pengaturan" href="../pengaturan/" title="Pengaturan"><span class="ic">⚙️</span><span class="snav-lbl">Pengaturan</span></a>
-    <button type="button" class="snav-item" id="snavSuara" title="Suara & getar"><span class="ic">🔊</span><span class="snav-lbl">Suara & getar: nyala</span></button>
+    <button type="button" class="snav-item" id="snavSuara" title="Suara & getar"><span class="ic">🔊</span><span class="snav-lbl">Suara & Getar: Nyala</span></button>
     <button type="button" class="snav-item" id="logout" title="Keluar"><span class="ic">🚪</span><span class="snav-lbl">Keluar</span></button>
   </div>
 </nav>
@@ -356,7 +356,7 @@ input,textarea,select,option{text-wrap:wrap}
     if (!d) {
       d = document.createElement('dialog'); d.id = 'psLinkDlg'; d.setAttribute('aria-labelledby', 'psLinkT');
       d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link Member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
-        '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim lewat WhatsApp</a>' +
+        '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim Lewat WhatsApp</a>' +
         '<button type="button" id="psLinkX" style="display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #cfe0ee;background:#fff;color:#2f7fc1;cursor:pointer">Tutup</button></div>';
       document.body.append(d);
       d.querySelector('#psLinkX').onclick = function () { d.close(); };
@@ -376,7 +376,7 @@ input,textarea,select,option{text-wrap:wrap}
   };
   // Sound & vibration switch (Efek.html, loaded at the end of the page)
   var suara = document.getElementById('snavSuara');
-  function tulisSuara() { var on = !window.psEfek || window.psEfek.nyala(); suara.querySelector('.ic').textContent = on ? '🔊' : '🔇'; suara.querySelector('.snav-lbl').textContent = 'Suara & getar: ' + (on ? 'nyala' : 'mati'); }
+  function tulisSuara() { var on = !window.psEfek || window.psEfek.nyala(); suara.querySelector('.ic').textContent = on ? '🔊' : '🔇'; suara.querySelector('.snav-lbl').textContent = 'Suara & Getar: ' + (on ? 'Nyala' : 'Mati'); }
   suara.onclick = function () { if (!window.psEfek) return; window.psEfek.atur(!window.psEfek.nyala()); tulisSuara(); };
   window.addEventListener('load', tulisSuara);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -411,12 +411,12 @@ input,textarea,select,option{text-wrap:wrap}
       <p class="muted" style="margin:0 0 6px">PIN untuk semua halaman admin. Setelah diganti, perangkat lain perlu masuk lagi.</p>
       <div class="grid2"><div class="field"><label for="pinBaru">PIN baru (6–8 angka)</label><input type="password" id="pinBaru" inputmode="numeric" maxlength="8" autocomplete="new-password"></div>
       <div class="field"><label for="pinUlang">Ulangi PIN baru</label><input type="password" id="pinUlang" inputmode="numeric" maxlength="8" autocomplete="new-password"></div></div>
-      <button type="button" class="btn" id="pinSimpan" style="width:100%;margin-top:10px">Ganti PIN admin</button>
+      <button type="button" class="btn" id="pinSimpan" style="width:100%;margin-top:10px">Ganti PIN Admin</button>
       <div class="err" id="pinErr" hidden></div><div class="ok" id="pinOk" hidden></div>
     </div>
   </section>
 </main>
-<div class="simpanBar" id="simpanBar" hidden><button type="button" class="btn ghost" id="batal">Batal</button><button type="button" class="btn" id="simpan">Simpan perubahan</button></div>
+<div class="simpanBar" id="simpanBar" hidden><button type="button" class="btn ghost" id="batal">Batal</button><button type="button" class="btn" id="simpan">Simpan Perubahan</button></div>
 <script>
 window.POUND_API = 'https://script.google.com/macros/s/AKfycbym-CJkjd1uZvY1mi3eGNnJHnL4nTl1sLPn-GU3h-FrkeQALnT_MB_ZwrdSWff4BXIJ/exec';
 const FN = 'adminPengaturan';
@@ -564,7 +564,7 @@ input,textarea,select,option{text-wrap:wrap}
   const cf = document.createElement('dialog');
   cf.id = 'psConfirm';
   cf.innerHTML = '<div class="in"><h2>Tutup tanpa menyimpan?</h2><p>Isian di sini belum disimpan dan akan hilang.</p>' +
-    '<div class="row2"><button type="button" data-a="stay">Lanjut isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
+    '<div class="row2"><button type="button" data-a="stay">Lanjut Isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
   document.body.append(cf);
   let target = null;
   cf.addEventListener('click', e => {

@@ -44,6 +44,7 @@ textarea{min-height:90px;resize:vertical}
 .gambar{display:flex;gap:14px;align-items:center}
 .gambar .pv{width:76px;height:76px;border-radius:50%;flex:none;background:var(--soft) center/cover;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.12);display:grid;place-items:center;font-size:26px}
 .gambar .pv.logo{border-radius:18px;width:120px;background-size:contain;background-repeat:no-repeat;background-color:#fff}
+.gambar .pv.logo.bulat{width:76px;border-radius:50%;background-size:cover}
 .gambar .aksi{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .link{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--deep);text-decoration:underline;cursor:pointer}
 .gaya{display:flex;flex-wrap:wrap;gap:6px}
@@ -107,20 +108,20 @@ input,textarea,select,option{text-wrap:wrap}
     <div id="sKode" hidden>
       <p class="muted">Nomor <b class="waTxt"></b> · <button class="link" type="button" data-back>ganti</button></p>
       <p id="kodeInfo"></p>
-      <button class="btn" id="kirimBtn" type="button">Kirim kode ke email</button>
+      <button class="btn" id="kirimBtn" type="button">Kirim Kode Ke Email</button>
       <a class="btn" id="waNinette" target="_blank" rel="noopener" style="background:#25d366" hidden>💬 Chat Pro Ninette</a>
       <div id="kodeForm" hidden>
         <div class="field"><label for="kode">Kode dari email</label><input id="kode" class="pin" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
         <div class="field"><label for="pin1">Buat PIN baru (6 angka)</label><input id="pin1" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
         <div class="field"><label for="pin2">Ulangi PIN</label><input id="pin2" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
-        <button class="btn" id="setBtn" type="button" style="margin-top:14px">Simpan PIN &amp; masuk</button>
-        <p style="text-align:center;margin:10px 0 0"><button class="link" id="ulangKirim" type="button">Kirim ulang kode</button></p>
+        <button class="btn" id="setBtn" type="button" style="margin-top:14px">Simpan PIN &amp; Masuk</button>
+        <p style="text-align:center;margin:10px 0 0"><button class="link" id="ulangKirim" type="button">Kirim Ulang Kode</button></p>
       </div>
     </div>
     <div id="sBukan" hidden>
       <p id="bukanTxt" style="margin-top:0"></p>
       <a class="btn" href="../member/">☁️ Buka Member Pound.Sky</a>
-      <p style="text-align:center;margin:10px 0 0"><button class="link" type="button" id="bukanKeluar">Masuk dengan nomor lain</button></p>
+      <p style="text-align:center;margin:10px 0 0"><button class="link" type="button" id="bukanKeluar">Masuk Dengan Nomor Lain</button></p>
     </div>
   </section>
 
@@ -132,11 +133,11 @@ input,textarea,select,option{text-wrap:wrap}
       <h2>📷 Foto & Logo</h2>
       <div class="gambar"><span class="pv" id="pvFoto"></span><div class="aksi">
         <b style="font-size:13.5px">Foto profil <em class="w" style="font-style:normal;font-size:10.5px;padding:1px 8px;border-radius:99px">Wajib</em></b>
-        <label class="btn small" style="cursor:pointer">Ganti foto<input type="file" id="fFoto" accept="image/*" hidden></label></div></div>
+        <label class="btn small" style="cursor:pointer">Ganti Foto<input type="file" id="fFoto" accept="image/*" hidden></label></div></div>
       <div class="gambar" style="margin-top:14px"><span class="pv logo" id="pvLogo"></span><div class="aksi">
         <b style="font-size:13.5px">Logo komunitas <em class="o" style="font-style:normal;font-size:10.5px;padding:1px 8px;border-radius:99px">Opsional</em></b>
-        <label class="btn small ghost" style="cursor:pointer">Pilih logo<input type="file" id="fLogo" accept="image/*" hidden></label>
-        <button type="button" class="link" id="hapusLogo" hidden>Hapus logo</button></div></div>
+        <label class="btn small ghost" style="cursor:pointer">Pilih Logo<input type="file" id="fLogo" accept="image/*" hidden></label>
+        <button type="button" class="link" id="hapusLogo" hidden>Hapus Logo</button></div></div>
       <p class="hint" id="gambarInfo"></p>
     </div>
 
@@ -173,8 +174,8 @@ input,textarea,select,option{text-wrap:wrap}
 
     <div class="err" id="sErr" hidden></div>
     <div class="ok" id="sOk" hidden>Profil tersimpan! ✨</div>
-    <button class="btn save" id="simpan" type="button">Simpan profil</button>
-    <div class="bawah"><button class="btn ghost" type="button" id="lihat">👀 Lihat profilku</button><a class="btn ghost" href="../member/">☁️ Member</a><button class="btn ghost" type="button" id="keluar">Keluar</button></div>
+    <button class="btn save" id="simpan" type="button">Simpan Profil</button>
+    <div class="bawah"><button class="btn ghost" type="button" id="lihat">👀 Lihat Profilku</button><a class="btn ghost" href="../member/">☁️ Member</a><button class="btn ghost" type="button" id="keluar">Keluar</button></div>
   </section>
 </main>
 
@@ -296,6 +297,9 @@ function renderGambar() {
   $('pvFoto').style.backgroundImage = p.foto ? 'url("' + p.foto + '")' : ''; $('pvFoto').textContent = p.foto ? '' : '🙂';
   $('pvLogo').style.backgroundImage = p.logo ? 'url("' + p.logo + '")' : ''; $('pvLogo').textContent = p.logo ? '' : '🏷️';
   $('hapusLogo').hidden = !p.logo;
+  // Same rule as the profile card: a square logo is shown round, a long logo keeps its shape
+  $('pvLogo').classList.remove('bulat');
+  if (p.logo) { const im = new Image(); im.onload = () => { const r = im.naturalWidth / im.naturalHeight; $('pvLogo').classList.toggle('bulat', r > 0.8 && r < 1.25); }; im.src = p.logo; }
 }
 function renderGaya(list) {
   $('gaya').replaceChildren(...list.map(g => h('button', { type: 'button', 'aria-pressed': String(S.gaya.includes(g)), onclick: e => {
@@ -493,6 +497,7 @@ if (!API_URL) { tampilkan('masuk'); msg('Halaman ini belum tersambung ke server.
 .pk .pkLogo i{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;background:#eef6fc}
 /* Logos keep their own shape (round, square or long); the old square crops still fit */
 .pk .pkLogo img{height:26px;width:auto;max-width:92px;object-fit:contain;border-radius:6px;flex:none}
+.pk .pkLogo img.bulat{width:26px;border-radius:50%;object-fit:cover}
 .pk .pkLogo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk .pkRing{width:112px;height:112px;border-radius:50%;padding:4px;margin:-58px auto 0;position:relative;z-index:1;background:conic-gradient(from 200deg,#7cc4ef,#b9a7f5,#ffb7d2,#ffd76a,#7cc4ef)}
 .pk .pkRing>*{width:100%;height:100%;border-radius:50%;border:4px solid #fff;object-fit:cover;display:grid;place-items:center;background:#eef6fc;font-weight:800;font-size:38px;color:#1d3d5c}
@@ -501,6 +506,7 @@ if (!API_URL) { tampilkan('masuk'); msg('Halaman ini belum tersambung ke server.
 /* The pop-up gives titles room on the right for its ✕; the name sits below the cover, so keep it truly centred */
 .pk h2.pkNama{padding-left:0;padding-right:0}
 .pk .pkChip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#7a4b00;background:linear-gradient(135deg,#fff1c2,#ffd76a);box-shadow:0 3px 10px rgba(245,182,49,.35);text-transform:uppercase}
+.pk .pkChip.sky{color:#1f6fa8;background:linear-gradient(135deg,#e6f4fd,#bfe3f9);box-shadow:0 3px 10px rgba(47,155,224,.25)}
 .pk .pkQuote{font-style:italic;margin:10px auto 0;max-width:28ch;font-size:14px;text-wrap:balance}
 .pk .pkTags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
 .pk .pkTags span{background:#eef6fc;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:700;white-space:nowrap}
@@ -602,6 +608,8 @@ input,textarea,select,option{text-wrap:wrap}
   /* Older logos were saved as a padded square, so a long logo became a thin line. Trim the white or
      transparent edges once the picture loads, so every logo shows big enough to read. */
   function logoRapi(img) {
+    // A (nearly) square logo stays round like before, so a round logo never shows its square corners
+    img.addEventListener('load', function () { var r = img.naturalWidth / img.naturalHeight; img.classList.toggle('bulat', r > 0.8 && r < 1.25); });
     img.addEventListener('load', function trim() {
       img.removeEventListener('load', trim);
       try {
@@ -702,7 +710,7 @@ input,textarea,select,option{text-wrap:wrap}
       el('div', { class: 'pkRing' }, p.foto ? el('img', { src: p.foto, alt: 'Foto ' + p.nama }) : el('span', {}, depan)),
       el('div', { class: 'pkBody' },
         el('h2', { class: 'pkNama' }, p.nama),
-        el('span', { class: 'pkChip' }, window.proHati(bestie, 15), bestie ? 'Bestie Sky · ' + p.brand : 'Pro Sky'),
+        el('span', { class: bestie ? 'pkChip' : 'pkChip sky' }, window.proHati(bestie, 15), bestie ? 'Bestie Sky · ' + p.brand : 'Pro Sky'),
         p.kalimat ? el('p', { class: 'pkQuote' }, '“' + p.kalimat + '”') : null,
         p.gaya && p.gaya.length ? el('div', { class: 'pkTags' }, p.gaya.map(function (g) { return el('span', {}, g); })) : null,
         el('div', { class: 'pkBtns' },

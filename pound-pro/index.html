@@ -196,7 +196,7 @@ input,textarea,select,option{text-wrap:wrap}
   </ul>
   <div class="snav-foot">
     <a class="snav-item" data-page="pengaturan" href="../pengaturan/" title="Pengaturan"><span class="ic">⚙️</span><span class="snav-lbl">Pengaturan</span></a>
-    <button type="button" class="snav-item" id="snavSuara" title="Suara & getar"><span class="ic">🔊</span><span class="snav-lbl">Suara & getar: nyala</span></button>
+    <button type="button" class="snav-item" id="snavSuara" title="Suara & getar"><span class="ic">🔊</span><span class="snav-lbl">Suara & Getar: Nyala</span></button>
     <button type="button" class="snav-item" id="logout" title="Keluar"><span class="ic">🚪</span><span class="snav-lbl">Keluar</span></button>
   </div>
 </nav>
@@ -247,7 +247,7 @@ input,textarea,select,option{text-wrap:wrap}
     if (!d) {
       d = document.createElement('dialog'); d.id = 'psLinkDlg'; d.setAttribute('aria-labelledby', 'psLinkT');
       d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link Member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
-        '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim lewat WhatsApp</a>' +
+        '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim Lewat WhatsApp</a>' +
         '<button type="button" id="psLinkX" style="display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #cfe0ee;background:#fff;color:#2f7fc1;cursor:pointer">Tutup</button></div>';
       document.body.append(d);
       d.querySelector('#psLinkX').onclick = function () { d.close(); };
@@ -267,7 +267,7 @@ input,textarea,select,option{text-wrap:wrap}
   };
   // Sound & vibration switch (Efek.html, loaded at the end of the page)
   var suara = document.getElementById('snavSuara');
-  function tulisSuara() { var on = !window.psEfek || window.psEfek.nyala(); suara.querySelector('.ic').textContent = on ? '🔊' : '🔇'; suara.querySelector('.snav-lbl').textContent = 'Suara & getar: ' + (on ? 'nyala' : 'mati'); }
+  function tulisSuara() { var on = !window.psEfek || window.psEfek.nyala(); suara.querySelector('.ic').textContent = on ? '🔊' : '🔇'; suara.querySelector('.snav-lbl').textContent = 'Suara & Getar: ' + (on ? 'Nyala' : 'Mati'); }
   suara.onclick = function () { if (!window.psEfek) return; window.psEfek.atur(!window.psEfek.nyala()); tulisSuara(); };
   window.addEventListener('load', tulisSuara);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -325,7 +325,7 @@ input,textarea,select,option{text-wrap:wrap}
     <p class="muted" style="margin:0">Pro masuk pakai nomor WA dan PIN yang sama dengan Member Pound.Sky.</p>
     <div class="err" id="unWarn" hidden></div>
     <div class="bubble" id="unPesan"></div>
-    <a class="btn wa" id="unWa" target="_blank" rel="noopener" style="width:100%">💬 Kirim lewat WhatsApp</a>
+    <a class="btn wa" id="unWa" target="_blank" rel="noopener" style="width:100%">💬 Kirim Lewat WhatsApp</a>
     <button class="btn ghost" type="button" style="width:100%;margin-top:8px" onclick="this.closest('dialog').close()">Tutup</button>
   </div>
 </dialog>
@@ -372,7 +372,7 @@ function render(d) {
       h('div', { class: 'meta' }, p.id + ' · ' + p.wa + ' · ' + p.kelas + ' kelas'),
       h('div', { class: 'meta' }, p.punyaPin ? h('span', { class: 'chip ok', style: 'margin:0' }, '✓ Sudah punya PIN') : p.email ? 'Belum buat PIN · email ' + p.email : h('span', { class: 'chip off', style: 'margin:0;background:#fff3cd;color:#7a5b00' }, '⚠ Email belum ada, isi lewat ✏️ Ubah'))),
     h('div', { class: 'aksi' },
-      h('button', { type: 'button', class: 'btn small', onclick: () => undang(p) }, '💬 Kirim info masuk'),
+      h('button', { type: 'button', class: 'btn small', onclick: () => undang(p) }, '💬 Kirim Info Masuk'),
       h('button', { type: 'button', class: 'btn small ghost', onclick: () => bukaEd(p) }, '✏️ Ubah')))) : [h('p', { class: 'muted' }, 'Belum ada Pro.')]));
 }
 
@@ -454,7 +454,7 @@ input,textarea,select,option{text-wrap:wrap}
   const cf = document.createElement('dialog');
   cf.id = 'psConfirm';
   cf.innerHTML = '<div class="in"><h2>Tutup tanpa menyimpan?</h2><p>Isian di sini belum disimpan dan akan hilang.</p>' +
-    '<div class="row2"><button type="button" data-a="stay">Lanjut isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
+    '<div class="row2"><button type="button" data-a="stay">Lanjut Isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
   document.body.append(cf);
   let target = null;
   cf.addEventListener('click', e => {

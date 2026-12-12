@@ -305,7 +305,7 @@ input,textarea,select,option{text-wrap:wrap}
   </ul>
   <div class="snav-foot">
     <a class="snav-item" data-page="pengaturan" href="../pengaturan/" title="Pengaturan"><span class="ic">⚙️</span><span class="snav-lbl">Pengaturan</span></a>
-    <button type="button" class="snav-item" id="snavSuara" title="Suara & getar"><span class="ic">🔊</span><span class="snav-lbl">Suara & getar: nyala</span></button>
+    <button type="button" class="snav-item" id="snavSuara" title="Suara & getar"><span class="ic">🔊</span><span class="snav-lbl">Suara & Getar: Nyala</span></button>
     <button type="button" class="snav-item" id="logout" title="Keluar"><span class="ic">🚪</span><span class="snav-lbl">Keluar</span></button>
   </div>
 </nav>
@@ -356,7 +356,7 @@ input,textarea,select,option{text-wrap:wrap}
     if (!d) {
       d = document.createElement('dialog'); d.id = 'psLinkDlg'; d.setAttribute('aria-labelledby', 'psLinkT');
       d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link Member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
-        '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim lewat WhatsApp</a>' +
+        '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim Lewat WhatsApp</a>' +
         '<button type="button" id="psLinkX" style="display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #cfe0ee;background:#fff;color:#2f7fc1;cursor:pointer">Tutup</button></div>';
       document.body.append(d);
       d.querySelector('#psLinkX').onclick = function () { d.close(); };
@@ -376,7 +376,7 @@ input,textarea,select,option{text-wrap:wrap}
   };
   // Sound & vibration switch (Efek.html, loaded at the end of the page)
   var suara = document.getElementById('snavSuara');
-  function tulisSuara() { var on = !window.psEfek || window.psEfek.nyala(); suara.querySelector('.ic').textContent = on ? '🔊' : '🔇'; suara.querySelector('.snav-lbl').textContent = 'Suara & getar: ' + (on ? 'nyala' : 'mati'); }
+  function tulisSuara() { var on = !window.psEfek || window.psEfek.nyala(); suara.querySelector('.ic').textContent = on ? '🔊' : '🔇'; suara.querySelector('.snav-lbl').textContent = 'Suara & Getar: ' + (on ? 'Nyala' : 'Mati'); }
   suara.onclick = function () { if (!window.psEfek) return; window.psEfek.atur(!window.psEfek.nyala()); tulisSuara(); };
   window.addEventListener('load', tulisSuara);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -404,7 +404,7 @@ input,textarea,select,option{text-wrap:wrap}
     <div class="tabs" role="group" aria-label="Bagian"><button type="button" data-t="kelas" aria-pressed="true">🤝 Kelas & Event</button><button type="button" data-t="sponsor" aria-pressed="false">🏷️ Sponsor</button><button type="button" data-t="laporan" aria-pressed="false">📄 Laporan</button></div>
     <div id="vKelas"><div class="panel"><div class="saring" id="saring"></div><div class="bhList" id="kList"><p class="muted"><span class="spin"></span> Memuat…</p></div></div></div>
     <div id="vDetail" hidden></div>
-    <div id="vSponsor" hidden><div class="panel"><h2>🏷️ Sponsor</h2><div id="spList"></div><button type="button" class="tambah" id="spBaru">+ Sponsor baru</button></div></div>
+    <div id="vSponsor" hidden><div class="panel"><h2>🏷️ Sponsor</h2><div id="spList"></div><button type="button" class="tambah" id="spBaru">+ Sponsor Baru</button></div></div>
     <div id="vLaporan" hidden><div class="panel"><h2>📄 Laporan Keuangan</h2>
       <div class="field"><label for="lpBulan">Periode</label><select id="lpBulan"></select></div>
       <button type="button" class="btn" id="lpUnduh" style="width:100%;margin-top:12px">📄 Unduh PDF</button>
@@ -608,7 +608,7 @@ document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => tab(b
 function buka(id) {
   S.id = id; tab('kelas'); scrollTo(0, 0);
   let c = null; try { c = JSON.parse(localStorage.getItem('psC:adminBagiKelas:' + id) || 'null'); } catch (e) { c = null; }
-  if (c) { S.k = c; detail(); } else put($('vDetail'), h('button', { type: 'button', class: 'back', onclick: tutup }, '← Semua kelas'), h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat…'));
+  if (c) { S.k = c; detail(); } else put($('vDetail'), h('button', { type: 'button', class: 'back', onclick: tutup }, '← Semua Kelas'), h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat…'));
   api('adminBagiKelas', id).then(k => { if (S.id !== id) return; S.k = k; simpanK(); detail(); }).catch(e => catatan('⚠️ ' + e.message, 'err'));
 }
 function tutup() { S.id = ''; S.k = null; tab('kelas'); }
@@ -632,7 +632,7 @@ function detail() {
   const auto = () => h('span', { class: 'auto' }, 'OTOMATIS');
   const gabung = b.pros.length > 1;
   put($('vDetail'),
-    h('button', { type: 'button', class: 'back', onclick: tutup }, '← Semua kelas'),
+    h('button', { type: 'button', class: 'back', onclick: tutup }, '← Semua Kelas'),
     h('h2', { style: 'margin:4px 0 0;font-size:20px' }, k.nama || k.lokasi),
     h('p', { class: 'muted', style: 'margin:2px 0 0' }, tgl(k.tanggal) + ' · ' + k.lokasi + ' · ' + b.hadir + ' hadir'),
     !b.tutup ? h('div', { class: 'err' }, 'Kelas ini belum tutup buku. Isian di sini tetap tersimpan, dan masuk Keuangan setelah tutup buku di menu Kelas.') : null,
@@ -643,7 +643,7 @@ function detail() {
       ln(h('span', {}, 'Pendaftaran poses', auto()), rp(b.pendapatan), 'in', b.piutang ? 'belum lunas ' + rp(b.piutang) + ', belum ikut dihitung' : null),
       d.pemasukan.map((m, i) => ln(m.jenis + (m.nama ? ': ' + m.nama : ''), rp(m.rp), 'in', [m.metode, m.ket].filter(Boolean).join(' · '), () => { d.pemasukan.splice(i, 1); ubah(); })),
       ln('Total pemasukan', rp(x.pendapatan), 'tot'),
-      h('button', { type: 'button', class: 'tambah', onclick: tambahMasuk }, '+ Stand, sponsor, atau pemasukan lain')),
+      h('button', { type: 'button', class: 'tambah', onclick: tambahMasuk }, '+ Stand, Sponsor, Atau Pemasukan Lain')),
     // Costs
     h('div', { class: 'panel' }, h('h2', {}, '🧾 Biaya'),
       b.beban.map(z => ln(h('span', {}, z.kategori, auto()), rp(z.rp), 'out')),
@@ -651,7 +651,7 @@ function detail() {
       b.pros.filter(p => b.ripstix[p.id]).map(p => ln(h('span', {}, 'Ripstix ' + p.nama, auto()), rp(b.ripstix[p.id] * b.tarif), 'out', b.ripstix[p.id] + ' pasang × ' + rp(b.tarif))),
       d.biaya.map((z, i) => ln(z.kategori + (z.ket ? ' · ' + z.ket : ''), rp(z.rp), 'out', 'dibayar ' + namaPro(z.oleh) + (z.oleh !== 'pound' && z.oleh !== 'ninette' ? (d.transfer[z.oleh] ? ' · sudah diganti' : ' · diganti saat transfer') : ''), () => { d.biaya.splice(i, 1); ubah(); })),
       ln('Total biaya', rp(x.biaya + x.ripTotal), 'tot'),
-      h('button', { type: 'button', class: 'tambah', onclick: tambahBiaya }, '+ Panggung, audio, promosi, dan lainnya')),
+      h('button', { type: 'button', class: 'tambah', onclick: tambahBiaya }, '+ Panggung, Audio, Promosi, Dan Lainnya')),
     // Community fund (only Pro Sky shares)
     gabung || d.kas.mode !== 'tidak' ? h('div', { class: 'panel' }, h('h2', {}, '🏦 Kas Pound.Sky'),
       h('div', { class: 'seg3' }, [['tidak', 'Tidak ada'], ['nominal', 'Rp per Pro Sky'], ['persen', '% dari bagian']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(d.kas.mode === v),
@@ -673,13 +673,13 @@ function detail() {
           h('div', { class: 'aksi' },
             h('button', { type: 'button', class: 'btn ghost small', onclick: () => pdf(p.ninette && !gabung ? '' : p.id) }, p.ninette && !gabung ? '📄 Laporan PDF' : '📄 Slip PDF'),
             p.ninette ? null : t ? h('button', { type: 'button', class: 'btn ghost small', onclick: () => { if (confirm('Batalkan tanda sudah ditransfer ke ' + p.nama + '?')) { delete d.transfer[p.id]; ubah(); } } }, '✓ Ditransfer ' + tgl(t.tgl))
-              : h('button', { type: 'button', class: 'btn small', onclick: () => tandai(p) }, '💸 Tandai sudah ditransfer')));
+              : h('button', { type: 'button', class: 'btn small', onclick: () => tandai(p) }, '💸 Tandai Sudah Ditransfer')));
       }),
-      gabung ? h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:12px', onclick: () => pdf('') }, '📄 Laporan lengkap PDF') : null),
+      gabung ? h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:12px', onclick: () => pdf('') }, '📄 Laporan Lengkap PDF') : null),
     // Sponsor goods and notes
     h('div', { class: 'panel' }, h('h2', {}, '🎁 Barang Sponsor'),
       d.barang.length ? d.barang.map((g, i) => ln((g.nama ? g.nama + ': ' : '') + g.barang, '', '', g.ket, () => { d.barang.splice(i, 1); ubah(); })) : h('p', { class: 'muted', style: 'margin:0' }, 'Tidak ada.'),
-      h('button', { type: 'button', class: 'tambah', onclick: tambahBarang }, '+ Barang dari sponsor')),
+      h('button', { type: 'button', class: 'tambah', onclick: tambahBarang }, '+ Barang Dari Sponsor')),
     h('div', { class: 'panel' }, h('h2', {}, '📝 Catatan'),
       h('textarea', { 'aria-label': 'Catatan kelas', placeholder: 'contoh: kesepakatan dengan venue, hal yang perlu diingat', onchange: e => { d.catatan = e.target.value; ubah(); } }, d.catatan || '')));
 }
@@ -827,7 +827,7 @@ input,textarea,select,option{text-wrap:wrap}
   const cf = document.createElement('dialog');
   cf.id = 'psConfirm';
   cf.innerHTML = '<div class="in"><h2>Tutup tanpa menyimpan?</h2><p>Isian di sini belum disimpan dan akan hilang.</p>' +
-    '<div class="row2"><button type="button" data-a="stay">Lanjut isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
+    '<div class="row2"><button type="button" data-a="stay">Lanjut Isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
   document.body.append(cf);
   let target = null;
   cf.addEventListener('click', e => {

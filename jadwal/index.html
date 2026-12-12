@@ -224,7 +224,7 @@ input,textarea,select,option{text-wrap:wrap}
   </ul>
   <div class="snav-foot">
     <a class="snav-item" data-page="pengaturan" href="../pengaturan/" title="Pengaturan"><span class="ic">⚙️</span><span class="snav-lbl">Pengaturan</span></a>
-    <button type="button" class="snav-item" id="snavSuara" title="Suara & getar"><span class="ic">🔊</span><span class="snav-lbl">Suara & getar: nyala</span></button>
+    <button type="button" class="snav-item" id="snavSuara" title="Suara & getar"><span class="ic">🔊</span><span class="snav-lbl">Suara & Getar: Nyala</span></button>
     <button type="button" class="snav-item" id="logout" title="Keluar"><span class="ic">🚪</span><span class="snav-lbl">Keluar</span></button>
   </div>
 </nav>
@@ -275,7 +275,7 @@ input,textarea,select,option{text-wrap:wrap}
     if (!d) {
       d = document.createElement('dialog'); d.id = 'psLinkDlg'; d.setAttribute('aria-labelledby', 'psLinkT');
       d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link Member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
-        '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim lewat WhatsApp</a>' +
+        '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim Lewat WhatsApp</a>' +
         '<button type="button" id="psLinkX" style="display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #cfe0ee;background:#fff;color:#2f7fc1;cursor:pointer">Tutup</button></div>';
       document.body.append(d);
       d.querySelector('#psLinkX').onclick = function () { d.close(); };
@@ -295,7 +295,7 @@ input,textarea,select,option{text-wrap:wrap}
   };
   // Sound & vibration switch (Efek.html, loaded at the end of the page)
   var suara = document.getElementById('snavSuara');
-  function tulisSuara() { var on = !window.psEfek || window.psEfek.nyala(); suara.querySelector('.ic').textContent = on ? '🔊' : '🔇'; suara.querySelector('.snav-lbl').textContent = 'Suara & getar: ' + (on ? 'nyala' : 'mati'); }
+  function tulisSuara() { var on = !window.psEfek || window.psEfek.nyala(); suara.querySelector('.ic').textContent = on ? '🔊' : '🔇'; suara.querySelector('.snav-lbl').textContent = 'Suara & Getar: ' + (on ? 'Nyala' : 'Mati'); }
   suara.onclick = function () { if (!window.psEfek) return; window.psEfek.atur(!window.psEfek.nyala()); tulisSuara(); };
   window.addEventListener('load', tulisSuara);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -325,17 +325,17 @@ input,textarea,select,option{text-wrap:wrap}
     <div class="ok" id="okMsg" role="status" hidden></div>
 
     <div id="pJadwal">
-      <div class="chips"><button type="button" class="chip" id="fNanti" aria-pressed="true">Akan datang</button><button type="button" class="chip" id="fLewat" aria-pressed="false">2 minggu terakhir</button></div>
+      <div class="chips"><button type="button" class="chip" id="fNanti" aria-pressed="true">Akan Datang</button><button type="button" class="chip" id="fLewat" aria-pressed="false">2 Minggu Terakhir</button></div>
       <div id="list"><p class="muted"><span class="spin"></span> Memuat…</p></div>
     </div>
     <div id="pRutin" hidden>
       <div class="info">Kelas rutin otomatis dibuat ke jadwal setiap hari jam 01.00 untuk minggu depan. Pengajar yang dipilih di sini ikut terisi di kelas yang dibuat.</div>
       <div id="rList"></div>
-      <div class="row"><button type="button" class="btn ghost" id="buatSekarang">⚡ Buat jadwal dari kelas rutin sekarang</button></div>
+      <div class="row"><button type="button" class="btn ghost" id="buatSekarang">⚡ Buat Jadwal Dari Kelas Rutin Sekarang</button></div>
     </div>
   </section>
 </main>
-<button class="btn fab" id="tambah" type="button" hidden>＋ Tambah kelas</button>
+<button class="btn fab" id="tambah" type="button" hidden>＋ Tambah Kelas</button>
 
 <!-- Class / Kelas Rutin editor -->
 <dialog id="edDlg" aria-labelledby="edT">
@@ -367,7 +367,7 @@ input,textarea,select,option{text-wrap:wrap}
     <div class="field"><label for="eCat">Catatan (khusus admin)</label><input type="text" id="eCat" maxlength="300"></div>
     <div class="err" id="edErr" hidden></div>
     <div class="sticky"><div class="row" style="margin-top:0"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="edSimpan">Simpan</button></div>
-      <button class="btn bad" type="button" id="edHapus" style="width:100%;margin-top:8px" hidden>🗑️ Hapus kelas ini</button></div>
+      <button class="btn bad" type="button" id="edHapus" style="width:100%;margin-top:8px" hidden>🗑️ Hapus Kelas Ini</button></div>
   </div>
 </dialog>
 
@@ -486,7 +486,7 @@ function kartu(k, lewat) {
     h('div', { class: 'aksi' },
       h('button', { type: 'button', class: 'btn small', onclick: () => bukaEd('kelas', k) }, '✏️ Ubah'),
       h('button', { type: 'button', class: 'btn small ghost', onclick: () => bukaEd('kelas', Object.assign({}, k, { id: '', tgl: '', status: 'Buka', terdaftar: 0 }), true) }, '📋 Duplikat'),
-      k.terdaftar ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => kabari(k, '') }, '💬 Kabari pendaftar') : null,
+      k.terdaftar ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => kabari(k, '') }, '💬 Kabari Pendaftar') : null,
       st));
 }
 function ubahStatus(k, status, sel) {
@@ -660,7 +660,7 @@ input,textarea,select,option{text-wrap:wrap}
   const cf = document.createElement('dialog');
   cf.id = 'psConfirm';
   cf.innerHTML = '<div class="in"><h2>Tutup tanpa menyimpan?</h2><p>Isian di sini belum disimpan dan akan hilang.</p>' +
-    '<div class="row2"><button type="button" data-a="stay">Lanjut isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
+    '<div class="row2"><button type="button" data-a="stay">Lanjut Isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
   document.body.append(cf);
   let target = null;
   cf.addEventListener('click', e => {
