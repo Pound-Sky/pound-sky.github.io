@@ -44,7 +44,7 @@ textarea{min-height:90px;resize:vertical}
 .gambar{display:flex;gap:14px;align-items:center}
 .gambar .pv{width:76px;height:76px;border-radius:50%;flex:none;background:var(--soft) center/cover;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.12);display:grid;place-items:center;font-size:26px}
 .gambar .pv.logo{border-radius:18px;width:120px;background-size:contain;background-repeat:no-repeat;background-color:#fff}
-.gambar .pv.logo.bulat{width:76px;border-radius:50%;background-size:cover}
+.gambar .pv.logo.bulat{width:76px;border-radius:50%;background-size:118%;background-position:center}
 .gambar .aksi{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .link{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--deep);text-decoration:underline;cursor:pointer}
 .gaya{display:flex;flex-wrap:wrap;gap:6px}
@@ -497,7 +497,8 @@ if (!API_URL) { tampilkan('masuk'); msg('Halaman ini belum tersambung ke server.
 .pk .pkLogo i{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;background:#eef6fc}
 /* Logos keep their own shape (round, square or long); the old square crops still fit */
 .pk .pkLogo img{height:26px;width:auto;max-width:92px;object-fit:contain;border-radius:6px;flex:none}
-.pk .pkLogo img.bulat{width:26px;border-radius:50%;object-fit:cover}
+/* Round logo: clipped a little inside its own edge, so a saved square with grey corners never shows a dark ring */
+.pk .pkLogo img.bulat{width:26px;border-radius:50%;object-fit:cover;clip-path:circle(44%);transform:scale(1.12)}
 .pk .pkLogo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk .pkRing{width:112px;height:112px;border-radius:50%;padding:4px;margin:-58px auto 0;position:relative;z-index:1;background:conic-gradient(from 200deg,#7cc4ef,#b9a7f5,#ffb7d2,#ffd76a,#7cc4ef)}
 .pk .pkRing>*{width:100%;height:100%;border-radius:50%;border:4px solid #fff;object-fit:cover;display:grid;place-items:center;background:#eef6fc;font-weight:800;font-size:38px;color:#1d3d5c}
