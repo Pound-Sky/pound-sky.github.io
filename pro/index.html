@@ -285,7 +285,7 @@ function isi(d) {
   $('waNote').textContent = ps ? '💬 Tombol "Kelas privat" di profilmu otomatis mengarah ke WhatsApp admin Pound.Sky, jadi nomor pribadimu tetap aman.'
     : '📷 Sky Squad yang mau kenal lebih dekat bisa follow Instagram-mu dari profil ini.';
   $('fBrand').value = p.brand; $('fBrand').readOnly = ps;
-  $('brandHint').textContent = ps ? 'Kamu Pro Sky, jadi chip-mu bertuliskan ✦ PRO SKY.' : 'Tampil di chip profilmu: ✦ BESTIE SKY · ' + (p.brand || 'NAMA KOMUNITAS').toUpperCase();
+  $('brandHint').textContent = ps ? 'Kamu Pro Sky, jadi chip-mu bertuliskan ❤️ PRO SKY.' : 'Tampil di chip profilmu: 💛 BESTIE SKY · ' + (p.brand || 'NAMA KOMUNITAS').toUpperCase();
   S.gaya = (p.gaya || []).slice(); renderGaya(d.gayaPilihan);
   setLagu(p.lagu || '');
   renderGambar(); renderMomen(); renderKelasFoto();
@@ -455,7 +455,7 @@ if (!API_URL) { tampilkan('masuk'); msg('Halaman ini belum tersambung ke server.
 </script>
 <!-- Pound Pro profile card. build-web.py puts this before </body> of the member page, the Pro page and /pro-sky/.
      proKartu(p, opt) returns the card; opt.daftar(kelas) handles the "Daftar" buttons, opt.waAdmin is the Pound.Sky admin's
-     WhatsApp for the private-class button. Every Pro gets the same design: "Pro Sky" or "Bestie Sky · brand" in the chip. -->
+     WhatsApp for the private-class button. Every Pro gets the same design: "❤️ Pro Sky" or "💛 Bestie Sky · brand" in the chip. -->
 <style>
 .pk{background:#fff;border-radius:24px;overflow:hidden;color:#1d3d5c;text-align:center}
 .pk *{box-sizing:border-box}
@@ -609,7 +609,7 @@ input,textarea,select,option{text-wrap:wrap}
       el('div', { class: 'pkRing' }, p.foto ? el('img', { src: p.foto, alt: 'Foto ' + p.nama }) : el('span', {}, depan)),
       el('div', { class: 'pkBody' },
         el('h2', { class: 'pkNama' }, p.nama),
-        el('span', { class: 'pkChip' }, bestie ? '✦ Bestie Sky · ' + p.brand : '✦ Pro Sky'),
+        el('span', { class: 'pkChip' }, bestie ? '💛 Bestie Sky · ' + p.brand : '❤️ Pro Sky'),
         p.kalimat ? el('p', { class: 'pkQuote' }, '“' + p.kalimat + '”') : null,
         p.gaya && p.gaya.length ? el('div', { class: 'pkTags' }, p.gaya.map(function (g) { return el('span', {}, g); })) : null,
         (ig || privat) ? el('div', { class: 'pkBtns' },
