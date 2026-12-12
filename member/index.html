@@ -375,6 +375,19 @@ input[type=date]::-webkit-calendar-picker-indicator{margin:0;opacity:.6}
 @keyframes rwBob{50%{transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){.rwMore{animation:none}}
 .rwR{display:flex;flex-direction:column;gap:5px;flex:none;width:108px}
+/* Riwayat row: date + small attendance label on the left, a big easy-to-tap photo button on the right */
+.rwL{min-width:0;flex:1}
+.rwL .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rwT{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.st{font-size:11px;font-weight:700;line-height:1;padding:4px 8px;border-radius:99px;white-space:nowrap}
+.st.ok{background:#e3f4e8;color:#1e6b34}.st.no{background:#eef1f4;color:#5b6773}.st.abu{background:#eef1f4;color:#5b6773}
+.st.pro{background:linear-gradient(135deg,#fff1c2,#ffd76a);color:#7a4b00}
+.rwFoto{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:86px;height:50px;border-radius:14px;border:0;background:#ffe9a8;color:#7a4b00;font:inherit;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #f0cf6e;transition:transform .1s}
+.rwFoto span{font-size:19px;line-height:1}
+.rwFoto:active{transform:translateY(2px);box-shadow:0 1px 0 #f0cf6e}
+.rwFoto:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.rwFoto.kosong{background:none;border:1.5px dashed #d8e0e7;color:#9aa8b4;font-weight:600;box-shadow:none;cursor:default}
+.rwFoto.kosong span{opacity:.6}
 .pill{display:flex;align-items:center;justify-content:center;gap:4px;height:26px;width:100%;padding:0 8px;border-radius:99px;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;border:0;box-sizing:border-box;margin:0}
 .pill.foto{background:#fff4d6;color:#8a5a00;cursor:pointer}
 .pill.ok{background:#e3f4e8;color:#1e6b34}.pill.no{background:#fdecea;color:#8c1d13}.pill.abu{background:#eef1f4;color:#44515d}
@@ -1140,11 +1153,14 @@ function tampil(d) {
   $('myAv').replaceChildren(avatar(pro ? pro.foto : d.profil && d.profil.foto, pro ? pro.nama.replace(/^pro\s+/i, '') : d.panggilan || d.nama, 84));
   $('myBadge').replaceChildren(...[badgeChip(d.hadir)].filter(Boolean));
   $('myBadges').replaceChildren(...badgeBlock(d.hadir));
+  // The photo button is the big one (the thing people tap); attendance is a small label next to the date
   $('riwayat').replaceChildren(...(d.riwayat.length ? d.riwayat.map(x => h('li', {},
-    h('div', { style: 'min-width:0' }, h('b', {}, tgl(x.tgl)), h('div', { class: 'muted' }, x.lokasi)),
-    h('div', { class: 'rwR' },
-      x.hadir === 'Ngajar' ? h('span', { class: 'pill pro' }, '✦ Ngajar') : x.hadir === 'Ya' ? h('span', { class: 'pill ok' }, '✓ Hadir') : x.hadir === 'Tidak' ? h('span', { class: 'pill no' }, 'Tidak hadir') : h('span', { class: 'pill abu' }, 'Belum dicatat'),
-      x.foto ? h('button', { type: 'button', class: 'pill foto', onclick: () => bukaKenangan(x) }, '📸 ' + x.foto + ' foto') : null)))
+    h('div', { class: 'rwL' },
+      h('div', { class: 'rwT' }, h('b', {}, tgl(x.tgl)),
+        x.hadir === 'Ngajar' ? h('span', { class: 'st pro' }, '✦ Ngajar') : x.hadir === 'Ya' ? h('span', { class: 'st ok' }, '✓ Hadir') : x.hadir === 'Tidak' ? h('span', { class: 'st no' }, 'Tidak hadir') : h('span', { class: 'st abu' }, 'Belum dicatat')),
+      h('div', { class: 'muted ell' }, x.lokasi)),
+    x.foto ? h('button', { type: 'button', class: 'rwFoto', 'aria-label': 'Lihat foto kelas ' + tgl(x.tgl), onclick: () => bukaKenangan(x) }, h('span', { 'aria-hidden': 'true' }, '📸'), 'Lihat foto')
+      : h('span', { class: 'rwFoto kosong' }, h('span', { 'aria-hidden': 'true' }, '📷'), 'Belum ada')))
     : [h('li', { class: 'muted' }, pro ? 'Belum ada kelas yang kamu ajar.' : 'Belum ada riwayat kelas.')]));
   batasRiwayat();
 }
