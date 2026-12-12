@@ -228,7 +228,7 @@ $('waBtn').onclick = () => {
   S.wa = $('wa').value.replace(/\D/g, '').replace(/^62/, '0').replace(/^8/, '08');
   msg(); busy($('waBtn'), true, 'Sebentar…');
   api('memberStart', S.wa).then(r => { S.email = r.email; S.waAdmin = r.waAdmin; if (r.punyaPin) step('sPin'); else kodeStep(false); })
-    .catch(e => msg(/belum terdaftar sebagai poses/.test(e.message) ? 'Nomor ini belum terdaftar. Kalau kamu Pound Pro yang ngajar atau collab bareng Pound.Sky, chat Pro Ninette supaya nomormu didaftarkan, ya. 💙' : e.message))
+    .catch(e => msg(/belum terdaftar sebagai poses/.test(e.message) ? 'Nomor ini belum terdaftar. Kalau kamu Pound Pro yang ngajar atau collab bareng Pound.Sky, chat Pro Ninette supaya nomormu didaftarkan ya. 💙' : e.message))
     .finally(() => busy($('waBtn'), false));
 };
 $('wa').onkeydown = e => { if (e.key === 'Enter') $('waBtn').click(); };
@@ -278,7 +278,7 @@ $('bukanKeluar').onclick = keluar;
 /* ---------- Editor ---------- */
 function isi(d) {
   S.d = d; const p = d.profil;
-  $('headSub').textContent = 'Hai, ' + p.nama + '! Atur profilmu di sini, ya ' + (p.jenis === 'Bestie' ? '💛' : '💙');
+  $('headSub').textContent = 'Hai, ' + p.nama + '! Atur profilmu di sini ya ' + (p.jenis === 'Bestie' ? '💛' : '💙');
   $('fNama').value = p.nama; $('fIg').value = p.ig || ''; $('fKalimat').value = p.kalimat || ''; $('fSejak').value = p.sejak || '';
   $('fCerita').value = p.cerita || ''; $('ceritaN').textContent = $('fCerita').value.length + '/300'; $('fNgajar').value = p.ngajar || '';
   const ps = p.jenis === 'Pound.Sky';
@@ -300,7 +300,7 @@ function renderGambar() {
 function renderGaya(list) {
   $('gaya').replaceChildren(...list.map(g => h('button', { type: 'button', 'aria-pressed': String(S.gaya.includes(g)), onclick: e => {
     const i = S.gaya.indexOf(g);
-    if (i >= 0) S.gaya.splice(i, 1); else if (S.gaya.length < 3) S.gaya.push(g); else { $('gayaN').textContent = 'Maksimal 3. Lepas satu dulu, ya 😊'; return; }
+    if (i >= 0) S.gaya.splice(i, 1); else if (S.gaya.length < 3) S.gaya.push(g); else { $('gayaN').textContent = 'Maksimal 3. Lepas satu dulu ya 😊'; return; }
     renderGaya(list);
   } }, g)));
   $('gayaN').textContent = S.gaya.length + ' dari 3 dipilih';
@@ -641,7 +641,7 @@ input,textarea,select,option{text-wrap:wrap}
     var jadwalSec = el('div', { class: 'pkSec' }, el('h3', {}, bestie ? '🤝 Jadwal Collab' : '🗓️ Jadwal Kelas'),
       kini.length ? el('div', { class: 'pkList' }, kini.map(function (k) { return kelasRow(k, opt, false); }))
         : el('div', { class: 'pkKosong' }, bestie
-          ? [el('b', {}, 'Belum ada jadwal collab baru'), 'Semoga Pound.Sky bisa segera collab lagi bareng ', el('span', { class: 'nw' }, p.brand + '.'), ' Doain, ya!']
+          ? [el('b', {}, 'Belum ada jadwal collab baru'), 'Semoga Pound.Sky bisa segera collab lagi bareng ', el('span', { class: 'nw' }, p.brand + '.'), ' Doain ya!']
           : [el('b', {}, 'Jadwal kelas berikutnya sedang disiapkan'), 'Pantengin terus, ', el('span', { class: 'nw' }, 'ya!')]));
     // Riwayat Mengajar / Riwayat Collab: the old server only sent the last 5 collabs of a Bestie
     var riwayat = p.riwayat || (bestie ? p.collab : null) || [];

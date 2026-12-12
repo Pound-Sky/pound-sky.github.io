@@ -1050,7 +1050,7 @@ function bukaLink() {
   ['pinL1', 'pinL2'].forEach(id => { $(id).closest('.field').hidden = true; });
   api('memberLinkCek', LINK).then(r => {
     $('linkNama').textContent = r.panggilan;
-    $('linkInfo').textContent = r.punyaPin ? 'Kamu sudah punya PIN. Bikin PIN baru di sini kalau lupa, ya.' : 'Satu langkah lagi: bikin PIN 6 angka. PIN ini dipakai kalau nanti kamu masuk dari HP lain.';
+    $('linkInfo').textContent = r.punyaPin ? 'Kamu sudah punya PIN. Bikin PIN baru di sini kalau lupa ya.' : 'Satu langkah lagi: bikin PIN 6 angka. PIN ini dipakai kalau nanti kamu masuk dari HP lain.';
     ['pinL1', 'pinL2'].forEach(id => { $(id).closest('.field').hidden = false; });
     $('linkBtn').hidden = false; setTimeout(() => $('pinL1').focus(), 80);
   }).catch(e => {
@@ -1064,7 +1064,7 @@ $('pinL2').onkeydown = e => { if (e.key === 'Enter') $('linkBtn').click(); };
 $('linkBtn').onclick = () => {
   const p1 = $('pinL1').value, p2 = $('pinL2').value;
   if (!/^\d{6}$/.test(p1)) return msg('PIN harus 6 angka.');
-  if (p1 !== p2) { $('pinL2').value = ''; $('pinL2').focus(); return msg('Kedua PIN belum sama. Ketik sekali lagi, ya.'); }
+  if (p1 !== p2) { $('pinL2').value = ''; $('pinL2').focus(); return msg('Kedua PIN belum sama. Ketik sekali lagi ya.'); }
   msg(); busy($('linkBtn'), true);
   api('memberLinkPin', LINK, p1).then(r => { $('pinL1').value = ''; $('pinL2').value = ''; masuk(r, true); })
     .catch(e => { msg(e.message.replace(/^LINK: /, '')); if (/^LINK/.test(e.message)) { $('linkBtn').hidden = true; linkWa('Halo Pro Ninette! Link member Pound.Sky aku sudah tidak berlaku. Boleh minta link baru? 💙'); } })
@@ -1124,7 +1124,7 @@ function tampil(d) {
   // A Pound Pro sees their Pro face here; their profile is edited in Ruang Pro (top chip + bottom button)
   const pro = d.pro;
   $('ruangPro').hidden = !pro; $('editBtn').hidden = !!pro; $('proChip').hidden = !pro;
-  $('ikutKet').textContent = pro ? 'Mau ikut kelas Pro lain sebagai Sky Squad? Daftar seperti biasa, ya. Kelas yang kamu ajar ditandai ✦.' : 'Pilih kelas, nomor kamu langsung terisi di form. Tinggal pilih minuman, matras, dan bayar.';
+  $('ikutKet').textContent = pro ? 'Mau ikut kelas Pro lain sebagai Sky Squad? Daftar seperti biasa ya. Kelas yang kamu ajar ditandai ✦.' : 'Pilih kelas, nomor kamu langsung terisi di form. Tinggal pilih minuman, matras, dan bayar.';
   if (pro) {
     $('halo').textContent = 'Halo, ' + pro.nama + '!';
     $('proChip').replaceChildren(h('b', { style: 'display:inline-flex;align-items:center;gap:5px' }, hatiSvg(pro.jenis === 'Bestie', 14), pro.jenis === 'Bestie' ? 'Bestie Sky · ' + pro.brand : 'Pro Sky'), h('span', {}, 'Atur profil di Ruang Pro →'));
@@ -1364,7 +1364,7 @@ $('kenSemua').onclick = async () => {
       }
       prog.textContent = '✓ ' + ids.length + ' foto tersimpan di folder Download / galeri 💙';
     }
-  } catch (e) { prog.textContent = (e.message || 'Gagal menyimpan foto.') + ' Coba lagi, ya.'; }
+  } catch (e) { prog.textContent = (e.message || 'Gagal menyimpan foto.') + ' Coba lagi ya.'; }
   btn.disabled = false;
 };
 function lihatFoto(ids, i) { LIHAT = { ids: ids, i: i }; tampilFoto(); if (!$('lihatDlg').open) $('lihatDlg').showModal(); }
@@ -1597,14 +1597,14 @@ $('shareBtn').onclick = async () => {
     $('shareInfo').hidden = false;
     $('shareInfo').textContent = bisa ? 'Bagikan langsung ke Story IG, Status WA, atau simpan ke galeri. 💙' : 'Simpan gambarnya, lalu pasang di Story IG atau Status WA. 💙';
   } catch (e) {
-    $('shareIsi').replaceChildren(h('p', { class: 'muted' }, 'Gambar belum bisa dibuat. Coba lagi, ya.'));
+    $('shareIsi').replaceChildren(h('p', { class: 'muted' }, 'Gambar belum bisa dibuat. Coba lagi ya.'));
   }
 };
 $('shareKirim').onclick = async () => {
   if (!SHARE.blob) return;
   const f = new File([SHARE.blob], 'profil-pound-sky.png', { type: 'image/png' });
   try { await navigator.share({ files: [f] }); }
-  catch (e) { if (e.name !== 'AbortError') { $('shareInfo').hidden = false; $('shareInfo').textContent = 'Belum bisa membagikan. Pakai tombol Simpan, ya.'; } }
+  catch (e) { if (e.name !== 'AbortError') { $('shareInfo').hidden = false; $('shareInfo').textContent = 'Belum bisa membagikan. Pakai tombol Simpan ya.'; } }
 };
 $('shareSimpan').onclick = () => {
   if (!SHARE.url) return;
@@ -1636,7 +1636,7 @@ $('gpSimpan').onclick = () => {
   api('memberGantiPin', S.token, lama, baru).then(() => {
     dlgClean($('gpDlg')); $('gpOk').hidden = false; $('gpOk').textContent = '✓ PIN baru tersimpan. Pakai PIN ini saat masuk berikutnya.';
     setTimeout(() => $('gpDlg').close(), 1600);
-  }).catch(e => err(/tidak dikenal/i.test(e.message) ? 'Fitur ganti PIN sedang disiapkan. Coba lagi nanti, ya.' : e.message.replace(/^SESI: /, '')))
+  }).catch(e => err(/tidak dikenal/i.test(e.message) ? 'Fitur ganti PIN sedang disiapkan. Coba lagi nanti ya.' : e.message.replace(/^SESI: /, '')))
     .finally(() => busy($('gpSimpan'), false));
 };
 $('editBtn').onclick = () => {
@@ -1784,11 +1784,11 @@ function renderPodium(top) {
 function posisiku(pos, k) {
   const keKelas = () => h('button', { type: 'button', class: 'btn small', onclick: () => bukaTab('kelas') }, '🥁 Lihat jadwal kelas');
   if (!pos && (k.alasan === 'pro' || (S.me && S.me.pro))) return h('div', { class: 'posku' }, h('span', { class: 'pkIc' }, '✦'), h('div', {}, h('b', {}, 'Board ini panggung untuk Sky Squad'), h('small', {}, 'Pro Sky tidak ikut di peringkat. Makasih sudah bikin mereka makin rajin! 💙')));
-  if (!pos && k.alasan === 'sembunyi') return h('div', { class: 'posku' }, h('span', { class: 'pkIc' }, '🙈'), h('div', {}, h('b', {}, 'Profilmu sedang tidak tampil di board'), h('small', {}, 'Mau tampil lagi? Chat Pro Ninette, ya.')));
+  if (!pos && k.alasan === 'sembunyi') return h('div', { class: 'posku' }, h('span', { class: 'pkIc' }, '🙈'), h('div', {}, h('b', {}, 'Profilmu sedang tidak tampil di board'), h('small', {}, 'Mau tampil lagi? Chat Pro Ninette ya.')));
   if (!pos && k.alasan === 'lama') return h('div', { class: 'posku' }, h('span', { class: 'pkIc' }, '☁️'), h('div', {}, h('b', {}, 'Kamu belum kembali masuk board'),
     h('small', {}, 'Sudah lebih dari sebulan kamu belum nge‑Pound bareng Pound.Sky. Yuk gabung lagi, satu kelas langsung bawa kamu balik ke board! 🥁'), keKelas()));
   if (!pos) return h('div', { class: 'posku' }, h('span', { class: 'pkIc' }, '🚀'), h('div', {}, h('b', {}, 'Ayo masuk Sky High Board!'), h('small', {}, 'Ikut satu kelas dan namamu langsung muncul di sini.'), keKelas()));
-  if (!k.atas) return h('div', { class: 'posku top' }, h('span', { class: 'pkIc' }, '👑'), h('div', {}, h('b', {}, 'Kamu di puncak Sky High!'), h('small', {}, 'Rocker paling rajin di Pound.Sky. Jaga posisimu, ya! 💙')));
+  if (!k.atas) return h('div', { class: 'posku top' }, h('span', { class: 'pkIc' }, '👑'), h('div', {}, h('b', {}, 'Kamu di puncak Sky High!'), h('small', {}, 'Rocker paling rajin di Pound.Sky. Jaga posisimu ya! 💙')));
   const kurang = k.atas.n - k.saya + 1, persen = Math.max(8, Math.min(96, Math.round(k.saya / (k.atas.n + 1) * 100)));
   return h('div', { class: 'posku' }, h('span', { class: 'pkIc pkNo' }, '#' + pos), h('div', { style: 'flex:1;min-width:0' },
     h('b', {}, kurang === 1 ? 'Satu kelas lagi menyalip ' + k.atas.panggilan + '! 🔥' : kurang + ' kelas lagi menyusul ' + k.atas.panggilan + '!'),
@@ -2391,7 +2391,7 @@ input,textarea,select,option{text-wrap:wrap}
     var jadwalSec = el('div', { class: 'pkSec' }, el('h3', {}, bestie ? '🤝 Jadwal Collab' : '🗓️ Jadwal Kelas'),
       kini.length ? el('div', { class: 'pkList' }, kini.map(function (k) { return kelasRow(k, opt, false); }))
         : el('div', { class: 'pkKosong' }, bestie
-          ? [el('b', {}, 'Belum ada jadwal collab baru'), 'Semoga Pound.Sky bisa segera collab lagi bareng ', el('span', { class: 'nw' }, p.brand + '.'), ' Doain, ya!']
+          ? [el('b', {}, 'Belum ada jadwal collab baru'), 'Semoga Pound.Sky bisa segera collab lagi bareng ', el('span', { class: 'nw' }, p.brand + '.'), ' Doain ya!']
           : [el('b', {}, 'Jadwal kelas berikutnya sedang disiapkan'), 'Pantengin terus, ', el('span', { class: 'nw' }, 'ya!')]));
     // Riwayat Mengajar / Riwayat Collab: the old server only sent the last 5 collabs of a Bestie
     var riwayat = p.riwayat || (bestie ? p.collab : null) || [];

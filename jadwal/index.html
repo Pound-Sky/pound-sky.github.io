@@ -287,7 +287,7 @@ input,textarea,select,option{text-wrap:wrap}
       var url = 'https://pound-sky.github.io/member/#akun=' + r.token;
       var teks = 'Halo ' + r.panggilan + '! Ini Ninette dari Pound.Sky 💙\n\n' +
         (r.punyaPin ? 'Ini link untuk bikin PIN member yang baru:\n' : 'Sekarang kamu bisa lihat loyalty card, riwayat kelas, dan Sky High Board dari HP. Ketuk link ini, lalu bikin PIN 6 angka ya:\n') +
-        url + '\n\nLink ini khusus untuk kamu dan berlaku ' + r.hari + ' hari. Jangan diteruskan ke orang lain, ya 🥁';
+        url + '\n\nLink ini khusus untuk kamu dan berlaku ' + r.hari + ' hari. Jangan diteruskan ke orang lain ya 🥁';
       a.href = 'https://wa.me/62' + r.wa.replace(/^0/, '') + '?text=' + encodeURIComponent(teks); a.hidden = false;
       p.textContent = 'Link untuk ' + r.panggilan + ' sudah siap (berlaku ' + r.hari + ' hari). Ketuk tombol hijau, lalu tekan kirim di WhatsApp.' +
         (r.punyaPin ? ' ' + r.panggilan + ' sudah punya akun, jadi link ini untuk membuat PIN baru (kalau lupa PIN).' : '');
@@ -600,7 +600,7 @@ function kabari(k, kenapa) {
   const pesan = sapa => kenapa === 'batal'
     ? 'Hai ' + sapa + '! 🙏 Maaf banget, ' + nama + ' (' + tglTeks(k.tgl) + ') batal ya. Nanti Pro Ninette kabari soal pembayaranmu. Sampai ketemu di kelas berikutnya! 💙'
     : kenapa === 'pindah'
-      ? 'Hai ' + sapa + '! 📣 Ada perubahan jadwal untuk ' + nama + ': sekarang ' + kapan + '. Sampai ketemu, ya! 💙'
+      ? 'Hai ' + sapa + '! 📣 Ada perubahan jadwal untuk ' + nama + ': sekarang ' + kapan + '. Sampai ketemu ya! 💙'
       : 'Hai ' + sapa + '! 💙 Info untuk ' + nama + ' (' + kapan + '): ';
   $('kabarT').textContent = kenapa === 'batal' ? 'Kabari: kelas batal' : kenapa === 'pindah' ? 'Kabari: jadwal berubah' : 'Kabari pendaftar';
   $('kabarSub').textContent = nama + ' · ' + kapan;
