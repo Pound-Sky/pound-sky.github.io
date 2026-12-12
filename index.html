@@ -45,21 +45,39 @@ header{text-align:center}
 .muted{color:#5e6c78;font-size:13.5px}
 /* class cards: colors come from the theme (set in JS) */
 .cards{display:grid;gap:10px}
-.card{all:unset;box-sizing:border-box;width:100%;min-width:0;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border-radius:14px;padding:10px;border:2px solid transparent;background:var(--c-bg);color:var(--c-ink);transition:transform .15s}
+/* Class card as a ticket: date stub in the class theme colour, white body; events get a faint pattern */
+.card{all:unset;box-sizing:border-box;width:100%;min-width:0;cursor:pointer;display:grid;grid-template-columns:76px 1fr;border-radius:16px;background:#fff;color:#1f2d3a;box-shadow:0 0 0 1.5px #e1e8ee,0 2px 0 #e1e8ee;overflow:hidden;transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
 .card:hover{transform:translateY(-1px)}
 .card:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
-.card[aria-pressed="true"]{border-color:#1f2d3a;box-shadow:0 0 0 2px #fff inset}
-.card[disabled]{opacity:.5;cursor:not-allowed}
-.date{border-radius:10px;padding:6px 6px;text-align:center;min-width:46px;line-height:1;background:var(--c-date-bg);color:var(--c-date-ink)}
-.date .d{font-family:Anton,sans-serif;font-size:24px;display:block}
-.date .m{font-weight:700;font-size:11px;letter-spacing:.08em}
-.card>span{min-width:0}
-.cname{font-weight:700;font-size:13.5px;letter-spacing:-.01em;line-height:1.3;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cmeta{font-size:13px;opacity:.9;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
-.price{border-radius:10px;padding:6px 8px;text-align:center;line-height:1;background:var(--c-price-bg);color:var(--c-price-ink);box-shadow:0 2px 6px rgba(0,0,0,.12)}
-.price small{display:block;font-weight:700;font-size:10px;letter-spacing:.08em;margin-bottom:3px}
-.price b{font-family:Anton,sans-serif;font-weight:400;font-size:24px}
-.price em{display:block;font-style:normal;font-size:10px;font-weight:700;margin-top:3px}
+.card[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--t),0 8px 20px rgba(20,40,60,.18)}
+.card[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+.card .stub{background:var(--t);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:10px 0;line-height:1}
+.card .stub small{font-size:10px;font-weight:800;letter-spacing:.12em;opacity:.92}
+.card .stub b{font:400 32px/1.05 Anton,sans-serif}
+.card .stub i{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.08em;opacity:.92}
+.card .isi{min-width:0;padding:11px 12px 11px 16px;position:relative;border-left:2.5px dashed #d6e0e8}
+.card .isi::before,.card .isi::after{content:"";position:absolute;left:-10px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px #e1e8ee}
+.card .isi::before{top:-10px}.card .isi::after{bottom:-10px}
+.card.event .isi{background:#fff var(--pola) repeat;background-size:56px 56px}
+.cname{font-weight:800;font-size:15px;letter-spacing:-.01em;line-height:1.25;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.cmeta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:13px;color:#44515d;line-height:1.5}
+.cmeta svg{width:14px;height:14px;flex:none}
+.cmeta .dot{margin:0 2px;opacity:.6}
+.cmeta .arah{font-size:11px;font-weight:700;color:var(--t);background:var(--ts);border-radius:99px;padding:1px 8px;text-decoration:none;white-space:nowrap}
+.cpro{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#5e6c78;margin-top:5px;min-width:0}
+.cpro b{color:#1f2d3a;white-space:nowrap}
+.cpro .av{display:flex}.cpro .av img,.cpro .av i{width:22px;height:22px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 0 0 1.5px #9fd3f2;background:#eef6fc;margin-left:-7px}
+.cpro .av :first-child{margin-left:0}
+.cpro svg{width:12px;height:12px;flex:none}
+.cikut{font-size:12px;font-weight:700;color:#a8651a;margin-top:3px}
+.ckanan{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.charga{font:400 21px Anton,sans-serif;color:#1f2d3a;white-space:nowrap}
+.charga small{font:600 11px "Plus Jakarta Sans",sans-serif;color:#5e6c78;margin-left:3px}
+.csisa{font-size:11.5px;font-weight:800;border-radius:99px;padding:3px 10px;background:#fff;color:var(--t);border:1.5px solid var(--tl);white-space:nowrap}
+.csisa.tipis{background:#fff4e0;color:#b25b00;border-color:#ffd59a}
+.csisa.penuh{background:#f1f3f5;color:#6b7680;border-color:#dde3e8}
+.card[aria-pressed="true"] .csisa{background:var(--t);color:#fff;border-color:var(--t)}
+.card .tag{margin:0 6px 0 0;background:var(--t);color:#fff}
 .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;padding:1px 7px;border-radius:999px;background:#ffcc1d;color:#3a2a10;margin-left:4px;vertical-align:middle}
 /* class info */
 .box{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:12px}
@@ -372,16 +390,47 @@ function renderCards() {
   const list = S.data.classes;
   if (!list.length) { $('cards').replaceChildren(h('p', { class: 'muted' }, 'Belum ada kelas yang dibuka minggu ini. Pantau Instagram ', txt(S.data.instagram), ' untuk jadwal berikutnya ya!')); return; }
   $('cards').replaceChildren(...list.map(c => {
-    const p = dParts(c.tanggal), penuh = c.sisa === 0;
-    return h('button', { type: 'button', class: 'card', style: cardVars(c.tema), 'aria-pressed': S.kelas === c ? 'true' : 'false', disabled: penuh, onclick: () => pickClass(c) },
-      h('span', { class: 'date' }, h('span', { class: 'd' }, p.d), h('span', { class: 'm' }, p.m)),
-      h('span', {}, h('span', { class: 'cname' }, c.jenis === 'Event' ? h('span', { class: 'tag', style: 'margin:0 6px 0 0' }, 'EVENT') : null, className(c)),
-        h('span', { class: 'cmeta' }, '🗓️ ' + p.hari + ', ' + txt(c.jam) + ' WIB'),
-        h('span', { class: 'cmeta' }, '📍 ' + txt(c.lokasi)),
-        c.pro && c.pro.length ? h('span', { class: 'cmeta' }, '✦ bersama ' + (c.pro.length === 1 ? txt(c.pro[0].nama) : c.pro.length + ' Pro')) : null,
-        c.proIkut && c.proIkut.length ? h('span', { class: 'cmeta' }, '✨ ' + (c.proIkut.length === 1 ? txt(c.proIkut[0].nama) : c.proIkut.length + ' Pro') + ' ikut nge‑Pound bareng!') : null),
-      h('span', { class: 'price' }, h('small', {}, 'HTM'), h('b', {}, k(c.harga)), c.sisa != null ? h('em', {}, penuh ? 'PENUH' : 'sisa ' + c.sisa) : null));
+    const p = dParts(c.tanggal), penuh = c.sisa === 0, on = S.kelas === c, th = theme(c.tema);
+    const pilih = () => { if (!penuh) pickClass(c); };
+    // A div with role=button (not a <button>) so the "Arah" link can sit inside it
+    const card = h('div', { class: 'card' + (c.jenis === 'Event' ? ' event' : ''), role: 'button', tabindex: penuh ? '-1' : '0',
+      style: '--t:' + th.deep + ';--ts:' + th.soft + ';--tl:' + th.line + (c.jenis === 'Event' ? ';--pola:' + polaEvent(th.deep) : ''),
+      'aria-pressed': on ? 'true' : 'false', 'aria-disabled': penuh ? 'true' : 'false', onclick: pilih,
+      onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pilih(); } } },
+      h('span', { class: 'stub' }, h('small', {}, p.hari.toUpperCase()), h('b', {}, p.d), h('i', {}, p.m)),
+      h('span', { class: 'isi' },
+        h('span', { class: 'cname' }, c.jenis === 'Event' ? h('span', { class: 'tag' }, 'EVENT') : null, className(c)),
+        h('span', { class: 'cmeta' }, svgIk('kal'), txt(c.jam) + ' WIB', h('span', { class: 'dot' }, '·'), svgIk('pin'), txt(c.lokasi),
+          c.maps ? h('a', { class: 'arah', href: c.maps, target: '_blank', rel: 'noopener', 'aria-label': 'Petunjuk arah ke ' + txt(c.lokasi), onclick: e => e.stopPropagation() }, 'Arah ↗') : null),
+        c.pro && c.pro.length ? h('span', { class: 'cpro', 'data-pro': c.pro.map(x => x.id).join(',') }, h('span', { class: 'av' }),
+          'bersama ', h('b', {}, c.pro.length === 1 ? txt(c.pro[0].nama) : c.pro.length + ' Pro'), hatiIk()) : null,
+        c.proIkut && c.proIkut.length ? h('span', { class: 'cikut' }, '✨ ' + (c.proIkut.length === 1 ? txt(c.proIkut[0].nama) : c.proIkut.length + ' Pro') + ' ikut nge‑Pound bareng!') : null,
+        h('span', { class: 'ckanan' }, h('span', { class: 'charga' }, k(c.harga), h('small', {}, 'per orang')),
+          c.sisa != null ? h('span', { class: 'csisa' + (penuh ? ' penuh' : on ? '' : c.sisa <= 3 ? ' tipis' : '') },
+            penuh ? 'Penuh' : (on ? '✓ Dipilih · ' : '') + 'Sisa ' + c.sisa + ' Slot') : (on ? h('span', { class: 'csisa' }, '✓ Dipilih') : null))));
+    return card;
   }));
+  isiFotoPro();
+}
+/* Pro photos come from proList (the class data only carries names); loaded once, then filled into every ticket */
+let FOTO_PRO = null;
+function isiFotoPro() {
+  if (!FOTO_PRO) FOTO_PRO = api('proList').then(l => { const m = {}; (l || []).forEach(x => { m[x.id] = x.foto || ''; }); return m; }).catch(() => ({}));
+  FOTO_PRO.then(m => document.querySelectorAll('.cpro[data-pro]').forEach(el => {
+    const av = el.querySelector('.av'); if (av.childElementCount) return;
+    el.dataset.pro.split(',').slice(0, 3).forEach(id => av.append(m[id] ? h('img', { src: m[id], alt: '' }) : h('i')));
+  }));
+}
+const IK_SVG = {
+  kal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.3" fill="currentColor"/></svg>'
+};
+function svgIk(k) { const s = document.createElement('span'); s.style.display = 'inline-flex'; s.innerHTML = IK_SVG[k]; return s; }
+function hatiIk() { const s = document.createElement('span'); s.style.display = 'inline-flex'; s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6s-7.6-4.6-9.9-9.2C.5 8.1 2.4 4.3 6.1 4.3c2.1 0 3.3 1.1 3.9 2.2.6-1.1 1.8-2.2 3.9-2.2 3.7 0 5.6 3.8 4 7.1-2.3 4.6-5.9 9.2-5.9 9.2z" fill="#5ab8ee" stroke="#2f9be0" stroke-width="1.2"/></svg>'; return s; }
+// Event tickets: faint stars and sparkles in the theme colour behind the white body
+function polaEvent(warna) {
+  const w = encodeURIComponent(warna);
+  return "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='" + w + "' fill-opacity='.13'%3E%3Cpath d='M12 4l1.8 4.6L18 10l-4.2 1.4L12 16l-1.8-4.6L6 10l4.2-1.4z'/%3E%3Ccircle cx='42' cy='14' r='2'/%3E%3Cpath d='M40 34l1.3 3.3 3.2 1.2-3.2 1.2L40 43l-1.3-3.3-3.2-1.2 3.2-1.2z'/%3E%3Ccircle cx='16' cy='44' r='1.6'/%3E%3C/g%3E%3C/svg%3E\")";
 }
 
 /* ---------- Freebies icons (same set as the admin Freebies menu, apps-script/tools/ikon-freebies.py) ---------- */
@@ -424,7 +473,7 @@ function pickClass(c) {
   put(info,
     c.maps ? h('div', { class: 'box lokBox' }, h('div', {}, h('h3', {}, '📍 Lokasi Kelas'), h('span', {}, txt(c.lokasi))),
       h('a', { class: 'btn small', href: c.maps, target: '_blank', rel: 'noopener' }, '🗺️ Petunjuk Arah')) : null,
-    perks.length ? h('div', { class: 'perks' }, h('h3', {}, '🎉 Bonus Ikut Kelas Ini'), h('p', { class: 'lead' }, 'Sudah termasuk HTM ' + k(c.harga) + ', tanpa biaya tambahan'),
+    perks.length ? h('div', { class: 'perks' }, h('h3', {}, '🎉 Bonus Ikut Kelas Ini'), h('p', { class: 'lead' }, 'Sudah termasuk harga kelas ' + k(c.harga) + ', tanpa biaya tambahan'),
       perks.map(p => h('div', { class: 'perk' }, ikonEl(p[0]), h('span', {}, p[1])))) : null,
     c.catatan ? h('div', { class: 'box' }, h('h3', {}, '📌 Catatan Kelas'), txt(c.catatan)) : null,
     S.data.wajib.map(x => h('div', { class: 'must' }, h('i', {}, '🪪'), h('div', {}, h('b', {}, 'Wajib Dibawa'), h('span', {}, x)))),
