@@ -768,7 +768,7 @@ window.LoyaltyCard = (function () {
       </div>
       <div class="panel ajak">
         <h2>💌 Ajak Bestie Nge‑Pound</h2>
-        <p class="muted" style="margin:-4px 0 12px">Kirim jadwal minggu ini ke temanmu. Pesannya sudah disiapkan, dan masih bisa kamu ubah di WhatsApp sebelum dikirim.</p>
+        <p class="muted" style="margin:-4px 0 12px">Kirim jadwal kelas yang buka ke temanmu. Pesannya sudah disiapkan, dan masih bisa kamu ubah di WhatsApp sebelum dikirim.</p>
         <a class="btn waGaris" id="ajakBtn" target="_blank" rel="noopener">💬 Ajak Lewat WhatsApp</a>
       </div>
     </div>
@@ -2058,7 +2058,7 @@ $('cpAjak').onclick = () => {
   p.scrollIntoView({ behavior: 'smooth', block: 'start' });
   p.classList.remove('sorot'); void p.offsetWidth; p.classList.add('sorot');
 };
-/* ---------- Pound Buddy tab: invite a friend over WhatsApp with this week's classes ---------- */
+/* ---------- Pound Buddy tab: invite a friend over WhatsApp with the open classes ---------- */
 function pesanAjak(list) {
   const form = 'https://pound-sky.github.io/', N = '\n';
   if (!list || !list.length) return 'Bestie, ikut Pound yuk di Pound.Sky! 🥁✨' + N + N + 'Cek jadwal kelasnya di sini ya: ' + form + N + N + 'Yuk ikut yuk! 💙';
@@ -2066,7 +2066,7 @@ function pesanAjak(list) {
     const [y, m, d] = c.tanggal.split('-').map(Number);
     return (i + 1) + '. ' + HARI[new Date(y, m - 1, d).getDay()] + ', ' + d + ' ' + BLN[m - 1] + ' · ' + c.jam + ' WIB' + N + '   📍 ' + c.lokasi + (c.maps ? N + '   🗺️ ' + c.maps : '');
   });
-  return 'Bestie, ikut Pound yuk di Pound.Sky! 🥁✨' + N + 'Minggu ini jadwalnya ada ' + list.length + ' nih:' + N + N + baris.join(N + N) +
+  return 'Bestie, ikut Pound yuk di Pound.Sky! 🥁✨' + N + 'Jadwal yang buka ada ' + list.length + ' nih:' + N + N + baris.join(N + N) +
     N + N + 'Daftarnya gampang, di sini ya: ' + form + N + N + 'Yuk ikut yuk! 💙';
 }
 function siapkanAjak() {

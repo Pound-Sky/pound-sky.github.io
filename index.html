@@ -397,7 +397,7 @@ api('getFormData').then(data => {
 
 function renderCards() {
   const list = S.data.classes, libur = S.data.libur || [];
-  if (!list.length && !libur.length) { $('cards').replaceChildren(h('p', { class: 'muted' }, 'Belum ada kelas yang dibuka minggu ini. Pantau Instagram ', txt(S.data.instagram), ' untuk jadwal berikutnya ya!')); return; }
+  if (!list.length && !libur.length) { $('cards').replaceChildren(h('p', { class: 'muted' }, 'Belum ada kelas yang dibuka. Pantau Instagram ', txt(S.data.instagram), ' untuk jadwal berikutnya ya!')); return; }
   // A Kelas Rutin day off stays in its place, struck through, so nobody wonders where it went
   const semua = list.map(c => ({ c: c, t: c.tanggal + c.jam })).concat(libur.map(c => ({ c: c, t: c.tanggal + c.jam, libur: true }))).sort((a, b) => (a.t < b.t ? -1 : 1));
   $('cards').replaceChildren(...semua.map(({ c, libur }) => {
