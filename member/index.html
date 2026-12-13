@@ -260,7 +260,7 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .cpTitik{display:flex;justify-content:center;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
 .cpTitik button{width:7px;height:7px;border-radius:99px;border:0;padding:0;background:#cfdeea;cursor:pointer;transition:width .3s,background .3s}
 .cpTitik button.on{width:20px;background:var(--deep)}
-.cpAjak{margin-top:8px}
+.cpAjak{margin:14px 0 0}.cpAjak[hidden]{display:none}
 #ikutPanel.sorot{animation:sorot 1.4s ease}
 /* Daftar Kelas (approved 13 Des 2026): no white panel; soft date stub (light theme tint, date in the theme colour)
    for regular classes; event, holiday and Coming Soon tickets keep their own look; raised shadow between tickets */
@@ -850,6 +850,8 @@ window.LoyaltyCard = (function () {
         <h2>🎉 Event Spesial</h2>
         <div class="evW" id="evW"></div>
       </div>
+      <!-- Shortcut down to Daftar Kelas; shown only while a class is open -->
+      <button type="button" class="btn cpAjak" id="cpAjak" hidden>Ayo Nge‑Pound Lagi! 🥁</button>
       <div class="panel">
         <h2>📒 Riwayat Poundku</h2>
         <ul class="list" id="riwayat"></ul>
@@ -859,7 +861,6 @@ window.LoyaltyCard = (function () {
         <div class="cpHead"><h2>📸 Keseruan Pound.Sky</h2><span class="muted">Cuplikan 5 kelas terakhir</span></div>
         <div class="cpFrame" id="cpFrame"></div>
         <div class="cpTitik" id="cpTitik"></div>
-        <button type="button" class="btn cpAjak" id="cpAjak">Ayo Nge‑Pound Lagi! 🥁</button>
       </div>
       <!-- Daftar Kelas: its own section under Kelasku, with a big header like the tab's; tickets sit straight on the sky -->
       <section class="daftarK" id="ikutPanel">
@@ -2188,6 +2189,7 @@ function renderBuka() {
     JADWAL = cepat('getFormData', [], d => { LIBUR = d.libur || []; SEGERA = d.segera || []; JADWAL = Promise.resolve(d.classes); renderBuka(); }).then(d => { LIBUR = d.libur || []; SEGERA = d.segera || []; return d.classes; }).catch(() => null);
   }
   JADWAL.then(list => {
+    $('cpAjak').hidden = !(list && list.length);
     if (!list) { $('buka').replaceChildren(h('p', { class: 'muted' }, 'Jadwal belum bisa dimuat. '), h('a', { class: 'btn ghost', href: '../' }, 'Buka Form Pendaftaran')); return; }
     const sudah = new Set((S.me.nanti || []).map(x => x.kelasId));
     renderEvent(list.filter(c => c.jenis === 'Event' && c.poster));
