@@ -68,6 +68,7 @@ body{text-wrap:balance}
 input,textarea,select,option{text-wrap:wrap}
 .nw{white-space:nowrap}
 </style>
+<style>@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}</style>
 </head>
 <body>
 <main>
@@ -373,7 +374,7 @@ Promise.all([api('getFormData').catch(() => ({})), api('proList')]).then(([form,
   const pros = (list || []).filter(p => p.jenis === 'Pound.Sky');
   if (!pros.length) { $('pros').replaceChildren(h('p', { class: 'muat' }, 'Profil Pro Sky sedang disiapkan. Sementara itu yuk ikut kelasnya dulu!')); return; }
   const angka = total => $('angka').replaceChildren(h('div', {}, h('b', {}, String(pros.length)), h('span', {}, 'Pro Sky')),
-    total ? h('div', {}, h('b', {}, String(total)), h('span', {}, 'total kelas')) : null);
+    total ? h('div', {}, h('b', {}, String(total)), h('span', {}, 'total kelas')) : '');
   $('angka').hidden = false;
   angka(0);
   return Promise.all(pros.map(p => api('proProfil', p.id).catch(() => null))).then(full => {
@@ -406,9 +407,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
      Sounds are made in the browser (Web Audio), no files to download. Switch: localStorage psEfek = '0' (off).
      window.psEfek = { tap(), ok(), salah(), nyala(), atur(bool) } for pages that want to call it themselves. -->
 <style>
-/* Soft fade between pages of the site (Chrome, Edge, Safari 18.2+; others just open the page) */
-@view-transition{navigation:auto}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+/* The soft fade between pages (view transition) is put in <head> by build-web.py: the browser only reads it there. */
 /* A message that went wrong gives a small shake */
 @keyframes psGoyang{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 .psGoyang{animation:psGoyang .4s ease}
@@ -417,7 +416,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 .psMuncul{animation:psMuncul .32s cubic-bezier(.2,1.3,.4,1)}
 /* No zooming: the page keeps one size (pinch and double-tap off; viewport meta set by build-web.py) */
 html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-@media (prefers-reduced-motion:reduce){.psGoyang,.psMuncul{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
+@media (prefers-reduced-motion:reduce){.psGoyang,.psMuncul{animation:none}}
 </style>
 <script>
 (function () {

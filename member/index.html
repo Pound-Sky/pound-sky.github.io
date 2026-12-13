@@ -552,6 +552,7 @@ dialog.evDlg{margin:auto auto 0;width:100%;max-width:520px;border-radius:22px 22
 .evAksi .btn{flex:1}
 .evAksi .btn:not(.ghost){background:var(--et);border-color:var(--et)}
 </style>
+<style>@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}</style>
 </head>
 <body>
 <!-- Loyalty e-card, modelled on Desain/Loyalty Card. build-web.py inserts this at the LOYALTY placeholder.
@@ -1278,12 +1279,12 @@ function tampil(d) {
   const n = k && k.status === 'Aktif' ? k.stempel.length : 0;
   $('miniKartu').replaceChildren(h('i', {}, h('span', {}, 'LOYALTY '), h('span', {}, 'CARD')),
     h('span', { class: 'dots' }, Array.from({ length: 10 }, (_, i) => h('u', { class: (i < n ? 'on ' : '') + (i === 4 ? 'r5' : i === 9 ? 'r10' : '') }))));
-  $('kartuTxt').replaceChildren(h('span', { class: 'nw' }, n + '/10 stempel'), n < 10 ? h('span', { class: 'nw' }, (n < 5 ? (5 - n) + ' lagi ke 50% OFF' : (10 - n) + ' lagi ke FREE POUND')) : null);
+  $('kartuTxt').replaceChildren(h('span', { class: 'nw' }, n + '/10 stempel'), n < 10 ? h('span', { class: 'nw' }, (n < 5 ? (5 - n) + ' lagi ke 50% OFF' : (10 - n) + ' lagi ke FREE POUND')) : '');
   const lc = lencana(d.hadir);
   $('tileBadge').replaceChildren(svgEl(badgeSvg(lc.b || BADGES[0], lc.b ? lc.i : 0)));
   $('tileNama').textContent = lc.b ? lc.b.nama : 'Lencana';
   $('lencanaTxt').replaceChildren(lc.next ? (lc.next.n - d.hadir) + ' kelas lagi menuju ' + lc.next.nama : '👑 Semua sudah didapat!',
-    lc.next ? h('div', { class: 'bar' }, h('i', { style: 'width:' + Math.round((d.hadir - (lc.b ? lc.b.n : 0)) / (lc.next.n - (lc.b ? lc.b.n : 0)) * 100) + '%' })) : null);
+    lc.next ? h('div', { class: 'bar' }, h('i', { style: 'width:' + Math.round((d.hadir - (lc.b ? lc.b.n : 0)) / (lc.next.n - (lc.b ? lc.b.n : 0)) * 100) + '%' })) : '');
   $('stLencana').textContent = (lencana(d.hadir).i + 1) + '/' + BADGES.length;
   const b = d.berikut;
   $('reward').hidden = !(b && b.hadiah);
@@ -1392,7 +1393,7 @@ function tumpukan(root, cards) {
   next.onclick = maju; prev.onclick = mundur;
   if (cards.length > 1) { geser(box, d => (d < 0 ? maju() : mundur())); box.onclick = e => { if (!e.target.closest('button')) maju(); }; }
   atur();
-  root.replaceChildren(box, cards.length > 1 ? h('div', { class: 'tumpukNav' }, prev, next) : null);
+  root.replaceChildren(box, cards.length > 1 ? h('div', { class: 'tumpukNav' }, prev, next) : '');
 }
 
 /* ---------- Birthday: banner, party hat and confetti (preview any day with #ultah) ---------- */
@@ -2115,7 +2116,7 @@ function renderEvent(list) {
 /* DoorPrize & dress code icons (approved 13 Des 2026): three rolled mats for a mat prize, a gift in the theme colour
    otherwise, with a "?" when the prize is secret. Same drawings as the poster. */
 const IKON_BAJU = '<svg viewBox="0 0 64 64"><path d="M22 8l-14 8 5 13 6-3v30h26V26l6 3 5-13-14-8c-1 5-5 8-10 8s-9-3-10-8z" fill="var(--et)"/><path d="M22 8c1 5 5 8 10 8s9-3 10-8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>';
-function svgEl(cls, svg) { const e = h('span', { class: cls, 'aria-hidden': 'true' }); e.innerHTML = svg; return e; }
+function svgIk(cls, svg) { const e = h('span', { class: cls, 'aria-hidden': 'true' }); e.innerHTML = svg; return e; }
 function ikonMatras() {
   const roll = (x, t, rot, c, d, l) => '<g transform="translate(' + x + ' 160) rotate(' + rot + ')"><rect x="-24" y="' + -t + '" width="48" height="' + t + '" rx="6" fill="' + c + '"/>' +
     '<rect x="-24" y="' + -t + '" width="14" height="' + t + '" fill="' + d + '" opacity=".35"/><rect x="-24" y="' + (-t * .42 - 7) + '" width="48" height="14" fill="#fff" opacity=".9"/><rect x="-24" y="' + (-t * .42 - 7) + '" width="48" height="14" fill="none" stroke="' + d + '" stroke-width="2"/>' +
@@ -2167,11 +2168,11 @@ function bukaEvent(c) {
       h('h2', { id: 'evJudul' }, c.nama),
       h('div', { class: 'evFakta' }, ...fakta.map(([ik, tx, url]) => h('div', {}, h('span', {}, ik), url ? h('a', { href: url, target: '_blank', rel: 'noopener' }, tx + ' ↗') : h('span', {}, tx)))),
       c.detail ? h('p', { class: 'evCap' }, c.detail) : null,
-      c.dc ? h('div', { class: 'dcBox' }, svgEl('ik', IKON_BAJU), h('span', {}, h('small', {}, 'DRESS CODE'), h('b', {}, c.dc))) : null,
+      c.dc ? h('div', { class: 'dcBox' }, svgIk('ik', IKON_BAJU), h('span', {}, h('small', {}, 'DRESS CODE'), h('b', {}, c.dc))) : null,
       pro.length ? h('div', { class: 'evSec' }, pro.length > 1 ? 'BERSAMA PARA PRO' : 'BERSAMA') : null,
       pro.length ? grid : null,
       c.dp ? h('div', { class: 'evSec' }, 'DOORPRIZE!') : null,
-      c.dp ? h('div', { class: 'dpBox' }, svgEl('ik', ikonDp(c.dp, t[0])), h('span', {}, h('b', {}, c.dp.rahasia || !c.dp.nama ? 'Hadiah Rahasia' : c.dp.nama), h('small', {}, 'Diundi di akhir acara.'))) : null,
+      c.dp ? h('div', { class: 'dpBox' }, svgIk('ik', ikonDp(c.dp, t[0])), h('span', {}, h('b', {}, c.dp.rahasia || !c.dp.nama ? 'Hadiah Rahasia' : c.dp.nama), h('small', {}, 'Diundi di akhir acara.'))) : null,
       ...bagianSponsor(c.sponsor)),
     h('div', { class: 'evAksi', style: '--et:' + t[0] }, h('button', { type: 'button', class: 'btn ghost', onclick: () => $('evDlg').close() }, 'Tutup'), evTombol(c, 'btn')));
   if (pro.length) muatPro().then(list => {
@@ -2881,9 +2882,7 @@ input,textarea,select,option{text-wrap:wrap}
      Sounds are made in the browser (Web Audio), no files to download. Switch: localStorage psEfek = '0' (off).
      window.psEfek = { tap(), ok(), salah(), nyala(), atur(bool) } for pages that want to call it themselves. -->
 <style>
-/* Soft fade between pages of the site (Chrome, Edge, Safari 18.2+; others just open the page) */
-@view-transition{navigation:auto}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+/* The soft fade between pages (view transition) is put in <head> by build-web.py: the browser only reads it there. */
 /* A message that went wrong gives a small shake */
 @keyframes psGoyang{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 .psGoyang{animation:psGoyang .4s ease}
@@ -2892,7 +2891,7 @@ input,textarea,select,option{text-wrap:wrap}
 .psMuncul{animation:psMuncul .32s cubic-bezier(.2,1.3,.4,1)}
 /* No zooming: the page keeps one size (pinch and double-tap off; viewport meta set by build-web.py) */
 html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-@media (prefers-reduced-motion:reduce){.psGoyang,.psMuncul{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
+@media (prefers-reduced-motion:reduce){.psGoyang,.psMuncul{animation:none}}
 </style>
 <script>
 (function () {

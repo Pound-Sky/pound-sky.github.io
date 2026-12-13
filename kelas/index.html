@@ -256,6 +256,7 @@ input,textarea,select,option{text-wrap:wrap}
 .nw{white-space:nowrap}
 .refundBar{display:block;background:#fff4e0;color:#8a4b00;border:1.5px solid #ffd79a;border-radius:12px;padding:10px 12px;font-weight:700;font-size:13.5px;text-decoration:none;margin:0 0 10px}
 </style>
+<style>@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}</style>
 </head>
 <body>
 <!-- Admin side menu. build-web.py puts this right after <body> of every admin page, with ../logo.webp and kelas filled in. -->
@@ -1511,9 +1512,7 @@ input,textarea,select,option{text-wrap:wrap}
      Sounds are made in the browser (Web Audio), no files to download. Switch: localStorage psEfek = '0' (off).
      window.psEfek = { tap(), ok(), salah(), nyala(), atur(bool) } for pages that want to call it themselves. -->
 <style>
-/* Soft fade between pages of the site (Chrome, Edge, Safari 18.2+; others just open the page) */
-@view-transition{navigation:auto}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+/* The soft fade between pages (view transition) is put in <head> by build-web.py: the browser only reads it there. */
 /* A message that went wrong gives a small shake */
 @keyframes psGoyang{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 .psGoyang{animation:psGoyang .4s ease}
@@ -1522,7 +1521,7 @@ input,textarea,select,option{text-wrap:wrap}
 .psMuncul{animation:psMuncul .32s cubic-bezier(.2,1.3,.4,1)}
 /* No zooming: the page keeps one size (pinch and double-tap off; viewport meta set by build-web.py) */
 html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-@media (prefers-reduced-motion:reduce){.psGoyang,.psMuncul{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
+@media (prefers-reduced-motion:reduce){.psGoyang,.psMuncul{animation:none}}
 </style>
 <script>
 (function () {

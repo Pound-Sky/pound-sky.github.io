@@ -258,6 +258,7 @@ textarea#eDetail{width:100%;min-height:150px;font:inherit;font-size:14.5px;line-
 .urut .tanya{font:inherit;font-size:11px;font-weight:800;background:#fff3d6;color:#8a5a00;border:0;border-radius:99px;padding:3px 8px;cursor:pointer}
 .fbBaru{background:#f6fafd;border-radius:12px;padding:10px;margin-top:10px}
 </style>
+<style>@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}</style>
 </head>
 <body>
 <!-- Admin side menu. build-web.py puts this right after <body> of every admin page, with ../logo.webp and jadwal filled in. -->
@@ -724,7 +725,7 @@ $('logout').onclick = () => { localStorage.removeItem('psPin'); PIN = ''; $('pin
 function ok(m) { $('okMsg').hidden = !m; $('okMsg').textContent = m || ''; if (m) setTimeout(() => { if ($('okMsg').textContent === m) $('okMsg').hidden = true; }, 4000); }
 function alertErr(e) { ok(''); $('okMsg').hidden = false; $('okMsg').className = 'err'; $('okMsg').textContent = e.message; setTimeout(() => { $('okMsg').className = 'ok'; $('okMsg').hidden = true; }, 5000); }
 /** A success line that stays (with a link, e.g. to make the poster) until the next action. */
-function sukses(teks, link) { $('sukses').hidden = !teks; $('sukses').replaceChildren(h('span', {}, teks), link || null); if (teks) window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function sukses(teks, link) { $('sukses').hidden = !teks; $('sukses').replaceChildren(h('span', {}, teks), link || ''); if (teks) window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
 function load() { return api('adminJadwal').then(d => { S.d = d; render(); }); }
 const proOf = id => (S.d.pro || []).find(p => p.id === id);
@@ -1247,10 +1248,10 @@ function renderCek() {
     baris('Kapan', rutin ? 'Setiap ' + $('eHari').value + ' · ' + $('eJam').value + ' WIB' : ($('eTgl').value ? tglTeks($('eTgl').value) : '?') + ' · ' + $('eJam').value + ' WIB'),
     baris('Tempat', lok + (maps ? ' · Maps ✓' : ' · belum ada link Maps (tanpa tombol Arah)'), !maps),
     baris('Harga', harga), baris('Pengajar', pro), baris('Bonus', bonus),
-    !rutin && S.jenis === 'Event' && S.d.katalog ? baris('Poster', S.poster ? 'Sudah diunggah ✓' : 'Belum ada', !S.poster) : null,
-    !rutin && S.spon && S.spon.length ? baris('Sponsor', S.spon.map(o => spInfo(o.id).nama).join(', ')) : null,
-    !rutin && ($('eDc').value.trim() || $('eDp').value.trim() || $('eDpR').checked) ? baris('Spesial', [$('eDc').value.trim() ? 'Dress code: ' + $('eDc').value.trim() : '', $('eDpR').checked ? 'DoorPrize rahasia' : $('eDp').value.trim() ? 'DoorPrize: ' + $('eDp').value.trim() : ''].filter(Boolean).join(' · ')) : null,
-    !rutin && S.jenis === 'Event' && S.d.katalog ? baris('Detail', $('eDetail').value.trim() ? $('eDetail').value.trim().length + ' huruf ✓' : 'Belum diisi', !$('eDetail').value.trim()) : null);
+    !rutin && S.jenis === 'Event' && S.d.katalog ? baris('Poster', S.poster ? 'Sudah diunggah ✓' : 'Belum ada', !S.poster) : '',
+    !rutin && S.spon && S.spon.length ? baris('Sponsor', S.spon.map(o => spInfo(o.id).nama).join(', ')) : '',
+    !rutin && ($('eDc').value.trim() || $('eDp').value.trim() || $('eDpR').checked) ? baris('Spesial', [$('eDc').value.trim() ? 'Dress code: ' + $('eDc').value.trim() : '', $('eDpR').checked ? 'DoorPrize rahasia' : $('eDp').value.trim() ? 'DoorPrize: ' + $('eDp').value.trim() : ''].filter(Boolean).join(' · ')) : '',
+    !rutin && S.jenis === 'Event' && S.d.katalog ? baris('Detail', $('eDetail').value.trim() ? $('eDetail').value.trim().length + ' huruf ✓' : 'Belum diisi', !$('eDetail').value.trim()) : '');
 }
 function simpan() {
   const b = $('edLanjut'); b.disabled = true; $('edSimpanCepat').disabled = true; $('edErr').hidden = true;
@@ -1646,9 +1647,7 @@ input,textarea,select,option{text-wrap:wrap}
      Sounds are made in the browser (Web Audio), no files to download. Switch: localStorage psEfek = '0' (off).
      window.psEfek = { tap(), ok(), salah(), nyala(), atur(bool) } for pages that want to call it themselves. -->
 <style>
-/* Soft fade between pages of the site (Chrome, Edge, Safari 18.2+; others just open the page) */
-@view-transition{navigation:auto}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+/* The soft fade between pages (view transition) is put in <head> by build-web.py: the browser only reads it there. */
 /* A message that went wrong gives a small shake */
 @keyframes psGoyang{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 .psGoyang{animation:psGoyang .4s ease}
@@ -1657,7 +1656,7 @@ input,textarea,select,option{text-wrap:wrap}
 .psMuncul{animation:psMuncul .32s cubic-bezier(.2,1.3,.4,1)}
 /* No zooming: the page keeps one size (pinch and double-tap off; viewport meta set by build-web.py) */
 html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-@media (prefers-reduced-motion:reduce){.psGoyang,.psMuncul{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
+@media (prefers-reduced-motion:reduce){.psGoyang,.psMuncul{animation:none}}
 </style>
 <script>
 (function () {
