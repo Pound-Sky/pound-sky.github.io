@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../logo.webp">
+<link rel="manifest" href="/admin.webmanifest">
+<meta name="theme-color" content="#2f7fc1">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Sponsor & Venue · Pound.Sky</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#2f7fc1;--soft:#eef6fc;--line:#d5e3ee;--ink:#1d3d5c;--muted:#5e7489}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:linear-gradient(180deg,#e6f4fc 0%,#c9e6f7 100%) fixed;color:var(--ink);font:400 15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px 14px 110px}
+p,small,label,li{text-wrap:balance}
+h1{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;margin:0;font-size:26px;line-height:1.1;color:var(--deep)}
+h2{font-size:16px;margin:0 0 8px}
+.top{margin-bottom:12px}
+.top small{display:block;font-weight:700;letter-spacing:.2em;font-size:11px;color:#5e6c78}
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--deep);color:#fff;text-decoration:none;display:inline-block;text-align:center}
+.btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--deep)}
+.btn.small{padding:6px 10px;font-size:13px}
+.btn.wa{background:#25d366}
+.btn:disabled{opacity:.5}
+.panel{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 6px 18px rgba(29,61,92,.08)}
+.muted{color:var(--muted);font-size:13.5px}
+.info{background:#fff8e1;border-radius:14px;padding:12px 14px;font-size:13.5px}
+/* How it works: three short steps side by side (stacked on a phone) */
+.langkah{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.langkah div{background:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px;box-shadow:0 3px 12px rgba(29,61,92,.06)}
+.langkah i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#2f7fc1;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;margin-bottom:4px}
+.langkah b{font-size:14px}.langkah span{font-size:12.5px;color:#5e7489}
+@media (max-width:560px){.langkah{grid-template-columns:1fr}.langkah div{flex-direction:row;align-items:center;gap:10px}.langkah i{margin:0;flex:none}.langkah span::before{content:"· "}}
+.kecil{font-size:12.5px;margin:8px 2px 12px}.hati{vertical-align:-2px}
+.info code{background:#fff;border-radius:6px;padding:1px 6px;font-weight:700}
+.pro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.pro+.pro{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.av{width:56px;height:56px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#7cc4ef,#b9a7f5,#ffb7d2,#ffd76a,#7cc4ef)}
+.av>*{width:100%;height:100%;border-radius:50%;border:2px solid #fff;object-fit:cover;display:grid;place-items:center;background:var(--soft);font-weight:800;font-size:20px}
+.pro b{font-size:15.5px}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;border-radius:99px;padding:2px 8px;background:#fff1c2;color:#7a4b00;margin-left:4px;vertical-align:2px;white-space:nowrap}
+.chip.sky{background:#e3f2fc;color:#1f6fa8}
+.chip.off{background:#eef1f4;color:#5e7489}
+.chip.ok{background:#e3f4e8;color:#1e6b34}
+.meta{font-size:12.5px;color:var(--muted)}
+.aksi{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+input[type=text],input[type=tel],input[type=password]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.field{margin-top:10px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:3px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{font:inherit;font-weight:700;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.check{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;margin-top:12px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--deep)}
+.err{background:#fdecea;color:#8c1d13;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
+.bubble{background:#e7fbd9;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 12px}
+.fab{position:fixed;right:16px;bottom:18px;z-index:5;box-shadow:0 8px 20px rgba(0,0,0,.25);border-radius:999px;padding:14px 20px;font-size:15px}
+dialog{border:0;border-radius:18px;padding:0;width:min(480px,calc(100% - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgba(10,20,30,.45)}
+.dlg{padding:16px}
+.dlg h2{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:22px;color:var(--deep);margin:0 0 6px}
+.row{display:flex;gap:8px;margin-top:14px}.row>*{flex:1}
+.login{max-width:360px;margin:12vh auto 0;text-align:center}
+.login h1{font-size:30px;margin-bottom:6px}
+.spin{display:inline-block;width:15px;height:15px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px}
+@keyframes s{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
+
+select,input[type=date],input[type=number],textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:0}
+input[type=date]{-webkit-appearance:none;appearance:none;height:46px}
+textarea{min-height:70px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.tile{background:#fff;border-radius:14px;padding:12px 10px;box-shadow:0 6px 18px rgba(29,61,92,.08);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tile span{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.tile b{display:block;order:-1;font-family:Anton,sans-serif;font-weight:400;font-size:32px;line-height:1.1;color:var(--deep)}
+.tile.warn b{color:#c0392b}
+.it{display:flex;align-items:center;gap:12px;padding:10px 0}
+.it+.it{border-top:1px solid var(--line)}
+.it .nm{flex:1;min-width:0}
+.it .nm b{display:block;font-size:15px}
+.it .nm small{display:block;font-size:12.5px;color:var(--muted)}
+.it .r{text-align:right;flex:none}
+.it .r b{display:block;font-size:16px}
+.it .r small{display:block;font-size:11.5px;color:var(--muted)}
+.no{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:16px;background:var(--soft);color:var(--deep)}
+.no.off{background:#eef1f4;color:#8a96a3}
+.bar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--deep)}
+.bar.low i{background:#e67e22}.bar.habis i{background:#c0392b}
+.chip.warn{background:#fdecea;color:#8c1d13}.chip.mid{background:#fff1c2;color:#7a4b00}
+.ok{background:#e3f4e8;color:#1e6b34;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tabs button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:9px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.log .it{padding:8px 0;font-size:13.5px}
+.x{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:#fdecea;color:#8c1d13;font-weight:800;cursor:pointer}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:center;padding:9px 0}
+.set+.set{border-top:1px solid var(--line)}
+.set label{font-size:13.5px;font-weight:600;margin:0}
+.set .kunci{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.set input.ubah{border-color:#f0a500;background:#fffaf0}
+.simpanBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;display:flex;gap:8px;background:#fff;padding:8px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.simpanBar .btn{border-radius:99px}
+.catatanSimpan{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-80px);z-index:60;background:#fff;color:var(--deep);font-weight:700;font-size:13px;padding:7px 16px;border-radius:99px;box-shadow:0 6px 18px rgba(20,35,50,.18);transition:transform .3s cubic-bezier(.2,1.3,.4,1);pointer-events:none;white-space:nowrap}
+.catatanSimpan.on{transform:translate(-50%,0)}.catatanSimpan.ok{color:#1e6b34}.catatanSimpan.err{color:#8c1d13}
+@media (max-width:420px){.set{grid-template-columns:1fr;gap:4px}}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.fk{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--soft);border:0;border-radius:16px;padding:12px 6px 10px;font:inherit;color:var(--ink);cursor:pointer;transition:transform .15s;min-width:0}
+.fk:active{transform:scale(.95)}
+.ik{display:block;width:52px;height:52px;flex:none}.ik svg{width:100%;height:100%;display:block}
+.ik.kecil{width:38px;height:38px}.ik.besar{width:64px;height:64px}
+.fk .fn{display:block;width:100%;font-size:13px;font-weight:700;line-height:1.3;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px;padding:0 2px}
+.fk b{font-family:Anton,sans-serif;font-weight:400;font-size:24px;line-height:1.1}
+.fk small{font-size:11px;font-weight:600;color:var(--muted)}
+.mbar{display:block;width:70%;height:5px;border-radius:99px;background:#fff;overflow:hidden;margin-top:5px}.mbar i{display:block;height:100%;border-radius:99px;background:#2e9e4f}
+.fk.tipis{background:#fff6db}.fk.tipis small{color:#a8651a}.fk.tipis .mbar i{background:#e67e22}
+.fk.habis{background:#fdecea}.fk.habis small{color:#8c1d13}.fk.habis .ik{opacity:.45}
+.tgH{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}.tgH:first-child{margin-top:0}
+.row1{display:flex;align-items:center;gap:12px;padding:8px 10px;background:var(--soft);border-radius:14px;margin-top:6px}
+.row1 .nm{flex:1;min-width:0}.row1 .nm b{display:block;font-size:14.5px}.row1 .nm small{display:block;font-size:12.5px;color:var(--muted)}
+.qty{font-family:Anton,sans-serif;font-weight:400;font-size:20px;flex:none}.qty.in{color:#1e6b34}.qty.out{color:#a8651a}
+.ipick{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x mandatory}
+.ip{flex:none;width:74px;display:flex;flex-direction:column;align-items:center;gap:3px;border:2px solid transparent;background:var(--soft);border-radius:14px;padding:7px 4px;font:inherit;cursor:pointer;scroll-snap-align:start}
+.ip .ik{width:38px;height:38px}.ip small{font-size:10.5px;font-weight:600;color:var(--muted);text-align:center;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ip.on{border-color:var(--deep);background:#fff}.ip.on small{color:var(--deep)}
+.ipick.dua{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:74px}
+input.icari{margin-bottom:6px}.ikosong{grid-row:1/3;width:240px;align-self:center;font-size:13px;color:var(--muted);padding:8px 4px}
+.fab2{position:fixed;right:16px;bottom:18px;z-index:5;display:flex;gap:8px}
+.fab2 .btn{border-radius:999px;padding:13px 16px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.tile small{display:block;font-size:10.5px;color:var(--muted);line-height:1.3}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.rk{display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--soft);border:0;border-radius:16px;padding:10px 4px 9px;font:inherit;color:var(--ink);cursor:pointer;transition:transform .15s}
+.rk:active{transform:scale(.95)}
+.rk .ik{width:46px;height:46px;display:block}.rk .ik svg{width:100%;height:100%;display:block}
+.rk b{font-family:Anton,sans-serif;font-weight:400;font-size:22px;line-height:1.1}
+.rk small{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
+.rk.cadangan{background:#fff6db}.rk.cadangan small{color:#a8651a}
+.subH{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:4px 0 8px}.subH~.subH{margin-top:16px}
+#logList{overflow-y:auto;overscroll-behavior:contain}
+#logList.lanjut{-webkit-mask-image:linear-gradient(#000 calc(100% - 48px),transparent);mask-image:linear-gradient(#000 calc(100% - 48px),transparent)}
+.rwMore{display:block;width:34px;height:20px;margin:2px auto 0;padding:0;border:0;background:none;color:var(--muted);cursor:pointer;animation:rwBob 1.6s ease-in-out infinite}
+.rwMore .ik,.rwMore svg{width:100%;height:100%;display:block}
+@keyframes rwBob{50%{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.rwMore{animation:none}}
+.rk.pensiun,.rk.pindah{background:#f1f3f5;color:#8a96a3}.rk.pindah small{color:var(--deep);font-weight:700}
+.nasib p{background:var(--soft);border-radius:10px;padding:9px 12px;font-size:13.5px;margin:12px 0 0}
+.dtHead{display:flex;align-items:center;gap:12px;margin-bottom:10px}.dtHead .ik{width:60px;height:60px;flex:none}.dtHead .ik svg{width:100%;height:100%}
+.dr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.dr span{color:var(--muted)}.dr b{text-align:right}
+
+.bhList .kl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--soft);border:0;border-radius:14px;padding:10px 12px;margin-top:6px;cursor:pointer}
+.kl .tg{flex:none;width:46px;text-align:center;line-height:1.05}.kl .tg b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:22px;color:var(--deep)}.kl .tg small{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.kl .nm{flex:1;min-width:0}.kl .nm b{display:block;font-size:14.5px}.kl .nm small{display:block;font-size:12.5px;color:var(--muted)}
+.kl .bd{display:flex;flex-direction:column;gap:3px;align-items:flex-end;flex:none}
+.saring{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.back{font:inherit;font-weight:700;border:0;background:none;color:var(--deep);padding:4px 0;cursor:pointer;font-size:14px}
+.hasil{background:var(--deep);color:#fff;border-radius:18px;padding:16px;margin-top:12px;text-align:center}
+.hasil small{display:block;font-weight:700;opacity:.85;font-size:12.5px}.hasil b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:38px;line-height:1.1}
+.hasil .sub{font-size:13px;opacity:.9;margin-top:2px}
+.hasil.rugi{background:#a33a2c}
+.ln{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px}.ln+.ln{border-top:1px solid var(--line)}
+.ln .l{flex:1;min-width:0}.ln .l small{display:block;color:var(--muted);font-size:12px}.ln .v{flex:none;font-weight:700;white-space:nowrap}
+.ln .v.in{color:#1e6b34}.ln .v.out{color:#a8651a}.ln.tot{border-top:1.5px solid var(--ink)!important;font-weight:800}
+.auto{font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--muted);background:#eef1f4;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.tambah{width:100%;margin-top:8px;font:inherit;font-weight:700;border:1.5px dashed var(--line);background:#fff;color:var(--deep);border-radius:12px;padding:10px;cursor:pointer}
+.bhpro{display:block;background:var(--soft);border-radius:14px;padding:12px;margin-top:8px}
+.bhpro .hd{display:flex;align-items:center;gap:8px;margin-bottom:4px}.bhpro .hd b{flex:1;font-size:15px}
+.bhpro .aksi{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.bhpro .aksi .btn{flex:1;min-width:120px}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg3 button{font:inherit;font-weight:700;font-size:13px;padding:9px 4px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.seg3 button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.pilih{display:flex;gap:6px;flex-wrap:wrap}.pilih button{font:inherit;font-size:13px;font-weight:600;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.pilih button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.sp{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 12px;margin-top:6px;width:100%;text-align:left;font:inherit;color:var(--ink);border:0;cursor:pointer}
+.sp img,.sp .lg{flex:none;width:48px;height:48px;border-radius:12px;object-fit:contain;background:#fff;display:grid;place-items:center;font-size:22px}
+.sp .nm{flex:1;min-width:0}.sp .nm b{display:block}.sp .nm small{display:block;color:var(--muted);font-size:12.5px}
+.sp img{padding:4px}.spH{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 2px}.spH:first-child{margin-top:0}
+input[type=email]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.lgPilih{display:flex;gap:12px;align-items:center}.lgPrev{flex:none;width:84px;height:84px;border-radius:14px;background:var(--soft) center/contain no-repeat;display:grid;place-items:center;font-size:28px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.lgPrev.ada{background-color:#fff;background-origin:content-box;padding:8px}
+</style>
+<style>@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}</style>
+</head>
+<body>
+<!-- Admin side menu. build-web.py puts this right after <body> of every admin page, with ../logo.webp and sponsor filled in. -->
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--nav-w:232px;--nav-mini:68px;--nav-bg:#ffffff;--nav-ink:#1d3d5c;--nav-accent:#2f7fc1;--nav-soft:#e6f4fc}
+.snav{position:fixed;inset:0 auto 0 0;z-index:30;width:var(--nav-w);background:linear-gradient(180deg,#fff 0%,#f3f9fd 100%);color:var(--nav-ink);box-shadow:2px 0 18px rgba(29,61,92,.08);display:flex;flex-direction:column;transition:width .2s ease,transform .2s ease;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.snav-head{display:flex;align-items:center;gap:10px;padding:16px 12px 14px;border-bottom:1px solid #e3eef6}
+.snav-head img{width:46px;height:46px;border-radius:50%;background:#fff;flex:none;object-fit:contain;box-shadow:0 4px 12px rgba(29,61,92,.16)}
+.snav-brand{line-height:1.15;min-width:0}
+.snav-brand b{display:block;font-weight:800;font-size:14px;letter-spacing:.24em;color:var(--nav-ink);text-transform:uppercase}
+.snav-brand small{font-family:"Patrick Hand",cursive;font-size:15px;color:var(--nav-accent);letter-spacing:0}
+.snav ul{list-style:none;margin:0;padding:10px 8px;flex:1;overflow-y:auto}
+.snav li{margin:2px 0}
+.snav-item{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none;font:inherit;font-size:14.5px;font-weight:600;background:none;border:0;cursor:pointer;text-align:left;white-space:nowrap}
+.snav-item .ic{font-size:19px;width:24px;text-align:center;flex:none}
+.snav-item:hover{background:var(--nav-soft);color:var(--nav-accent)}
+.snav-item[aria-current="page"]{background:var(--nav-accent);color:#fff;box-shadow:0 4px 12px rgba(47,127,193,.3)}
+.snav-item.soon{opacity:.45;cursor:default}
+.snav-item.soon:hover{background:none;color:inherit}
+.snav-item.soon{color:#7d93a6}
+.snav-item .soon-tag{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.05em;background:var(--nav-soft);color:var(--nav-accent);border-radius:999px;padding:2px 7px}
+.snav-sep{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#8aa3b8;padding:14px 12px 4px;white-space:nowrap}
+.snav-sep:first-child{padding-top:4px}
+/* Bottom part stays put while the list above scrolls: its own tinted box so it reads as fixed */
+.snav-foot{margin:6px 8px 10px;padding:6px;border-radius:14px;background:#dcecf8;box-shadow:inset 0 0 0 1px #c6def0,0 -6px 14px -8px rgba(29,61,92,.18)}
+.snav-foot .snav-item{padding:9px 12px}
+.snav-foot .snav-item:hover{background:#fff}
+body.nav-mini .snav-foot{margin:6px 6px 10px;padding:4px}
+/* Sidebar stays still while the page fades to the next one (Efek.html turns on page transitions) */
+.snav{view-transition-name:snav}
+.snav-bar{view-transition-name:snavbar}
+.snav-toggle{position:absolute;top:26px;right:-14px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--nav-accent);color:#fff;box-shadow:0 2px 8px rgba(29,61,92,.2);font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.snav-item:focus-visible,.snav-toggle:focus-visible,.snav-burger:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+body.nav-mini .snav{width:var(--nav-mini)}
+body.nav-mini .snav-brand,body.nav-mini .snav-item .snav-lbl,body.nav-mini .snav-item .soon-tag{display:none}
+body.nav-mini .snav-sep{font-size:0;padding:0;margin:8px 14px;border-top:1px solid #dbe8f2}
+body.nav-mini .snav-sep:first-child{display:none}
+body.nav-mini .snav-head{justify-content:center;padding:14px 8px 12px}
+body.nav-mini .snav-item{justify-content:center;padding:10px 0}
+body{padding-left:var(--nav-w);transition:padding-left .2s ease}
+body.nav-mini{padding-left:var(--nav-mini)}
+/* Pages set html,body{overflow-x:hidden}, which stops position:sticky: clip keeps the top bar frozen while scrolling */
+html,body{overflow-x:clip!important}
+.snav-bar,.snav-backdrop{display:none}
+/* No menu on the PIN screen */
+body:has(#login:not([hidden])) .snav,body:has(#login:not([hidden])) .snav-bar{display:none!important}
+body:has(#login:not([hidden])){padding-left:0}
+@media (max-width:820px){
+  body,body.nav-mini{padding-left:0}
+  .snav,body.nav-mini .snav{width:var(--nav-w);transform:translateX(-100%)}
+  body.nav-mini .snav-brand,body.nav-mini .snav-item .snav-lbl,body.nav-mini .snav-item .soon-tag{display:revert}
+  body.nav-mini .snav-sep{font-size:10.5px;padding:14px 12px 4px;margin:0;border:0}
+  body.nav-mini .snav-sep:first-child{display:revert;padding-top:4px}
+  body.nav-mini .snav-head{justify-content:flex-start;padding:14px 12px 12px}
+  body.nav-mini .snav-item{justify-content:flex-start;padding:10px 12px}
+  body.nav-open .snav{transform:none;box-shadow:8px 0 30px rgba(0,0,0,.3)}
+  .snav-toggle{display:none}
+  .snav-bar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--nav-ink);padding:8px 12px;box-shadow:0 2px 12px rgba(29,61,92,.08)}
+  .snav-bar img{width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(29,61,92,.15)}
+  .snav-bar b{font-weight:800;font-size:13px;letter-spacing:.22em;text-transform:uppercase}
+  .snav-bar span{font-size:12px;color:var(--nav-accent);font-weight:700;margin-left:auto}
+  .snav-burger{font:inherit;font-size:20px;line-height:1;background:var(--nav-soft);color:var(--nav-accent);border:0;border-radius:10px;width:40px;height:40px;cursor:pointer}
+  body.nav-open .snav-backdrop{display:block;position:fixed;inset:0;z-index:25;background:rgba(10,20,30,.45)}
+  /* Sticky bits of a page (search bar, tabs) stop just under the frozen top bar */
+  .cariBar,main .tabs{top:56px}
+}
+@media print{.snav,.snav-bar,.snav-backdrop{display:none!important}body{padding-left:0!important}}
+/* Data shown from the last visit while fresh data loads: readable, but not clickable until it is current */
+#list.stale{opacity:.55;pointer-events:none;transition:opacity .2s}
+.stalebar{font-size:12.5px;color:#5e6c78;margin:6px 0}
+/* Small pill while the last saved data is shown and fresh data is on its way */
+.segarPill{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;background:#fff;color:#2f7fc1;font:700 12px "Plus Jakarta Sans",system-ui,sans-serif;padding:5px 12px;border-radius:99px;box-shadow:0 4px 14px rgba(29,61,92,.18);pointer-events:none;transition:opacity .3s}
+.segarPill[hidden]{display:block!important;opacity:0}
+/* Tags stay on one line so every card has the same height; swipe sideways to see the rest */
+.tags.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.tags.one::-webkit-scrollbar{display:none}
+.tags.one .tag{flex:none;white-space:nowrap}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* No scroll bars: Ninette mostly uses her phone */
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
+/* PC: wide page, one card per line; each page lays its card out side by side (see the page CSS). */
+@media (min-width:1100px){
+  main{max-width:1120px!important;padding-left:28px!important;padding-right:28px!important}
+}
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
+</style>
+<div class="snav-bar">
+  <button type="button" class="snav-burger" id="snavBurger" aria-label="Buka menu" aria-controls="snav" aria-expanded="false">☰</button>
+  <img src="../logo.webp" alt=""><b>Pound.Sky</b><span id="snavBarTitle"></span>
+</div>
+<div class="snav-backdrop" id="snavBackdrop"></div>
+<nav class="snav" id="snav" aria-label="Menu admin">
+  <a class="snav-head" href="../admin/" title="Menu utama" style="color:inherit;text-decoration:none"><img src="../logo.webp" alt="Logo Pound.Sky"><div class="snav-brand"><b>Pound.Sky</b><small>admin · Sky High!</small></div></a>
+  <button type="button" class="snav-toggle" id="snavToggle" aria-label="Kecilkan menu" aria-expanded="true">«</button>
+  <ul>
+    <li class="snav-sep">KELAS</li>
+    <li><a class="snav-item" data-page="kelas" href="../kelas/" title="Kelas"><span class="ic">🥁</span><span class="snav-lbl">Kelas</span></a></li>
+    <li><a class="snav-item" data-page="jadwal" href="../jadwal/" title="Jadwal Kelas"><span class="ic">📅</span><span class="snav-lbl">Jadwal Kelas</span></a></li>
+    <li><a class="snav-item" data-page="setlist" href="../setlist/" title="Setlist"><span class="ic">🎵</span><span class="snav-lbl">Setlist</span></a></li>
+    <li><a class="snav-item" data-page="poster" href="../poster/" title="Buat Poster"><span class="ic">🖼️</span><span class="snav-lbl">Buat Poster</span></a></li>
+    <li class="snav-sep">KOMUNITAS</li>
+    <li><a class="snav-item" data-page="peserta" href="../peserta/" title="Database Peserta"><span class="ic">👥</span><span class="snav-lbl">Database Peserta</span></a></li>
+    <li><a class="snav-item" data-page="pound-pro" href="../pound-pro/" title="Pound Pro"><span class="ic">✦</span><span class="snav-lbl">Pound Pro</span></a></li>
+    <li class="snav-sep">UANG</li>
+    <li><a class="snav-item" data-page="keuangan" href="../keuangan/" title="Keuangan"><span class="ic">💰</span><span class="snav-lbl">Keuangan</span></a></li>
+    <li><a class="snav-item" data-page="bagi-hasil" href="../bagi-hasil/" title="Bagi Hasil"><span class="ic">🤝</span><span class="snav-lbl">Bagi Hasil</span></a></li>
+    <li><a class="snav-item" data-page="sponsor" href="../sponsor/" title="Sponsor & Venue"><span class="ic">🏷️</span><span class="snav-lbl">Sponsor & Venue</span></a></li>
+    <li class="snav-sep">PERLENGKAPAN</li>
+    <li><a class="snav-item" data-page="ripstix" href="../ripstix/" title="Ripstix"><span class="ic">🥢</span><span class="snav-lbl">Ripstix</span></a></li>
+    <li><a class="snav-item" data-page="freebies" href="../freebies/" title="Freebies"><span class="ic">🎁</span><span class="snav-lbl">Freebies</span></a></li>
+  </ul>
+  <div class="snav-foot">
+    <a class="snav-item" data-page="pengaturan" href="../pengaturan/" title="Pengaturan"><span class="ic">⚙️</span><span class="snav-lbl">Pengaturan</span></a>
+    <button type="button" class="snav-item" id="snavSuara" title="Suara & getar"><span class="ic">🔊</span><span class="snav-lbl">Suara & Getar: Nyala</span></button>
+    <button type="button" class="snav-item" id="logout" title="Keluar"><span class="ic">🚪</span><span class="snav-lbl">Keluar</span></button>
+  </div>
+</nav>
+<script>
+(function () {
+  var page = 'sponsor', body = document.body, KEY = 'psNavMini';
+  var cur = document.querySelector('.snav-item[data-page="' + page + '"]');
+  if (cur) { cur.setAttribute('aria-current', 'page'); document.getElementById('snavBarTitle').textContent = cur.title; }
+  var toggle = document.getElementById('snavToggle'), burger = document.getElementById('snavBurger');
+  function setMini(on) {
+    body.classList.toggle('nav-mini', on);
+    toggle.textContent = on ? '»' : '«';
+    toggle.setAttribute('aria-label', on ? 'Lebarkan menu' : 'Kecilkan menu');
+    toggle.setAttribute('aria-expanded', String(!on));
+  }
+  setMini(localStorage.getItem(KEY) === '1');
+  toggle.onclick = function () { var on = !body.classList.contains('nav-mini'); setMini(on); localStorage.setItem(KEY, on ? '1' : '0'); };
+  function setOpen(on) { body.classList.toggle('nav-open', on); burger.setAttribute('aria-expanded', String(on)); }
+  burger.onclick = function () { setOpen(!body.classList.contains('nav-open')); };
+  document.getElementById('snavBackdrop').onclick = function () { setOpen(false); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+  /* Opening a menu page: show the last data from this phone at once, then swap in the fresh data
+     (Apps Script needs a few seconds). Used by pages that load one list: psCepat(api, 'adminJadwal', d => ...). */
+  var pill = null;
+  function segar(on) {
+    if (!pill) { pill = document.createElement('div'); pill.className = 'segarPill'; pill.setAttribute('role', 'status'); pill.textContent = '⟳ Memperbarui…'; document.body.appendChild(pill); }
+    pill.hidden = !on;
+  }
+  window.psCepat = function (api, fn, pakai) {
+    var key = 'psC:' + fn + ':[]', c = null;
+    try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { c = null; }
+    // A saved copy from an older page version may not fit any more: drop it and wait for fresh data
+    if (c) { try { pakai(c, true); segar(true); } catch (e) { console.error(e); localStorage.removeItem(key); c = null; } }
+    return api(fn).then(function (r) {
+      try { localStorage.setItem(key, JSON.stringify(r)); } catch (e) { /* storage full */ }
+      segar(false);
+      if (!c || JSON.stringify(c) !== JSON.stringify(r)) pakai(r, false);
+      return r;
+    }, function (e) { segar(false); if (c && !/PIN/.test(e.message)) return c; throw e; });
+  };
+  // Signing out removes the saved copies (finance and member data stay off a shared phone)
+  window.psHapusCache = function () { Object.keys(localStorage).filter(function (k) { return k.indexOf('psC:') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); };
+  document.getElementById('logout').addEventListener('click', window.psHapusCache);
+  /* "📲 Kirim link member": makes a personal account link, then one more tap opens WhatsApp to the poses's own number.
+     (Two taps on purpose: phones block a WhatsApp window opened after waiting for the server.) */
+  window.psLinkMember = function (api, pid) {
+    var d = document.getElementById('psLinkDlg');
+    if (!d) {
+      d = document.createElement('dialog'); d.id = 'psLinkDlg'; d.setAttribute('aria-labelledby', 'psLinkT');
+      d.innerHTML = '<div class="dlg" style="max-width:380px"><h2 id="psLinkT" style="margin-top:0">📲 Link Member</h2><p id="psLinkP" style="margin:0 0 14px;line-height:1.5"></p>' +
+        '<a id="psLinkA" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#25d366;color:#fff">💬 Kirim Lewat WhatsApp</a>' +
+        '<button type="button" id="psLinkX" style="display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #cfe0ee;background:#fff;color:#2f7fc1;cursor:pointer">Tutup</button></div>';
+      document.body.append(d);
+      d.querySelector('#psLinkX').onclick = function () { d.close(); };
+      d.querySelector('#psLinkA').addEventListener('click', function () { setTimeout(function () { d.close(); }, 300); });
+    }
+    var p = d.querySelector('#psLinkP'), a = d.querySelector('#psLinkA');
+    p.textContent = 'Menyiapkan link…'; a.hidden = true; d.showModal();
+    api('adminLinkMember', pid).then(function (r) {
+      var url = 'https://pound-sky.github.io/member/#akun=' + r.token;
+      var teks = 'Halo ' + r.panggilan + '! Ini Ninette dari Pound.Sky 💙\n\n' +
+        (r.punyaPin ? 'Ini link untuk bikin PIN member yang baru:\n' : 'Sekarang kamu bisa lihat loyalty card, riwayat kelas, dan Sky High Board dari HP. Ketuk link ini, lalu bikin PIN 6 angka ya:\n') +
+        url + '\n\nLink ini khusus untuk kamu dan berlaku ' + r.hari + ' hari. Jangan diteruskan ke orang lain ya 🥁';
+      a.href = 'https://wa.me/62' + r.wa.replace(/^0/, '') + '?text=' + encodeURIComponent(teks); a.hidden = false;
+      p.textContent = 'Link untuk ' + r.panggilan + ' sudah siap (berlaku ' + r.hari + ' hari). Ketuk tombol hijau, lalu tekan kirim di WhatsApp.' +
+        (r.punyaPin ? ' ' + r.panggilan + ' sudah punya akun, jadi link ini untuk membuat PIN baru (kalau lupa PIN).' : '');
+    }, function (e) { p.textContent = e.message; });
+  };
+  // Sound & vibration switch (Efek.html, loaded at the end of the page)
+  var suara = document.getElementById('snavSuara');
+  function tulisSuara() { var on = !window.psEfek || window.psEfek.nyala(); suara.querySelector('.ic').textContent = on ? '🔊' : '🔇'; suara.querySelector('.snav-lbl').textContent = 'Suara & Getar: ' + (on ? 'Nyala' : 'Mati'); }
+  suara.onclick = function () { if (!window.psEfek) return; window.psEfek.atur(!window.psEfek.nyala()); tulisSuara(); };
+  window.addEventListener('load', tulisSuara);
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.addEventListener('message', m => {
+    if (m.data !== 'ps-baru' || document.getElementById('psBaru')) return;
+    const b = document.createElement('button'); b.id = 'psBaru'; b.type = 'button'; b.textContent = '✨ Versi baru siap · ketuk untuk muat ulang';
+    b.style.cssText = 'position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99;font:inherit;font-weight:700;font-size:13.5px;border:0;border-radius:99px;padding:11px 18px;background:#1d3d5c;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap';
+    b.onclick = () => location.reload(); document.body.append(b);
+  });
+}
+})();
+</script>
+
+<main>
+  <section id="login" class="login" hidden>
+    <h1>Sponsor & Venue</h1>
+    <p class="muted">Khusus Ninette. Masukkan PIN admin.</p>
+    <input type="password" id="pin" inputmode="numeric" autocomplete="current-password" placeholder="PIN" aria-label="PIN admin" style="text-align:center;letter-spacing:.3em">
+    <button type="button" class="btn" id="loginBtn" style="width:100%;margin-top:10px">Masuk</button>
+    <div class="err" id="loginErr" role="alert" hidden></div>
+  </section>
+  <section id="app" hidden>
+    <div class="top"><small>POUND.SKY · ADMIN</small><h1>Sponsor & Venue</h1></div>
+    <p class="muted" style="margin:-4px 0 12px">Venue = tempat kelas, logonya tampil di poster. Sponsor = pendukung event, dipilih per kelas di Jadwal Kelas.</p>
+    <div class="panel"><div id="spList"><p class="muted"><span class="spin"></span> Memuat…</p></div><button type="button" class="tambah" id="spBaru">+ Venue Atau Sponsor Baru</button></div>
+  </section>
+</main>
+<dialog id="sDlg" aria-labelledby="sT"><div class="dlg">
+  <h2 id="sT">🏷️ Sponsor</h2>
+  <div class="field"><label>Jenis *</label><div class="seg" id="sJenis"></div><small class="muted" id="sJenisInfo"></small></div>
+  <div class="field"><label for="sNama">Nama PT / Brand *</label><input type="text" id="sNama" maxlength="60" placeholder="contoh: PT Segar Jaya / Pocari Sweat"></div>
+  <div class="field" id="sTempatWrap" hidden><label for="sTempat">Nama Tempat di Jadwal Kelas *</label><input type="text" id="sTempat" maxlength="80" list="sTempatList" placeholder="contoh: Mubar Coffee"><datalist id="sTempatList"></datalist><small class="muted">Logo ini muncul di poster setiap kelas di tempat ini.</small></div>
+  <div class="field"><label for="sLogo">Logo *</label>
+    <div class="lgPilih"><span class="lgPrev" id="sLogoPrev">🏷️</span><div><input type="file" id="sLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden><button type="button" class="btn ghost small" id="sLogoBtn">Pilih Logo</button>
+    <small class="muted" id="sLogoAda" style="display:block;margin-top:4px">PNG tanpa latar paling bagus. Maks. 5 MB.</small></div></div></div>
+  <div class="field"><label for="sProduk">Produk</label><input type="text" id="sProduk" maxlength="60" placeholder="contoh: minuman isotonik"></div>
+  <div class="grid2">
+    <div class="field"><label for="sCp">Nama CP *</label><input type="text" id="sCp" maxlength="60"></div>
+    <div class="field"><label for="sWa">WA CP *</label><input type="tel" id="sWa" maxlength="20" inputmode="tel" placeholder="08…"></div>
+  </div>
+  <div class="grid2">
+    <div class="field"><label for="sIg">Instagram</label><input type="text" id="sIg" maxlength="60" placeholder="@…"></div>
+    <div class="field"><label for="sEmail">Email *</label><input type="email" id="sEmail" maxlength="80"></div>
+  </div>
+  <small class="muted" style="display:block;margin-top:8px">* Wajib diisi. Data belum lengkap tidak bisa disimpan.</small>
+  <div class="field"><label for="sCat">Catatan</label><textarea id="sCat" maxlength="300" placeholder="contoh: minta logo di poster dan story"></textarea></div>
+  <div id="sRiwayat"></div>
+  <div class="err" id="sErr" hidden></div>
+  <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="sOk">Simpan</button></div>
+</div></dialog>
+<script>
+window.POUND_API = 'https://script.google.com/macros/s/AKfycbym-CJkjd1uZvY1mi3eGNnJHnL4nTl1sLPn-GU3h-FrkeQALnT_MB_ZwrdSWff4BXIJ/exec';
+const FN = 'adminSponsor';
+const API_URL = window.POUND_API || '';
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) e[k] = v; else e.setAttribute(k, v); }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false && c !== '') e.append(c instanceof Node ? c : String(c));
+  return e;
+}
+const put = (el, ...kids) => el.replaceChildren(...kids.flat(Infinity).filter(x => x != null && x !== false && x !== ''));
+const rp = n => 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const tgl = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? Number(m[3]) + ' ' + BLN[Number(m[2]) - 1] : (s || ''); };
+const hariIni = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+let PIN = localStorage.getItem('psPin') || '';
+function api(fn, ...args) {
+  return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: [PIN, ...args] }) })
+    .then(r => r.json(), () => { throw new Error('Koneksi gagal. Cek internet lalu coba lagi.'); })
+    .then(j => {
+      if (j.ok) return j.result;
+      if (/PIN/.test(j.error) && !/PIN baru|PIN terlalu|PIN lama/.test(j.error)) { localStorage.removeItem('psPin'); psHapusCache(); showLogin(j.error); }
+      throw new Error(j.error);
+    });
+}
+function showLogin(msg) { $('app').hidden = true; $('login').hidden = false; $('loginErr').hidden = !msg; $('loginErr').textContent = msg || ''; $('pin').focus(); }
+function login() {
+  PIN = $('pin').value.trim(); if (!PIN) return;
+  $('loginBtn').disabled = true;
+  api(FN).then(d => { localStorage.setItem('psPin', PIN); $('login').hidden = true; $('app').hidden = false; tampil(d); try { localStorage.setItem('psC:' + FN + ':[]', JSON.stringify(d)); } catch (e) { /* full */ } })
+    .catch(e => { $('loginErr').hidden = false; $('loginErr').textContent = e.message; }).finally(() => { $('loginBtn').disabled = false; });
+}
+$('loginBtn').onclick = login;
+$('pin').onkeydown = e => { if (e.key === 'Enter') login(); };
+$('logout').onclick = () => { localStorage.removeItem('psPin'); PIN = ''; $('pin').value = ''; showLogin(); };
+/** Small note at the top for saves running behind the scenes */
+function catatan(teks, jenis) {
+  let el = $('catatanSimpan');
+  if (!el) { el = h('div', { id: 'catatanSimpan', role: 'status' }); document.body.append(el); }
+  clearTimeout(el._t);
+  el.textContent = teks; el.className = 'catatanSimpan' + (jenis ? ' ' + jenis : '') + (teks ? ' on' : '');
+  if (jenis === 'ok') el._t = setTimeout(() => el.classList.remove('on'), 1800);
+  if (jenis === 'err') el._t = setTimeout(() => el.classList.remove('on'), 6000);
+}
+function mulai() {
+  if (!API_URL) { showLogin('Halaman belum tersambung.'); return; }
+  if (!PIN) { showLogin(); return; }
+  $('app').hidden = false;
+  psCepat(api, FN, d => tampil(d)).catch(e => {
+    if (/PIN/.test(e.message)) { showLogin(e.message); return; }
+    // Anything else (e.g. the server is an older version): say so instead of loading forever
+    const box = document.querySelector('#app .panel');
+    if (box) put(box, h('div', { class: 'err' }, '⚠️ ' + (/undefined|null|reading/.test(e.message) ? 'Data dari server belum versi terbaru. Minta Ninette klik Kelola deployment → Versi baru, lalu buka lagi.' : e.message)));
+  });
+}
+
+const S = { d: null, riwayat: {} };
+const simpanList = d => { try { localStorage.setItem('psC:' + FN + ':[]', JSON.stringify(d)); } catch (e) { /* full */ } };
+function tampil(d) { S.d = d; S.riwayat = d.riwayat || {}; tampilSponsor(); }
+/** Class locations for the Venue "Tempat" box: saved venues, classes in the form, and what other admin pages have cached */
+let lokasiForm = [];
+api('getFormData').then(f => { lokasiForm = (f.classes || []).map(k => k.lokasi); }).catch(() => {});
+function tempatList() {
+  const dari = k => { try { const d = JSON.parse(localStorage.getItem('psC:' + k + ':[]') || 'null'); return (d && d.kelas || []).map(x => x.lokasi); } catch (e) { return []; } };
+  return [...new Set((S.d.sponsor || []).map(s => s.tempat).concat(lokasiForm, dari('adminJadwal'), dari('adminBagiHasil')).map(s => String(s || '').trim()).filter(Boolean))].sort();
+}
+
+/* ---------- Sponsors ---------- */
+const driveId = u => (String(u).match(/[-\w]{25,}/) || [''])[0];
+function tampilSponsor() {
+  const list = S.d.sponsor || [];
+  const kartu = s => h('button', { type: 'button', class: 'sp', onclick: () => sponsor(s) },
+    s.logo ? h('img', { src: 'https://drive.google.com/thumbnail?id=' + driveId(s.logo) + '&sz=w160', alt: 'Logo ' + s.nama, loading: 'lazy' }) : h('span', { class: 'lg' }, '🏷️'),
+    h('span', { class: 'nm' }, h('b', {}, s.nama, s.lengkap === false ? h('span', { class: 'chip warn' }, 'Belum Lengkap') : null),
+      h('small', {}, [s.jenis === 'Venue' ? '📍 ' + (s.tempat || 'tempat belum diisi') : s.produk, s.cp ? 'CP ' + s.cp : '', s.wa].filter(Boolean).join(' · '))));
+  const venue = list.filter(s => s.jenis === 'Venue'), lain = list.filter(s => s.jenis !== 'Venue');
+  put($('spList'), list.length ? [venue.length ? [h('p', { class: 'spH' }, '📍 Venue (Tempat Kelas)'), venue.map(kartu)] : null, lain.length ? [h('p', { class: 'spH' }, '🏷️ Sponsor'), lain.map(kartu)] : null]
+    : h('p', { class: 'muted', style: 'margin:0' }, 'Belum ada venue atau sponsor.'));
+}
+/** Big photos are shrunk in the browser (longest side 600 px) so the poster maker loads them fast; transparency is kept. */
+function logoKecil(file) {
+  return new Promise((ok, no) => {
+    const rd = new FileReader();
+    rd.onerror = () => no(new Error('Logo tidak bisa dibaca.'));
+    rd.onload = () => {
+      if (file.type === 'image/svg+xml') return ok({ type: file.type, data: String(rd.result).split(',')[1], url: rd.result });
+      const im = new Image();
+      im.onerror = () => no(new Error('Logo tidak bisa dibaca.'));
+      im.onload = () => {
+        const k = Math.min(1, 600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        let url = c.toDataURL('image/webp', .92); if (!/^data:image\/webp/.test(url)) url = c.toDataURL('image/png');
+        ok({ type: url.slice(5, url.indexOf(';')), data: url.split(',')[1], url: url });
+      };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  });
+}
+function sponsor(s) {
+  s = s || {};
+  const f = { sNama: 'nama', sProduk: 'produk', sCp: 'cp', sWa: 'wa', sIg: 'ig', sEmail: 'email', sCat: 'catatan', sTempat: 'tempat' };
+  Object.keys(f).forEach(i => { $(i).value = s[f[i]] || ''; });
+  let jenis = s.jenis || '', logoBaru = null;
+  const setJenis = j => { jenis = j;
+    put($('sJenis'), [['Venue', '📍 Venue'], ['Sponsor', '🏷️ Sponsor']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(v === j), onclick: () => setJenis(v) }, l)));
+    $('sTempatWrap').hidden = j !== 'Venue';
+    $('sT').textContent = j === 'Venue' ? '📍 Venue' : j === 'Sponsor' ? '🏷️ Sponsor' : '🏷️ Venue Atau Sponsor';
+    $('sJenisInfo').textContent = j === 'Venue' ? 'Tempat kelas. Logonya tampil di samping logo Pound.Sky di poster.' : j === 'Sponsor' ? 'Mendukung event: uang, barang, atau freebies.' : ''; };
+  setJenis(jenis);
+  put($('sTempatList'), tempatList().map(l => h('option', { value: l })));
+  const prev = url => { const el = $('sLogoPrev'); el.textContent = url ? '' : '🏷️'; el.classList.toggle('ada', !!url); el.style.backgroundImage = url ? 'url("' + url + '")' : ''; };
+  prev(s.logo ? 'https://drive.google.com/thumbnail?id=' + driveId(s.logo) + '&sz=w300' : '');
+  $('sLogo').value = ''; $('sLogoAda').textContent = s.logo ? 'Ketuk Ganti Logo untuk memakai file lain.' : 'PNG tanpa latar paling bagus. Maks. 5 MB.';
+  $('sLogoBtn').textContent = s.logo ? 'Ganti Logo' : 'Pilih Logo'; $('sLogoBtn').onclick = () => $('sLogo').click();
+  $('sLogo').onchange = () => { const file = $('sLogo').files[0]; if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { $('sErr').hidden = false; $('sErr').textContent = 'File logo terlalu besar (maks. 5 MB).'; return; }
+    logoKecil(file).then(x => { logoBaru = x; prev(x.url); $('sErr').hidden = true; }).catch(e => { $('sErr').hidden = false; $('sErr').textContent = e.message; }); };
+  $('sErr').hidden = true;
+  const rw = (S.riwayat || {})[s.id] || [];
+  put($('sRiwayat'), rw.length ? [h('label', { style: 'display:block;font-weight:700;font-size:13.5px;margin-top:12px' }, 'Pernah mendukung'), rw.map(x => h('div', { class: 'ln' }, h('div', { class: 'l' }, x.kelas), h('span', { class: 'v' }, /^Uang \d/.test(x.isi) ? rp(x.isi.slice(5)) : x.isi)))] : null);
+  $('sOk').onclick = () => {
+    const o = { id: s.id || '', jenis: jenis }; Object.keys(f).forEach(i => { o[f[i]] = $(i).value.trim(); });
+    // Complete data only (Ninette's rule): say everything that is missing at once
+    const kurang = [!jenis && 'jenis', !o.nama && 'nama', jenis === 'Venue' && !o.tempat && 'nama tempat', !s.logo && !logoBaru && 'logo', !o.cp && 'nama CP', !o.wa && 'WA CP', !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email) && 'email'].filter(Boolean);
+    if (kurang.length) { $('sErr').hidden = false; $('sErr').textContent = 'Lengkapi dulu: ' + kurang.join(', ') + '.'; return; }
+    if (logoBaru) o.logoFile = { type: logoBaru.type, data: logoBaru.data };
+    $('sDlg').close(); catatan('⟳ Menyimpan sponsor…');
+    api('adminSponsorSimpan', o).then(r => { tampil(r); simpanList(r); catatan('✓ Tersimpan', 'ok'); }).catch(e => catatan('⚠️ ' + e.message, 'err'));
+  };
+  $('sDlg').showModal();
+}
+$('spBaru').onclick = () => sponsor(null);
+
+mulai();
+</script>
+<!-- Shared pop-up behaviour, put before </body> by build-web.py:
+     a ✕ button at the top, tap outside to close, and a warning first when something was typed and not saved.
+     A page calls dlgClean(dialog) after saving, and dlgTouch(dialog) for changes that are not form fields. -->
+<style>
+dialog{position:fixed}
+/* Pop-ups glide in and out instead of jumping */
+dialog{opacity:0;transform:translateY(18px) scale(.96);transition:opacity .2s ease,transform .32s cubic-bezier(.2,1.1,.3,1),overlay .32s allow-discrete,display .32s allow-discrete}
+dialog[open]{opacity:1;transform:none}
+@starting-style{dialog[open]{opacity:0;transform:translateY(18px) scale(.96)}}
+dialog::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0);transition:background-color .25s ease,backdrop-filter .25s ease,overlay .32s allow-discrete,display .32s allow-discrete}
+dialog[open]::backdrop{background-color:rgba(15,28,40,.42)!important;backdrop-filter:blur(2px)}
+@starting-style{dialog[open]::backdrop{background-color:rgba(15,28,40,0)!important;backdrop-filter:blur(0)}}
+/* No lonely last words: text wraps evenly on every page */
+p,li,small,label,.muted{text-wrap:balance}
+h1,h2,h3{text-wrap:balance}
+/* Buttons give a small press, so a tap feels answered */
+button,.btn,a.btn,.tile{transition:transform .12s ease,background-color .15s,box-shadow .15s,opacity .15s}
+button:active:not(:disabled),.btn:active,.tile:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){dialog,dialog::backdrop,button,.btn,.tile{transition:none!important}dialog{transform:none}}
+.dx{position:absolute;top:10px;right:10px;z-index:5;width:34px;height:34px;border-radius:50%;border:0;background:#eef1f4;color:#33404c;font:700 16px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.dx:hover{background:#dfe5ea}
+dialog .dlg h2,dialog .dlg>b:first-child{padding-right:40px}
+#psConfirm{width:min(360px,calc(100% - 32px));border:0;border-radius:18px;padding:0}
+#psConfirm .in{padding:18px}
+#psConfirm h2{margin:0 0 6px;font-size:17px;padding:0;font-family:inherit;text-transform:none;color:#1f2d3a}
+#psConfirm p{margin:0 0 14px;color:#5e6c78;font-size:14px}
+#psConfirm .row2{display:flex;gap:8px}
+#psConfirm button{flex:1;font:inherit;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid #d5e3ee;background:#fff;color:#1f2d3a;cursor:pointer}
+#psConfirm button.tutup{background:#c0392b;border-color:#c0392b;color:#fff}
+/* TEKS RAPI (aturan tetap Pound.Sky, lihat .agents/skills/pound-sky-dev): tidak boleh ada 1-2 kata menggantung
+   sendirian di baris terakhir. Teks pendek diseimbangkan otomatis; frasa yang tidak boleh terpisah dibungkus .nw */
+body{text-wrap:balance}
+input,textarea,select,option{text-wrap:wrap}
+.nw{white-space:nowrap}
+</style>
+<script>
+(function () {
+  // Fields that count as "something was filled in" (search boxes do not)
+  const FIELD = 'input:not([type=search]):not([type=file]):not([type=hidden]):not([data-nodirty]),select:not([data-nodirty]),textarea:not([data-nodirty])';
+  const cf = document.createElement('dialog');
+  cf.id = 'psConfirm';
+  cf.innerHTML = '<div class="in"><h2>Tutup tanpa menyimpan?</h2><p>Isian di sini belum disimpan dan akan hilang.</p>' +
+    '<div class="row2"><button type="button" data-a="stay">Lanjut Isi</button><button type="button" class="tutup" data-a="close">Tutup</button></div></div>';
+  document.body.append(cf);
+  let target = null;
+  cf.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]');
+    if (!b) return;
+    cf.close();
+    if (b.dataset.a === 'close' && target) { target._touched = false; target.close(); }
+    target = null;
+  });
+  function tryClose(d) {
+    if (d._touched) { target = d; cf.showModal(); } else d.close();
+  }
+  window.dlgClean = d => { if (d) d._touched = false; };
+  window.dlgTouch = d => { if (d) d._touched = true; };
+  window.dlgTryClose = tryClose;
+  function enhance(d) {
+    if (d._enh || d === cf) return;
+    d._enh = true;
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'dx'; x.setAttribute('aria-label', 'Tutup'); x.textContent = '✕';
+    x.onclick = () => tryClose(d);
+    d.prepend(x);
+    // Only typing or picking by the user counts, not fields the page fills in itself
+    const mark = e => { if (e.isTrusted && e.target.matches && e.target.matches(FIELD)) d._touched = true; };
+    d.addEventListener('input', mark);
+    d.addEventListener('change', mark);
+    // A click on the dark area outside lands on the dialog element itself
+    d.addEventListener('pointerdown', e => { d._down = e.target === d; });
+    d.addEventListener('click', e => {
+      if (e.target !== d || !d._down) return;
+      const r = d.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) tryClose(d);
+    });
+    d.addEventListener('cancel', e => { if (d._touched) { e.preventDefault(); tryClose(d); } });
+    new MutationObserver(() => { if (!d.open) d._touched = false; }).observe(d, { attributes: true, attributeFilter: ['open'] });
+  }
+  document.querySelectorAll('dialog').forEach(enhance);
+})();
+</script>
+
+<!-- Sound, vibration and small motion for every Pound.Sky page. build-web.py puts this right before </body>.
+     Sounds are made in the browser (Web Audio), no files to download. Switch: localStorage psEfek = '0' (off).
+     window.psEfek = { tap(), ok(), salah(), nyala(), atur(bool) } for pages that want to call it themselves. -->
+<style>
+/* The soft fade between pages (view transition) is put in <head> by build-web.py: the browser only reads it there. */
+/* A message that went wrong gives a small shake */
+@keyframes psGoyang{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.psGoyang{animation:psGoyang .4s ease}
+/* A success message pops in */
+@keyframes psMuncul{0%{transform:scale(.94);opacity:.4}60%{transform:scale(1.02)}100%{transform:none;opacity:1}}
+.psMuncul{animation:psMuncul .32s cubic-bezier(.2,1.3,.4,1)}
+/* No zooming: the page keeps one size (pinch and double-tap off; viewport meta set by build-web.py) */
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){.psGoyang,.psMuncul{animation:none}}
+</style>
+<script>
+(function () {
+  if (window.psEfek) return;
+  // iPhone Safari ignores user-scalable=no: stop the pinch gesture here (touch-action above stops double-tap zoom)
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
+  document.addEventListener('touchmove', function (e) { if (e.scale !== undefined && e.scale !== 1) e.preventDefault(); }, { passive: false });
+  var KEY = 'psEfek';
+  var nyala = function () { return localStorage.getItem(KEY) !== '0'; };
+  var ctx = null;
+  // iPhone: mix with music and follow the silent switch
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) { /* older browser */ }
+  function audio() {
+    if (!ctx) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ctx = new A(); }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  // One short note: frequency from f1 to f2, length in seconds, starting a bit later
+  function nada(f1, f2, len, vol, jenis, mulai) {
+    var c = audio(); if (!c) return;
+    var t = c.currentTime + (mulai || 0), o = c.createOscillator(), g = c.createGain();
+    o.type = jenis || 'sine';
+    o.frequency.setValueAtTime(f1, t);
+    o.frequency.exponentialRampToValueAtTime(f2, t + len);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + len + 0.02);
+  }
+  // iPhone has no navigator.vibrate; tapping a hidden switch gives a tick there (iOS 18+, only right after a tap)
+  var sw = null;
+  function getar(pola) {
+    if (navigator.vibrate) { try { navigator.vibrate(pola); } catch (e) { /* blocked */ } return; }
+    if (!sw) {
+      sw = document.createElement('label'); sw.setAttribute('aria-hidden', 'true');
+      sw.style.cssText = 'position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+      var i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
+      sw.append(i); document.body.append(sw);
+    }
+    sw.click();
+  }
+  var E = window.psEfek = {
+    nyala: nyala,
+    atur: function (on) { localStorage.setItem(KEY, on ? '1' : '0'); if (on) E.ok(); },
+    tap: function () { if (!nyala()) return; nada(880, 620, 0.05, 0.035, 'sine'); getar(6); },
+    ok: function () { if (!nyala()) return; nada(784, 784, 0.1, 0.05, 'triangle'); nada(1175, 1175, 0.16, 0.05, 'triangle', 0.08); getar(12); },
+    salah: function () { if (!nyala()) return; nada(240, 200, 0.12, 0.05, 'square'); nada(200, 160, 0.16, 0.05, 'square', 0.13); getar([35, 50, 35]); }
+  };
+
+  // Every tap on something tappable gives a soft tick
+  var TAP = 'button,a[href],summary,select,label,[role=button],[role=tab],input[type=checkbox],input[type=radio]';
+  var tadi = 0;
+  document.addEventListener('pointerdown', function (e) {
+    if (e.button > 0 || !nyala()) return;
+    var el = e.target.closest && e.target.closest(TAP);
+    if (!el) { var t = e.target; while (t && t !== document.body && getComputedStyle(t).cursor !== 'pointer') t = t.parentElement; el = t && t !== document.body ? t : null; }
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+    tadi = Date.now();
+    E.tap();
+  }, { capture: true, passive: true });
+
+  // Messages: a red .err appearing buzzes and shakes, a green .ok (or a saved bar) chimes and pops
+  var jeda = 0;
+  function cek(el) {
+    if (!el || el.nodeType !== 1 || el.hidden || !el.classList) return;
+    var c = el.classList, salah = c.contains('err'), ok = c.contains('ok') && !c.contains('tag') && !c.contains('pill') && !c.contains('chip');
+    if (!salah && !ok) return;
+    if (!el.textContent.trim() || el.offsetParent === null) return;
+    if (Date.now() - jeda < 350) return; jeda = Date.now();
+    if (salah) { E.salah(); el.classList.remove('psGoyang'); void el.offsetWidth; el.classList.add('psGoyang'); }
+    else { E.ok(); el.classList.remove('psMuncul'); void el.offsetWidth; el.classList.add('psMuncul'); }
+  }
+  // Only after the person has used the page (no sound for messages shown while it first loads)
+  function aktif() { return tadi && Date.now() - tadi < 60000; }
+  new MutationObserver(function (list) {
+    if (!aktif()) return;
+    list.forEach(function (m) {
+      if (m.type === 'attributes') cek(m.target);
+      else m.addedNodes.forEach(function (n) { if (n.nodeType !== 1) return; cek(n); if (n.querySelectorAll) n.querySelectorAll('.err,.ok').forEach(cek); });
+    });
+  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+})();
+</script>
+
+</body>
+</html>

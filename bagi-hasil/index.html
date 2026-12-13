@@ -304,7 +304,7 @@ input,textarea,select,option{text-wrap:wrap}
     <li class="snav-sep">UANG</li>
     <li><a class="snav-item" data-page="keuangan" href="../keuangan/" title="Keuangan"><span class="ic">💰</span><span class="snav-lbl">Keuangan</span></a></li>
     <li><a class="snav-item" data-page="bagi-hasil" href="../bagi-hasil/" title="Bagi Hasil"><span class="ic">🤝</span><span class="snav-lbl">Bagi Hasil</span></a></li>
-    <li><a class="snav-item" data-page="sponsor" href="../bagi-hasil/#sponsor" title="Sponsor & Venue"><span class="ic">🏷️</span><span class="snav-lbl">Sponsor & Venue</span></a></li>
+    <li><a class="snav-item" data-page="sponsor" href="../sponsor/" title="Sponsor & Venue"><span class="ic">🏷️</span><span class="snav-lbl">Sponsor & Venue</span></a></li>
     <li class="snav-sep">PERLENGKAPAN</li>
     <li><a class="snav-item" data-page="ripstix" href="../ripstix/" title="Ripstix"><span class="ic">🥢</span><span class="snav-lbl">Ripstix</span></a></li>
     <li><a class="snav-item" data-page="freebies" href="../freebies/" title="Freebies"><span class="ic">🎁</span><span class="snav-lbl">Freebies</span></a></li>
@@ -407,10 +407,9 @@ input,textarea,select,option{text-wrap:wrap}
   </section>
   <section id="app" hidden>
     <div class="top"><small>POUND.SKY · ADMIN</small><h1>Bagi Hasil</h1></div>
-    <div class="tabs" role="group" aria-label="Bagian"><button type="button" data-t="kelas" aria-pressed="true">🤝 Kelas & Event</button><button type="button" data-t="sponsor" aria-pressed="false">🏷️ Sponsor</button><button type="button" data-t="laporan" aria-pressed="false">📄 Laporan</button></div>
+    <div class="tabs" role="group" aria-label="Bagian"><button type="button" data-t="kelas" aria-pressed="true">🤝 Kelas & Event</button><button type="button" data-t="laporan" aria-pressed="false">📄 Laporan</button></div>
     <div id="vKelas"><div class="panel"><div class="saring" id="saring"></div><div class="bhList" id="kList"><p class="muted"><span class="spin"></span> Memuat…</p></div></div></div>
     <div id="vDetail" hidden></div>
-    <div id="vSponsor" hidden><div class="panel"><h2>🏷️ Sponsor</h2><div id="spList"></div><button type="button" class="tambah" id="spBaru">+ Sponsor Baru</button></div></div>
     <div id="vLaporan" hidden><div class="panel"><h2>📄 Laporan Keuangan</h2>
       <div class="field"><label for="lpBulan">Periode</label><select id="lpBulan"></select></div>
       <button type="button" class="btn" id="lpUnduh" style="width:100%;margin-top:12px">📄 Unduh PDF</button>
@@ -464,29 +463,6 @@ input,textarea,select,option{text-wrap:wrap}
     <div class="field"><label for="tMet">Dari rekening</label><select id="tMet"></select></div>
   </div>
   <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="tOk">Simpan</button></div>
-</div></dialog>
-<dialog id="sDlg" aria-labelledby="sT"><div class="dlg">
-  <h2 id="sT">🏷️ Sponsor</h2>
-  <div class="field"><label>Jenis *</label><div class="seg" id="sJenis"></div><small class="muted" id="sJenisInfo"></small></div>
-  <div class="field"><label for="sNama">Nama PT / Brand *</label><input type="text" id="sNama" maxlength="60" placeholder="contoh: PT Segar Jaya / Pocari Sweat"></div>
-  <div class="field" id="sTempatWrap" hidden><label for="sTempat">Nama Tempat di Jadwal Kelas *</label><input type="text" id="sTempat" maxlength="80" list="sTempatList" placeholder="contoh: Mubar Coffee"><datalist id="sTempatList"></datalist><small class="muted">Logo ini muncul di poster setiap kelas di tempat ini.</small></div>
-  <div class="field"><label for="sLogo">Logo *</label>
-    <div class="lgPilih"><span class="lgPrev" id="sLogoPrev">🏷️</span><div><input type="file" id="sLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden><button type="button" class="btn ghost small" id="sLogoBtn">Pilih Logo</button>
-    <small class="muted" id="sLogoAda" style="display:block;margin-top:4px">PNG tanpa latar paling bagus. Maks. 5 MB.</small></div></div></div>
-  <div class="field"><label for="sProduk">Produk</label><input type="text" id="sProduk" maxlength="60" placeholder="contoh: minuman isotonik"></div>
-  <div class="grid2">
-    <div class="field"><label for="sCp">Nama CP *</label><input type="text" id="sCp" maxlength="60"></div>
-    <div class="field"><label for="sWa">WA CP *</label><input type="tel" id="sWa" maxlength="20" inputmode="tel" placeholder="08…"></div>
-  </div>
-  <div class="grid2">
-    <div class="field"><label for="sIg">Instagram</label><input type="text" id="sIg" maxlength="60" placeholder="@…"></div>
-    <div class="field"><label for="sEmail">Email *</label><input type="email" id="sEmail" maxlength="80"></div>
-  </div>
-  <small class="muted" style="display:block;margin-top:8px">* Wajib diisi. Data belum lengkap tidak bisa disimpan.</small>
-  <div class="field"><label for="sCat">Catatan</label><textarea id="sCat" maxlength="300" placeholder="contoh: minta logo di poster dan story"></textarea></div>
-  <div id="sRiwayat"></div>
-  <div class="err" id="sErr" hidden></div>
-  <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="sOk">Simpan</button></div>
 </div></dialog>
 <script>
 window.POUND_API = 'https://script.google.com/macros/s/AKfycbym-CJkjd1uZvY1mi3eGNnJHnL4nTl1sLPn-GU3h-FrkeQALnT_MB_ZwrdSWff4BXIJ/exec';
@@ -592,7 +568,6 @@ const proLabel = p => p.id === S.k.base.ninette ? 'Pro Ninette' : (p.jenis === '
 
 function tampil(d) {
   S.d = d;
-  if (!S.rwMinta) { S.rwMinta = true; api('adminSponsor').then(r => { S.riwayat = r.riwayat; if (S.d) { S.d.sponsor = r.sponsor; simpanList(S.d); tampilSponsor(); } }).catch(() => { S.rwMinta = false; }); }
   const ada = d.kelas.some(k => k.gabungan);
   if (!ada) S.saring = 'semua';
   put($('saring'), [['gabungan', 'Gabungan & event'], ['semua', 'Semua kelas']].map(([v, l]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(S.saring === v),
@@ -607,11 +582,10 @@ function tampil(d) {
     : h('p', { class: 'muted' }, S.saring === 'gabungan' ? 'Belum ada kelas gabungan atau event.' : 'Belum ada kelas.'),
     h('p', { class: 'muted', style: 'margin:10px 0 0;font-size:12.5px' }, 'Kelas sebelum tanggal mulai pencatatan sudah diurus manual, jadi tidak tampil di sini.'));
   put($('lpBulan'), h('option', { value: '' }, 'Semua catatan'), d.bulan.map(b => h('option', { value: b, selected: b === d.bulan[0] }, ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][Number(b.slice(5)) - 1] + ' ' + b.slice(0, 4))));
-  tampilSponsor();
 }
 function tab(t) {
   document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.t === t)));
-  $('vKelas').hidden = t !== 'kelas' || !!S.id; $('vDetail').hidden = t !== 'kelas' || !S.id; $('vSponsor').hidden = t !== 'sponsor'; $('vLaporan').hidden = t !== 'laporan';
+  $('vKelas').hidden = t !== 'kelas' || !!S.id; $('vDetail').hidden = t !== 'kelas' || !S.id; $('vLaporan').hidden = t !== 'laporan';
 }
 document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => tab(b.dataset.t); });
 
@@ -697,12 +671,13 @@ function detail() {
 function tambahMasuk() {
   const set = j => { S.mJenis = j; put($('mJenis'), ['Stand', 'Sponsor', 'Lainnya'].map(v => h('button', { type: 'button', 'aria-pressed': String(v === j), onclick: () => set(v) }, v)));
     $('mSpWrap').hidden = j !== 'Sponsor'; $('mNamaWrap').hidden = j === 'Sponsor'; };
-  opsi($('mSp'), S.d.sponsor.length ? S.d.sponsor.map(s => ({ v: s.id, l: s.nama })) : [{ v: '', l: 'Belum ada, tambah di tab Sponsor' }]);
+  const spOk = S.d.sponsor.filter(s => s.jenis !== 'Venue');
+  opsi($('mSp'), spOk.length ? spOk.map(s => ({ v: s.id, l: s.nama })) : [{ v: '', l: 'Belum ada, tambah di menu Sponsor & Venue' }]);
   opsi($('mMet'), met()); ['mNama', 'mRp', 'mKet'].forEach(i => { $(i).value = ''; }); $('mErr').hidden = true; set('Stand');
   $('mOk').onclick = () => {
     const sp = S.mJenis === 'Sponsor' ? S.d.sponsor.find(s => s.id === $('mSp').value) : null;
     const o = { jenis: S.mJenis, nama: sp ? sp.nama : $('mNama').value.trim(), sponsorId: sp ? sp.id : '', rp: angka($('mRp').value), metode: $('mMet').value, ket: $('mKet').value.trim() };
-    if (S.mJenis === 'Sponsor' && !sp) { $('mErr').hidden = false; $('mErr').textContent = 'Tambah sponsornya dulu di tab Sponsor.'; return; }
+    if (S.mJenis === 'Sponsor' && !sp) { $('mErr').hidden = false; $('mErr').textContent = 'Tambah sponsornya dulu di menu Sponsor & Venue.'; return; }
     if (!o.rp) { $('mErr').hidden = false; $('mErr').textContent = 'Isi jumlahnya.'; return; }
     S.k.data.pemasukan.push(o); $('mDlg').close(); ubah();
   };
@@ -724,7 +699,7 @@ function tambahBiaya() {
   $('bDlg').showModal();
 }
 function tambahBarang() {
-  opsi($('gSp'), [{ v: '', l: 'Tanpa nama sponsor' }].concat(S.d.sponsor.map(s => ({ v: s.id, l: s.nama }))));
+  opsi($('gSp'), [{ v: '', l: 'Tanpa nama sponsor' }].concat(S.d.sponsor.filter(s => s.jenis !== 'Venue').map(s => ({ v: s.id, l: s.nama }))));
   ['gBarang', 'gNamaStok', 'gQty'].forEach(i => { $(i).value = ''; }); $('gStok').checked = false; $('gStokWrap').hidden = true; $('gErr').hidden = true;
   $('gStok').onchange = () => { $('gStokWrap').hidden = !$('gStok').checked; };
   $('gOk').onclick = () => {
@@ -765,75 +740,8 @@ function pdf(proId) {
 }
 $('lpUnduh').onclick = () => { catatan('⟳ Membuat PDF…'); api('adminLaporanPdf', $('lpBulan').value).then(r => { catatan('✓ PDF siap', 'ok'); unduh(r); }).catch(e => catatan('⚠️ ' + e.message, 'err')); };
 
-/* ---------- Sponsors ---------- */
-const driveId = u => (String(u).match(/[-\w]{25,}/) || [''])[0];
-function tampilSponsor() {
-  const list = S.d.sponsor || [];
-  const kartu = s => h('button', { type: 'button', class: 'sp', onclick: () => sponsor(s) },
-    s.logo ? h('img', { src: 'https://drive.google.com/thumbnail?id=' + driveId(s.logo) + '&sz=w160', alt: 'Logo ' + s.nama, loading: 'lazy' }) : h('span', { class: 'lg' }, '🏷️'),
-    h('span', { class: 'nm' }, h('b', {}, s.nama, s.lengkap === false ? h('span', { class: 'chip warn' }, 'Belum Lengkap') : null),
-      h('small', {}, [s.jenis === 'Venue' ? '📍 ' + (s.tempat || 'tempat belum diisi') : s.produk, s.cp ? 'CP ' + s.cp : '', s.wa].filter(Boolean).join(' · '))));
-  const venue = list.filter(s => s.jenis === 'Venue'), lain = list.filter(s => s.jenis !== 'Venue');
-  put($('spList'), list.length ? [venue.length ? [h('p', { class: 'spH' }, '📍 Venue (Tempat Kelas)'), venue.map(kartu)] : null, lain.length ? [h('p', { class: 'spH' }, '🏷️ Sponsor'), lain.map(kartu)] : null]
-    : h('p', { class: 'muted', style: 'margin:0' }, 'Belum ada sponsor.'));
-}
-/** Big photos are shrunk in the browser (longest side 600 px) so the poster maker loads them fast; transparency is kept. */
-function logoKecil(file) {
-  return new Promise((ok, no) => {
-    const rd = new FileReader();
-    rd.onerror = () => no(new Error('Logo tidak bisa dibaca.'));
-    rd.onload = () => {
-      if (file.type === 'image/svg+xml') return ok({ type: file.type, data: String(rd.result).split(',')[1], url: rd.result });
-      const im = new Image();
-      im.onerror = () => no(new Error('Logo tidak bisa dibaca.'));
-      im.onload = () => {
-        const k = Math.min(1, 600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
-        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
-        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        let url = c.toDataURL('image/webp', .92); if (!/^data:image\/webp/.test(url)) url = c.toDataURL('image/png');
-        ok({ type: url.slice(5, url.indexOf(';')), data: url.split(',')[1], url: url });
-      };
-      im.src = rd.result;
-    };
-    rd.readAsDataURL(file);
-  });
-}
-function sponsor(s) {
-  s = s || {};
-  const f = { sNama: 'nama', sProduk: 'produk', sCp: 'cp', sWa: 'wa', sIg: 'ig', sEmail: 'email', sCat: 'catatan', sTempat: 'tempat' };
-  Object.keys(f).forEach(i => { $(i).value = s[f[i]] || ''; });
-  let jenis = s.jenis || '', logoBaru = null;
-  const setJenis = j => { jenis = j;
-    put($('sJenis'), [['Venue', '📍 Venue'], ['Sponsor', '🏷️ Sponsor']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(v === j), onclick: () => setJenis(v) }, l)));
-    $('sTempatWrap').hidden = j !== 'Venue';
-    $('sJenisInfo').textContent = j === 'Venue' ? 'Tempat kelas. Logonya tampil di samping logo Pound.Sky di poster.' : j === 'Sponsor' ? 'Mendukung event: uang, barang, atau freebies.' : ''; };
-  setJenis(jenis);
-  put($('sTempatList'), [...new Set((S.d.kelas || []).map(k => k.lokasi).filter(Boolean))].map(l => h('option', { value: l })));
-  const prev = url => { const el = $('sLogoPrev'); el.textContent = url ? '' : '🏷️'; el.classList.toggle('ada', !!url); el.style.backgroundImage = url ? 'url("' + url + '")' : ''; };
-  prev(s.logo ? 'https://drive.google.com/thumbnail?id=' + driveId(s.logo) + '&sz=w300' : '');
-  $('sLogo').value = ''; $('sLogoAda').textContent = s.logo ? 'Ketuk Ganti Logo untuk memakai file lain.' : 'PNG tanpa latar paling bagus. Maks. 5 MB.';
-  $('sLogoBtn').textContent = s.logo ? 'Ganti Logo' : 'Pilih Logo'; $('sLogoBtn').onclick = () => $('sLogo').click();
-  $('sLogo').onchange = () => { const file = $('sLogo').files[0]; if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { $('sErr').hidden = false; $('sErr').textContent = 'File logo terlalu besar (maks. 5 MB).'; return; }
-    logoKecil(file).then(x => { logoBaru = x; prev(x.url); $('sErr').hidden = true; }).catch(e => { $('sErr').hidden = false; $('sErr').textContent = e.message; }); };
-  $('sErr').hidden = true;
-  const rw = (S.riwayat || {})[s.id] || [];
-  put($('sRiwayat'), rw.length ? [h('label', { style: 'display:block;font-weight:700;font-size:13.5px;margin-top:12px' }, 'Pernah mendukung'), rw.map(x => h('div', { class: 'ln' }, h('div', { class: 'l' }, x.kelas), h('span', { class: 'v' }, /^Uang \d/.test(x.isi) ? rp(x.isi.slice(5)) : x.isi)))] : null);
-  $('sOk').onclick = () => {
-    const o = { id: s.id || '', jenis: jenis }; Object.keys(f).forEach(i => { o[f[i]] = $(i).value.trim(); });
-    // Complete data only (Ninette's rule): say everything that is missing at once
-    const kurang = [!jenis && 'jenis', !o.nama && 'nama', jenis === 'Venue' && !o.tempat && 'nama tempat', !s.logo && !logoBaru && 'logo', !o.cp && 'nama CP', !o.wa && 'WA CP', !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email) && 'email'].filter(Boolean);
-    if (kurang.length) { $('sErr').hidden = false; $('sErr').textContent = 'Lengkapi dulu: ' + kurang.join(', ') + '.'; return; }
-    if (logoBaru) o.logoFile = { type: logoBaru.type, data: logoBaru.data };
-    $('sDlg').close(); catatan('⟳ Menyimpan sponsor…');
-    api('adminSponsorSimpan', o).then(r => { S.d.sponsor = r.sponsor; S.riwayat = r.riwayat; simpanList(S.d); tampilSponsor(); catatan('✓ Tersimpan', 'ok'); }).catch(e => catatan('⚠️ ' + e.message, 'err'));
-  };
-  $('sDlg').showModal();
-}
-// Opened from the menu "Sponsor & Venue": ../bagi-hasil/#sponsor
-if (location.hash === '#sponsor') tab('sponsor');
-addEventListener('hashchange', () => { if (location.hash === '#sponsor') tab('sponsor'); });
-$('spBaru').onclick = () => sponsor(null);
+// The sponsor list now has its own menu (Sponsor & Venue); old links to #sponsor go there
+if (location.hash === '#sponsor') location.replace('../sponsor/');
 
 mulai();
 </script>
