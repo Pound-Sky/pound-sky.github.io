@@ -127,6 +127,46 @@ input[type=search],input[type=text],input[type=tel],input[type=password],select{
 a{color:var(--deep)}
 .fab{position:fixed;right:16px;bottom:18px;z-index:5;box-shadow:0 8px 20px rgba(0,0,0,.25);border-radius:999px;padding:12px 18px;font-size:15px}
 dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px)}
+/* DoorPrize draw (13 Des 2026): soft wheel in the site's pastels, the class colour only on the rim, pointer and buttons */
+dialog.undi{background:linear-gradient(180deg,#f3f9fd 0%,#e3f1fa 100%)}
+.uTop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.uX{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:var(--deep);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(20,30,40,.12)}
+.uKartu{background:#fff;border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 6px 18px rgba(20,30,40,.06)}
+.uKartu h3{font-size:14px;margin:0 0 8px}
+.uLbl{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--muted,#5e7489);margin-bottom:8px}
+.uChip{display:flex;flex-wrap:wrap;gap:6px}
+.uChip button{font:inherit;font-weight:700;font-size:13px;border-radius:99px;padding:7px 12px;border:1.5px solid var(--line);background:#fff;color:#1d3d5c;cursor:pointer}
+.uChip button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.uChip button.sudah{color:#1e6b34;border-color:#bfe3c9;background:#e3f4e8}
+.uTambah{display:flex;gap:6px;margin-top:8px}.uTambah input{flex:1;min-width:0;font:inherit;font-size:15px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px}
+.uRoda{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:22px auto 0}
+.uRoda canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 7px #fff,0 0 0 11px var(--deep),0 14px 26px rgba(29,61,92,.18)}
+.uRoda .pin{position:absolute;left:50%;top:-16px;transform:translateX(-50%);width:30px;height:34px;z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.2))}
+.uRoda .hub{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff center/86% no-repeat;box-shadow:0 0 0 4px var(--deep),0 4px 10px rgba(0,0,0,.15)}
+.uIkut{text-align:center;font-size:13px;color:#5e7489;margin:22px 0 0}
+.uPutar{display:block;width:100%;margin-top:12px;padding:14px;font-size:17px;font-weight:800;border-radius:14px}
+.uLog{font-size:12.5px;color:#5e7489}.uLog div{padding:6px 0;border-top:1px dashed var(--line)}.uLog div:first-child{border:0}
+.uW{display:flex;align-items:center;gap:10px;padding:8px 0}.uW+.uW{border-top:1px solid var(--line)}
+.uW b{display:block;font-size:14.5px}.uW small{display:block;font-size:12px;color:#5e7489}
+.uW .ok{margin-left:auto;font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;background:#e3f4e8;color:#1e6b34;white-space:nowrap}
+.uLayar{position:fixed;inset:0;z-index:5;background:linear-gradient(180deg,#e6f4fc 0%,#c9e6f7 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;text-align:center}
+.uLayar[hidden]{display:none}
+.uLayar .uX{position:absolute;right:16px;top:16px}
+.uKecil{font-weight:700;letter-spacing:.2em;font-size:12px;color:#5e6c78}
+.uJudul{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(28px,7vw,44px);line-height:1.1;color:var(--deep);margin:6px 0 0}
+.uRoda.besar{width:min(78vw,62vh,560px);margin-top:34px}
+.uLayar .uPutar{width:min(320px,80vw);margin-top:34px}
+.uHasil{position:fixed;inset:0;z-index:6;background:rgba(10,20,30,.45);display:grid;place-items:center;padding:20px}
+.uHasil[hidden]{display:none}
+.uKartuHasil{background:#fff;border-radius:22px;padding:22px 18px 18px;text-align:center;width:min(380px,100%);animation:uIn .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes uIn{from{transform:scale(.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.uKartuHasil{animation:none}}
+.uKartuHasil .uLbl{margin:0}
+.uKartuHasil .av{width:76px;height:76px;border-radius:50%;margin:14px auto 10px;display:grid;place-items:center;font-family:Anton,sans-serif;font-size:32px;color:var(--deep);background:var(--soft);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--deep)}
+.uKartuHasil h3{font-family:Anton,sans-serif;font-weight:400;font-size:30px;text-transform:uppercase;margin:0;color:#1d3d5c;line-height:1.1}
+.uKartuHasil p{margin:6px 0 0;color:#5e7489;font-size:14px}
+.uKartuHasil .row{display:flex;gap:8px;margin-top:16px}.uKartuHasil .row .btn{flex:1;padding:12px}
+.uAlasan{margin-top:14px;text-align:left}.uAlasan .uChip button[aria-pressed=true]{background:#fff1c2;border-color:#f0a500;color:#7a4b00}
 dialog::backdrop{background:rgba(10,20,30,.45)}
 .fotoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:50vh;overflow:auto}
 .fotoGrid .ft{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#eef3f7;display:flex;align-items:center;justify-content:center;color:#8a99a6;font-size:12px;text-align:center}
@@ -472,11 +512,27 @@ input,textarea,select,option{text-wrap:wrap}
         <button type="button" class="btn ghost small" id="fotoBtn">📸 Foto Kenangan</button>
         <button type="button" class="btn ghost small" id="copyWa">Salin Nomor WA</button>
         <button type="button" class="btn ghost small" id="refresh">↻ Muat Ulang</button>
+        <button type="button" class="btn ghost small" id="undiBtn">🎡 Undi DoorPrize</button>
         <button type="button" class="btn small" id="catat" style="flex:1 1 100%">📒 Tutup Buku Kelas Ini</button>
       </div>
       <div id="catatHasil" hidden></div>
     </div>
     <div class="savebar" id="savebar" role="status" aria-live="polite" hidden></div>
+    <!-- DoorPrize draw: names = poses marked Hadir; the server picks and records every spin -->
+    <dialog id="undiDlg" class="undi" aria-labelledby="undiT">
+      <div class="dlg">
+        <div class="uTop"><div><h2 id="undiT">🎡 Undi DoorPrize</h2><p class="muted" id="undiSub" style="margin:0"></p></div><button type="button" class="uX" aria-label="Tutup" onclick="this.closest('dialog').close()">✕</button></div>
+        <div id="undiIsi"><p class="muted"><span class="spin"></span> Memuat…</p></div>
+      </div>
+      <div class="uLayar" id="uLayar" hidden>
+        <button type="button" class="uX" id="uLayarX" aria-label="Kembali">✕</button>
+        <small class="uKecil">POUND.SKY · DOORPRIZE</small>
+        <h2 class="uJudul" id="uLayarJudul"></h2>
+        <div class="uRoda besar" id="uLayarRoda"></div>
+        <button type="button" class="btn uPutar" id="uLayarPutar">Putar!</button>
+      </div>
+      <div class="uHasil" id="uHasil" hidden></div>
+    </dialog>
     <button type="button" class="btn fab" id="addOts">＋ OTS</button>
   </section>
 </main>
@@ -1267,6 +1323,106 @@ else if (PIN) {
   }).catch(e => { if ($('app').hidden || /PIN/.test(e.message)) showLogin(e.message); });
 }
 else showLogin();
+
+/* ---------- DoorPrize draw (13 Des 2026) ----------
+   The wheel shows the poses marked Hadir who have not won yet. Ninette taps Putar: the server picks and records the spin,
+   the wheel only shows it. Keep it (Simpan Pemenang) or spin again with a reason; both stay in the history. */
+const U = { d: null, hadiah: '', sudut: 0, nama: [], sibuk: false, putaran: null };
+const U_WARNA = ['#d8ecfa', '#ffe1ec', '#e8e2fb', '#fff1c4', '#daf3ea', '#ffe6d6'];
+function uGambar(cv) {
+  const px = cv.width, R = px / 2, c = cv.getContext('2d'), n = U.nama.length, a = Math.PI * 2 / Math.max(n, 1);
+  c.clearRect(0, 0, px, px); c.save(); c.translate(R, R); c.rotate(U.sudut);
+  if (!n) { c.fillStyle = '#eef3f7'; c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.fill(); }
+  U.nama.forEach((nm, i) => {
+    c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R, i * a - Math.PI / 2, (i + 1) * a - Math.PI / 2); c.closePath();
+    c.fillStyle = U_WARNA[i % U_WARNA.length]; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = px / 160; c.stroke();
+    c.save(); c.rotate(i * a + a / 2 - Math.PI / 2); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillStyle = '#1d3d5c';
+    const fs = Math.max(px / 30, Math.min(px / 17, (R * a) * .55)); c.font = '700 ' + fs + 'px "Plus Jakarta Sans",sans-serif';
+    let t = nm; while (c.measureText(t).width > R * .62 && t.length > 3) t = t.slice(0, -2) + '…';
+    c.fillText(t, R * .92, 0); c.restore();
+  });
+  c.restore();
+}
+function uRodaEl() {
+  const box = h('div', { class: 'uRoda' }), cv = h('canvas', { width: 640, height: 640, 'aria-label': 'Roda undian' });
+  const pin = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); pin.setAttribute('viewBox', '0 0 30 34'); pin.setAttribute('class', 'pin');
+  pin.innerHTML = '<path d="M15 33 3 8a12 12 0 1 1 24 0z" fill="var(--deep)" stroke="#fff" stroke-width="2.5"/>';
+  const hub = h('span', { class: 'hub' }); hub.style.backgroundImage = 'url("' + (document.querySelector('link[rel=icon]') || {}).href + '")';
+  box.append(pin, cv, hub); return box;
+}
+function uSemua() { document.querySelectorAll('#undiDlg canvas').forEach(uGambar); }
+function uTampil() {
+  const d = U.d, hd = d.hadiah, aktif = hd.find(x => x.n === U.hadiah) || hd.find(x => !x.oleh) || hd[0];
+  U.hadiah = aktif ? aktif.n : '';
+  if (!U.sibuk) U.nama = d.kandidat.map(x => x.nama);
+  const sudah = aktif && aktif.oleh;
+  const tambah = h('div', { class: 'uTambah', hidden: true }, h('input', { type: 'text', id: 'uBaru', maxlength: '40', placeholder: 'Nama hadiah, contoh: Voucher Mubar' }),
+    h('button', { type: 'button', class: 'btn small', onclick: () => { const v = $('uBaru').value.trim(); if (!v) return; if (!hd.some(x => x.n === v)) hd.push({ n: v, oleh: '' }); U.hadiah = v; uTampil(); } }, 'Tambah'));
+  const roda = uRodaEl();
+  put($('undiIsi'),
+    h('div', { class: 'uKartu' }, h('span', { class: 'uLbl' }, 'HADIAH'),
+      hd.length ? h('div', { class: 'uChip' }, hd.map(x => h('button', { type: 'button', class: x.oleh ? 'sudah' : '', 'aria-pressed': String(x.n === U.hadiah), onclick: () => { U.hadiah = x.n; uTampil(); } }, (x.oleh ? '✓ ' : '') + x.n)),
+        h('button', { type: 'button', onclick: () => { tambah.hidden = !tambah.hidden; if (!tambah.hidden) $('uBaru').focus(); } }, '＋ Hadiah Lain'))
+        : h('p', { class: 'muted', style: 'margin:0' }, 'DoorPrize belum diisi di Jadwal Kelas. Tambah hadiahnya di sini:'),
+      hd.length ? tambah : (tambah.hidden = false, tambah),
+      sudah ? h('p', { class: 'muted', style: 'margin:8px 0 0' }, '🏆 ' + aktif.n + ' sudah dimenangkan ' + aktif.oleh + '.') : null),
+    h('div', { class: 'uKartu', style: 'padding-bottom:16px' }, roda,
+      h('p', { class: 'uIkut' }, d.kandidat.length ? d.kandidat.length + ' poses hadir ikut diundi' : 'Belum ada yang ditandai Hadir. Tandai Hadir dulu di daftar kelas.'),
+      h('button', { type: 'button', class: 'btn uPutar', id: 'uPutar', disabled: !!(!U.hadiah || sudah || !d.kandidat.length || U.sibuk), onclick: uPutar }, sudah ? 'Sudah Diundi ✓' : 'Putar!'),
+      h('button', { type: 'button', class: 'btn ghost', style: 'width:100%;margin-top:8px', onclick: uLayar }, '📺 Tampilkan di Layar')),
+    h('div', { class: 'uKartu' }, h('h3', {}, '🏆 Pemenang'), d.menang.length ? d.menang.map(m => h('div', { class: 'uW' }, h('span', {}, h('b', {}, m.nama), h('small', {}, m.hadiah + ' · ' + m.jam)), h('span', { class: 'ok' }, '✓ Tersimpan')))
+      : h('p', { class: 'muted', style: 'margin:0' }, 'Belum ada pemenang.')),
+    h('div', { class: 'uKartu' }, h('h3', {}, '📜 Riwayat Undian'), d.log.length ? h('div', { class: 'uLog' }, d.log.slice().reverse().map(x => h('div', {},
+      x.jam + ' · ' + x.hadiah + ': ' + x.nama + ' · ' + (x.status === 'Menang' ? '✓ disimpan' : x.status === 'Diulang' ? '↻ diulang (' + x.alasan + ')' : 'belum diputuskan'))))
+      : h('p', { class: 'muted', style: 'margin:0' }, 'Belum ada putaran.')));
+  $('uLayarJudul').textContent = U.hadiah || 'DoorPrize';
+  $('uLayarPutar').disabled = !U.hadiah || !!sudah || !d.kandidat.length || U.sibuk;
+  if (!$('uLayar').hidden && !$('uLayarRoda').querySelector('canvas')) $('uLayarRoda').append(uRodaEl());
+  uSemua();
+}
+function uBuka() {
+  const k = S.data && S.data.kelas; if (!k) return;
+  $('undiSub').textContent = (k.nama || 'Kelas') + ' · ' + tgl(k.tanggal) + ' · ' + k.lokasi;
+  put($('undiIsi'), h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat…'));
+  $('undiDlg').showModal();
+  api('adminUndi', k.id).then(d => { U.d = d; uTampil(); })
+    .catch(e => put($('undiIsi'), h('div', { class: 'err' }, /tidak dikenal/i.test(e.message) ? 'Undian belum aktif: minta Ninette deploy Apps Script dulu (Kelola deployment → Versi baru).' : e.message)));
+}
+function uPutar() {
+  if (U.sibuk || !U.hadiah) return;
+  U.sibuk = true; ['uPutar', 'uLayarPutar'].forEach(i => { if ($(i)) $(i).disabled = true; });
+  api('adminUndiPutar', U.d.kelas.id, U.hadiah).then(r => {
+    U.putaran = r; U.nama = r.kandidat.map(x => x.nama);
+    const n = U.nama.length, a = Math.PI * 2 / n, i = Math.max(0, r.kandidat.findIndex(x => x.pid === r.pid)), T = Math.PI * 2;
+    const awal = U.sudut, target = -(i * a + a / 2), akhir = awal + 7 * T + (((target - awal) % T) + T) % T;
+    const mulai = performance.now(), lama = matchMedia('(prefers-reduced-motion: reduce)').matches ? 600 : 4200;
+    try { if (window.psEfek) psEfek.tap(); } catch (e) { /* sounds are optional */ }
+    (function f(t) {
+      const p = Math.min(1, (t - mulai) / lama); U.sudut = awal + (akhir - awal) * (1 - Math.pow(1 - p, 4)); uSemua();
+      if (p < 1) requestAnimationFrame(f); else { try { if (window.psEfek) psEfek.ok(); } catch (e) { /* optional */ } uHasil(r); }
+    })(mulai);
+  }).catch(e => { U.sibuk = false; uTampil(); catatanErr(e.message); });
+}
+function catatanErr(m) { $('undiIsi').prepend(h('div', { class: 'err', style: 'margin:0 0 8px' }, '⚠️ ' + m)); }
+function uHasil(r) {
+  let alasan = '';
+  const pilihan = ['Tidak ada di tempat', 'Sudah pulang', 'Salah tekan', 'Lainnya'];
+  const box = h('div', { class: 'uAlasan', hidden: true }, h('span', { class: 'uLbl' }, 'KENAPA DIPUTAR ULANG?'),
+    h('div', { class: 'uChip' }, pilihan.map(t => h('button', { type: 'button', 'aria-pressed': 'false', onclick: e => { alasan = t; box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.target))); ulang.disabled = false; } }, t))));
+  const putus = (simpan) => { kartu.querySelectorAll('.btn').forEach(b => { b.disabled = true; });
+    api('adminUndiPutus', r.id, simpan, alasan).then(d => { U.d = d; U.sibuk = false; $('uHasil').hidden = true; uTampil(); if (!simpan) uPutar(); })
+      .catch(e => { kartu.querySelectorAll('.btn').forEach(b => { b.disabled = false; }); kartu.append(h('div', { class: 'err' }, e.message)); }); };
+  const ulang = h('button', { type: 'button', class: 'btn ghost', onclick: () => { if (box.hidden) { box.hidden = false; ulang.textContent = 'Putar Lagi'; ulang.disabled = true; } else putus(false); } }, 'Putar Ulang');
+  const kartu = h('div', { class: 'uKartuHasil', role: 'dialog', 'aria-label': 'Pemenang' }, h('span', { class: 'uLbl' }, 'SELAMAT!'),
+    h('div', { class: 'av' }, (r.nama || '?').charAt(0).toUpperCase()), h('h3', {}, r.nama), h('p', {}, 'dapat ', h('b', { style: 'color:var(--deep)' }, U.hadiah)),
+    box, h('div', { class: 'row' }, ulang, h('button', { type: 'button', class: 'btn', onclick: () => putus(true) }, 'Simpan Pemenang')));
+  put($('uHasil'), kartu); $('uHasil').hidden = false;
+}
+function uLayar() { $('uLayar').hidden = false; if (!$('uLayarRoda').querySelector('canvas')) $('uLayarRoda').append(uRodaEl()); uTampil(); }
+$('uLayarX').onclick = () => { $('uLayar').hidden = true; };
+$('uLayarPutar').onclick = uPutar;
+$('undiBtn').onclick = uBuka;
+$('undiDlg').addEventListener('close', () => { $('uLayar').hidden = true; $('uHasil').hidden = true; });
 </script>
 <!-- Shared pop-up behaviour, put before </body> by build-web.py:
      a ✕ button at the top, tap outside to close, and a warning first when something was typed and not saved.

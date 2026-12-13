@@ -454,7 +454,9 @@ function dataPoster() {
   // Venue logo: from Sponsor & Venue data (Jenis Venue, its place = this class's location); the built-in two until that loads
   const lok = String(k.lokasi || '').toLowerCase().trim(), vs = (S.venue || []).find(v => v.tempat && v.tempat.toLowerCase().trim() === lok);
   const venue = vs ? (S.logoVenue[vs.id] || null) : (VENUE.find(v => v.cari.test(lok)) || null);
-  return { judul, pill, sisa, s1, s2, ots: otsLbl, minum, extra, malam: jamAngka >= 15, venue, dp: k.dp && (k.dp.n || k.dp.r) ? k.dp : null,
+  // sponsor logos for the bar: Tingkat 1, 2, 3, then freebies sponsors, each tier in Ninette's order
+  const urutT = ['1', '2', '3', 'fb'], spon = (k.spon || []).slice().sort((a, b) => urutT.indexOf(a.t) - urutT.indexOf(b.t)).map(x => S.logoSp[x.id]).filter(Boolean);
+  return { judul, pill, sisa, s1, s2, ots: otsLbl, minum, extra, malam: jamAngka >= 15, venue, dp: k.dp && (k.dp.n || k.dp.r) ? k.dp : null, spon,
     tgl: tglTeks(k.tgl), info: (k.jam ? k.jam + ' WIB · ' : '') + k.lokasi, kecil: t.kecil != null ? t.kecil : 'Bawa KTP & matras · ' + ig };
 }
 function ikonItem(nama) { return S.ikon[nama] || ((S.form && S.form.freebiesIkon) || {})[nama] || ikonUntuk(nama); }
@@ -524,6 +526,37 @@ function kadoSvg(P, tanya) {
 ${tanya ? `<circle cx="100" cy="116" r="30" fill="#fff" stroke="${P.kuning}" stroke-width="5"/><text x="100" y="134" font-family="Lilita One,Arial Black" font-size="50" fill="${P.u}" text-anchor="middle">?</text>` : ''}</svg>`;
 }
 const dpRahasia = D => D.dp.r || !D.dp.n;
+/* ---------- Sponsor bar at the bottom (approved 13 Des 2026) ----------
+   1-3 logos: "didukung oleh" inside the bar on the left; more: the words on top and the logos in rows of at most 5,
+   split evenly (9 -> 5 + 4). Date, link, wave, "Pro Ninette" and the DoorPrize all move up with the bar. */
+function bagiRata(list, maks) {
+  const baris = Math.ceil(list.length / maks), out = []; let i = 0;
+  for (let r = 0; r < baris; r++) { const isi = Math.ceil((list.length - i) / (baris - r)); out.push(list.slice(i, i + isi)); i += isi; }
+  return out;
+}
+function tataBawah(D) {
+  const n = (D.spon || []).length, BAWAH = 56;
+  const rows = n ? bagiRata(D.spon, 5) : [], inline = n && n <= 3, satu = rows.length === 1;
+  const hLogo = satu ? 58 : 48, rowH = Math.round(hLogo * 1.45);
+  const barH = !n ? 0 : inline ? 28 + rowH : 18 + 42 + 10 + rows.length * rowH + (rows.length - 1) * 10 + 20;
+  const tglBawah = n ? BAWAH + barH + 46 : 76, pitaH = tglBawah + 214 + 80, atas = 2000 - pitaH;
+  const namaTop = Math.min(1400, atas - 175);
+  return { n, BAWAH, rows, inline, hLogo, rowH, barH, tglBawah, pitaH, namaTop, dpY: Math.max(namaTop + 104, Math.min(atas - 30, 1330)) };
+}
+function sponCss(D, P, L) {
+  if (!L.n) return '';
+  return `.pst .pita{height:${L.pitaH}px}.pst .tgl{bottom:${L.tglBawah}px}.pst .lnk{bottom:${L.tglBawah + 8}px}.pst .nama{top:${L.namaTop}px}
+.pst .spn{position:absolute;left:84px;right:84px;bottom:${L.BAWAH}px;height:${L.barH}px;z-index:6;display:flex;${L.inline ? 'flex-direction:row;align-items:center;justify-content:center;gap:40px' : 'flex-direction:column;justify-content:center;gap:10px'};background:rgba(255,255,255,.94);border-radius:26px;padding:0 34px}
+.pst .spn .lb{font-family:"Patrick Hand",cursive;font-size:40px;line-height:1;color:${P.ut};white-space:nowrap;text-align:center}
+.pst .spn .rw{display:flex;justify-content:center;align-items:center;gap:44px;height:${L.rowH}px}
+.pst .spn img{width:auto;max-width:230px;object-fit:contain;display:block}`;
+}
+// each logo sized by its area: wide wordmarks about hLogo tall, square or tall logos up to the row height
+function sponImg(x, L) { const r = x.w / x.h || 1; return `<img src="${x.src}" alt="" style="height:${Math.round(Math.min(L.rowH, L.hLogo * Math.sqrt(3.4 / r)))}px">`; }
+function sponHtml(D, L) {
+  if (!L.n) return '';
+  return `<div class="spn"><span class="lb">didukung oleh</span>${L.inline ? L.rows[0].map(x => sponImg(x, L)).join('') : L.rows.map(r => `<div class="rw">${r.map(x => sponImg(x, L)).join('')}</div>`).join('')}</div>`;
+}
 // DoorPrize sticker: title and box are one group, tilted together; its bottom sits level with the "Pro Ninette" pill
 function dpCss(D, P, bawahY) {
   if (!D.dp) return '';
@@ -536,7 +569,8 @@ function dpCss(D, P, bawahY) {
 }
 function dpHtml(D, P) {
   if (!D.dp) return '';
-  const r = dpRahasia(D), ik = r ? kadoSvg(P, true) : /matras/i.test(D.dp.n) ? matrasSvg() : kadoSvg(P, false);
+  const r = dpRahasia(D), i = D.dp.i || '';
+  const ik = r ? kadoSvg(P, true) : i === 'matras' || (!i && /matras/i.test(D.dp.n)) ? matrasSvg() : i && i !== 'kado' && IKON[i] ? IKON[i] : kadoSvg(P, false);
   const bintang = '<path d="M0 -40 C 6 -8 8 -6 40 0 C 8 6 6 8 0 40 C -6 8 -8 6 -40 0 C -8 -6 -6 -8 0 -40 Z"/>';
   return `<div class="dp"><div class="bx"><span class="ik">${ik}</span><span class="n" data-fit="256">${esc(r ? 'Hadiah Rahasia' : D.dp.n)}</span></div><span class="t">DOORPRIZE!</span>
 <svg class="kl2" style="left:-20px;top:66px" viewBox="-40 -40 80 80" fill="${P.kuning}">${bintang}</svg><svg class="kl2" style="right:-16px;bottom:54px;width:30px" viewBox="-40 -40 80 80" fill="${P.kuning}">${bintang}</svg></div>`;
@@ -544,6 +578,7 @@ function dpHtml(D, P) {
 
 /* Klasik: pastel gradient, curved title, stickers left, free top right, wave band with date + link (no QR, 13 Des 2026) */
 function posterUtama(D, P, F, QR) {
+  const L = tataBawah(D);
   const css = `.pst{color:${P.ut};background:radial-gradient(circle at 50% 54%,rgba(255,255,255,.85) 0,rgba(255,255,255,.45) 330px,rgba(255,255,255,0) 600px),linear-gradient(168deg,${P.g[0]} 0%,${P.g[1]} 30%,${P.g[2]} 55%,${P.g[3]} 80%,${P.g[4]} 100%)}
 .pst .logo{position:absolute;top:70px;left:84px;width:150px;height:150px;border-radius:50%;border:7px solid #fff;box-shadow:0 0 0 5px ${P.u},0 14px 26px rgba(${P.rd},.3)}
 .pst .brand{position:absolute;top:122px;left:262px;font-weight:800;letter-spacing:.4em;font-size:38px;color:${P.u}}
@@ -576,7 +611,7 @@ function posterUtama(D, P, F, QR) {
 .pst .lnk i{display:block;font-style:normal;font-family:"Patrick Hand",cursive;font-size:34px;color:${P.ut};margin-top:6px}
 .pst .free{top:500px}
 .pst .free .s{left:-58px;top:150px;z-index:3;font-family:"Lilita One",cursive;font-size:40px;color:#fff;background:${P.free};padding:6px 20px 10px;border-radius:999px;transform:rotate(-10deg);text-shadow:none;box-shadow:0 6px 0 rgba(0,0,0,.15)}
-.pst .free .gbx{top:20px}.pst .free p{top:262px}` + GBX(P) + venueCss(D, P) + dpCss(D, P, 1504);
+.pst .free .gbx{top:20px}.pst .free p{top:262px}` + GBX(P) + venueCss(D, P) + dpCss(D, P, L.dpY) + sponCss(D, P, L);
   const html = `<svg class="lap" viewBox="0 0 1414 2000" aria-hidden="true"><defs>${KILAU}</defs>
 <g fill="none" stroke="#fff" stroke-width="3" opacity=".5"><path d="M-20 1180 C 250 1080 450 1300 720 1190 S 1180 1080 1440 1170"/><path d="M-20 1220 C 250 1120 450 1340 720 1230 S 1180 1120 1440 1210"/><path d="M-20 1260 C 250 1160 450 1380 720 1270 S 1180 1160 1440 1250"/></g>
 <g fill="#fff">${kl(1180, 110, .8)}${kl(240, 100, .5)}${kl(110, 560, .55)}${kl(1320, 1080, .5)}${kl(470, 650, .35)}</g><g fill="${P.kuning}">${kl(1290, 450, .45)}${kl(400, 1330, .4)}</g></svg>
@@ -594,7 +629,7 @@ ${D.ots ? `<div class="ots"><span>${D.ots.l}</span><b>${D.ots.h}</b></div>` : ''
 ${D.minum ? `<div class="free"><span class="s">Free!</span>${gambarGratis(D, P)}<p><b data-fit="326">${esc(D.minum)}</b>${D.extra.length ? `<i data-fit="326">${extraBaris(D)}</i>` : ''}</p></div>` : ''}
 <div class="pita"><svg viewBox="0 0 1414 410" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C 260 0 520 46 760 22 S 1200 0 1414 26 V 410 H 0 Z" fill="${P.u}"/></svg></div>
 <div class="tgl"><b data-fit="790">${esc(D.tgl)}</b><span data-fit="790">${esc(D.info)}</span><small data-fit="790">${esc(D.kecil)}</small></div>
-<div class="lnk"><span>Daftar di</span><b data-fit="452">pound-sky.github.io</b><i>✦ link di bio ✦</i></div>${dpHtml(D, P)}`;
+<div class="lnk"><span>Daftar di</span><b data-fit="452">pound-sky.github.io</b><i>✦ link di bio ✦</i></div>${dpHtml(D, P)}${sponHtml(D, L)}`;
   return { css, html };
 }
 
@@ -792,6 +827,7 @@ function qrWarna(warna) {
 /* ---------- Draw ---------- */
 let gambarNo = 0;
 async function gambar() {
+  pastikanSponsor();
   const D = dataPoster(); if (!D) return;
   const no = ++gambarNo;
   const P = PAL[S.tema] || PAL['Biru Langit'];
@@ -970,7 +1006,7 @@ if (navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', {
 
 /* ---------- Start ---------- */
 /* ---------- Venue logos from Sponsor & Venue (Bagi Hasil -> Sponsor) ---------- */
-S.venue = []; S.logoVenue = {};
+S.venue = []; S.logoVenue = {}; S.logoSp = {}; S.spMinta = {};
 /** Square opaque file -> 'kotak' (shown whole with a ring); a logo with see-through corners -> 'bentuk' (outline follows it). */
 function modeLogo(src) {
   return new Promise(ok => {
@@ -980,16 +1016,29 @@ function modeLogo(src) {
     im.onerror = () => ok('kotak'); im.src = src;
   });
 }
+/** A sponsor/venue logo as a data URL (the PNG export cannot draw pictures from other sites), kept on this device. */
+async function logoData(v) {
+  const key = 'psLogo:' + v.id, lama = (() => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } })();
+  let src = lama && lama.logo === v.logo ? lama.src : '';
+  if (!src) { const b = await api('adminSponsorLogo', v.id); src = 'data:' + b.type + ';base64,' + b.data; try { localStorage.setItem(key, JSON.stringify({ logo: v.logo, src: src })); } catch (e) { /* full */ } }
+  const ukur = await new Promise(ok => { const im = new Image(); im.onload = () => ok({ w: im.naturalWidth, h: im.naturalHeight }); im.onerror = () => ok({ w: 1, h: 1 }); im.src = src; });
+  return { src: src, mode: await modeLogo(src), w: ukur.w, h: ukur.h };
+}
 async function muatVenue() {
   let r; try { r = await api('adminSponsor'); } catch (e) { return; }
-  S.venue = (r.sponsor || []).filter(x => x.jenis === 'Venue' && x.logo && x.tempat);
-  for (const v of S.venue) {
-    const key = 'psLogo:' + v.id, lama = (() => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } })();
-    let src = lama && lama.logo === v.logo ? lama.src : '';
-    if (!src) { try { const b = await api('adminSponsorLogo', v.id); src = 'data:' + b.type + ';base64,' + b.data; try { localStorage.setItem(key, JSON.stringify({ logo: v.logo, src: src })); } catch (e) { /* full */ } } catch (e) { continue; } }
-    S.logoVenue[v.id] = { src: src, mode: await modeLogo(src) };
-  }
+  S.spAll = r.sponsor || [];
+  S.venue = S.spAll.filter(x => x.jenis === 'Venue' && x.logo && x.tempat);
+  for (const v of S.venue) { try { S.logoVenue[v.id] = await logoData(v); } catch (e) { /* skip */ } }
   gambar();
+}
+/** Loads the logos of the chosen class's sponsors once, then draws again. */
+function pastikanSponsor() {
+  const k = kelas(); if (!k || !S.spAll) return;
+  (k.spon || []).forEach(x => {
+    if (S.logoSp[x.id] || S.spMinta[x.id]) return;
+    const v = S.spAll.find(s => s.id === x.id); if (!v || !v.logo) return;
+    S.spMinta[x.id] = 1; logoData(v).then(d => { S.logoSp[x.id] = d; gambar(); }).catch(() => {});
+  });
 }
 function mulai(d) {
   masuk();

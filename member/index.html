@@ -535,6 +535,8 @@ dialog.evDlg{margin:auto auto 0;width:100%;max-width:520px;border-radius:22px 22
 .dcBox .ik{width:58px;height:58px;flex:none;background:#fff;border-radius:16px;display:grid;place-items:center}.dcBox .ik svg{width:40px;height:40px}
 .dcBox small{display:block;font:800 10px/1 "Plus Jakarta Sans",sans-serif;letter-spacing:.14em;color:var(--et)}
 .dcBox b{display:block;font-size:20px;line-height:1.2;margin-top:5px}
+.spB{display:flex;justify-content:center;align-items:center;gap:20px;margin:0 0 14px}
+.spLg{display:block;width:auto;max-width:calc((100% - (var(--n) - 1) * 20px) / var(--n));object-fit:contain;min-width:0}
 .dpBox{border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;background:#fff;box-shadow:0 0 0 2.5px var(--et),0 8px 18px rgba(0,0,0,.06)}
 .dpBox .ik{width:84px;height:66px;flex:none;display:block}.dpBox .ik svg{width:100%;height:100%;display:block}
 .dpBox b{display:block;font-size:16px;color:var(--et)}.dpBox small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
@@ -2126,7 +2128,35 @@ function ikonKado(warna, tanya) {
     '<path d="M100 52c-14-30-52-28-44-8 6 13 44 8 44 8zm0 0c14-30 52-28 44-8-6 13-44 8-44 8z" fill="#ffc93c"/>' +
     (tanya ? '<circle cx="100" cy="116" r="30" fill="#fff" stroke="#ffc93c" stroke-width="5"/><text x="100" y="134" font-family="Lilita One,Arial Black,sans-serif" font-weight="900" font-size="50" fill="' + warna + '" text-anchor="middle">?</text>' : '') + '</svg>';
 }
-function ikonDp(dp, warna) { return dp.rahasia || !dp.nama ? ikonKado(warna, true) : /matras/i.test(dp.nama) ? ikonMatras() : ikonKado(warna, false); }
+function ikonDp(dp, warna) {
+  if (dp.rahasia || !dp.nama) return ikonKado(warna, true);
+  if (dp.ikon === 'matras' || (!dp.ikon && /matras/i.test(dp.nama))) return ikonMatras();
+  return dp.ikon && dp.ikon !== 'kado' && dp.svg ? dp.svg : ikonKado(warna, false);
+}
+/* Sponsors in Detail Event (approved 13 Des 2026): Tingkat 1 "Dipersembahkan Oleh" big and alone, Tingkat 2-3 "Didukung Oleh",
+   freebies sponsors "Sponsor" smallest. Rows split evenly (9 -> 5 + 4) and centred; each logo sized by its area so a long
+   wordmark is not bigger than a square logo. */
+function bagiRata(list, maks) {
+  const baris = Math.ceil(list.length / maks), out = []; let i = 0;
+  for (let r = 0; r < baris; r++) { const isi = Math.ceil((list.length - i) / (baris - r)); out.push(list.slice(i, i + isi)); i += isi; }
+  return out;
+}
+function barisLogo(list, luas, maks) {
+  return bagiRata(list, maks).map(r => h('div', { class: 'spB', style: '--n:' + r.length }, r.map(x => {
+    const im = h('img', { class: 'spLg', src: x.logo, alt: x.nama, loading: 'lazy' });
+    const set = () => { const k = im.naturalWidth / im.naturalHeight || 1; im.style.height = Math.min(luas, luas * Math.sqrt(1.6 / k)) + 'px'; };
+    if (im.complete) set(); else im.onload = set;
+    return im;
+  })));
+}
+function bagianSponsor(sp) {
+  if (!sp || !sp.length) return [];
+  const t = k => sp.filter(x => x.t === k), out = [];
+  if (t('1').length) out.push(h('div', { class: 'evSec' }, 'DIPERSEMBAHKAN OLEH'), barisLogo(t('1'), 84, 2));
+  if (t('2').length || t('3').length) out.push(h('div', { class: 'evSec' }, 'DIDUKUNG OLEH'), barisLogo(t('2'), 52, 3), barisLogo(t('3'), 42, 4));
+  if (t('fb').length) out.push(h('div', { class: 'evSec' }, 'SPONSOR'), barisLogo(t('fb'), 32, 5));
+  return out;
+}
 function bukaEvent(c) {
   const t = TEMA_TK[c.tema] || TEMA_TK['Biru Langit'], grid = h('div', { class: 'evPro' });
   const fakta = [['🗓️', evTgl(c, true)], ['📍', c.lokasi, c.maps], ['🎟️', harK(c.harga) + ' per orang' + (c.sisa != null ? ' · sisa ' + c.sisa + ' slot' : '')]];
@@ -2141,7 +2171,8 @@ function bukaEvent(c) {
       pro.length ? h('div', { class: 'evSec' }, pro.length > 1 ? 'BERSAMA PARA PRO' : 'BERSAMA') : null,
       pro.length ? grid : null,
       c.dp ? h('div', { class: 'evSec' }, 'DOORPRIZE!') : null,
-      c.dp ? h('div', { class: 'dpBox' }, svgEl('ik', ikonDp(c.dp, t[0])), h('span', {}, h('b', {}, c.dp.rahasia || !c.dp.nama ? 'Hadiah Rahasia' : c.dp.nama), h('small', {}, 'Diundi di akhir acara.'))) : null),
+      c.dp ? h('div', { class: 'dpBox' }, svgEl('ik', ikonDp(c.dp, t[0])), h('span', {}, h('b', {}, c.dp.rahasia || !c.dp.nama ? 'Hadiah Rahasia' : c.dp.nama), h('small', {}, 'Diundi di akhir acara.'))) : null,
+      ...bagianSponsor(c.sponsor)),
     h('div', { class: 'evAksi', style: '--et:' + t[0] }, h('button', { type: 'button', class: 'btn ghost', onclick: () => $('evDlg').close() }, 'Tutup'), evTombol(c, 'btn')));
   if (pro.length) muatPro().then(list => {
     const full = proLengkap(pro, list || []);
