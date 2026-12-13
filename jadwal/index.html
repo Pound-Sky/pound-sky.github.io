@@ -590,7 +590,7 @@ input,textarea,select,option{text-wrap:wrap}
           <div class="dpIk" id="dpIk"></div><p class="hint" style="margin:4px 0 0">Tampil di poster dan Detail Event.</p></div>
         <div id="sponF" hidden>
           <div class="sec">🏷️ Sponsor Kelas Ini</div>
-          <p class="hint" style="margin:0 0 6px">Urutan di sini = urutan logo (paling atas tampil paling kiri). Tingkat 1 tampil paling besar di Detail Event.</p>
+          <p class="hint" id="sponHint" style="margin:0 0 6px"></p>
           <div id="sponList"></div>
           <button type="button" class="btn ghost small" id="sponTambah" style="margin-top:8px">＋ Tambah Sponsor</button>
           <div class="sponPilih" id="sponPilih" hidden></div>
@@ -1120,6 +1120,13 @@ const spThumb = u => { const id = (String(u).match(/[-\w]{25,}/) || [''])[0]; re
 function renderSpon() {
   $('sponF').hidden = S.mode === 'rutin' || !S.d || !Array.isArray(S.d.sponsor);
   if ($('sponF').hidden) return;
+  // regular classes (14 Des 2026): freebies sponsors only, at most 3 (they sit small on the poster); tiers are for events
+  const reg = S.jenis !== 'Event';
+  if (reg) S.spon.forEach(o => { o.t = 'fb'; });
+  $('sponHint').textContent = reg ? 'Kelas reguler: maks. 3 sponsor freebies. Urutan di sini = urutan logo di poster (paling atas tampil paling kiri).'
+    : 'Urutan di sini = urutan logo (paling atas tampil paling kiri). Tingkat 1 tampil paling besar di Detail Event.';
+  $('sponTambah').hidden = reg && S.spon.length >= 3;
+  if ($('sponTambah').hidden) $('sponPilih').hidden = true;
   $('sponList').replaceChildren(...S.spon.map((o, i) => { const sp = spInfo(o.id);
     const sel = h('select', { 'aria-label': 'Tingkat ' + sp.nama, onchange: e => { o.t = e.target.value; } }, TINGKAT.map(([v, l]) => h('option', { value: v, selected: v === o.t ? 'selected' : null }, l)));
     const nil = h('input', { type: 'text', maxlength: '60', value: o.v || '', placeholder: 'Nilai: Rp, %, atau barang', 'aria-label': 'Nilai sponsor ' + sp.nama, oninput: e => { o.v = e.target.value; } });
@@ -1128,14 +1135,14 @@ function renderSpon() {
       h('span', { class: 'gerak' }, h('button', { type: 'button', 'aria-label': 'Geser ke kiri', disabled: i === 0 ? 'disabled' : null, onclick: () => geser(-1) }, '↑'),
         h('button', { type: 'button', 'aria-label': 'Geser ke kanan', disabled: i === S.spon.length - 1 ? 'disabled' : null, onclick: () => geser(1) }, '↓'),
         h('button', { type: 'button', class: 'x', 'aria-label': 'Hapus ' + sp.nama, onclick: () => { S.spon.splice(i, 1); renderSpon(); } }, '✕')),
-      h('span', { class: 'isi' }, sel, nil)); }));
+      h('span', { class: 'isi' }, reg ? null : sel, nil)); }));
   if (!$('sponPilih').hidden) bukaPilihSpon();
 }
 function bukaPilihSpon() {
   const pakai = new Set(S.spon.map(o => o.id));
   $('sponPilih').hidden = false;
   $('sponPilih').replaceChildren(...(S.d.sponsor || []).filter(x => !pakai.has(x.id)).map(x => h('button', { type: 'button', disabled: x.lengkap === false ? 'disabled' : null,
-    title: x.lengkap === false ? 'Data sponsor belum lengkap' : null, onclick: () => { S.spon.push({ id: x.id, t: '2', v: '' }); $('sponPilih').hidden = true; renderSpon(); } }, x.nama + (x.lengkap === false ? ' · Belum Lengkap' : ''))),
+    title: x.lengkap === false ? 'Data sponsor belum lengkap' : null, onclick: () => { S.spon.push({ id: x.id, t: S.jenis === 'Event' ? '2' : 'fb', v: '' }); $('sponPilih').hidden = true; renderSpon(); } }, x.nama + (x.lengkap === false ? ' · Belum Lengkap' : ''))),
     h('a', { href: '../bagi-hasil/#sponsor', target: '_blank' }, '＋ Sponsor Baru di Sponsor & Venue'));
 }
 $('sponTambah').onclick = () => { if ($('sponPilih').hidden) bukaPilihSpon(); else $('sponPilih').hidden = true; };
@@ -1191,7 +1198,7 @@ function bukaEd(mode, x, cara) {
   $('eHari').value = x && x.hari || 'Minggu'; $('eAktif').checked = x ? x.aktif !== false : true;
   S.jenis = x && x.jenis || 'Reguler'; S.status = x && x.status || 'Buka';
   S.statusLama = S.status;
-  seg($('eJenis'), S.d.jenis, S.jenis, v => { S.jenis = v; if (v !== 'Event' && S.status === 'Coming Soon') S.status = 'Buka'; renderDesain(); renderStatus(); }, v => v === 'Event' ? '🎉 Event' : '🥁 Reguler');
+  seg($('eJenis'), S.d.jenis, S.jenis, v => { S.jenis = v; if (v !== 'Event' && S.status === 'Coming Soon') S.status = 'Buka'; renderDesain(); renderStatus(); renderSpon(); }, v => v === 'Event' ? '🎉 Event' : '🥁 Reguler');
   renderDesain(); renderStatus();
   $('lokHint').hidden = true; $('edErr').hidden = true;
   $('edDlg').showModal(); dlgClean($('edDlg'));
@@ -1254,6 +1261,8 @@ function renderCek() {
     !rutin && S.jenis === 'Event' && S.d.katalog ? baris('Detail', $('eDetail').value.trim() ? $('eDetail').value.trim().length + ' huruf ✓' : 'Belum diisi', !$('eDetail').value.trim()) : '');
 }
 function simpan() {
+  // regular classes take at most 3 sponsors (also guards the quick save, which skips the last step's checks)
+  if (S.mode !== 'rutin' && S.jenis !== 'Event' && S.spon.length > 3) { salahDi(3, ['sponTambah', 'Kelas reguler maksimal 3 sponsor. Hapus ' + (S.spon.length - 3) + ' sponsor dulu ya.']); return; }
   const b = $('edLanjut'); b.disabled = true; $('edSimpanCepat').disabled = true; $('edErr').hidden = true;
   const o = { jam: $('eJam').value, lokasi: $('eLok').value, nama: $('eNama').value, harga: $('eHarga').value, ots: $('eOts').value, berdua: $('eBerdua').value,
     matras: $('eMatras').value, kuota: $('eKuota').value.replace(/\D/g, ''), minuman: S.minum.join('; '), freebies: S.free.join(', '),
