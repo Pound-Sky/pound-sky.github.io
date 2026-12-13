@@ -957,7 +957,7 @@ function renderFree() {
     if (n === 1) baris.push(h('div', { class: 'garis' }, 'IKON DI POSTER'));
     if (n === 4) baris.push(h('div', { class: 'garis' }, 'HANYA TULISAN'));
     baris.push(h('div', { class: 'urut' + (utama ? ' utama' : '') }, h('span', { class: 'no' + (stiker ? '' : ' t') }, String(n)), ikon(x),
-      h('span', { class: 'nmb' }, h('b', {}, x), h('small', {}, (fbItem(x) ? FB_LABEL[fbItem(x).jenis] + ' · ' : '') + (utama ? 'Utama · Ikon Besar' : stiker ? 'Ikon Kecil' : 'Tertulis di poster, tanpa stiker'))),
+      h('span', { class: 'nmb' }, h('b', {}, x), h('small', {}, (fbItem(x) ? FB_LABEL[fbItem(x).jenis] + ' · ' : '') + (fbItem(x) && fbItem(x).jenis === 'tetap' && hargaTerakhir(fbItem(x).nama) ? 'Terakhir ' + rp(hargaTerakhir(fbItem(x).nama)) + ' · ' : '') + (utama ? 'Utama · Ikon Besar' : stiker ? 'Ikon Kecil' : 'Tertulis di poster, tanpa stiker'))),
       !fbItem(x) ? h('button', { type: 'button', class: 'tanya', onclick: () => bukaFbBaru(x) }, 'Jenis?')
         : fbItem(x).jenis === 'tetap' && S.mode !== 'rutin' ? h('input', { type: 'text', class: 'rp', inputmode: 'numeric', placeholder: 'Biaya Rp', 'aria-label': 'Biaya ' + x + ' untuk kelas ini', value: S.fbTetap[fbItem(x).nama] || '',
           oninput: e => { S.fbTetap[fbItem(x).nama] = e.target.value; } }) : null,
@@ -976,6 +976,12 @@ const FB_KET = { stok: 'Dibeli per buah. Stok berkurang satu per poses yang hadi
   tetap: 'Sekali bayar per kelas, contoh nasi liwet untuk semua. Biayanya diisi per kelas dan tercatat di beban kelas saat tutup buku.',
   gratis: 'Tidak ada biaya dan tidak ada stok, contoh voucher dari venue.' };
 const fbItem = n => (S.d.katalog || []).find(x => x.nama.toLowerCase() === String(n).toLowerCase());
+/** The fixed cost the same item had at its latest other class: a hint only, each class has its own price (nasi liwet can cost differently per event). */
+function hargaTerakhir(nama) {
+  let best = null;
+  (S.d.kelas || []).concat(S.d.salin || []).forEach(k => { const n = k.fbTetap && Number(k.fbTetap[nama]); if (n > 0 && !(S.ed && k.id === S.ed.id) && (!best || k.tgl > best.tgl)) best = { tgl: k.tgl, n: n }; });
+  return best ? best.n : 0;
+}
 function fbTetapDipakai() { const o = {}; S.free.forEach(n => { const x = fbItem(n); if (x && x.jenis === 'tetap') o[x.nama] = angka(S.fbTetap[x.nama] || ''); }); return o; }
 function renderFbPilih() {
   $('fbPilih').hidden = !S.d.katalog;
@@ -1062,7 +1068,8 @@ function renderPrev() {
   const pv = h('div', { class: 'pv', style: '--t:' + c.t + ';--ts:' + c.s },
     stub, h('span', { class: 'isi' },
       h('span', { class: 'cname' }, event ? h('span', { class: 'tag' }, S.desain === 'vip' ? 'VIP' : 'EVENT') : null, $('eNama').value.trim() || 'Nama kelas'),
-      h('span', { class: 'cmeta' }, ($('eJam').value.trim() || '--.--') + ' WIB · ', maps ? h('span', { style: 'color:var(--t);font-weight:700;text-decoration:underline;text-underline-offset:3px' }, '📍 ' + (lok || 'Tempat') + ' ↗') : '📍 ' + (lok || 'Tempat')),
+      h('span', { class: 'cmeta' }, '🗓️ ' + ($('eJam').value.trim() || '--.--') + ' WIB'),
+      h('span', { class: 'cmeta' }, maps ? h('span', { style: 'color:var(--t);text-decoration:underline;text-underline-offset:3px' }, '📍 ' + (lok || 'Tempat') + ' ↗') : '📍 ' + (lok || 'Tempat')),
       h('span', { class: 'cbawah' }, h('span', { class: 'charga' }, angka($('eHarga').value) ? kTeks(angka($('eHarga').value)) : '—', h('small', {}, 'per orang')),
         kuota ? h('span', { class: 'csisa' }, 'Sisa ' + kuota + ' Slot') : null)));
   if (event && window.tiketHias) window.tiketHias(pv, S.desain, c.t, c.s);
@@ -1446,6 +1453,17 @@ else showLogin();
     return el;
   }
   window.TIKET_DESAIN = DESAIN; window.tiketHias = tiketHias; window.tiketSoon = tiketSoon;
+  /** A Coming Soon ticket is as tall as the tallest normal ticket in the list, so every ticket has the same size. */
+  window.tiketSamakan = function (box) {
+    const ukur = () => {
+      const soon = box.querySelectorAll('.tkSoon'); if (!soon.length) return;
+      let t = 0; [...box.children].forEach(el => { if (!el.classList.contains('tkSoon') && !el.classList.contains('libur')) t = Math.max(t, el.offsetHeight); });
+      soon.forEach(el => { el.style.minHeight = t ? t + 'px' : ''; });
+    };
+    // Measured again once the fonts and Pro photos are in, because the other tickets settle then
+    requestAnimationFrame(ukur); setTimeout(ukur, 700); setTimeout(ukur, 2500);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ukur);
+  };
 })();
 </script>
 

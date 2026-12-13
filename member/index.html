@@ -84,6 +84,7 @@ ul.list li:last-child{border-bottom:0}
 .cmeta .arah{font-size:11px;font-weight:700;color:var(--t);background:var(--ts);border-radius:99px;padding:1px 8px;text-decoration:none;white-space:nowrap}
 .cpro{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#5e6c78;margin-top:5px;min-width:0}
 .cpro b{color:#1f2d3a;white-space:nowrap}
+.cpro{white-space:nowrap}.cpro .av{flex:none}
 .cpro .av{display:flex}.cpro .av img,.cpro .av i{width:22px;height:22px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 0 0 1.5px #9fd3f2;background:#eef6fc;margin-left:-7px}
 .cpro .av :first-child{margin-left:0}
 .cpro svg{width:12px;height:12px;flex:none}
@@ -107,6 +108,11 @@ ul.list li:last-child{border-bottom:0}
 .tkt .csisa{padding:4px 10px}
 .tkt .isi::before,.tkt .isi::after{background:#fff}
 .tkt .lokL{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;color:var(--t);font-weight:700;text-decoration:none}
+/* Time and place on their own lines, same weight, so every ticket lines up; the place is coloured + underlined when it opens Maps */
+.tkt .cmeta{flex-direction:column;align-items:flex-start;gap:1px;flex-wrap:nowrap}
+.tkt .cmeta>.mr{display:flex;align-items:center;gap:5px;min-width:0;max-width:100%}
+.tkt .cmeta .lokL,.tkt .cmeta .lokL .up{font-weight:inherit !important}
+
 .tkt .lokL .nm{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .tkt .lokL .up{font-size:12px;font-weight:800}
 .tkt .cpro{cursor:pointer}
@@ -2015,7 +2021,7 @@ function bersamaPro(pro) {
   const el = h('span', { class: 'cpro', role: 'button', tabindex: '0' }, av, 'bersama ', h('b', {}, pro.length === 1 ? pro[0].nama : pro.length + ' Pro'), ikTk('hati'));
   muatPro().then(list => {
     const full = proLengkap(pro, list);
-    av.replaceChildren(...full.slice(0, 3).map(x => x.foto ? h('img', { src: x.foto, alt: '' }) : h('i')));
+    av.replaceChildren(...full.map(x => x.foto ? h('img', { src: x.foto, alt: '' }) : h('i')));
     el.onclick = e => { e.stopPropagation(); if (full.length === 1) bukaPro(full[0].id); else daftarPro(full, '✦ Pengajar Kelas Ini'); };
   }).catch(() => {});
   return el;
@@ -2040,14 +2046,14 @@ function tiketKelas(c, sudah) {
     : penuh ? h('span', { class: 'csisa penuh' }, 'Penuh')
     : h('span', { class: 'csisa daftar' + (c.sisa != null && c.sisa <= 3 ? ' tipis' : '') }, (c.tambahan ? '🔥 ' : '') + 'Daftar' + (sisa ? ' · ' + sisa : '') + ' →');
   const lok = c.maps
-    ? h('a', { class: 'lokL', href: c.maps, target: '_blank', rel: 'noopener', 'aria-label': 'Petunjuk arah ke ' + c.lokasi, onclick: e => e.stopPropagation() }, ikTk('pin'), h('span', { class: 'nm' }, c.lokasi), h('span', { class: 'up' }, '↗'))
-    : h('span', { class: 'lokL', style: 'color:inherit;font-weight:500' }, ikTk('pin'), h('span', {}, c.lokasi));
+    ? h('a', { class: 'lokL mr', href: c.maps, target: '_blank', rel: 'noopener', 'aria-label': 'Petunjuk arah ke ' + c.lokasi, onclick: e => e.stopPropagation() }, ikTk('pin'), h('span', { class: 'nm' }, c.lokasi), h('span', { class: 'up' }, '↗'))
+    : h('span', { class: 'lokL mr', style: 'color:inherit' }, ikTk('pin'), h('span', {}, c.lokasi));
   const kartu = h('div', { class: 'tkt' + (c.jenis === 'Event' ? ' event' : ''), role: bisa ? 'button' : null, tabindex: bisa ? '0' : null, style: gaya,
     'aria-disabled': penuh ? 'true' : null, onclick: daftar, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); daftar(); } } },
     stub,
     h('span', { class: 'isi' },
       h('span', { class: 'cname' }, c.jenis === 'Event' ? h('span', { class: 'tag' }, c.desain === 'vip' ? 'VIP' : 'EVENT') : null, c.nama || 'Kelas ' + c.lokasi),
-      h('span', { class: 'cmeta' }, ikTk('kal'), c.jam + ' WIB', lok),
+      h('span', { class: 'cmeta' }, h('span', { class: 'mr' }, ikTk('kal'), c.jam + ' WIB'), lok),
       bersamaPro(c.pro),
       proIkutBaris(c.proIkut),
       h('span', { class: 'ckanan' }, h('span', { class: 'charga' }, harK(c.harga), h('small', {}, 'per orang')), pill)));
@@ -2120,6 +2126,7 @@ function renderBuka() {
     // Coming Soon events show only their name; their date is used for the order
     const semua = list.concat(LIBUR.map(c => Object.assign({ libur: true }, c)), SEGERA.map(c => Object.assign({ soon: true, tanggal: c.urut, jam: '~' }, c))).sort((a, b) => (a.tanggal + a.jam < b.tanggal + b.jam ? -1 : 1));
     $('buka').replaceChildren(...semua.map(c => c.soon ? (window.tiketSoon ? window.tiketSoon(c.nama, c.desain, (TEMA_TK[c.tema] || TEMA_TK['Biru Langit'])[0]) : h('span')) : tiketKelas(c, sudah)));
+    if (window.tiketSamakan) window.tiketSamakan($('buka'));
   });
 }
 
@@ -2156,8 +2163,10 @@ function renderProRow() {
 }
 /** "bersama Pro Ninette" for one Pro; for a team only their photos side by side, tap for the list. */
 function proLengkap(pro, list) {
-  const info = {}; (list || []).forEach(p => { info[p.id] = p; });
-  return pro.map(p => Object.assign({}, p, info[p.id] || {}));
+  const info = {}, urut = {}; (list || []).forEach((p, i) => { info[p.id] = p; urut[p.id] = i; });
+  // Same order as the Buddy row (proList): Pro Ninette first, then the others, never the order Ninette tapped them in
+  const ke = id => id === 'PRO-001' ? -1 : id in urut ? urut[id] : 999;
+  return pro.slice().sort((a, b) => ke(a.id) - ke(b.id)).map(p => Object.assign({}, p, info[p.id] || {}));
 }
 function tumpuk(list) {
   return h('span', { class: 'st' }, list.slice(0, 5).map(p => proAv(p, 24)), list.length > 5 ? h('span', { class: 'av more' }, '+' + (list.length - 5)) : null);
@@ -2456,6 +2465,17 @@ else if (S.token) {
     return el;
   }
   window.TIKET_DESAIN = DESAIN; window.tiketHias = tiketHias; window.tiketSoon = tiketSoon;
+  /** A Coming Soon ticket is as tall as the tallest normal ticket in the list, so every ticket has the same size. */
+  window.tiketSamakan = function (box) {
+    const ukur = () => {
+      const soon = box.querySelectorAll('.tkSoon'); if (!soon.length) return;
+      let t = 0; [...box.children].forEach(el => { if (!el.classList.contains('tkSoon') && !el.classList.contains('libur')) t = Math.max(t, el.offsetHeight); });
+      soon.forEach(el => { el.style.minHeight = t ? t + 'px' : ''; });
+    };
+    // Measured again once the fonts and Pro photos are in, because the other tickets settle then
+    requestAnimationFrame(ukur); setTimeout(ukur, 700); setTimeout(ukur, 2500);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ukur);
+  };
 })();
 </script>
 

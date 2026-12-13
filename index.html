@@ -73,9 +73,15 @@ header{text-align:center}
 .cmeta .lokL.polos{color:inherit;font-weight:500}
 .cmeta .lokL .nm{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .cmeta .lokL .up{font-size:12px;font-weight:800}
+/* Time and place on their own lines, same weight, so every ticket lines up; the place is coloured + underlined when it opens Maps */
+.cmeta{flex-direction:column;align-items:flex-start;gap:1px;flex-wrap:nowrap}
+.cmeta>.mr{display:flex;align-items:center;gap:5px;min-width:0;max-width:100%}
+.cmeta .lokL,.cmeta .lokL .up{font-weight:inherit !important}
+#cards .tkSoon{grid-template-columns:90px 1fr}
 .cmeta .arah{font-size:11px;font-weight:700;color:var(--t);background:var(--ts);border-radius:99px;padding:1px 8px;text-decoration:none;white-space:nowrap}
 .cpro{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#5e6c78;margin-top:5px;min-width:0}
 .cpro b{color:#1f2d3a;white-space:nowrap}
+.cpro{white-space:nowrap}.cpro .av{flex:none}
 .cpro .av{display:flex}.cpro .av img,.cpro .av i{width:22px;height:22px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 0 0 1.5px #9fd3f2;background:#eef6fc;margin-left:-7px}
 .cpro .av :first-child{margin-left:0}
 .cpro svg{width:12px;height:12px;flex:none}
@@ -419,9 +425,9 @@ function renderCards() {
       h('span', { class: 'isi' },
         h('span', { class: 'cname' }, c.jenis === 'Event' ? h('span', { class: 'tag' }, c.desain === 'vip' ? 'VIP' : 'EVENT') : null, className(c)),
         // The place name itself opens Maps (underlined + ↗), so a long name like "KFC Juanda Bekasi" never pushes a button to the next line
-        h('span', { class: 'cmeta' }, svgIk('kal'), txt(c.jam) + ' WIB',
-          c.maps ? h('a', { class: 'lokL', href: c.maps, target: '_blank', rel: 'noopener', 'aria-label': 'Petunjuk arah ke ' + txt(c.lokasi), onclick: e => e.stopPropagation() }, svgIk('pin'), h('span', { class: 'nm' }, txt(c.lokasi)), h('span', { class: 'up' }, '↗'))
-            : h('span', { class: 'lokL polos' }, svgIk('pin'), h('span', {}, txt(c.lokasi)))),
+        h('span', { class: 'cmeta' }, h('span', { class: 'mr' }, svgIk('kal'), txt(c.jam) + ' WIB'),
+          c.maps ? h('a', { class: 'lokL mr', href: c.maps, target: '_blank', rel: 'noopener', 'aria-label': 'Petunjuk arah ke ' + txt(c.lokasi), onclick: e => e.stopPropagation() }, svgIk('pin'), h('span', { class: 'nm' }, txt(c.lokasi)), h('span', { class: 'up' }, '↗'))
+            : h('span', { class: 'lokL polos mr' }, svgIk('pin'), h('span', {}, txt(c.lokasi)))),
         c.pro && c.pro.length ? h('span', { class: 'cpro', 'data-pro': c.pro.map(x => x.id).join(',') }, h('span', { class: 'av' }),
           'bersama ', h('b', {}, c.pro.length === 1 ? txt(c.pro[0].nama) : c.pro.length + ' Pro'), hatiIk()) : null,
         c.proIkut && c.proIkut.length ? h('span', { class: 'cikut' }, '✨ ' + (c.proIkut.length === 1 ? txt(c.proIkut[0].nama) : c.proIkut.length + ' Pro') + ' ikut nge‑Pound bareng!') : null,
@@ -432,6 +438,7 @@ function renderCards() {
     if (c.jenis === 'Event' && window.tiketHias) window.tiketHias(card, c.desain || 'bintang', th.deep, th.soft);
     return card;
   }));
+  if (window.tiketSamakan) window.tiketSamakan($('cards'));
   isiFotoPro();
 }
 function tiketLibur(c) {
@@ -448,11 +455,12 @@ function tiketLibur(c) {
 }
 /* Pro photos come from proList (the class data only carries names); loaded once, then filled into every ticket */
 let FOTO_PRO = null;
+const urutPro = (m, id) => id === 'PRO-001' ? -1 : (m._urut && id in m._urut ? m._urut[id] : 999);
 function isiFotoPro() {
-  if (!FOTO_PRO) FOTO_PRO = api('proList').then(l => { const m = {}; (l || []).forEach(x => { m[x.id] = x.foto || ''; }); return m; }).catch(() => ({}));
+  if (!FOTO_PRO) FOTO_PRO = api('proList').then(l => { const m = { _urut: {} }; (l || []).forEach((x, i) => { m[x.id] = x.foto || ''; m._urut[x.id] = i; }); return m; }).catch(() => ({ _urut: {} }));
   FOTO_PRO.then(m => document.querySelectorAll('.cpro[data-pro]').forEach(el => {
     const av = el.querySelector('.av'); if (av.childElementCount) return;
-    el.dataset.pro.split(',').slice(0, 3).forEach(id => av.append(m[id] ? h('img', { src: m[id], alt: '' }) : h('i')));
+    el.dataset.pro.split(',').sort((a, b) => urutPro(m, a) - urutPro(m, b)).forEach(id => av.append(m[id] ? h('img', { src: m[id], alt: '' }) : h('i')));
   }));
 }
 const IK_SVG = {
@@ -876,6 +884,17 @@ function done(r) {
     return el;
   }
   window.TIKET_DESAIN = DESAIN; window.tiketHias = tiketHias; window.tiketSoon = tiketSoon;
+  /** A Coming Soon ticket is as tall as the tallest normal ticket in the list, so every ticket has the same size. */
+  window.tiketSamakan = function (box) {
+    const ukur = () => {
+      const soon = box.querySelectorAll('.tkSoon'); if (!soon.length) return;
+      let t = 0; [...box.children].forEach(el => { if (!el.classList.contains('tkSoon') && !el.classList.contains('libur')) t = Math.max(t, el.offsetHeight); });
+      soon.forEach(el => { el.style.minHeight = t ? t + 'px' : ''; });
+    };
+    // Measured again once the fonts and Pro photos are in, because the other tickets settle then
+    requestAnimationFrame(ukur); setTimeout(ukur, 700); setTimeout(ukur, 2500);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ukur);
+  };
 })();
 </script>
 
