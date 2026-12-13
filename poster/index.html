@@ -192,6 +192,7 @@ input,textarea,select,option{text-wrap:wrap}
     <li class="snav-sep">UANG</li>
     <li><a class="snav-item" data-page="keuangan" href="../keuangan/" title="Keuangan"><span class="ic">💰</span><span class="snav-lbl">Keuangan</span></a></li>
     <li><a class="snav-item" data-page="bagi-hasil" href="../bagi-hasil/" title="Bagi Hasil"><span class="ic">🤝</span><span class="snav-lbl">Bagi Hasil</span></a></li>
+    <li><a class="snav-item" data-page="sponsor" href="../bagi-hasil/#sponsor" title="Sponsor & Venue"><span class="ic">🏷️</span><span class="snav-lbl">Sponsor & Venue</span></a></li>
     <li class="snav-sep">PERLENGKAPAN</li>
     <li><a class="snav-item" data-page="ripstix" href="../ripstix/" title="Ripstix"><span class="ic">🥢</span><span class="snav-lbl">Ripstix</span></a></li>
     <li><a class="snav-item" data-page="freebies" href="../freebies/" title="Freebies"><span class="ic">🎁</span><span class="snav-lbl">Freebies</span></a></li>
@@ -450,7 +451,9 @@ function dataPoster() {
   if (!minum && extra.length) { minum = extra[0].charAt(0).toUpperCase() + extra[0].slice(1); extra = extra.slice(1); }
   const jamAngka = Number(String(k.jam || '').replace(/[^\d].*$/, '')) || 0;
   const ig = (S.form && S.form.instagram) || '@netsky.go';
-  const venue = VENUE.find(v => v.cari.test(String(k.lokasi || ''))) || null;
+  // Venue logo: from Sponsor & Venue data (Jenis Venue, its place = this class's location); the built-in two until that loads
+  const lok = String(k.lokasi || '').toLowerCase().trim(), vs = (S.venue || []).find(v => v.tempat && v.tempat.toLowerCase().trim() === lok);
+  const venue = vs ? (S.logoVenue[vs.id] || null) : (VENUE.find(v => v.cari.test(lok)) || null);
   return { judul, pill, sisa, s1, s2, ots: otsLbl, minum, extra, malam: jamAngka >= 15, venue, dp: k.dp && (k.dp.n || k.dp.r) ? k.dp : null,
     tgl: tglTeks(k.tgl), info: (k.jam ? k.jam + ' WIB · ' : '') + k.lokasi, kecil: t.kecil != null ? t.kecil : 'Bawa KTP & matras · ' + ig };
 }
@@ -966,8 +969,31 @@ if (navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', {
 }
 
 /* ---------- Start ---------- */
+/* ---------- Venue logos from Sponsor & Venue (Bagi Hasil -> Sponsor) ---------- */
+S.venue = []; S.logoVenue = {};
+/** Square opaque file -> 'kotak' (shown whole with a ring); a logo with see-through corners -> 'bentuk' (outline follows it). */
+function modeLogo(src) {
+  return new Promise(ok => {
+    const im = new Image();
+    im.onload = () => { try { const c = document.createElement('canvas'); c.width = 40; c.height = 40; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40);
+      const d = x.getImageData(0, 0, 40, 40).data, a = i => d[i * 4 + 3]; ok(a(0) < 250 || a(39) < 250 || a(1560) < 250 || a(1599) < 250 ? 'bentuk' : 'kotak'); } catch (e) { ok('kotak'); } };
+    im.onerror = () => ok('kotak'); im.src = src;
+  });
+}
+async function muatVenue() {
+  let r; try { r = await api('adminSponsor'); } catch (e) { return; }
+  S.venue = (r.sponsor || []).filter(x => x.jenis === 'Venue' && x.logo && x.tempat);
+  for (const v of S.venue) {
+    const key = 'psLogo:' + v.id, lama = (() => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } })();
+    let src = lama && lama.logo === v.logo ? lama.src : '';
+    if (!src) { try { const b = await api('adminSponsorLogo', v.id); src = 'data:' + b.type + ';base64,' + b.data; try { localStorage.setItem(key, JSON.stringify({ logo: v.logo, src: src })); } catch (e) { /* full */ } } catch (e) { continue; } }
+    S.logoVenue[v.id] = { src: src, mode: await modeLogo(src) };
+  }
+  gambar();
+}
 function mulai(d) {
   masuk();
+  muatVenue();
   if (d) pakaiJadwal(d); else psCepat(api, 'adminJadwal', x => pakaiJadwal(x)).catch(e => showLogin(e.message));
   fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: 'getFormData', args: [] }) }).then(r => r.json()).then(j => { if (j.ok) { S.form = j.result; fbTombol(); gambar(); } }).catch(() => {});
   muatFoto();
