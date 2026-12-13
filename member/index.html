@@ -489,6 +489,42 @@ input[type=date]::-webkit-calendar-picker-indicator{margin:0;opacity:.6}
 body{text-wrap:balance}
 input,textarea,select,option{text-wrap:wrap}
 .nw{white-space:nowrap}
+/* 🎉 Event Spesial (top of Kelasku): open events with a poster, nearest first, stacked */
+.evW{display:grid;gap:12px}
+.evK{background:#fff;border-radius:18px;padding:12px;display:grid;grid-template-columns:96px 1fr;gap:12px;box-shadow:0 0 0 1.5px var(--et),0 10px 24px color-mix(in srgb,var(--et) 22%,transparent);position:relative;overflow:hidden}
+.evK::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0,var(--es),transparent 60%);pointer-events:none}
+.evK .pst{all:unset;cursor:pointer;width:96px;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:var(--es);position:relative;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.evK .pst img{width:100%;height:100%;object-fit:cover;display:block}
+.evK .tx{min-width:0;display:flex;flex-direction:column;gap:3px;position:relative}
+.evK .tg,.evHd .tg{font:800 10px/1 "Plus Jakarta Sans",sans-serif;letter-spacing:.14em;color:var(--et)}
+.evK .nm{font-weight:800;font-size:16px;line-height:1.25;text-wrap:balance}
+.evK .wk{font-size:12.5px;color:var(--muted);font-weight:600}
+.evK .cd{display:inline-flex;gap:4px;margin-top:2px}
+.evK .cd span{background:var(--es);color:var(--et);border-radius:8px;padding:4px 6px;font-weight:800;font-size:12px;line-height:1;text-align:center;min-width:34px}
+.evK .cd small{display:block;font-size:8.5px;font-weight:700;letter-spacing:.06em;margin-top:2px;opacity:.8}
+.evK .bt{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px;position:relative}
+.evK .bt button{font:inherit;font-size:13px;font-weight:800;border-radius:12px;padding:10px 4px;cursor:pointer;border:1.5px solid color-mix(in srgb,var(--et) 35%,#fff);background:#fff;color:var(--et);white-space:nowrap}
+.evK .bt button.go{background:var(--et);border-color:var(--et);color:#fff}
+.evK .bt button:disabled{opacity:.55;cursor:default}
+dialog.posterDlg{width:min(560px,calc(100% - 16px));background:transparent;box-shadow:none}
+dialog.posterDlg img{width:100%;max-height:82vh;object-fit:contain;border-radius:14px;display:block;background:#223}
+dialog.evDlg{margin:auto auto 0;width:100%;max-width:520px;border-radius:22px 22px 0 0;max-height:88vh}
+.evHd{padding:18px 18px 6px}
+.evHd h2{margin:6px 0 6px;font-size:21px;line-height:1.2;text-wrap:balance}
+.evFakta{display:grid;gap:6px;margin:10px 0 4px;font-size:14px}
+.evFakta div{display:flex;gap:8px;align-items:flex-start}
+.evFakta a{color:var(--et);font-weight:700;text-underline-offset:3px}
+.evCap{white-space:pre-line;font-size:14.5px;line-height:1.6;margin:12px 0 0;text-wrap:pretty}
+.evSec{font:800 11px/1 "Plus Jakarta Sans",sans-serif;letter-spacing:.14em;color:var(--muted);margin:20px 0 10px;text-align:center}
+/* The Pros of the event: 3 per row, 2 and 4 = 2 per row, the last row centred */
+.evPro{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 8px;padding-bottom:6px}
+.evPro .proIt{width:calc((100% - 16px) / 3)}
+.evPro.dua .proIt{width:calc((100% - 8px) / 2 - 30px)}
+.evPro .proIt b{font-size:13.5px}
+.evPro .proIt small{font-size:11.5px}
+.evAksi{position:sticky;bottom:0;background:#fff;padding:12px 18px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 16px rgba(0,0,0,.06);display:flex;gap:8px}
+.evAksi .btn{flex:1}
+.evAksi .btn:not(.ghost){background:var(--et);border-color:var(--et)}
 </style>
 </head>
 <body>
@@ -783,6 +819,10 @@ window.LoyaltyCard = (function () {
       <header class="tabh"><span class="tabIc" aria-hidden="true">🥁</span><h1>Kelasku</h1><p class="lead">Pilih jadwal terbangmu berikutnya dan kenang keseruannya</p></header>
       <div class="install" id="pasangKartu" hidden><img src="../icon-180.png" alt=""><div style="flex:1;min-width:0"><b style="display:block">Pasang Aplikasinya</b><span id="pasangTxt">Buka langsung dari ikon di HP.</span></div>
         <button class="btn small" id="pasangKartuBtn" type="button">Pasang</button><button class="link" id="pasangNanti" type="button" aria-label="Sembunyikan dulu" style="padding:6px">✕</button></div>
+      <div class="panel" id="evPanel" hidden>
+        <h2>🎉 Event Spesial</h2>
+        <div class="evW" id="evW"></div>
+      </div>
       <div class="panel">
         <h2>📒 Riwayat Poundku</h2>
         <ul class="list" id="riwayat"></ul>
@@ -944,6 +984,9 @@ window.LoyaltyCard = (function () {
     <div class="foot"><button class="btn ghost" type="button" id="lkNanti">Nanti Saja</button><button class="btn" id="lkSave" type="button">Simpan</button></div>
   </div>
 </dialog>
+<dialog id="posterDlg" class="posterDlg" aria-label="Poster event"><img id="posterImg" alt="Poster event">
+  <button class="btn ghost" type="button" style="width:100%;margin-top:10px;background:#fff" onclick="this.closest('dialog').close()">Tutup</button></dialog>
+<dialog id="evDlg" class="evDlg" aria-labelledby="evJudul"><div id="evIsi"></div></dialog>
 <dialog id="proListDlg" aria-labelledby="plJudul">
   <div class="dlg"><h2 id="plJudul" style="margin-top:0">✦ Pengajar Kelas Ini</h2><div id="plIsi"></div>
     <button class="btn ghost" type="button" style="width:100%;margin-top:12px" onclick="this.closest('dialog').close()">Tutup</button></div>
@@ -1955,7 +1998,7 @@ function bukaProfil(id) {
 }
 
 /* ---------- Open classes: pick one, the form opens with it chosen and the number filled in ---------- */
-let JADWAL = null, LIBUR = [];
+let JADWAL = null, LIBUR = [], SEGERA = [], EV_TIK = 0;
 /* ---------- Kelasku tickets: the same look as the form tickets (Index.html renderCards) ---------- */
 const TEMA_TK = {"Biru Langit": ["#2f7fc1", "#eef6fc", "#d5e3ee"], "Hijau": ["#2e7a3a", "#f1f7ef", "#d6e6d3"], "Ungu": ["#5f58d6", "#efeefe", "#dcd9f5"], "Pink Peach": ["#d94f74", "#fff0f3", "#f3d3dc"], "Toska": ["#1f7f74", "#eaf7f5", "#cfe9e4"], "Navy Lime": ["#2c4170", "#f1f7e2", "#dfe8c8"], "Oranye Senja": ["#d9572b", "#fff3ea", "#f6dccb"]};
 const IK_TK = {
@@ -2012,17 +2055,71 @@ function tiketKelas(c, sudah) {
   if (c.jenis === 'Event' && window.tiketHias) window.tiketHias(kartu, c.desain || 'bintang', t[0], t[1]);
   return kartu;
 }
+/* ---------- 🎉 Event Spesial: poster card, Detail sheet, Daftar goes straight to the form ---------- */
+function evMulai(c) { const [y, m, d] = c.tanggal.split('-').map(Number), [hh, mm] = String(c.jam).split('.').map(Number); return new Date(y, m - 1, d, hh || 0, mm || 0); }
+function evTgl(c, tahun) { const t = evMulai(c); return HARI[t.getDay()] + ', ' + t.getDate() + ' ' + BLN[t.getMonth()] + (tahun ? ' ' + t.getFullYear() : '') + ' · ' + c.jam + ' WIB'; }
+function evHitung(box, c) {
+  const sisa = Math.max(0, evMulai(c) - Date.now()), hr = Math.floor(sisa / 864e5), jm = Math.floor(sisa / 36e5) % 24, mn = Math.floor(sisa / 6e4) % 60;
+  box.replaceChildren(...[[hr, 'HARI'], [jm, 'JAM'], [mn, 'MENIT']].map(([n, l]) => h('span', {}, String(n).padStart(2, '0'), h('small', {}, l))));
+}
+function evDaftar(c) { localStorage.setItem('psDaftar', JSON.stringify({ kelas: c.id, wa: S.me && S.me.wa, t: Date.now() })); location.href = '../'; }
+function evTombol(c, kelas) {
+  const ikut = (S.me.nanti || []).some(x => x.kelasId === c.id), penuh = c.sisa === 0;
+  return h('button', { type: 'button', class: kelas, disabled: ikut || penuh ? '' : null, onclick: () => evDaftar(c) }, ikut ? '✓ Terdaftar' : penuh ? 'Penuh' : 'Daftar →');
+}
+function lihatPoster(c) { $('posterImg').src = c.poster + '=w1200'; $('posterImg').alt = 'Poster ' + c.nama; $('posterDlg').showModal(); }
+function renderEvent(list) {
+  clearInterval(EV_TIK);
+  $('evPanel').hidden = !list.length;
+  if (!list.length) return;
+  const hitung = [];
+  $('evW').replaceChildren(...list.map(c => {
+    const t = TEMA_TK[c.tema] || TEMA_TK['Biru Langit'], cd = h('span', { class: 'cd', 'aria-label': 'Hitung mundur' });
+    evHitung(cd, c); hitung.push([cd, c]);
+    return h('div', { class: 'evK', style: '--et:' + t[0] + ';--es:' + t[1] },
+      h('button', { type: 'button', class: 'pst', 'aria-label': 'Lihat poster ' + c.nama, onclick: () => lihatPoster(c) }, h('img', { src: c.poster + '=w300', alt: '', loading: 'lazy' })),
+      h('div', { class: 'tx' }, h('span', { class: 'tg' }, c.desain === 'vip' ? '✦ VIP EVENT' : '✦ EVENT'), h('span', { class: 'nm' }, c.nama), h('span', { class: 'wk' }, evTgl(c)), cd),
+      h('div', { class: 'bt' },
+        h('button', { type: 'button', onclick: () => lihatPoster(c) }, '🖼️ Poster'),
+        h('button', { type: 'button', onclick: () => bukaEvent(c) }, '📝 Detail'),
+        evTombol(c, 'go')));
+  }));
+  EV_TIK = setInterval(() => hitung.forEach(([cd, c]) => evHitung(cd, c)), 30000);
+}
+function bukaEvent(c) {
+  const t = TEMA_TK[c.tema] || TEMA_TK['Biru Langit'], grid = h('div', { class: 'evPro' });
+  const fakta = [['🗓️', evTgl(c, true)], ['📍', c.lokasi, c.maps], ['🎟️', harK(c.harga) + ' per orang' + (c.sisa != null ? ' · sisa ' + c.sisa + ' slot' : '')]];
+  const pro = c.pro || [];
+  $('evIsi').replaceChildren(
+    h('div', { class: 'evHd', style: '--et:' + t[0] },
+      h('span', { class: 'tg' }, c.desain === 'vip' ? '✦ VIP EVENT' : '✦ EVENT'),
+      h('h2', { id: 'evJudul' }, c.nama),
+      h('div', { class: 'evFakta' }, ...fakta.map(([ik, tx, url]) => h('div', {}, h('span', {}, ik), url ? h('a', { href: url, target: '_blank', rel: 'noopener' }, tx + ' ↗') : h('span', {}, tx)))),
+      c.detail ? h('p', { class: 'evCap' }, c.detail) : null,
+      pro.length ? h('div', { class: 'evSec' }, pro.length > 1 ? 'BERSAMA PARA PRO' : 'BERSAMA') : null,
+      pro.length ? grid : null),
+    h('div', { class: 'evAksi', style: '--et:' + t[0] }, h('button', { type: 'button', class: 'btn ghost', onclick: () => $('evDlg').close() }, 'Tutup'), evTombol(c, 'btn')));
+  if (pro.length) muatPro().then(list => {
+    const full = proLengkap(pro, list || []);
+    grid.classList.toggle('dua', full.length === 2 || full.length === 4);
+    grid.replaceChildren(...full.map(p => h('button', { type: 'button', class: 'proIt', onclick: () => { $('evDlg').close(); bukaPro(p.id); } },
+      h('span', { class: 'proRg' }, proAv(p, 72), proPin(p)), h('b', {}, p.nama), h('small', { class: p.jenis === 'Bestie' ? 'bs' : 'ps' }, proKomunitas(p)))));
+  });
+  $('evDlg').showModal(); $('evDlg').scrollTop = 0;
+}
 function renderBuka() {
   if (!JADWAL) {
-    JADWAL = cepat('getFormData', [], d => { LIBUR = d.libur || []; JADWAL = Promise.resolve(d.classes); renderBuka(); }).then(d => { LIBUR = d.libur || []; return d.classes; }).catch(() => null);
+    JADWAL = cepat('getFormData', [], d => { LIBUR = d.libur || []; SEGERA = d.segera || []; JADWAL = Promise.resolve(d.classes); renderBuka(); }).then(d => { LIBUR = d.libur || []; SEGERA = d.segera || []; return d.classes; }).catch(() => null);
   }
   JADWAL.then(list => {
     if (!list) { $('buka').replaceChildren(h('p', { class: 'muted' }, 'Jadwal belum bisa dimuat. '), h('a', { class: 'btn ghost', href: '../' }, 'Buka Form Pendaftaran')); return; }
     const sudah = new Set((S.me.nanti || []).map(x => x.kelasId));
-    if (!list.length && !LIBUR.length) { $('buka').replaceChildren(h('p', { class: 'muted' }, 'Belum ada kelas yang dibuka. Pantau Instagram Pound.Sky ya!')); return; }
+    renderEvent(list.filter(c => c.jenis === 'Event' && c.poster));
+    if (!list.length && !LIBUR.length && !SEGERA.length) { $('buka').replaceChildren(h('p', { class: 'muted' }, 'Belum ada kelas yang dibuka. Pantau Instagram Pound.Sky ya!')); return; }
     // A Kelas Rutin day off stays in the list, struck through, so nobody wonders where it went
-    const semua = list.concat(LIBUR.map(c => Object.assign({ libur: true }, c))).sort((a, b) => (a.tanggal + a.jam < b.tanggal + b.jam ? -1 : 1));
-    $('buka').replaceChildren(...semua.map(c => tiketKelas(c, sudah)));
+    // Coming Soon events show only their name; their date is used for the order
+    const semua = list.concat(LIBUR.map(c => Object.assign({ libur: true }, c)), SEGERA.map(c => Object.assign({ soon: true, tanggal: c.urut, jam: '~' }, c))).sort((a, b) => (a.tanggal + a.jam < b.tanggal + b.jam ? -1 : 1));
+    $('buka').replaceChildren(...semua.map(c => c.soon ? (window.tiketSoon ? window.tiketSoon(c.nama, c.desain, (TEMA_TK[c.tema] || TEMA_TK['Biru Langit'])[0]) : h('span')) : tiketKelas(c, sudah)));
   });
 }
 
@@ -2158,7 +2255,7 @@ function pesanAjak(list) {
     N + N + 'Daftarnya gampang, di sini ya: ' + form + N + N + 'Yuk ikut yuk! 💙';
 }
 function siapkanAjak() {
-  if (!JADWAL) JADWAL = cepat('getFormData', [], d => { LIBUR = d.libur || []; JADWAL = Promise.resolve(d.classes); renderBuka(); }).then(d => { LIBUR = d.libur || []; return d.classes; }).catch(() => null);
+  if (!JADWAL) JADWAL = cepat('getFormData', [], d => { LIBUR = d.libur || []; SEGERA = d.segera || []; JADWAL = Promise.resolve(d.classes); renderBuka(); }).then(d => { LIBUR = d.libur || []; SEGERA = d.segera || []; return d.classes; }).catch(() => null);
   JADWAL.then(list => {
     const t = pesanAjak(list);
     $('ajakBtn').href = 'https://wa.me/?text=' + encodeURIComponent(t);
@@ -2268,6 +2365,32 @@ else if (S.token) {
 .d-vip .stub::before,.d-vip .stub::after{content:"";position:absolute;left:10px;right:10px;height:1.5px;background:#e9c766}.d-vip .stub::before{top:8px}.d-vip .stub::after{bottom:8px}
 .d-vip .tag{background:linear-gradient(135deg,#e9c766,#c8932a)!important;color:#3a2a10!important}
 .d-vip .isi>*:not(.tkDeco){margin-left:4px;margin-right:6px}
+
+/* Coming Soon: the secret version of each design. Dark theme colour, gold "COMING SOON", the event name, nothing else. */
+.tkSoon{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:76px 1fr;border-radius:16px;overflow:hidden;position:relative;min-height:118px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+ box-shadow:0 0 0 1.5px color-mix(in srgb,var(--t) 60%,#000),0 10px 24px color-mix(in srgb,var(--t) 30%,transparent);font-family:"Plus Jakarta Sans",sans-serif}
+.tkSoon .stub{color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden}
+.tkSoon .stub .lk{font-size:22px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.tkSoon .stub small{font:800 9.5px/1 "Plus Jakarta Sans",sans-serif;letter-spacing:.22em;writing-mode:vertical-rl;transform:rotate(180deg);opacity:.92}
+.tkSoon .isi{position:relative;padding:16px 14px 16px 16px;border-left:2.5px dashed rgba(255,255,255,.35);display:flex;flex-direction:column;justify-content:center;color:#fff;min-width:0}
+.tkSoon .isi::before,.tkSoon .isi::after{content:"";position:absolute;left:-10px;width:18px;height:18px;border-radius:50%;background:#fff;z-index:2}
+.tkSoon .isi::before{top:-10px}.tkSoon .isi::after{bottom:-10px}
+.tkSoon .soon{font:400 30px/1 Anton,sans-serif;letter-spacing:.05em;background:linear-gradient(100deg,#fff2c2 0%,#ffd36b 35%,#fff 50%,#ffb84d 70%,#ffe38f 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px rgba(255,200,90,.35));animation:tkKilau 3.2s ease-in-out infinite}
+@keyframes tkKilau{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+@media (prefers-reduced-motion:reduce){.tkSoon .soon{animation:none}}
+.tkSoon .nm{font-weight:800;font-size:15px;margin-top:7px;line-height:1.25;color:#fff;text-wrap:balance}
+.tkSoon.goyang{animation:tkGoyang .45s}
+@keyframes tkGoyang{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.tkSoon .psst{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(255,255,255,.95);color:#1d2340;font-size:12px;font-weight:800;border-radius:99px;padding:6px 12px;white-space:nowrap;z-index:3;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.tkSoon .tkDeco{opacity:1}
+.tkSoon.d-logo .tkDeco img{opacity:.22;filter:brightness(2) grayscale(1)}
+.tkSoon.d-tulisan .tkDeco b{-webkit-text-stroke:2px #ffd36b;opacity:.22}
+.tkSoon.d-pita .tkDeco span{background:linear-gradient(90deg,#ffd36b,#ffb84d);color:#1a1230}
+.tkSoon.d-pita .nm,.tkSoon.d-pita .soon{padding-right:40px}
+.tkSoon.d-awan .tkDeco{background:none}.tkSoon.d-awan .tkDeco svg g{fill:rgba(255,255,255,.08)}
+.tkSoon.d-vip .tkDeco::before{border-color:#ffd36b}
+.tkSoon.d-halftone .tkDeco{background:radial-gradient(circle,#ffd36b 1.7px,transparent 2.1px) 0 0/10px 10px;opacity:.35}
+.tkSoon.d-sinar .tkDeco{background:repeating-conic-gradient(from 180deg at 100% 0%,#ffd36b 0deg 5deg,transparent 5deg 13deg);opacity:.22}
 </style>
 <script>
 (function () {
@@ -2302,7 +2425,37 @@ else if (S.token) {
     isi.prepend(deco);
     return root;
   }
-  window.TIKET_DESAIN = DESAIN; window.tiketHias = tiketHias;
+
+  /** Coming Soon ticket (c: {nama, desain, tema-colour warna}); a tap only says it is still secret. Returns the element. */
+  function tiketSoon(nama, desain, warna) {
+    const el = document.createElement('div');
+    el.className = 'tkSoon'; el.setAttribute('role', 'button'); el.tabIndex = 0;
+    el.setAttribute('aria-label', 'Coming soon: ' + nama + '. Detailnya masih rahasia.');
+    el.innerHTML = '<span class="stub"><span class="lk">🔒</span><small>SEGERA</small></span><span class="isi"><span class="soon">COMING SOON</span><span class="nm"></span></span>';
+    el.querySelector('.nm').textContent = nama;
+    tiketHias(el, desain, '#ffd36b', '#2a2140');
+    el.style.setProperty('--t', warna);
+    const stub = el.querySelector('.stub'), isi = el.querySelector('.isi');
+    const sg = 'linear-gradient(170deg,color-mix(in srgb,' + warna + ' 85%,#fff),color-mix(in srgb,' + warna + ' 55%,#000))';
+    stub.style.backgroundImage = (stub.style.backgroundImage ? stub.style.backgroundImage + ',' : '') + sg;
+    if (stub.style.backgroundSize) stub.style.backgroundSize = stub.style.backgroundSize + ', cover';
+    const ig = 'radial-gradient(circle at 80% 15%,color-mix(in srgb,' + warna + ' 55%,transparent),transparent 60%),linear-gradient(150deg,color-mix(in srgb,' + warna + ' 40%,#0b1020),#0b1020)';
+    const pola = POLA[desain] ? polaUrl(desain, '#ffd36b', .16) : '';
+    isi.style.background = ''; isi.style.backgroundImage = (pola ? pola + ',' : '') + (desain === 'vip' ? 'linear-gradient(150deg,#2a2210,#0b0a06)' : ig);
+    if (pola) isi.style.backgroundSize = POLA[desain].ukuran + 'px, cover';
+    if (desain === 'pita') { const sp = el.querySelector('.tkDeco span'); if (sp) sp.textContent = 'RAHASIA'; }
+    if (desain === 'tulisan') { const b = el.querySelector('.tkDeco b'); if (b) b.textContent = 'SOON'; }
+    let t = 0;
+    const psst = () => {
+      el.classList.remove('goyang'); void el.offsetWidth; el.classList.add('goyang');
+      let p = el.querySelector('.psst'); if (!p) { p = document.createElement('span'); p.className = 'psst'; p.textContent = 'Psst… detailnya masih rahasia 🤫'; el.append(p); }
+      clearTimeout(t); t = setTimeout(() => p.remove(), 2200);
+      if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
+    };
+    el.onclick = psst; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); psst(); } };
+    return el;
+  }
+  window.TIKET_DESAIN = DESAIN; window.tiketHias = tiketHias; window.tiketSoon = tiketSoon;
 })();
 </script>
 

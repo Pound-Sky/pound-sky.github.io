@@ -540,6 +540,7 @@ function tampil(d) {
       h('span', { class: 'fn' }, judul(s.barang)), h('b', {}, String(Math.max(0, s.sisa))), h('small', {}, lv === 'habis' ? 'habis' : lv === 'tipis' ? 'sisa · menipis' : 'sisa'),
       h('span', { class: 'mbar' }, h('i', { style: 'width:' + pct + '%' })));
   })) : h('p', { class: 'muted' }, 'Belum ada barang. Mulai dengan 🛒 Beli stok.'));
+  if (d.jenis) $('vStok').append(bonusLain(d.jenis));
   pasNama();
   // Handed out: grouped by date
   put($('vKeluar'), d.keluar.length ? kelompok(d.keluar, k => {
@@ -552,6 +553,21 @@ function tampil(d) {
   put($('vBeli'), d.beli.length ? kelompok(d.beli, b => h('div', { class: 'row1' }, ikonEl(ik(b.barang), 'kecil'),
     h('div', { class: 'nm' }, h('b', {}, judul(b.barang)), h('small', {}, !b.rp ? '🎁 ' + (b.ket || 'Gratis') : rp(b.rp) + (b.qty ? ' · ' + rp(b.rp / b.qty) + '/pcs' : '') + (b.ket && !/^Dari transaksi/.test(b.ket) ? ' · ' + b.ket : ''))),
     h('span', { class: 'qty in' }, '+' + b.qty))) : h('p', { class: 'muted' }, 'Belum ada pembelian.'));
+}
+/** Bonus without stock: Biaya Tetap (one cost per class, e.g. nasi liwet) and Tanpa Biaya (vouchers). Picked in Jadwal Kelas. */
+function bonusLain(jenis) {
+  const nama = Object.keys(jenis).sort((a, b) => a.localeCompare(b, 'id'));
+  const ubah = (barang, j) => api('adminFreebiesJenis', barang, j).then(r => { S.d.jenis = r.jenis; simpanCache(S.d); tampil(S.d); catatan('✓ Tersimpan', 'ok'); }).catch(e => catatan('⚠️ ' + e.message, 'err'));
+  const inp = h('input', { type: 'text', maxlength: '60', placeholder: 'contoh: Nasi Liwet', 'aria-label': 'Nama bonus baru', style: 'flex:1;min-width:0' });
+  const pilih = h('select', { 'aria-label': 'Jenis bonus baru', style: 'width:auto' }, h('option', { value: 'tetap' }, 'Biaya Tetap'), h('option', { value: 'gratis' }, 'Tanpa Biaya'));
+  return h('div', { style: 'margin-top:18px' },
+    h('h3', { style: 'margin:0 0 2px;font-size:15px' }, '🧾 Bonus Tanpa Stok'),
+    h('p', { class: 'muted', style: 'margin:0 0 8px;font-size:12.5px' }, 'Biaya Tetap = sekali bayar per kelas (biayanya diisi di Jadwal Kelas, masuk beban kelas saat tutup buku). Tanpa Biaya = voucher, tidak dicatat.'),
+    nama.length ? nama.map(n => h('div', { class: 'row1' }, h('div', { class: 'nm' }, h('b', {}, judul(n)), h('small', {}, jenis[n] === 'tetap' ? '🍱 Biaya Tetap' : '🎟️ Tanpa Biaya')),
+      h('button', { type: 'button', class: 'btn ghost small', style: 'width:auto', onclick: () => ubah(n, jenis[n] === 'tetap' ? 'gratis' : 'tetap') }, jenis[n] === 'tetap' ? 'Jadikan Tanpa Biaya' : 'Jadikan Biaya Tetap'),
+      h('button', { type: 'button', class: 'x', 'aria-label': 'Hapus ' + n, onclick: () => { if (confirm('Hapus ' + judul(n) + ' dari daftar bonus?')) ubah(n, 'hapus'); } }, '✕')))
+      : h('p', { class: 'muted', style: 'margin:0' }, 'Belum ada.'),
+    h('div', { style: 'display:flex;gap:6px;margin-top:10px' }, inp, pilih, h('button', { type: 'button', class: 'btn small', style: 'width:auto', onclick: () => { if (inp.value.trim()) ubah(inp.value, pilih.value); else inp.focus(); } }, '＋ Tambah')));
 }
 /** "sabun cuci piring" → "Sabun Cuci Piring" (other letters stay as typed, so "Pound.Sky" keeps its look) */
 function judul(s) { return String(s || '').trim().replace(/(^|[\s(\/-])(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase()); }
