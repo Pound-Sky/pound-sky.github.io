@@ -951,7 +951,7 @@ function renderPrev() {
   const pv = h('div', { class: 'pv', style: '--t:' + c.t + ';--ts:' + c.s },
     stub, h('span', { class: 'isi' },
       h('span', { class: 'cname' }, event ? h('span', { class: 'tag' }, S.desain === 'vip' ? 'VIP' : 'EVENT') : null, $('eNama').value.trim() || 'Nama kelas'),
-      h('span', { class: 'cmeta' }, ($('eJam').value.trim() || '--.--') + ' WIB · ' + (lok || 'Tempat'), maps ? [' ', h('span', { class: 'arah' }, 'Arah ↗')] : null),
+      h('span', { class: 'cmeta' }, ($('eJam').value.trim() || '--.--') + ' WIB · ', maps ? h('span', { style: 'color:var(--t);font-weight:700;text-decoration:underline;text-underline-offset:3px' }, '📍 ' + (lok || 'Tempat') + ' ↗') : '📍 ' + (lok || 'Tempat')),
       h('span', { class: 'cbawah' }, h('span', { class: 'charga' }, angka($('eHarga').value) ? kTeks(angka($('eHarga').value)) : '—', h('small', {}, 'per orang')),
         kuota ? h('span', { class: 'csisa' }, 'Sisa ' + kuota + ' Slot') : null)));
   if (event && window.tiketHias) window.tiketHias(pv, S.desain, c.t, c.s);

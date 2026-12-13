@@ -69,6 +69,10 @@ header{text-align:center}
 .cmeta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:13px;color:#44515d;line-height:1.5}
 .cmeta svg{width:14px;height:14px;flex:none}
 .cmeta .dot{margin:0 2px;opacity:.6}
+.cmeta .lokL{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;color:var(--t);font-weight:700;text-decoration:none}
+.cmeta .lokL.polos{color:inherit;font-weight:500}
+.cmeta .lokL .nm{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cmeta .lokL .up{font-size:12px;font-weight:800}
 .cmeta .arah{font-size:11px;font-weight:700;color:var(--t);background:var(--ts);border-radius:99px;padding:1px 8px;text-decoration:none;white-space:nowrap}
 .cpro{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#5e6c78;margin-top:5px;min-width:0}
 .cpro b{color:#1f2d3a;white-space:nowrap}
@@ -412,8 +416,10 @@ function renderCards() {
       h('span', { class: 'stub' }, h('small', {}, p.hari.toUpperCase()), h('b', {}, p.d), h('i', {}, p.m)),
       h('span', { class: 'isi' },
         h('span', { class: 'cname' }, c.jenis === 'Event' ? h('span', { class: 'tag' }, c.desain === 'vip' ? 'VIP' : 'EVENT') : null, className(c)),
-        h('span', { class: 'cmeta' }, svgIk('kal'), txt(c.jam) + ' WIB', h('span', { class: 'dot' }, '·'), svgIk('pin'), txt(c.lokasi),
-          c.maps ? h('a', { class: 'arah', href: c.maps, target: '_blank', rel: 'noopener', 'aria-label': 'Petunjuk arah ke ' + txt(c.lokasi), onclick: e => e.stopPropagation() }, 'Arah ↗') : null),
+        // The place name itself opens Maps (underlined + ↗), so a long name like "KFC Juanda Bekasi" never pushes a button to the next line
+        h('span', { class: 'cmeta' }, svgIk('kal'), txt(c.jam) + ' WIB',
+          c.maps ? h('a', { class: 'lokL', href: c.maps, target: '_blank', rel: 'noopener', 'aria-label': 'Petunjuk arah ke ' + txt(c.lokasi), onclick: e => e.stopPropagation() }, svgIk('pin'), h('span', { class: 'nm' }, txt(c.lokasi)), h('span', { class: 'up' }, '↗'))
+            : h('span', { class: 'lokL polos' }, svgIk('pin'), h('span', {}, txt(c.lokasi)))),
         c.pro && c.pro.length ? h('span', { class: 'cpro', 'data-pro': c.pro.map(x => x.id).join(',') }, h('span', { class: 'av' }),
           'bersama ', h('b', {}, c.pro.length === 1 ? txt(c.pro[0].nama) : c.pro.length + ' Pro'), hatiIk()) : null,
         c.proIkut && c.proIkut.length ? h('span', { class: 'cikut' }, '✨ ' + (c.proIkut.length === 1 ? txt(c.proIkut[0].nama) : c.proIkut.length + ' Pro') + ' ikut nge‑Pound bareng!') : null,
