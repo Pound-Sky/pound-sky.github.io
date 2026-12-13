@@ -262,6 +262,17 @@ dialog::backdrop{background:rgba(20,35,50,.45)}
 .cpTitik button.on{width:20px;background:var(--deep)}
 .cpAjak{margin-top:8px}
 #ikutPanel.sorot{animation:sorot 1.4s ease}
+/* Daftar Kelas (approved 13 Des 2026): no white panel; soft date stub (light theme tint, date in the theme colour)
+   for regular classes; event, holiday and Coming Soon tickets keep their own look; raised shadow between tickets */
+.daftarK{margin:30px 0 14px;border-radius:18px}
+.tabh.dk{margin:0 0 16px}
+.tabh.dk h1{font-size:36px}
+.daftarK #buka{gap:16px;margin:0}
+.daftarK .tkt{box-shadow:0 1px 2px rgba(29,61,92,.06),0 10px 24px -6px rgba(29,61,92,.22)}
+.daftarK .tkt[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--t),0 10px 24px -6px rgba(29,61,92,.25)}
+.daftarK .tkt .isi::before,.daftarK .tkt .isi::after{background:#d6ebf8;box-shadow:inset 0 0 0 1px rgba(29,61,92,.06)}
+.tkt:not(.event):not(.libur):not(.tkSoon) .stub{background:var(--ts);color:var(--t)}
+.tkt:not(.event):not(.libur):not(.tkSoon) .stub small,.tkt:not(.event):not(.libur):not(.tkSoon) .stub i{opacity:.85}
 @keyframes sorot{0%,100%{box-shadow:0 6px 18px rgba(29,61,92,.08)}30%{box-shadow:0 0 0 4px #c6e85a,0 10px 26px rgba(150,200,40,.35)}}
 .posku{display:flex;gap:12px;align-items:center;margin-top:10px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#eef6fc,#f5fbe8)}
 .posku.top{background:linear-gradient(135deg,#fff5d6,#ffe7f0)}
@@ -520,6 +531,13 @@ dialog.evDlg{margin:auto auto 0;width:100%;max-width:520px;border-radius:22px 22
 .evFakta{display:grid;gap:6px;margin:10px 0 4px;font-size:14px}
 .evFakta div{display:flex;gap:8px;align-items:flex-start}
 .evFakta a{color:var(--et);font-weight:700;text-underline-offset:3px}
+.dcBox{margin:14px 0 0;display:flex;gap:12px;align-items:center;background:var(--es,#fff0f3);border-radius:16px;padding:12px 14px}
+.dcBox .ik{width:58px;height:58px;flex:none;background:#fff;border-radius:16px;display:grid;place-items:center}.dcBox .ik svg{width:40px;height:40px}
+.dcBox small{display:block;font:800 10px/1 "Plus Jakarta Sans",sans-serif;letter-spacing:.14em;color:var(--et)}
+.dcBox b{display:block;font-size:20px;line-height:1.2;margin-top:5px}
+.dpBox{border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;background:#fff;box-shadow:0 0 0 2.5px var(--et),0 8px 18px rgba(0,0,0,.06)}
+.dpBox .ik{width:84px;height:66px;flex:none;display:block}.dpBox .ik svg{width:100%;height:100%;display:block}
+.dpBox b{display:block;font-size:16px;color:var(--et)}.dpBox small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
 .evCap{white-space:pre-line;font-size:14.5px;line-height:1.6;margin:12px 0 0;text-wrap:pretty}
 .evSec{font:800 11px/1 "Plus Jakarta Sans",sans-serif;letter-spacing:.14em;color:var(--muted);margin:20px 0 10px;text-align:center}
 /* The Pros of the event: 3 per row, 2 and 4 = 2 per row, the last row centred */
@@ -834,17 +852,17 @@ window.LoyaltyCard = (function () {
         <ul class="list" id="riwayat"></ul>
         <button type="button" class="rwMore" id="rwMore" aria-label="Lihat riwayat lainnya" hidden><svg viewBox="0 0 34 20" aria-hidden="true"><path d="M7 6l10 9 10-9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
-      <div class="panel" id="ikutPanel">
-        <h2>🚀 Ikut Terbang Sky High</h2>
-        <p class="muted" id="ikutKet" style="margin:-4px 0 6px">Pilih kelas, nomor kamu langsung terisi di form. Tinggal pilih minuman, matras, dan bayar.</p>
-        <div id="buka"><p class="muted"><span class="spin"></span> Memuat jadwal…</p></div>
-      </div>
       <div class="cuplik" id="cuplik" hidden>
         <div class="cpHead"><h2>📸 Keseruan Pound.Sky</h2><span class="muted">Cuplikan 5 kelas terakhir</span></div>
         <div class="cpFrame" id="cpFrame"></div>
         <div class="cpTitik" id="cpTitik"></div>
         <button type="button" class="btn cpAjak" id="cpAjak">Ayo Nge‑Pound Lagi! 🥁</button>
       </div>
+      <!-- Daftar Kelas: its own section under Kelasku, with a big header like the tab's; tickets sit straight on the sky -->
+      <section class="daftarK" id="ikutPanel">
+        <header class="tabh dk"><h1>Daftar Kelas</h1><p class="lead" id="ikutKet">Pilih kelas, nomor kamu langsung terisi di form. Tinggal pilih minuman, matras, dan bayar.</p></header>
+        <div id="buka"><p class="muted"><span class="spin"></span> Memuat jadwal…</p></div>
+      </section>
     </div>
     <div class="tabp" data-tab="board" hidden>
       <header class="tabh"><span class="tabIc" aria-hidden="true">☁️</span><h1>Sky High Board</h1><p class="lead">Sky Squad paling rajin nge‑Pound bareng Pound.Sky</p></header>
@@ -2092,18 +2110,38 @@ function renderEvent(list) {
   }));
   EV_TIK = setInterval(() => hitung.forEach(([cd, c]) => evHitung(cd, c)), 30000);
 }
+/* DoorPrize & dress code icons (approved 13 Des 2026): three rolled mats for a mat prize, a gift in the theme colour
+   otherwise, with a "?" when the prize is secret. Same drawings as the poster. */
+const IKON_BAJU = '<svg viewBox="0 0 64 64"><path d="M22 8l-14 8 5 13 6-3v30h26V26l6 3 5-13-14-8c-1 5-5 8-10 8s-9-3-10-8z" fill="var(--et)"/><path d="M22 8c1 5 5 8 10 8s9-3 10-8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>';
+function svgEl(cls, svg) { const e = h('span', { class: cls, 'aria-hidden': 'true' }); e.innerHTML = svg; return e; }
+function ikonMatras() {
+  const roll = (x, t, rot, c, d, l) => '<g transform="translate(' + x + ' 160) rotate(' + rot + ')"><rect x="-24" y="' + -t + '" width="48" height="' + t + '" rx="6" fill="' + c + '"/>' +
+    '<rect x="-24" y="' + -t + '" width="14" height="' + t + '" fill="' + d + '" opacity=".35"/><rect x="-24" y="' + (-t * .42 - 7) + '" width="48" height="14" fill="#fff" opacity=".9"/><rect x="-24" y="' + (-t * .42 - 7) + '" width="48" height="14" fill="none" stroke="' + d + '" stroke-width="2"/>' +
+    '<ellipse cx="0" cy="' + -t + '" rx="24" ry="10" fill="' + l + '"/><path d="M0 ' + -t + 'm-3 0a3 1.3 0 1 1 6 0a8 3.4 0 1 1 -15 0a13 5.6 0 1 1 25 0a18 7.6 0 1 1 -35 0" fill="none" stroke="' + d + '" stroke-width="2.4" stroke-linecap="round"/></g>';
+  return '<svg viewBox="0 0 220 175"><ellipse cx="110" cy="163" rx="92" ry="9" fill="#000" opacity=".12"/>' + roll(56, 112, -9, '#ff8fb8', '#d9578a', '#ffd0e1') + roll(160, 104, 9, '#7fd3c4', '#2f9e8c', '#c9f0e8') + roll(108, 132, 0, '#a99bff', '#6a58e6', '#dcd6ff') + '</svg>';
+}
+function ikonKado(warna, tanya) {
+  return '<svg viewBox="0 0 200 170"><ellipse cx="100" cy="158" rx="78" ry="8" fill="#000" opacity=".12"/><rect x="36" y="74" width="128" height="80" rx="12" fill="' + warna + '"/>' +
+    '<rect x="28" y="52" width="144" height="30" rx="9" fill="' + warna + '"/><rect x="28" y="52" width="144" height="30" rx="9" fill="#000" opacity=".18"/><rect x="90" y="52" width="20" height="102" fill="#ffc93c"/>' +
+    '<path d="M100 52c-14-30-52-28-44-8 6 13 44 8 44 8zm0 0c14-30 52-28 44-8-6 13-44 8-44 8z" fill="#ffc93c"/>' +
+    (tanya ? '<circle cx="100" cy="116" r="30" fill="#fff" stroke="#ffc93c" stroke-width="5"/><text x="100" y="134" font-family="Lilita One,Arial Black,sans-serif" font-weight="900" font-size="50" fill="' + warna + '" text-anchor="middle">?</text>' : '') + '</svg>';
+}
+function ikonDp(dp, warna) { return dp.rahasia || !dp.nama ? ikonKado(warna, true) : /matras/i.test(dp.nama) ? ikonMatras() : ikonKado(warna, false); }
 function bukaEvent(c) {
   const t = TEMA_TK[c.tema] || TEMA_TK['Biru Langit'], grid = h('div', { class: 'evPro' });
   const fakta = [['🗓️', evTgl(c, true)], ['📍', c.lokasi, c.maps], ['🎟️', harK(c.harga) + ' per orang' + (c.sisa != null ? ' · sisa ' + c.sisa + ' slot' : '')]];
   const pro = c.pro || [];
   $('evIsi').replaceChildren(
-    h('div', { class: 'evHd', style: '--et:' + t[0] },
+    h('div', { class: 'evHd', style: '--et:' + t[0] + ';--es:' + t[1] },
       h('span', { class: 'tg' }, c.desain === 'vip' ? '✦ VIP EVENT' : '✦ EVENT'),
       h('h2', { id: 'evJudul' }, c.nama),
       h('div', { class: 'evFakta' }, ...fakta.map(([ik, tx, url]) => h('div', {}, h('span', {}, ik), url ? h('a', { href: url, target: '_blank', rel: 'noopener' }, tx + ' ↗') : h('span', {}, tx)))),
       c.detail ? h('p', { class: 'evCap' }, c.detail) : null,
+      c.dc ? h('div', { class: 'dcBox' }, svgEl('ik', IKON_BAJU), h('span', {}, h('small', {}, 'DRESS CODE'), h('b', {}, c.dc))) : null,
       pro.length ? h('div', { class: 'evSec' }, pro.length > 1 ? 'BERSAMA PARA PRO' : 'BERSAMA') : null,
-      pro.length ? grid : null),
+      pro.length ? grid : null,
+      c.dp ? h('div', { class: 'evSec' }, 'DOORPRIZE!') : null,
+      c.dp ? h('div', { class: 'dpBox' }, svgEl('ik', ikonDp(c.dp, t[0])), h('span', {}, h('b', {}, c.dp.rahasia || !c.dp.nama ? 'Hadiah Rahasia' : c.dp.nama), h('small', {}, 'Diundi di akhir acara.'))) : null),
     h('div', { class: 'evAksi', style: '--et:' + t[0] }, h('button', { type: 'button', class: 'btn ghost', onclick: () => $('evDlg').close() }, 'Tutup'), evTombol(c, 'btn')));
   if (pro.length) muatPro().then(list => {
     const full = proLengkap(pro, list || []);

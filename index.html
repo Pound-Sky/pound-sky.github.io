@@ -12,7 +12,7 @@
 <title>Daftar Kelas · Pound.Sky</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Patrick+Hand&family=Yellowtail&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bowlby+One&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Patrick+Hand&family=Yellowtail&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:linear-gradient(180deg,#e6f4fc 0%,#c9e6f7 100%);--ink:#1d3d5c;--accent:#2f7fc1;
@@ -171,6 +171,28 @@ input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px color-
 .igwrap input{border-radius:0 10px 10px 0}
 .igwrap input:disabled{background:#f3f6f9;color:#8a97a3}
 .spin{display:inline-block;width:15px;height:15px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px}
+/* Done page (approved 13 Des 2026): Profil-style cards */
+.done .dc1{background:#fff;color:#1f2d3a;border-radius:20px;padding:16px;box-shadow:0 6px 18px rgba(29,61,92,.08);margin-top:12px;text-align:left}
+.done .dc1 .okp{display:inline-block;background:#e3f4e8;color:#1e6b34;font-weight:800;font-size:12.5px;border-radius:99px;padding:5px 11px}
+.done .dc1 .k{margin:10px 0 8px;font-weight:800;font-size:18px}
+.done .dc1 .r{display:flex;gap:8px;align-items:baseline;margin:5px 0 0;font-size:14px;color:#34495a}
+.done .dc1 .r.m{color:#6b7b89;font-size:13.5px}
+.done .dc1 .lok{color:#2f7fc1;text-decoration:none;display:inline-flex;gap:5px;align-items:baseline}
+.done .dc1 .lok .nm{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}.done .dc1 .lok .up{font-size:12px}
+.done .dc1 .b2{display:block;text-align:center;margin-top:14px;border:2px solid #2f7fc1;color:#2f7fc1;font-weight:800;font-size:14.5px;border-radius:14px;padding:11px;text-decoration:none}
+.done .lcT{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:18px 16px 16px}
+.done .lcT>b{font-size:15px}.done .lcT .ts{font-size:12.5px;color:#6b7b89}
+.done .lcT .b1{display:block;align-self:stretch;margin-top:14px;background:#2f7fc1;color:#fff;font-weight:800;font-size:14.5px;border-radius:14px;padding:12px;text-decoration:none}
+.done .mini{width:150px;aspect-ratio:7/4;border-radius:10px;background:#f8f1e5;box-shadow:0 4px 10px rgba(30,40,50,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transform:rotate(-4deg);margin-bottom:10px}
+.done .mini i{font:400 13px/1 "Bowlby One",Anton,sans-serif;font-style:normal}.done .mini i span:first-child{color:#7ed957}.done .mini i span:last-child{color:#2a6db5}
+.done .mini .dots{display:grid;grid-template-columns:repeat(5,13px);gap:5px}.done .mini .dots u{width:13px;height:13px;border-radius:50%;background:#dcdcdc}
+.done .mini .dots u.on{background:#2a6db5}.done .mini .dots u.r5{box-shadow:0 0 0 2px #7ed957 inset}.done .mini .dots u.r10{box-shadow:0 0 0 2px #2a6db5 inset}.done .mini .dots u.on.r5{background:#7ed957}
+.done .sq{display:block;text-align:center;margin-top:18px;color:#1c9e4b;font-weight:800;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+/* Tickets (approved 13 Des 2026): soft date stub for regular classes, raised shadow */
+.card:not(.event):not(.libur):not(.tkSoon) .stub{background:var(--ts);color:var(--t)}
+.card:not(.event):not(.libur):not(.tkSoon) .stub small,.card:not(.event):not(.libur):not(.tkSoon) .stub i{opacity:.85}
+.cards{gap:14px}
+.card{box-shadow:0 0 0 1px #e6edf2,0 8px 20px -6px rgba(29,61,92,.20)}
 @keyframes s{to{transform:rotate(360deg)}}
 .done{text-align:center}
 .done .hero.one{font-size:clamp(30px,8.5vw,44px);margin:26px 0 18px;text-wrap:balance}
@@ -746,22 +768,30 @@ function done(r) {
   const waAdm = txt(S.data.waAdmin).replace(/\D/g, '').replace(/^62/, '').replace(/^0/, ''), NL = String.fromCharCode(10);
   const waSquad = waAdm ? 'https://wa.me/62' + waAdm + '?text=' + encodeURIComponent('Halo Pro Ninette! Aku mau join grup Sky Squad dong, boleh diundang? 💙' + NL + NL +
     'Nama: ' + S.people.slice(0, S.mode).map(st => st.nama).join(' & ') + NL + 'Nomor WA: ' + S.people[0].wa) : '';
+  // Approved layout (13 Des 2026): two Profil-style cards. Info card with tappable location (no Arah button),
+  // then the loyalty card the way the Profil tile shows it, with one button to the member page.
+  const n = typeof r.stempel === 'number' ? Math.max(0, Math.min(10, r.stempel)) : null;
+  const mini = h('span', { class: 'mini' }, h('i', {}, h('span', {}, 'LOYALTY '), h('span', {}, 'CARD')),
+    h('span', { class: 'dots' }, Array.from({ length: 10 }, (_, i) => h('u', { class: (n !== null && i < n ? 'on ' : '') + (i === 4 ? 'r5' : i === 9 ? 'r10' : '') }))));
+  const lokasi = c.maps ? h('a', { href: c.maps, target: '_blank', rel: 'noopener', class: 'lok' }, h('span', { class: 'nm' }, txt(c.lokasi)), h('span', { class: 'up' }, '↗')) : h('span', {}, txt(c.lokasi));
   v.replaceChildren(
     // One line: nicknames are short. Name kept whole (nowrap) so it never splits.
     h('h1', { class: 'hero one' }, 'See you, ', h('b', {}, r.nama.join(' & ') + '!')),
-    h('div', { class: 'panel', style: 'text-align:left' },
-      h('p', { style: 'margin:0;font-weight:600' }, '✅ Pendaftaran diterima'),
-      h('p', { class: 'cname', style: 'margin:8px 0 0' }, className(c)),
-      // Date on one line, time + place on the next: no stray word dropping to its own line
-      h('p', { style: 'margin:2px 0 14px' }, h('span', { class: 'nw' }, p.hari + ', ' + p.d + ' ' + p.bulan + ' ' + p.y), h('br'),
-        h('span', { class: 'nw' }, txt(c.jam) + ' WIB · ' + txt(c.lokasi))),
-      h('a', { class: 'btn big', href: r.calendarUrl, target: '_blank', rel: 'noopener' }, '📅 Simpan Ke Calendar'),
-      c.maps ? h('a', { class: 'btn big', href: c.maps, target: '_blank', rel: 'noopener', style: 'margin-top:8px;background:#fff;color:#2f7fc1;border:2px solid #2f7fc1' }, '🗺️ Petunjuk Arah Ke ' + txt(c.lokasi)) : null,
-      h('p', { class: 'muted', style: 'margin:14px 0 0' }, 'Jangan lupa bawa KTP/SIM ya! 🥁')),
-    // After registering, not before: the member page is a separate page
-    h('a', { class: 'btn big', href: 'https://pound-sky.github.io/member/', style: 'margin-top:12px;background:#fff;color:#2f7fc1;border:2px solid #2f7fc1' }, '💳 Lihat Loyalty Card Kamu'),
+    h('div', { class: 'dc1' },
+      h('span', { class: 'okp' }, '✓ Pendaftaran Diterima'),
+      h('p', { class: 'k' }, className(c)),
+      h('p', { class: 'r' }, h('span', {}, '🗓️'), h('span', { class: 'nw' }, p.hari + ', ' + p.d + ' ' + p.bulan + ' ' + p.y)),
+      h('p', { class: 'r' }, h('span', {}, '⏰'), h('span', {}, txt(c.jam) + ' WIB')),
+      h('p', { class: 'r' }, h('span', {}, '📍'), lokasi),
+      h('p', { class: 'r m' }, h('span', {}, '🪪'), h('span', {}, 'Jangan lupa bawa KTP/SIM ya!')),
+      h('a', { class: 'b2', href: r.calendarUrl, target: '_blank', rel: 'noopener' }, '📅 Simpan Ke Calendar')),
+    h('div', { class: 'dc1 lcT' }, mini, h('b', {}, 'Loyalty Card'),
+      h('span', { class: 'ts' }, n === null ? 'Stempel bertambah setiap kamu hadir'
+        : n + '/10 stempel · ' + (n < 5 ? (5 - n) + ' lagi ke 50% OFF' : n < 10 ? (10 - n) + ' lagi ke FREE POUND' : 'FREE POUND!')),
+      // After registering, not before: the member page is a separate page
+      h('a', { class: 'b1', href: 'https://pound-sky.github.io/member/' }, 'Lihat Loyalty Card Kamu')),
     // Sky Squad WhatsApp group: a chat to Pro Ninette, who adds them by hand (a group link can be reset)
-    waSquad ? h('a', { class: 'btn big', href: waSquad, target: '_blank', rel: 'noopener', style: 'margin-top:8px;background:#25d366;color:#fff' }, '💬 Gabung Grup Sky Squad') : null);
+    waSquad ? h('a', { class: 'sq', href: waSquad, target: '_blank', rel: 'noopener' }, '💬 Gabung Grup Sky Squad') : null);
   try { localStorage.setItem('psWa', norm(S.people[0].wa)); } catch (e) { /* private mode */ }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }

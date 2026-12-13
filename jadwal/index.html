@@ -562,6 +562,12 @@ input,textarea,select,option{text-wrap:wrap}
           <p class="hint" id="posterHint" style="margin:6px 0 0">Tampil di Event Spesial app member. JPG atau PNG, maks. 6 MB.</p></div></div></div>
         <div class="field"><label for="eDetail">Detail Acara</label><textarea id="eDetail" maxlength="2000" placeholder="Tulis seperti caption Instagram: acaranya apa, ada apa saja, siapa yang ngajar, dresscode…"></textarea></div>
       </div>
+      <div id="spesialF">
+        <div class="sec">🎉 Dress Code & DoorPrize</div>
+        <div class="field"><label for="eDc">Dress Code <span class="hint" style="font-weight:600">(boleh kosong)</span></label><input type="text" id="eDc" maxlength="30" placeholder="Contoh: Serba Pink 💗 atau Baju Adat"><p class="hint" id="eDcHint" style="margin:4px 0 0">Singkat saja, maks. 30 huruf. Tampil besar di Detail Event.</p></div>
+        <div class="field"><label for="eDp">DoorPrize <span class="hint" style="font-weight:600">(boleh kosong)</span></label><input type="text" id="eDp" maxlength="40" placeholder="Contoh: Matras Pound">
+          <label class="check" style="margin-top:8px"><input type="checkbox" id="eDpR"> Rahasiakan Hadiahnya (Tampil “Hadiah Rahasia”)</label></div>
+      </div>
       <div class="field" id="statusF"><span class="lb">Status</span><div class="seg" id="eStatus"></div><p class="hint">Coming Soon = event diumumkan tanpa detail. Buka = tampil di form. Tutup = tidak menerima pendaftar baru. Batal = kelas tidak jadi. Libur = kelas rutin yang diliburkan.</p></div>
       <label class="check" id="aktifF" hidden><input type="checkbox" id="eAktif" checked> Aktif (dibuat otomatis setiap minggu)</label>
       <div class="field"><label for="eCat">Catatan (Khusus Admin)</label><input type="text" id="eCat" maxlength="300"></div>
@@ -1056,6 +1062,8 @@ $('posterFile').onchange = () => {
   rd.readAsDataURL(f);
 };
 $('eDetail').addEventListener('input', () => { if (S.step === 3) renderCek(); });
+function dcHint() { const n = $('eDc').value.length; $('eDcHint').textContent = 'Singkat saja, maks. 30 huruf' + (n ? ' (' + n + '/30)' : '') + '. Tampil besar di Detail Event.'; }
+$('eDc').addEventListener('input', dcHint);
 
 /** The ticket as poses will see it in the form, redrawn on every change. */
 function renderPrev() {
@@ -1083,7 +1091,8 @@ function isi(x) {
   v('eJam', x.jam); v('eLok', x.lokasi); v('eNama', x.nama); v('eHarga', x.harga); v('eOts', x.ots); v('eBerdua', x.berdua);
   v('eMatras', x.matras); v('eKuota', x.kuota); v('eCat', x.catatan);
   S.minum = pisahMinum(x.minuman); S.free = pisahFree(x.freebies);
-  S.poster = x.poster || ''; S.fbTetap = Object.assign({}, x.fbTetap || {}); $('eDetail').value = x.detail || ''; renderPoster(); $('fbBaru').hidden = true;
+  S.poster = x.poster || ''; S.fbTetap = Object.assign({}, x.fbTetap || {}); $('eDetail').value = x.detail || ''; renderPoster();
+  $('eDc').value = x.dc || ''; $('eDp').value = (x.dp && x.dp.n) || ''; $('eDpR').checked = !!(x.dp && x.dp.r); dcHint(); $('fbBaru').hidden = true;
   S.tema = x.tema || 'Biru Langit'; S.desain = x.desain || 'bintang'; S.pro = (x.pro || []).slice(); S.mapsBaru = false;
   renderTema(); renderPro(); renderMinum(); renderFree(); renderTempat();
 }
@@ -1094,6 +1103,7 @@ function bukaEd(mode, x, cara) {
   $('edT').textContent = rutin ? (S.ed ? 'Ubah Kelas Rutin' : 'Kelas Rutin Baru') : S.ed ? 'Ubah Kelas' : cara === 'tambahan' ? 'Kelas Rutin Tambahan' : cara === 'event' ? 'Kelas Event' : cara === 'salin' ? 'Salin Kelas' : 'Tambah Kelas';
   $('edSub').textContent = S.ed && !rutin ? S.ed.id + (S.ed.terdaftar ? ' · ' + S.ed.terdaftar + ' pendaftar' : '')
     : cara === 'salin' || cara === 'tambahan' ? 'Semua isian sudah disalin, tinggal pilih tanggalnya.' : '';
+  $('spesialF').hidden = rutin;
   $('tglF').hidden = rutin; $('hariF').hidden = !rutin; $('jenisF').hidden = rutin; $('statusF').hidden = rutin || !S.ed; $('aktifF').hidden = !rutin;
   $('eHari').replaceChildren(...S.d.hari.map(d => h('option', { value: d }, d)));
   if ($('eMaps')) $('eMaps').value = '';
@@ -1160,6 +1170,7 @@ function renderCek() {
     baris('Tempat', lok + (maps ? ' · Maps ✓' : ' · belum ada link Maps (tanpa tombol Arah)'), !maps),
     baris('Harga', harga), baris('Pengajar', pro), baris('Bonus', bonus),
     !rutin && S.jenis === 'Event' && S.d.katalog ? baris('Poster', S.poster ? 'Sudah diunggah ✓' : 'Belum ada', !S.poster) : null,
+    !rutin && ($('eDc').value.trim() || $('eDp').value.trim() || $('eDpR').checked) ? baris('Spesial', [$('eDc').value.trim() ? 'Dress code: ' + $('eDc').value.trim() : '', $('eDpR').checked ? 'DoorPrize rahasia' : $('eDp').value.trim() ? 'DoorPrize: ' + $('eDp').value.trim() : ''].filter(Boolean).join(' · ')) : null,
     !rutin && S.jenis === 'Event' && S.d.katalog ? baris('Detail', $('eDetail').value.trim() ? $('eDetail').value.trim().length + ' huruf ✓' : 'Belum diisi', !$('eDetail').value.trim()) : null);
 }
 function simpan() {
@@ -1167,7 +1178,8 @@ function simpan() {
   const o = { jam: $('eJam').value, lokasi: $('eLok').value, nama: $('eNama').value, harga: $('eHarga').value, ots: $('eOts').value, berdua: $('eBerdua').value,
     matras: $('eMatras').value, kuota: $('eKuota').value.replace(/\D/g, ''), minuman: S.minum.join('; '), freebies: S.free.join(', '),
     tema: S.tema, desain: S.desain, catatan: $('eCat').value, pro: S.pro, maps: $('eMaps') ? $('eMaps').value.trim() : '',
-    poster: S.poster, detail: $('eDetail').value, fbTetap: fbTetapDipakai() };
+    poster: S.poster, detail: $('eDetail').value, fbTetap: fbTetapDipakai(),
+    dc: $('eDc').value.trim(), dp: { n: $('eDp').value.trim(), r: $('eDpR').checked } };
   let req;
   if (S.mode === 'rutin') req = api('adminRutinSimpan', Object.assign(o, { row: S.ed ? S.ed.row : '', kode: S.ed ? S.ed.kode : '', hari: $('eHari').value, aktif: $('eAktif').checked }));
   else req = api('adminJadwalSimpan', Object.assign(o, { id: S.ed ? S.ed.id : '', tgl: $('eTgl').value, jenis: S.jenis, status: S.status }));
