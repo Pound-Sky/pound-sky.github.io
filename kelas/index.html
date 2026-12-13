@@ -50,8 +50,8 @@ input[type=search],input[type=text],input[type=tel],input[type=password],select{
 .tag.ok{background:#e3f4e8;color:#1e6b34}
 .tag.bad{background:#fdecea;color:#8c1d13}
 .tag.ots{background:var(--deep);color:#fff}
-.tag.bday{background:#ffe3ef;color:#a01d5a}
-.person.ultah{background:linear-gradient(135deg,#fff0f6 0,#fff 55%);box-shadow:0 0 0 2px #f7a8c8,0 3px 10px rgba(20,30,40,.06)}
+.tag.bday{background:#e8579a;color:#fff;font-weight:800}
+.person.ultah{background:#ffeaf3;box-shadow:0 0 0 2.5px #e8579a,0 3px 10px rgba(232,87,154,.18)}
 .newbox{background:radial-gradient(circle at 92% 10%,rgba(255,255,255,.22) 0 40px,transparent 41px),radial-gradient(circle at 80% 95%,rgba(255,255,255,.14) 0 26px,transparent 27px),var(--deep);color:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 6px 18px rgba(20,30,40,.12)}
 .newbox h2{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;margin:0;font-size:20px;letter-spacing:.02em}
 .newbox p{margin:2px 0 10px;font-size:13px;opacity:.95}
@@ -110,7 +110,8 @@ input[type=search],input[type=text],input[type=tel],input[type=password],select{
 .tag.pro{background:linear-gradient(135deg,#fff1c2,#ffd76a);color:#7a4b00}
 .person.pro{box-shadow:0 0 0 2px #ffd76a,0 3px 10px rgba(20,30,40,.06)}
 .pengajar{font-size:13px;font-weight:700;color:#7a4b00;margin-top:2px}
-.bdaybox{background:#fff0f6;color:#a01d5a;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
+.bdaybox{background:#ffeaf3;color:#a01d5a;border:2px solid #e8579a;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;margin:10px 0 16px}
+.bdaybox b{font-weight:800;color:#c2185b}
 .att{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .att button{font:inherit;font-weight:600;font-size:14px;padding:9px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:#1f2d3a}
 .att button.on.ya{background:#2e9e4f;border-color:#2e9e4f;color:#fff}
@@ -730,7 +731,7 @@ function stats() {
   const minum = renderDrinks();
   const ultah = p.filter(x => x.ultah).sort((a, b) => a.ultah.selisih - b.ultah.selisih);
   $('bday').hidden = !ultah.length;
-  $('bday').textContent = '🎂 Ulang tahun minggu ini: ' + ultah.map(x => txt(x.panggilan || x.nama) + ' (' + ultahText(x.ultah) + ')').join(', ');
+  $('bday').replaceChildren('🎂 Ulang tahun minggu ini: ', ...ultah.flatMap((x, i) => [i ? ', ' : '', h('b', {}, txt(x.panggilan || x.nama)), ' (' + ultahText(x.ultah) + ')']));
   // Pound Pros who come as poses: a special guest, worth a shout-out in class
   const pros = p.filter(x => x.pro);
   $('probox').hidden = !pros.length;

@@ -724,6 +724,8 @@ window.LoyaltyCard = (function () {
     </div>
     <div class="tabp" data-tab="kelas" hidden>
       <header class="tabh"><span class="tabIc" aria-hidden="true">🥁</span><h1>Kelasku</h1><p class="lead">Pilih jadwal terbangmu berikutnya dan kenang keseruannya</p></header>
+      <div class="install" id="pasangKartu" hidden><img src="../icon-180.png" alt=""><div style="flex:1;min-width:0"><b style="display:block">Pasang Pound.Sky Di HP</b><span id="pasangTxt">Buka langsung dari ikon di layar HP, layar penuh.</span></div>
+        <button class="btn small" id="pasangKartuBtn" type="button">Pasang</button><button class="link" id="pasangNanti" type="button" aria-label="Sembunyikan dulu" style="padding:6px">✕</button></div>
       <div class="panel">
         <h2>📒 Riwayat Poundku</h2>
         <ul class="list" id="riwayat"></ul>
@@ -2105,18 +2107,31 @@ if ('serviceWorker' in navigator) {
 }
 const mobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
 // The button stays (never dismissed for good), so a poses can install whenever they want
-function cekPasang() { $('installBtn').hidden = standalone || !(installEvt || mobile); }
+// Instagram/Facebook/TikTok/Line in-app browsers cannot install: the steps then say to open Chrome or Safari first
+const dalamApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|Snapchat/i.test(navigator.userAgent);
+// Phones that have not installed also see a card on top of Kelasku; ✕ hides it for 7 days, never for good
+function cekPasang() {
+  const bisa = !standalone && !!(installEvt || mobile);
+  $('installBtn').hidden = !bisa;
+  const nanti = Number(localStorage.getItem('psPasangNanti') || 0);
+  $('pasangKartu').hidden = !bisa || Date.now() - nanti < 7 * 864e5;
+  if (dalamApp) $('pasangTxt').textContent = 'Buka halaman ini di Chrome atau Safari dulu, lalu pasang.';
+}
+$('pasangNanti').onclick = () => { localStorage.setItem('psPasangNanti', String(Date.now())); $('pasangKartu').hidden = true; };
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; cekPasang(); });
 cekPasang();
+$('pasangKartuBtn').onclick = () => $('installBtn').onclick();
 $('installBtn').onclick = () => {
   if (installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; cekPasang(); }); return; }
-  const L = iOS
+  const L = dalamApp
+    ? ['Ketuk menu <b>⋯</b> atau <b>⋮</b> di pojok kanan atas.', 'Pilih <b>Buka di browser</b> (Chrome atau Safari).', 'Di sana, ketuk tombol <b>Pasang Aplikasi Di HP</b> lagi.']
+    : iOS
     ? ['Buka halaman ini di <b>Safari</b>.', 'Ketuk tombol <b>Bagikan</b> (kotak dengan panah ⬆️) di bawah layar.', 'Pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.']
     : ['Buka halaman ini di <b>Chrome</b>.', 'Ketuk menu <b>⋮</b> di pojok kanan atas.', 'Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.'];
   $('pasangLangkah').innerHTML = L.map(x => '<li>' + x + '</li>').join('');
   $('pasangDlg').showModal();
 };
-addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
+addEventListener('appinstalled', () => { $('installBtn').hidden = true; $('pasangKartu').hidden = true; });
 
 // Sound & vibration switch (Efek.html, added at the end of the page by build-web.py)
 function tulisSuara() { const on = !window.psEfek || psEfek.nyala(); $('suaraBtn').textContent = (on ? '🔊' : '🔇') + ' Suara & Getar: ' + (on ? 'Nyala' : 'Mati'); }

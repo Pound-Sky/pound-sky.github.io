@@ -65,6 +65,12 @@ h2{font-size:16px;margin:0 0 8px}
 input[type=text],input[type=tel],input[type=password],input[type=date],input[type=number],select,textarea{font:inherit;font-size:16px;width:100%;min-width:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
 textarea{min-height:76px;resize:vertical}
 .field{margin-top:12px}
+/* iPhone draws an empty date box taller than the other inputs and blank: same height for all, with a hint while empty */
+input[type=text],input[type=date]{height:44px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;line-height:22px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date].kosong::before{content:'Pilih tanggal';color:#9aa7b2}
+input[type=date].kosong:focus::before{content:''}
 .field>label,.field>.lb{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:4px}
 .hint{font-size:12px;color:var(--muted);margin:4px 0 0}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -487,7 +493,7 @@ input,textarea,select,option{text-wrap:wrap}
       <div class="g2">
         <div class="field" id="tglF"><label for="eTgl">Tanggal</label><input type="date" id="eTgl"></div>
         <div class="field" id="hariF" hidden><label for="eHari">Hari</label><select id="eHari"></select></div>
-        <div class="field"><label for="eJam">Jam Mulai</label><input type="text" id="eJam" inputmode="decimal" placeholder="06.30"></div>
+        <div class="field"><label for="eJam">Jam Mulai</label><input type="text" id="eJam" inputmode="numeric" maxlength="5" placeholder="Ketik 1900"></div>
       </div>
       <div class="field"><span class="lb">Tempat</span>
         <div class="chipPilih" id="eTempat"></div>
@@ -872,6 +878,17 @@ function pakaiTempat() {
   }
   renderTempat(); renderPrev();
 }
+// Start time: the phone number pad has no dot, so "1900" becomes "19.00" and "630" becomes "06.30"
+function jamRapi(d, akhir) {
+  d = String(d).replace(/\D/g, '').slice(0, 4);
+  if (akhir && d.length === 3) d = '0' + d;
+  if (akhir && d.length && d.length <= 2) d = d.padStart(2, '0') + '00';
+  return d.length > 2 ? d.slice(0, 2) + '.' + d.slice(2) : d;
+}
+$('eJam').addEventListener('input', () => { const e = $('eJam'); e.value = jamRapi(e.value, false); renderPrev(); });
+$('eJam').addEventListener('blur', () => { const e = $('eJam'); e.value = jamRapi(e.value, true); renderPrev(); });
+// Empty date boxes show "Pilih tanggal" (iPhone shows them blank); values are also set by code, so check now and then
+['eTgl', 'liburTgl'].forEach(id => { const e = $(id); const t = () => e.classList.toggle('kosong', !e.value); e.addEventListener('change', t); t(); setInterval(t, 700); });
 $('eLok').oninput = () => { S.mapsBaru = false; renderTempat(); renderPrev(); };
 $('eLok').onchange = pakaiTempat;
 
