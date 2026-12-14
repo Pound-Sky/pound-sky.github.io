@@ -1116,7 +1116,7 @@ $('eDp').addEventListener('input', renderDpIkon); $('eDpR').addEventListener('ch
 /* ---------- Sponsors of this class: tier, value, order (new ones go last = rightmost) ---------- */
 const TINGKAT = [['1', 'Tingkat 1 · Dipersembahkan Oleh'], ['2', 'Tingkat 2 · Didukung Oleh'], ['3', 'Tingkat 3 · Didukung Oleh'], ['fb', 'Sponsor Freebies']];
 const spInfo = id => (S.d.sponsor || []).find(x => x.id === id) || { id: id, nama: id, logo: '' };
-const spThumb = u => { const id = (String(u).match(/[-\w]{25,}/) || [''])[0]; return id ? 'https://drive.google.com/thumbnail?id=' + id + '&sz=w120' : ''; };
+const spThumb = u => { const id = (String(u).match(/[-\w]{25,}/) || [''])[0]; return id ? 'https://lh3.googleusercontent.com/d/' + id + '=s0' : ''; /* original file: resized copies are JPEG (transparent turns black) */ };
 function renderSpon() {
   $('sponF').hidden = S.mode === 'rutin' || !S.d || !Array.isArray(S.d.sponsor);
   if ($('sponF').hidden) return;

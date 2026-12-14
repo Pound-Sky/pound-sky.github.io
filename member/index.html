@@ -2145,7 +2145,7 @@ function bagiRata(list, maks) {
 }
 function barisLogo(list, luas, maks) {
   return bagiRata(list, maks).map(r => h('div', { class: 'spB', style: '--n:' + r.length }, r.map(x => {
-    const im = h('img', { class: 'spLg', src: x.logo, alt: x.nama, loading: 'lazy' });
+    const im = h('img', { class: 'spLg', src: String(x.logo).replace(/=w\d+$/, '=s0'), alt: x.nama, loading: 'lazy' });
     const set = () => { const k = im.naturalWidth / im.naturalHeight || 1; im.style.height = Math.min(luas, luas * Math.sqrt(1.6 / k)) + 'px'; };
     if (im.complete) set(); else im.onload = set;
     return im;

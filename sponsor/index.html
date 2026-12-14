@@ -507,7 +507,7 @@ const driveId = u => (String(u).match(/[-\w]{25,}/) || [''])[0];
 function tampilSponsor() {
   const list = S.d.sponsor || [];
   const kartu = s => h('button', { type: 'button', class: 'sp', onclick: () => sponsor(s) },
-    s.logo ? h('img', { src: 'https://drive.google.com/thumbnail?id=' + driveId(s.logo) + '&sz=w160', alt: 'Logo ' + s.nama, loading: 'lazy' }) : h('span', { class: 'lg' }, '🏷️'),
+    s.logo ? h('img', { src: 'https://lh3.googleusercontent.com/d/' + driveId(s.logo) + '=s0', alt: 'Logo ' + s.nama, loading: 'lazy' }) : h('span', { class: 'lg' }, '🏷️'),
     h('span', { class: 'nm' }, h('b', {}, s.nama, s.lengkap === false ? h('span', { class: 'chip warn' }, 'Belum Lengkap') : null),
       h('small', {}, [s.jenis === 'Venue' ? '📍 ' + (s.tempat || 'tempat belum diisi') : s.produk, s.cp ? 'CP ' + s.cp : '', s.wa].filter(Boolean).join(' · '))));
   const venue = list.filter(s => s.jenis === 'Venue'), lain = list.filter(s => s.jenis !== 'Venue');
@@ -548,7 +548,7 @@ function sponsor(s) {
   setJenis(jenis);
   put($('sTempatList'), tempatList().map(l => h('option', { value: l })));
   const prev = url => { const el = $('sLogoPrev'); el.textContent = url ? '' : '🏷️'; el.classList.toggle('ada', !!url); el.style.backgroundImage = url ? 'url("' + url + '")' : ''; };
-  prev(s.logo ? 'https://drive.google.com/thumbnail?id=' + driveId(s.logo) + '&sz=w300' : '');
+  prev(s.logo ? 'https://lh3.googleusercontent.com/d/' + driveId(s.logo) + '=s0' : '');
   $('sLogo').value = ''; $('sLogoAda').textContent = s.logo ? 'Ketuk Ganti Logo untuk memakai file lain.' : 'PNG tanpa latar paling bagus. Maks. 5 MB.';
   $('sLogoBtn').textContent = s.logo ? 'Ganti Logo' : 'Pilih Logo'; $('sLogoBtn').onclick = () => $('sLogo').click();
   $('sLogo').onchange = () => { const file = $('sLogo').files[0]; if (!file) return;
