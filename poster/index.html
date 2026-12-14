@@ -1025,13 +1025,63 @@ async function fontTertanam() {
   }));
   return (fontCss = out.join('\n'));
 }
+/** Fallback for browsers without createImageBitmap: drawn straight onto a canvas, Safari paints box-shadow / text-shadow
+    ignoring rotation (grey boxes, shifted copies of text). In the copy for the PNG only, each such shadow becomes a filter
+    drop-shadow, which it paints right. Boxes with rings (spread) and inset glows stay. */
+function lapisBayang(v) {
+  if (!v || v === 'none') return [];
+  const out = []; let d = 0, s = '';
+  for (const ch of v) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { out.push(s.trim()); s = ''; } else s += ch; }
+  if (s.trim()) out.push(s.trim());
+  return out.map(t => {
+    const warna = (t.match(/(rgba?\([^)]*\)|#[\da-f]+|transparent)/i) || ['rgba(0,0,0,1)'])[0];
+    const n = t.replace(warna, '').replace(/inset/, '').trim().split(/\s+/).map(parseFloat);
+    return { warna: warna, x: n[0] || 0, y: n[1] || 0, blur: n[2] || 0, spread: n[3] || 0, inset: /inset/.test(t), teks: t };
+  });
+}
+function amankanBayangan(asli, salinan) {
+  const a = [asli, ...asli.querySelectorAll('*')], b = [salinan, ...salinan.querySelectorAll('*')];
+  a.forEach((el, i) => {
+    const c = b[i]; if (!c || !c.style) return;
+    const cs = getComputedStyle(el), ds = [];
+    const box = lapisBayang(cs.boxShadow), boxTetap = box.filter(x => x.inset || x.spread);
+    // a ring (spread) covers part of the glow under it; a filter would glow around the ring instead, so such a box stays as it is
+    if (boxTetap.length < box.length && !box.some(x => x.spread)) {
+      box.filter(x => !x.inset && !x.spread).forEach(x => ds.push(`drop-shadow(${x.x}px ${x.y}px ${x.blur / 2}px ${x.warna})`));
+      c.style.boxShadow = boxTetap.length ? boxTetap.map(x => x.teks).join(', ') : 'none';
+    }
+    // text-shadow is inherited: convert it once, where it is set (children then inherit "none" in the copy)
+    const teks = lapisBayang(cs.textShadow), induk = el.parentElement && el !== asli ? getComputedStyle(el.parentElement).textShadow : 'none';
+    if (teks.some(x => x.blur) && cs.textShadow !== induk) {
+      const f = teks.map(x => `drop-shadow(${x.x}px ${x.y}px ${x.blur / 2}px ${x.warna})`).join(' ');
+      const polos = /^(rgba\(\d+,\d+,\d+,0\)|transparent)$/.test(cs.backgroundColor.replace(/\s/g, '')) && cs.backgroundImage === 'none' && !box.length && !parseFloat(cs.borderTopWidth);
+      if (polos) ds.push(f);
+      else { // the box has its own paint: shadow only its words, wrapped inside it (absolute children stay outside)
+        const bebas = n => n.nodeType === 3 || (n.nodeType === 1 && getComputedStyle(a[b.indexOf(n)] || n).position === 'static');
+        let w = null;
+        [...c.childNodes].forEach(n => {
+          if (bebas(n)) { if (!w) { w = document.createElement('span'); w.style.filter = f; n.before(w); } w.append(n); } else w = null;
+        });
+      }
+    }
+    if (teks.some(x => x.blur)) c.style.textShadow = 'none';
+    if (ds.length) c.style.filter = (cs.filter && cs.filter !== 'none' ? cs.filter + ' ' : '') + ds.join(' ');
+  });
+}
 async function posterPng() {
   const el = $('pst'); if (!el) throw new Error('Poster belum siap.');
   if (!S.fotoData[fotoDipakai()]) throw new Error('Tunggu fotonya selesai dimuat dulu ya.');
   const fonts = await fontTertanam();
-  const salinan = el.cloneNode(true); salinan.style.transform = 'none';
+  // Safari and every iPhone browser (WebKit; Chrome there says CriOS): see the second draw below
+  const webkit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome\/|Chromium|Edg\//.test(navigator.userAgent), bitmap = webkit && typeof createImageBitmap === 'function';
+  const salinan = el.cloneNode(true); if (webkit && !bitmap) amankanBayangan(el, salinan); salinan.style.transform = 'none';
   const bungkus = document.createElement('div'); bungkus.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
-  const st = document.createElement('style'); st.textContent = fonts; bungkus.append(st, salinan);
+  // the page's own base (box sizing, body font, line height, balanced lines) so the PNG lays out exactly like the screen
+  const ib = getComputedStyle(el.parentElement || document.body);
+  bungkus.style.cssText = `font:${ib.fontStyle} ${ib.fontWeight} ${ib.fontSize}/${parseFloat(ib.lineHeight) ? +(parseFloat(ib.lineHeight) / parseFloat(ib.fontSize)).toFixed(3) : 'normal'} ${ib.fontFamily};color:${ib.color};text-wrap:balance;-webkit-text-size-adjust:100%;text-size-adjust:100%`;
+  const st = document.createElement('style'); // plus every page style the screen applies to the poster too (e.g. h1 letter-spacing), in the same order
+  const halaman = [...document.querySelectorAll('style')].filter(x => !el.contains(x)).map(x => x.textContent).join('\n');
+  st.textContent = fonts + '\n' + halaman; bungkus.append(st, salinan);
   const xml = new XMLSerializer().serializeToString(bungkus);
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1414" height="2000"><foreignObject x="0" y="0" width="1414" height="2000">' + xml + '</foreignObject></svg>';
   const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -1040,7 +1090,11 @@ async function posterPng() {
   const x = c.getContext('2d');
   x.drawImage(img, 0, 0);
   // Safari sometimes paints the embedded fonts and pictures only on the second draw
-  await new Promise(ok => setTimeout(ok, 350)); x.clearRect(0, 0, 1414, 2000); x.drawImage(img, 0, 0);
+  await new Promise(ok => setTimeout(ok, 350));
+  // The second draw goes through an ImageBitmap: Safari then paints shadows on tilted pieces in the right place
+  // (drawn straight onto the canvas it ignores the rotation: grey boxes and ghost copies of text)
+  let sumber = img; if (bitmap) { try { sumber = await createImageBitmap(img); } catch (e) { sumber = img; } }
+  x.clearRect(0, 0, 1414, 2000); x.drawImage(sumber, 0, 0);
   return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('Gagal membuat gambar.')), 'image/png'));
 }
 function namaFile() {
