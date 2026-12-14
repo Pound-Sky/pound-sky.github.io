@@ -580,8 +580,8 @@ function sponGrup(D, P, gaya) {
   if (!D.sp || !D.sp.length) return { css: '', html: '' };
   const neon = gaya === 'a';
   const css = `.pst .spg{position:absolute;right:84px;top:${neon ? 92 : 72}px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px}
-.pst .spg .lb{font-family:"Lilita One",cursive;font-size:28px;line-height:1;letter-spacing:.14em;padding-left:.14em;color:${neon ? '#fff' : P.u};${neon ? `text-shadow:0 0 14px rgba(${P.rn},.9)` : ''}}
-.pst .spg .rw{display:flex;align-items:center;gap:22px;background:#fff;border-radius:22px;padding:12px 20px;${neon ? `border:4px solid ${P.neon};box-shadow:0 0 22px rgba(${P.rn},.75)` : `box-shadow:0 0 0 4px ${P.u},0 10px 20px rgba(${P.rd},.25)`}}
+.pst .spg .lb{font-family:"Lilita One",cursive;font-size:28px;line-height:1;letter-spacing:.14em;padding-left:.14em;color:${neon ? '#fff' : P.u};${neon ? `text-shadow:0 0 14px rgba(${P.rc},.9)` : ''}}
+.pst .spg .rw{display:flex;align-items:center;gap:22px;background:#fff;border-radius:22px;padding:12px 20px;${neon ? `border:4px solid rgb(${P.rc});box-shadow:0 0 18px rgba(${P.rc},.6)` : `box-shadow:0 0 0 4px ${P.u},0 10px 20px rgba(${P.rd},.25)`}}
 .pst .spg img{display:block}`;
   return { css, html: `<div class="spg"><span class="lb">SPONSOR</span><div class="rw">${sponLogoHtml(D.sp, 46, 72)}</div></div>` };
 }
@@ -626,14 +626,14 @@ function posterUtama(D, P, F) {
 .pst .judul{position:absolute;top:196px;left:0;width:1414px;height:250px}
 .pst .tag{position:absolute;top:428px;width:100%;text-align:center;font-family:"Patrick Hand",cursive;font-size:68px;transform:rotate(-2deg)}
 .pst .foto{position:absolute;left:117px;top:540px;width:1180px;height:1150px;z-index:2;filter:drop-shadow(0 26px 34px rgba(${P.rd},.35))}
-.pst .nama{position:absolute;left:84px;top:1400px;z-index:4;transform:rotate(-6deg);font-family:Pacifico,cursive;font-size:64px;color:#fff;background:${P.u};padding:2px 34px 14px;border-radius:999px;box-shadow:0 9px 0 ${P.sh},0 18px 30px rgba(${P.rd},.3)}
+.pst .nama{position:absolute;left:84px;top:1400px;z-index:4;transform:rotate(-6deg);font-family:Pacifico,cursive;font-size:68px;color:${P.ut};background:${P.kuning};border:6px solid #fff;padding:0 38px 12px;border-radius:999px;box-shadow:0 9px 0 rgba(0,0,0,.18),0 18px 30px rgba(${P.rd},.3);white-space:nowrap}
 .pst .stk{position:absolute;z-index:3;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 18px 30px rgba(${P.rd},.22)}
 .pst .stk b{font-family:"Lilita One",cursive;font-weight:400;line-height:.9}.pst .stk span{font-family:"Patrick Hand",cursive;line-height:1}
 .pst .s1{width:310px;height:310px;left:84px;top:620px;background:#fff;border:10px solid ${P.u};transform:rotate(-9deg)}
 .pst .s1 b{font-size:146px;color:${P.u}}.pst .s1 span{font-size:52px;margin-top:4px}
-.pst .s2{width:262px;height:262px;left:180px;top:910px;background:${P.kuning};border:9px solid #fff;transform:rotate(8deg)}
-.pst .s2 b{font-size:114px}.pst .s2 span{font-size:44px;margin-top:2px}
-.pst .ots{position:absolute;z-index:3;left:96px;top:1198px;transform:rotate(-4deg);display:flex;align-items:baseline;gap:12px;white-space:nowrap;background:#fff;border:6px solid ${P.u};border-radius:999px;padding:4px 30px 10px;box-shadow:0 8px 0 ${P.sh}}
+.pst .s2{width:262px;height:262px;left:180px;top:910px;background:${P.u};border:9px solid #fff;transform:rotate(8deg)}
+.pst .s2 b{font-size:114px;color:${P.kuning}}.pst .s2 span{font-size:44px;margin-top:2px;color:#fff}
+.pst .ots{position:absolute;z-index:3;left:96px;top:1198px;transform:rotate(4deg);display:flex;align-items:baseline;gap:12px;white-space:nowrap;background:#fff;border:6px solid ${P.u};border-radius:999px;padding:4px 30px 10px;box-shadow:0 8px 0 ${P.sh}}
 .pst .ots span{font-family:"Patrick Hand",cursive;font-size:40px}.pst .ots b{font-family:"Lilita One",cursive;font-weight:400;font-size:64px;color:${P.u};line-height:1}
 .pst .free{position:absolute;right:84px;top:560px;width:320px;height:420px;z-index:3}
 .pst .free .s{position:absolute;left:-6px;top:-44px;font-family:Pacifico,cursive;font-size:76px;color:${P.free};transform:rotate(-12deg);text-shadow:0 4px 0 #fff;z-index:2}
@@ -679,29 +679,29 @@ ${D.minum ? `<div class="free"><span class="s">Free!</span>${gambarGratis(D, P)}
 function posterNeon(D, P, F) {
   const m = P.malam, L = tataBawah(D), naik = naikSpon(L);
   // glass panel ±240 tall; "Pro Ninette" and the DoorPrize stay above it
-  const panelTop = 2000 - 84 - naik - 240, namaTop = panelTop - 196;
-  const css = `.pst{color:#fff;background:radial-gradient(circle at 66% 66%,rgba(${P.rn},.55) 0,rgba(${P.rc},.35) 380px,rgba(0,0,0,0) 720px),linear-gradient(180deg,${m[0]} 0%,${m[1]} 38%,${m[2]} 70%,${m[3]} 100%)}
+  const panelTop = 2000 - 84 - naik - 240, namaTop = panelTop - 222;
+  const css = `.pst{color:#fff;background:radial-gradient(circle at 66% 66%,rgba(${P.rn},.38) 0,rgba(${P.rc},.35) 380px,rgba(0,0,0,0) 720px),linear-gradient(180deg,${m[0]} 0%,${m[1]} 38%,${m[2]} 70%,${m[3]} 100%)}
 .pst .atas{position:absolute;top:80px;left:84px;display:flex;align-items:center;gap:24px}
-.pst .atas img{width:150px;height:150px;border-radius:50%;border:7px solid #fff;box-shadow:0 0 0 5px ${P.neon},0 0 36px rgba(${P.rn},.8)}
+.pst .atas img{width:150px;height:150px;border-radius:50%;border:7px solid #fff;box-shadow:0 0 0 5px rgb(${P.rc}),0 0 30px rgba(${P.rc},.7)}
 .pst .atas b{font-weight:800;letter-spacing:.38em;font-size:38px;text-shadow:0 0 14px rgba(255,255,255,.5)}
 .pst .judul{position:absolute;left:84px;top:300px;font-family:"Lilita One",cursive;font-weight:400;line-height:.86;transform:rotate(-4deg);transform-origin:left top}
 .pst .judul .p{display:block;font-size:200px;color:${P.mint};text-shadow:0 0 18px rgba(255,255,255,.45),0 0 46px rgba(${P.rn},.7),0 10px 0 ${P.u};white-space:nowrap}
-.pst .judul .j{display:block;font-size:112px;color:#fff;margin:10px 0 0 -8px;-webkit-text-stroke:3px ${P.neon};text-shadow:0 0 22px rgba(${P.rn},.9),0 8px 0 ${P.ut};white-space:nowrap}
-.pst .judul .tg{display:block;font-family:"Patrick Hand",cursive;font-size:56px;line-height:1;color:${P.neon};margin:30px 0 0 -2px;text-transform:none;text-shadow:0 0 16px rgba(${P.rn},.7);white-space:nowrap}
+.pst .judul .j{display:block;font-size:112px;color:#fff;margin:10px 0 0 -8px;-webkit-text-stroke:3px rgb(${P.rc});text-shadow:0 0 22px rgba(${P.rc},.8),0 8px 0 ${P.ut};white-space:nowrap}
+.pst .judul .tg{display:block;font-family:"Patrick Hand",cursive;font-size:56px;line-height:1;color:${P.pucat};margin:30px 0 0 -2px;text-transform:none;text-shadow:0 0 14px rgba(255,255,255,.35);white-space:nowrap}
 .pst .fw{position:absolute;left:190px;top:740px;padding:80px;z-index:2;-webkit-mask:linear-gradient(#000 76%,transparent 93%);mask:linear-gradient(#000 76%,transparent 93%)}
-.pst .foto{display:block;width:1300px;height:1085px;filter:url(#cerah) drop-shadow(0 0 3px rgba(255,255,255,.7)) drop-shadow(0 0 40px rgba(${P.rn},.75))}
-.pst .nama{position:absolute;z-index:6;left:170px;top:1420px;transform:rotate(-4deg);font-family:Pacifico,cursive;font-size:70px;color:#fff;padding:0 36px 12px;border-radius:24px;border:5px solid ${P.neon};background:rgba(0,0,0,.45);text-shadow:0 0 14px ${P.neon};box-shadow:0 0 26px rgba(${P.rn},.8),inset 0 0 18px rgba(${P.rn},.5)}
+.pst .foto{display:block;width:1300px;height:1085px;filter:url(#cerah) drop-shadow(0 0 3px rgba(255,255,255,.7)) drop-shadow(0 0 40px rgba(${P.rc},.6))}
+.pst .nama{position:absolute;z-index:6;left:170px;top:1420px;transform:rotate(-4deg);font-family:Pacifico,cursive;font-size:74px;color:#fff;padding:0 38px 12px;border-radius:26px;border:6px solid ${P.neon};background:${m[0]}e6;text-shadow:0 0 10px ${P.neon},0 0 26px ${P.neon};box-shadow:0 0 34px rgba(${P.rn},.95),0 0 80px rgba(${P.rn},.45),inset 0 0 22px rgba(${P.rn},.55);white-space:nowrap}
 .pst .harga{position:absolute;left:84px;top:790px;z-index:3;display:flex;flex-direction:column;gap:26px;align-items:flex-start}
 .pst .ns{border-radius:30px;padding:14px 34px 18px;background:${m[0]}eb;display:flex;align-items:baseline;gap:16px;white-space:nowrap}
 .pst .ns b{font-family:"Lilita One",cursive;font-weight:400;line-height:1}.pst .ns span{font-family:"Patrick Hand",cursive;font-size:50px}
-.pst .n1{border:6px solid ${P.mint};box-shadow:0 0 26px rgba(255,255,255,.5),inset 0 0 20px rgba(255,255,255,.25);transform:rotate(-4deg)}
-.pst .n1 b{font-size:150px;color:${P.mint};text-shadow:0 0 20px rgba(255,255,255,.6)}
-.pst .n2{border:6px solid ${P.kuning};box-shadow:0 0 26px rgba(255,215,106,.8),inset 0 0 20px rgba(255,215,106,.35);transform:rotate(3deg);margin-left:40px}
-.pst .n2 b{font-size:112px;color:${P.kuning};text-shadow:0 0 20px rgba(255,215,106,.8)}
-.pst .no{margin-left:10px;border:5px solid ${P.neon};box-shadow:0 0 22px rgba(${P.rn},.8),inset 0 0 16px rgba(${P.rn},.35);transform:rotate(-3deg);padding:8px 28px 12px}
-.pst .no b{font-size:76px;color:${P.neon};text-shadow:0 0 16px rgba(${P.rn},.8)}.pst .no span{font-size:42px}
+.pst .n1{border:7px solid ${P.mint};box-shadow:0 0 30px rgba(255,255,255,.55),inset 0 0 20px rgba(255,255,255,.25);transform:rotate(-4deg)}
+.pst .n1 b{font-size:160px;color:${P.mint};text-shadow:0 0 20px rgba(255,255,255,.6)}
+.pst .n2{border:5px solid ${P.kuning};box-shadow:0 0 16px rgba(255,215,106,.5),inset 0 0 14px rgba(255,215,106,.22);transform:rotate(3deg);margin-left:40px}
+.pst .n2 b{font-size:100px;color:${P.kuning};text-shadow:0 0 12px rgba(255,215,106,.55)}.pst .n2 span{font-size:44px}
+.pst .no{margin-left:10px;border:4px solid rgba(255,255,255,.6);transform:rotate(-3deg);padding:8px 28px 12px}
+.pst .no b{font-size:72px;color:#fff}.pst .no span{font-size:40px;color:${P.pucat}}
 .pst .free{position:absolute;right:84px;top:350px;width:330px;text-align:center;z-index:3}
-.pst .free .s{display:block;font-family:Pacifico,cursive;font-size:74px;color:${P.neon};transform:rotate(-10deg);text-shadow:0 0 18px rgba(${P.rn},.8)}
+.pst .free .s{display:block;font-family:Pacifico,cursive;font-size:74px;color:${P.kuning};transform:rotate(-10deg);text-shadow:0 0 14px rgba(255,215,106,.55)}
 .pst .free .gbx{width:250px;height:190px;margin:0 auto}
 .pst .free p{font-family:"Lilita One",cursive;font-size:42px;line-height:1.15;color:#fff;margin-top:8px;white-space:nowrap}
 .pst .free small{display:block;font-weight:700;font-size:25px;line-height:1.35;color:${P.pucat};margin-top:8px;white-space:nowrap}
@@ -716,8 +716,8 @@ function posterNeon(D, P, F) {
 .pst .bawah .lk b{display:block;font-family:"Lilita One",cursive;font-weight:400;font-size:52px;line-height:1.05;color:#fff;margin-top:8px;white-space:nowrap}
 .pst .bawah .lk small{display:block;font-size:27px;font-weight:600;color:${P.pucat};margin-top:8px;white-space:nowrap}
 .pst .nama{top:${namaTop}px}.pst .dp{right:156px}${D.dp ? '' : `.pst .nama{left:auto;right:108px;top:${panelTop - 300}px}`}` + GBX(P)
-    + venueCss(D, P, { pos: 'top:80px;left:84px', ring: P.neon, x: '#fff', xCss: `text-shadow:0 0 18px rgba(${P.rn},.9)`, glow: `0 0 36px rgba(${P.rn},.8)`, glowF: `drop-shadow(0 0 18px rgba(${P.rn},.8))` })
-    + dpCss(D, P, panelTop - 80, { rot: -4, n: P.mint, bxCss: `background:${m[0]}eb;border:6px solid ${P.neon};box-shadow:0 0 26px rgba(${P.rn},.8),inset 0 0 18px rgba(${P.rn},.4)`, tCss: `background:${P.neon};color:${m[0]};box-shadow:0 0 22px rgba(${P.rn},.9)` })
+    + venueCss(D, P, { pos: 'top:80px;left:84px', ring: `rgb(${P.rc})`, x: '#fff', xCss: `text-shadow:0 0 18px rgba(${P.rc},.9)`, glow: `0 0 30px rgba(${P.rc},.7)`, glowF: `drop-shadow(0 0 16px rgba(${P.rc},.7))` })
+    + dpCss(D, P, panelTop - 80, { rot: -4, n: P.mint, bxCss: `background:${m[0]}eb;border:5px solid rgb(${P.rc});box-shadow:0 0 18px rgba(${P.rc},.6),inset 0 0 14px rgba(${P.rc},.3)`, tCss: `background:rgb(${P.rc});color:${m[0]};box-shadow:0 0 16px rgba(${P.rc},.7)` })
     + sponBarCss(P, L);
   const langit = D.malam
     ? `<radialGradient id="bl"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#ffe9a8"/></radialGradient><mask id="sabit"><circle r="120" fill="#fff"/><circle cx="52" cy="-30" r="110" fill="#000"/></mask>`
@@ -816,7 +816,7 @@ function posterScrap(D, P, F) {
   const polS = Math.min(1, (catatTop - 24 - 545) / 1030);
   const freeTop = 412;
   // DoorPrize (±340 tall with its title) fits between the OTS label (ends ±1205) and the note
-  const dpS = Math.min(1, (catatTop - 36 - 1205) / 340);
+  const dpS = Math.min(1, (catatTop - 76 - 1205) / 340);
   // no DoorPrize: the price cards come down and get some room between them
   const kT = D.dp ? [575, 850, 1085] : [650, 975, 1240];
   const css = `.pst{color:${P.ut};background:radial-gradient(circle,rgba(${P.ru},.22) 2.4px,transparent 2.6px) 0 0/34px 34px,linear-gradient(170deg,${c[0]} 0%,${c[1]} 45%,${c[2]} 100%)}
@@ -838,16 +838,16 @@ function posterScrap(D, P, F) {
 .pst .a1{width:260px;height:70px;left:-40px;top:120px}.pst .a1::before{width:120px;height:120px;left:50px;top:-60px}.pst .a1::after{width:90px;height:90px;left:140px;top:-40px}
 .pst .a2{width:220px;height:60px;right:-30px;top:280px}.pst .a2::before{width:100px;height:100px;left:40px;top:-50px}.pst .a2::after{width:80px;height:80px;left:120px;top:-34px}
 .pst .polar .foto{position:absolute;left:-28px;bottom:-2px;width:930px;height:860px}
-.pst .polar .nama{display:block;text-align:center;font-family:Pacifico,cursive;font-size:80px;color:${P.u};margin-top:18px;transform:rotate(-2deg)}
+.pst .polar .nama{display:block;text-align:center;font-family:Pacifico,cursive;font-size:90px;line-height:1.35;color:${P.u};margin-top:18px;transform:rotate(-2deg)}
 .pst .kartu{position:absolute;z-index:5;background:#fff;border-radius:18px;text-align:center;box-shadow:0 18px 30px rgba(${P.rd},.22)}
 .pst .kartu b{display:block;font-family:"Lilita One",cursive;font-weight:400;line-height:.9}.pst .kartu span{display:block;font-family:"Patrick Hand",cursive;line-height:1}
-.pst .k1{left:84px;top:${kT[0]}px;width:330px;padding:40px 20px 24px;background:${P.u};color:#fff;transform:rotate(-8deg)}
-.pst .k1 b{font-size:140px;color:#fff}.pst .k1 span{font-size:52px;margin-top:4px;color:${P.pucat}}
-.pst .k2{left:104px;top:${kT[1]}px;width:290px;padding:36px 20px 22px;background:${P.kuning};transform:rotate(6deg)}
-.pst .k2 b{font-size:118px}.pst .k2 span{font-size:46px;margin-top:4px}
+.pst .k1{left:84px;top:${kT[0]}px;width:350px;padding:42px 20px 26px;background:${P.u};color:#fff;transform:rotate(-8deg);box-shadow:0 10px 0 ${P.sh},0 22px 34px rgba(${P.rd},.3)}
+.pst .k1 b{font-size:152px;color:#fff}.pst .k1 span{font-size:52px;margin-top:4px;color:${P.pucat}}
+.pst .k2{left:110px;top:${kT[1]}px;width:270px;padding:34px 18px 20px;background:#fff;border:5px solid ${P.u};transform:rotate(6deg)}
+.pst .k2 b{font-size:104px;color:${P.u}}.pst .k2 span{font-size:44px;margin-top:4px}
 .pst .ots{position:absolute;z-index:5;left:96px;top:${D.s2 ? kT[2] : kT[1]}px;transform:rotate(-5deg);display:flex;align-items:baseline;gap:10px;white-space:nowrap;background:${P.mint};border-radius:14px;padding:8px 26px 12px;box-shadow:0 12px 22px rgba(${P.rd},.2)}
 .pst .ots span{font-family:"Patrick Hand",cursive;font-size:38px}.pst .ots b{font-family:"Lilita One",cursive;font-weight:400;font-size:62px;color:${P.u};line-height:1}
-.pst .free{position:absolute;z-index:6;right:84px;top:${freeTop}px;width:350px;border-radius:34px;background:${P.mint};border:6px dashed #fff;outline:5px solid ${P.mint};padding:20px 14px 22px;text-align:center;transform:rotate(-6deg);box-shadow:0 18px 30px rgba(${P.rd},.2)}
+.pst .free{position:absolute;z-index:6;right:84px;top:${freeTop}px;width:350px;border-radius:34px;background:${P.kuning};border:6px dashed #fff;outline:5px solid ${P.kuning};padding:20px 14px 22px;text-align:center;transform:rotate(-6deg);box-shadow:0 18px 30px rgba(${P.rd},.28)}
 .pst .free .s{display:block;font-family:Pacifico,cursive;font-size:58px;color:${P.free};line-height:1;transform:rotate(-8deg)}
 .pst .free .gbx{width:210px;height:170px;margin:6px auto 0}
 .pst .free b{display:block;font-family:"Lilita One",cursive;font-weight:400;font-size:40px;line-height:1.05;color:${P.u};margin-top:8px;white-space:nowrap}
@@ -861,7 +861,7 @@ function posterScrap(D, P, F) {
 .pst .lnk i{display:block;font-style:normal;font-family:"Patrick Hand",cursive;font-size:34px;margin-top:6px}
 ${polS < 1 ? `.pst .polar{transform:rotate(3deg) scale(${polS.toFixed(3)});transform-origin:50% 0}` : ''}` + GBX(P)
     + venueCss(D, P, { pos: 'top:66px;right:84px;transform:rotate(4deg)', glow: `0 12px 24px rgba(${P.rd},.3)` }) + (D.sp && D.sp.length ? sponKotakCss(P) : '')
-    + dpCss(D, P, catatTop - 36, { sisi: 'left', rot: -5 }) + (dpS < 1 ? `.pst .dp{transform:rotate(-5deg) scale(${dpS.toFixed(3)});transform-origin:0 100%}` : '') + sponBarCss(P, L);
+    + dpCss(D, P, catatTop - 76, { sisi: 'left', rot: -5 }) + '.pst .dp{left:120px}' + (dpS < 1 ? `.pst .dp{transform:rotate(-5deg) scale(${dpS.toFixed(3)});transform-origin:0 100%}` : '') + sponBarCss(P, L);
   const html = `<svg class="lap" viewBox="0 0 1414 2000" aria-hidden="true"><defs>${KILAU}</defs>
 <g fill="none" stroke="${P.u}" stroke-width="5" stroke-linecap="round" opacity=".55">${D.venue ? '' : '<path d="M1120 120 q30 -40 60 0 t60 0"/>'}<path d="M700 110 l20 -20 m-20 0 l20 20"/><path d="M1270 1830 c-20 -30 -60 -10 -40 20 c10 16 40 30 40 30 c0 0 30 -14 40 -30 c20 -30 -20 -50 -40 -20 z"/><circle cx="660" cy="1880" r="16"/></g>
 <g fill="${P.aksen}">${kl(1000, 160, .6)}${kl(240, 1560, .5)}</g><g fill="${P.kuning}">${kl(860, 80, .45)}${kl(1340, 1000, .5)}</g></svg>
@@ -870,8 +870,8 @@ ${D.venue ? venueHtml(D) : `<div class="atas"><img src="${LOGO}" alt="Pound.Sky"
 <p class="tag" data-fit="1000">✦ <u>${TAGLINE}</u></p>
 <div class="polar"><div class="isi"><div class="awan a1"></div><div class="awan a2"></div>${foto(F)}</div><span class="nama">Pro Ninette</span></div>
 <span class="tape" style="left:705px;top:515px;transform:rotate(-4deg)"></span>
-<div class="kartu k1"><b>${D.s1.h}</b><span>${D.s1.l}</span></div><span class="tape m" style="left:160px;top:${kT[0] - 30}px;transform:rotate(-14deg)"></span>
-${D.s2 ? `<div class="kartu k2"><b>${D.s2.h}</b><span>${D.s2.l}</span></div><span class="tape k" style="left:175px;top:${kT[1] - 20}px;transform:rotate(8deg);width:150px"></span>` : ''}
+<div class="kartu k1"><b>${D.s1.h}</b><span>${D.s1.l}</span></div>
+${D.s2 ? `<div class="kartu k2"><b>${D.s2.h}</b><span>${D.s2.l}</span></div>` : ''}
 ${D.ots ? `<div class="ots"><span>${D.ots.l}</span><b>${D.ots.h}</b></div>` : ''}
 ${D.minum ? `<div class="free"><span class="s">Free!</span>${gambarGratis(D, P)}<b data-fit="310">${esc(D.minum)}</b>${D.extra.map(x => `<span class="li" data-fit="310">+ ${esc(x)}</span>`).join('')}</div>` : ''}${sponKotak(D, P)}
 <div class="catat"><b data-fit="630">${esc(D.tgl)}</b><span data-fit="630">${esc(D.info)}<br>${esc(kecilAwal(D.kecil).replace(/\s*·\s*@\S+$/, ''))} ya!</span></div>
