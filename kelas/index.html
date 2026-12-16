@@ -25,6 +25,7 @@ h1{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;letter-
 .btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--deep);color:#fff}
 .btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--deep)}
 .btn.small{padding:6px 10px;font-size:13px}
+.btn.hapusDaftar{display:block;width:100%;margin-top:10px;color:#c0392b;border-color:#f1b7b0}
 .btn:disabled{opacity:.5}
 .btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
 .panel{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 6px 18px rgba(20,30,40,.08)}
@@ -1102,6 +1103,7 @@ function card(p) {
   const cat = h('input', { type: 'text', value: txt(p.catatan), placeholder: 'Catatan (opsional)', 'aria-label': 'Catatan ' + nama });
   cat.onchange = () => ubah(p, 'catatan', cat.value);
   isi.push(h('div', { class: 'nrow' }, cat, p.bukti ? h('a', { class: 'btn ghost small', href: p.bukti, target: '_blank', rel: 'noopener', title: 'Lihat bukti transfer' }, '📎 Bukti') : null));
+  if (!S.data.tercatat) isi.push(h('button', { type: 'button', class: 'btn ghost small hapusDaftar', onclick: e => hapusDaftar(p, e.currentTarget) }, '🗑️ Hapus Pendaftaran'));
 
   const kosong = p.statusBayar === 'Diatur Ninette' || (p.statusBayar === 'Harga khusus' && (p.hargaKhusus === '' || p.hargaKhusus == null));
   const harga = p.statusBayar === 'Harga khusus' ? (kosong ? 'harga belum diisi' : rp(Number(p.hargaKhusus) || 0)) : rp(p.tagihan);
@@ -1112,6 +1114,27 @@ function card(p) {
   det.ontoggle = () => { if (det.open) S.buka.add(p.id); else S.buka.delete(p.id); };
   box.append(det);
   return box;
+}
+/** Removes a registration made by mistake (wrong data, double entry), so the slot opens again. */
+function hapusDaftar(p, btn) {
+  const nama = txt(p.panggilan) || txt(p.nama);
+  const pasangan = p.grup ? S.data.people.find(x => x !== p && x.grup === p.grup) : null;
+  const pesan = 'Hapus pendaftaran ' + nama + ' dari kelas ini?\n\nSlotnya kebuka lagi.' +
+    (p.baru ? ' Kalau ' + nama + ' belum pernah ikut kelas lain, data member barunya juga ikut dihapus.' : '') +
+    (pasangan ? '\n\nIni daftar berdua dengan ' + (txt(pasangan.panggilan) || txt(pasangan.nama)) + ': tagihan pasangannya perlu dicek.' : '') +
+    (p.statusBayar === 'Lunas' || p.bukti ? '\n\nJangan lupa urus refund-nya kalau sudah transfer.' : '');
+  if (!confirm(pesan)) return;
+  btn.disabled = true; btn.textContent = 'Menghapus…';
+  api('adminHapusDaftar', p.id).then(r => {
+    Q.list = Q.list.filter(x => x.id !== p.id || x.kirim);
+    S.data.people = S.data.people.filter(x => x !== p);
+    if (pasangan) { pasangan.grup = ''; pasangan.cek = [txt(pasangan.cek), 'Pasangan berdua (' + nama + ') sudah dihapus: cek tagihan.'].filter(Boolean).join(' '); }
+    render();
+    const b = $('savebar'); clearTimeout(Q.timer); b.hidden = false; b.className = 'savebar ok';
+    put(b, '✓ Pendaftaran ' + nama + ' dihapus' + (r.posesDihapus ? ', data member barunya juga' : ''));
+    Q.timer = setTimeout(() => { b.hidden = true; }, 3500);
+    load();
+  }).catch(e => { btn.disabled = false; btn.textContent = '🗑️ Hapus Pendaftaran'; alertMsg(e.message); });
 }
 /* ---------- Tutup buku ---------- */
 const TB = { r: null, timer: 0 };
