@@ -26,6 +26,8 @@ h1{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;letter-
 .btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--deep)}
 .btn.small{padding:6px 10px;font-size:13px}
 .btn.hapusDaftar{display:block;width:100%;margin-top:10px;color:#c0392b;border-color:#f1b7b0}
+.btn.bahaya{background:#c0392b;border-color:#c0392b;color:#fff}
+.hpTombol{display:flex;flex-direction:column;gap:8px;margin-top:16px}.hpTombol .btn{width:100%;margin:0}
 .btn:disabled{opacity:.5}
 .btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
 .panel{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 6px 18px rgba(20,30,40,.08)}
@@ -558,6 +560,13 @@ input,textarea,select,option{text-wrap:wrap}
     <div class="chips" id="pjChips" style="flex-wrap:wrap;margin-top:10px"></div>
     <div class="field"><label for="pjNama">Nama yang meminjamkan</label><input type="text" id="pjNama" maxlength="30" placeholder="contoh: Sari"></div>
     <div class="row" style="margin-top:16px"><button type="button" class="btn ghost" id="pjBatal">Batal</button><button type="button" class="btn" id="pjOk">Simpan</button></div>
+  </div>
+</dialog>
+<dialog id="hpDlg" aria-labelledby="hpTitle">
+  <div class="dlg">
+    <h2 id="hpTitle">🗑️ Hapus Pendaftaran?</h2>
+    <div id="hpIsi"></div>
+    <div class="hpTombol" id="hpTombol"></div>
   </div>
 </dialog>
 <dialog id="lamaDlg" aria-labelledby="lamaTitle">
@@ -1117,24 +1126,40 @@ function card(p) {
 }
 /** Removes a registration made by mistake (wrong data, double entry), so the slot opens again. */
 function hapusDaftar(p, btn) {
-  const nama = txt(p.panggilan) || txt(p.nama);
+  const nm = x => txt(x.panggilan) || txt(x.nama);
+  const nama = nm(p);
   const pasangan = p.grup ? S.data.people.find(x => x !== p && x.grup === p.grup) : null;
-  const pesan = 'Hapus pendaftaran ' + nama + ' dari kelas ini?\n\nSlotnya kebuka lagi.' +
-    (p.baru ? ' Kalau ' + nama + ' belum pernah ikut kelas lain, data member barunya juga ikut dihapus.' : '') +
-    (pasangan ? '\n\nIni daftar berdua dengan ' + (txt(pasangan.panggilan) || txt(pasangan.nama)) + ': tagihan pasangannya perlu dicek.' : '') +
-    (p.statusBayar === 'Lunas' || p.bukti ? '\n\nJangan lupa urus refund-nya kalau sudah transfer.' : '');
-  if (!confirm(pesan)) return;
-  btn.disabled = true; btn.textContent = 'Menghapus…';
-  api('adminHapusDaftar', p.id).then(r => {
-    Q.list = Q.list.filter(x => x.id !== p.id || x.kirim);
-    S.data.people = S.data.people.filter(x => x !== p);
-    if (pasangan) { pasangan.grup = ''; pasangan.cek = [txt(pasangan.cek), 'Pasangan berdua (' + nama + ') sudah dihapus: cek tagihan.'].filter(Boolean).join(' '); }
-    render();
-    const b = $('savebar'); clearTimeout(Q.timer); b.hidden = false; b.className = 'savebar ok';
-    put(b, '✓ Pendaftaran ' + nama + ' dihapus' + (r.posesDihapus ? ', data member barunya juga' : ''));
-    Q.timer = setTimeout(() => { b.hidden = true; }, 3500);
-    load();
-  }).catch(e => { btn.disabled = false; btn.textContent = '🗑️ Hapus Pendaftaran'; alertMsg(e.message); });
+  const sudahBayar = x => x.statusBayar === 'Lunas' || !!x.bukti;
+  $('hpTitle').textContent = '🗑️ Hapus Pendaftaran?';
+  put($('hpIsi'),
+    h('p', { style: 'margin:0 0 8px' }, pasangan
+      ? [h('b', {}, nama), ' daftar berdua dengan ', h('b', {}, nm(pasangan)), '. Mau hapus siapa?']
+      : ['Hapus ', h('b', {}, nama), ' dari kelas ini? Slotnya kebuka lagi.']),
+    pasangan ? h('p', { class: 'muted', style: 'margin:0 0 8px;font-size:13px' }, 'Kalau hapus satu saja, kartu ' + nm(pasangan) + ' diberi tanda untuk cek tagihan, karena harganya masih harga berdua.') : '',
+    p.baru || (pasangan && pasangan.baru) ? h('p', { class: 'muted', style: 'margin:0 0 8px;font-size:13px' }, 'Data member baru yang belum pernah ikut kelas lain juga ikut dihapus.') : '',
+    sudahBayar(p) || (pasangan && sudahBayar(pasangan)) ? h('p', { class: 'muted', style: 'margin:0;font-size:13px' }, '💸 Jangan lupa urus refund-nya kalau sudah transfer.') : '');
+  put($('hpTombol'), pasangan
+    ? [h('button', { type: 'button', class: 'btn bahaya', onclick: () => jalan(false) }, 'Hapus ' + nama + ' Saja'),
+      h('button', { type: 'button', class: 'btn bahaya', onclick: () => jalan(true) }, 'Hapus Berdua (' + nama + ' & ' + nm(pasangan) + ')')]
+    : h('button', { type: 'button', class: 'btn bahaya', onclick: () => jalan(false) }, 'Hapus ' + nama),
+    h('button', { type: 'button', class: 'btn ghost', onclick: () => $('hpDlg').close() }, 'Batal'));
+  $('hpDlg').showModal();
+
+  function jalan(berdua) {
+    $('hpDlg').close();
+    btn.disabled = true; btn.textContent = 'Menghapus…';
+    api('adminHapusDaftar', p.id, berdua).then(r => {
+      const pergi = S.data.people.filter(x => r.dihapus.indexOf(x.id) >= 0);
+      Q.list = Q.list.filter(x => r.dihapus.indexOf(x.id) < 0 || x.kirim);
+      S.data.people = S.data.people.filter(x => pergi.indexOf(x) < 0);
+      if (pasangan && !berdua) { pasangan.grup = ''; pasangan.cek = [txt(pasangan.cek), 'Pasangan berdua (' + nama + ') sudah dihapus: cek tagihan.'].filter(Boolean).join(' '); }
+      render();
+      const b = $('savebar'); clearTimeout(Q.timer); b.hidden = false; b.className = 'savebar ok';
+      put(b, '✓ Pendaftaran ' + pergi.map(nm).join(' & ') + ' dihapus' + (r.posesDihapus ? ', data member barunya juga' : ''));
+      Q.timer = setTimeout(() => { b.hidden = true; }, 3500);
+      load();
+    }).catch(e => { btn.disabled = false; btn.textContent = '🗑️ Hapus Pendaftaran'; alertMsg(e.message); });
+  }
 }
 /* ---------- Tutup buku ---------- */
 const TB = { r: null, timer: 0 };
