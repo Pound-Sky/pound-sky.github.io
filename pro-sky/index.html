@@ -132,6 +132,7 @@ input,textarea,select,option{text-wrap:wrap}
 .pk .pkStats span{font-size:11px;color:#5e7489}
 .pk .pkSec{text-align:left;margin-top:16px}
 .pk .pkSec h3{font-size:15px;margin:0 0 8px}
+.pk .pkSub{margin:-4px 0 10px;font-size:13px;line-height:1.45;color:#5e7489;text-wrap:pretty}
 .pk .pkSlide{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#dde8f1;touch-action:pan-y}
 .pk .pkSlide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease}
 .pk .pkSlide img.on{opacity:1}
@@ -335,6 +336,9 @@ input,textarea,select,option{text-wrap:wrap}
         p.momen && p.momen.length ? el('div', { class: 'pkSec' }, el('h3', {}, '📸 Momen Kebanggaan'), slideshow(p.momen)) : null,
         jadwalSec,
         riwayat.length ? el('div', { class: 'pkSec' }, el('h3', {}, bestie ? '🌈 Riwayat Collab' : '📖 Riwayat Mengajar'), riwayatList(riwayat)) : null,
+        // Main Bareng Sky Squad: classes this Pro joined as a poses (not teaching); older servers send no list
+        p.main && p.main.length ? el('div', { class: 'pkSec' }, el('h3', {}, '🥁 Main Bareng Sky Squad'),
+          el('p', { class: 'pkSub' }, 'Ikut nge‑Pound di kelas Pound.Sky, bikin kelasnya makin meriah.'), riwayatList(p.main)) : null,
         // The /pro-sky/ page has its own Kelas Privat / Kerja Sama buttons at the bottom, so it passes tanpaAjak
         waAdmin && !opt.tanpaAjak ? el('div', { class: 'pkAjak' },
           el('a', { class: 'wa', href: keAdmin('kelas privat'), target: '_blank', rel: 'noopener' }, '💬 Kelas Privat'),
