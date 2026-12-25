@@ -599,7 +599,6 @@ body.wzs .done .dc1 .r.m{font-size:14px;color:#34495a}
 .lbIk{position:absolute;right:12px;top:14px;width:46px;height:46px;border-radius:50%;background:var(--ts);display:grid;place-items:center;font-size:25px;line-height:1}
 .lbGanti{all:unset;box-sizing:border-box;cursor:pointer;margin-top:5px;font-size:12.5px;font-weight:800;line-height:1.3;color:#fff;background:#2f7fc1;border-radius:99px;padding:6px 13px}
 .lbGanti:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
-.lbPenuh{margin-top:3px;font-size:12.5px;font-weight:600;color:#5e6c78}
 </style>
 <script>
 window.POUND_API = 'https://script.google.com/macros/s/AKfycbym-CJkjd1uZvY1mi3eGNnJHnL4nTl1sLPn-GU3h-FrkeQALnT_MB_ZwrdSWff4BXIJ/exec';
@@ -740,17 +739,16 @@ window.POUND_API = 'https://script.google.com/macros/s/AKfycbym-CJkjd1uZvY1mi3eG
   const tglPendek = iso => { const [, m, d] = iso.split('-').map(Number); return d + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][m - 1]; };
   /**
    * The .isi of a day-off ticket. c = {nama, lokasi, alasan, ikon, lagi}; ganti = the class poses can join instead (or null).
-   * A full replacement class is only mentioned, never a button: nobody should pay for a class that is full.
+   * A full replacement class is left out: the ticket is about the day off, and nobody should pay for a full class.
    */
   window.liburIsi = function (c, ganti, pilih) {
     const el = (tag, cls, ...k) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...k.filter(Boolean)); return e; };
     const ik = el('span', 'lbIk', liburIkon(c.ikon, c.alasan)[1]); ik.setAttribute('aria-hidden', 'true');
     const alasan = String(c.alasan || ''), isi = el('span', 'isi', ik, el('span', 'cname', c.nama || 'Kelas ' + c.lokasi), el('span', 'lbCap', /libur/i.test(alasan) ? alasan : 'Libur' + (alasan ? ' · ' + alasan : '')),
       el('span', 'lbKet', c.lagi ? 'Masuk lagi ' + tglPendek(c.lagi) : c.lokasi));
-    if (ganti) {
-      const teks = tglPendek(ganti.tanggal) + ' di ' + String(ganti.lokasi).split(' ')[0];
-      if (ganti.sisa === 0) isi.append(el('span', 'lbPenuh', teks + ' sudah penuh'));
-      else { const b = el('button', 'lbGanti', 'Ikut ' + teks + ' →'); b.type = 'button'; b.onclick = e => { e.stopPropagation(); pilih(ganti); }; isi.append(b); }
+    if (ganti && ganti.sisa !== 0) {
+      const b = el('button', 'lbGanti', 'Ikut ' + tglPendek(ganti.tanggal) + ' di ' + String(ganti.lokasi).split(' ')[0] + ' →');
+      b.type = 'button'; b.onclick = e => { e.stopPropagation(); pilih(ganti); }; isi.append(b);
     }
     return isi;
   };
