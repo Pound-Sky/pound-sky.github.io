@@ -63,13 +63,6 @@ ul.list li:last-child{border-bottom:0}
 .tkt:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
 .tkt[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--t),0 8px 20px rgba(20,40,60,.18)}
 .tkt[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
-.tkt.libur{cursor:default;background:repeating-linear-gradient(-45deg,#fbfcfd 0 10px,#f3f6f8 10px 20px)}
-.tkt.libur:hover{transform:none}
-.tkt.libur .stub{background:#b7c3cd}
-.tkt.libur .cname{color:#7d8b97;text-decoration:line-through;text-decoration-color:#b9c4cd}
-.liburCap{display:inline-block;align-self:flex-start;margin:4px 0 2px;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 10px;background:#fff1d6;color:#a35a00}
-.tkt .ganti{all:unset;display:block;cursor:pointer;margin-top:6px;font-size:13px;font-weight:800;color:#2f7fc1}
-.tkt .ganti:focus-visible{outline:3px solid #f0a500;outline-offset:2px;border-radius:6px}
 .tkt .stub{background-color:var(--t);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:14px 0;line-height:1}
 .tkt .stub small{font-size:10.5px;font-weight:800;letter-spacing:.12em;opacity:.92}
 .tkt .stub b{font:400 38px/1.05 Anton,sans-serif}
@@ -120,13 +113,9 @@ ul.list li:last-child{border-bottom:0}
 .tkt .csisa.daftar.tipis{background:#e8770e;border-color:#e8770e;color:#fff}
 .tkt .csisa.ikut{background:#e3f4e8;color:#1e6b34;border-color:#bfe3c9}
 .tkt .csisa.ngajar{background:#fff6d6;color:#8a6200;border-color:#ffd76a}
-.tkt .liburCap{display:inline-block;margin-top:3px;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;background:#fff1d6;color:#a35a00}
 .kls{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .kls:last-child{border-bottom:0}
-.kls.libur .dt{background:#eef1f4}.kls.libur .dt b{color:#9aa7b2}
-.kls .coret{color:#7d8b97;text-decoration:line-through;text-decoration-color:#b9c4cd}
 .tambahSlot{font-size:12px;font-weight:800;color:#c2410c}
-.liburCap{display:inline-block;margin-top:3px;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;background:#fff1d6;color:#a35a00}
 .kls .dt{width:50px;text-align:center;background:var(--soft);border-radius:10px;padding:5px 0;line-height:1.1}
 .kls .dt b{display:block;font-size:19px;color:var(--deep)}
 .kls .dt span{font-size:11px;font-weight:700;color:var(--muted)}
@@ -1172,6 +1161,16 @@ window.LoyaltyCard = (function () {
 .tkSoon.d-vip{box-shadow:0 0 0 1.5px #d9ad3c,0 10px 24px rgba(150,110,20,.35)!important}
 .tkSoon.d-vip .isi{background:radial-gradient(circle at 100% 100%,rgba(217,173,60,.25),transparent 55%),linear-gradient(150deg,#2a2210,#0b0a06)!important;border-left-color:rgba(217,173,60,.5)!important}
 .tkSoon.d-vip .tkDeco::before{border-color:rgba(217,173,60,.6)}
+.libur{cursor:default!important}.libur:hover{transform:none!important}
+.libur .stub{background:var(--ts)!important;color:var(--t)!important}
+.libur .isi{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding-top:12px!important;padding-bottom:12px!important}
+.libur .cname{max-width:calc(100% - 52px);margin:0}
+.lbCap{max-width:calc(100% - 52px);font-size:12px;font-weight:800;line-height:1.35;border-radius:10px;padding:2px 10px;background:#fff1d6;color:#8a4b00}
+.lbKet{font-size:13px;line-height:1.5;color:#44515d}
+.lbIk{position:absolute;right:12px;top:14px;width:46px;height:46px;border-radius:50%;background:var(--ts);display:grid;place-items:center;font-size:25px;line-height:1}
+.lbGanti{all:unset;box-sizing:border-box;cursor:pointer;margin-top:5px;font-size:12.5px;font-weight:800;line-height:1.3;color:#fff;background:#2f7fc1;border-radius:99px;padding:6px 13px}
+.lbGanti:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.lbPenuh{margin-top:3px;font-size:12.5px;font-weight:600;color:#5e6c78}
 </style>
 <script>
 (function () {
@@ -1297,10 +1296,38 @@ window.LoyaltyCard = (function () {
     return el;
   }
   window.TIKET_DESAIN = DESAIN; window.tiketHias = tiketHias; window.tiketSoon = tiketSoon;
-  /** A Coming Soon ticket is as tall as the tallest normal ticket in the list, so every ticket has the same size. */
+  /** A Coming Soon or day-off ticket is as tall as the tallest normal ticket in the list, so every ticket has the same size. */
+  /* ---------- Day off (Libur): same ticket and size as the others, with an icon and the reason ---------- */
+  const LIBUR_IKON = [['pantai', '🌴', 'Liburan'], ['natal', '🎄', 'Natal'], ['tahunbaru', '🎆', 'Tahun Baru'], ['lebaran', '🌙', 'Lebaran'], ['travel', '🧳', 'Travel'], ['kerja', '💼', 'Kerja'],
+    ['kantor', '🏢', 'Kantor'], ['event', '🎟️', 'Ada Event'], ['ganti', '🔄', 'Ganti Jadwal'], ['bintang', '⭐', 'Spesial'], ['istirahat', '🤒', 'Istirahat'], ['cuaca', '🌧️', 'Cuaca']];
+  const LIBUR_TEBAK = [['natal', /natal|christmas/i], ['tahunbaru', /tahun baru|new year/i], ['lebaran', /lebaran|idul|ramadh?an|puasa|imlek/i], ['event', /event|collab|kolab/i], ['ganti', /ganti|pindah|tukar/i],
+    ['kantor', /kantor|office/i], ['kerja', /kerja|dinas|meeting/i], ['istirahat', /sakit|istirahat|kurang sehat/i], ['cuaca', /hujan|banjir|cuaca/i], ['travel', /travel|mudik|luar kota|luar negeri|jalan-jalan/i]];
+  /** [key, emoji, label]: the icon Ninette picked, else a guess from the reason, else the palm tree. */
+  function liburIkon(kunci, alasan) {
+    const g = LIBUR_TEBAK.find(x => x[1].test(alasan || ''));
+    return LIBUR_IKON.find(x => x[0] === kunci) || LIBUR_IKON.find(x => g && x[0] === g[0]) || LIBUR_IKON[0];
+  }
+  const tglPendek = iso => { const [, m, d] = iso.split('-').map(Number); return d + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][m - 1]; };
+  /**
+   * The .isi of a day-off ticket. c = {nama, lokasi, alasan, ikon, lagi}; ganti = the class poses can join instead (or null).
+   * A full replacement class is only mentioned, never a button: nobody should pay for a class that is full.
+   */
+  window.liburIsi = function (c, ganti, pilih) {
+    const el = (tag, cls, ...k) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...k.filter(Boolean)); return e; };
+    const ik = el('span', 'lbIk', liburIkon(c.ikon, c.alasan)[1]); ik.setAttribute('aria-hidden', 'true');
+    const alasan = String(c.alasan || ''), isi = el('span', 'isi', ik, el('span', 'cname', c.nama || 'Kelas ' + c.lokasi), el('span', 'lbCap', /libur/i.test(alasan) ? alasan : 'Libur' + (alasan ? ' · ' + alasan : '')),
+      el('span', 'lbKet', c.lagi ? 'Masuk lagi ' + tglPendek(c.lagi) : c.lokasi));
+    if (ganti) {
+      const teks = tglPendek(ganti.tanggal) + ' di ' + String(ganti.lokasi).split(' ')[0];
+      if (ganti.sisa === 0) isi.append(el('span', 'lbPenuh', teks + ' sudah penuh'));
+      else { const b = el('button', 'lbGanti', 'Ikut ' + teks + ' →'); b.type = 'button'; b.onclick = e => { e.stopPropagation(); pilih(ganti); }; isi.append(b); }
+    }
+    return isi;
+  };
+  window.LIBUR_IKON = LIBUR_IKON; window.liburIkon = liburIkon;
   window.tiketSamakan = function (box) {
     const ukur = () => {
-      const soon = box.querySelectorAll('.tkSoon'); if (!soon.length) return;
+      const soon = box.querySelectorAll('.tkSoon,.libur'); if (!soon.length) return;
       let t = 0; [...box.children].forEach(el => { if (!el.classList.contains('tkSoon') && !el.classList.contains('libur')) t = Math.max(t, el.offsetHeight); });
       soon.forEach(el => { el.style.minHeight = t ? t + 'px' : ''; });
     };
@@ -2334,14 +2361,14 @@ function bersamaPro(pro) {
   }).catch(() => {});
   return el;
 }
-function tiketKelas(c, sudah) {
+function tiketKelas(c, sudah, list) {
   const [y, m, dd] = c.tanggal.split('-').map(Number);
   const hari = HARI[new Date(y, m - 1, dd).getDay()], t = TEMA_TK[c.tema] || TEMA_TK['Biru Langit'];
   const stub = h('span', { class: 'stub' }, h('small', {}, hari.toUpperCase()), h('b', {}, String(dd)), h('i', {}, BLN[m - 1].toUpperCase()));
   const gaya = '--t:' + t[0] + ';--ts:' + t[1] + ';--tl:' + t[2];
   if (c.libur) {
-    return h('div', { class: 'tkt libur', style: gaya }, stub, h('span', { class: 'isi' },
-      h('span', { class: 'cname' }, c.nama || 'Kelas ' + c.lokasi), h('span', { class: 'liburCap' }, '🌴 Libur' + (c.alasan ? ' · ' + c.alasan : ''))));
+    const ganti = c.arah && (list || []).find(x => x.id === c.arah);
+    return h('div', { class: 'tkt libur', style: gaya }, stub, window.liburIsi(c, ganti && !sudah.has(ganti.id) ? ganti : null, evDaftar));
   }
   const penuh = c.sisa === 0, ikut = sudah.has(c.id);
   const ngajar = !!(S.me.pro && (c.pro || []).some(p => p.id === S.me.pro.id));
@@ -2480,10 +2507,10 @@ function renderBuka() {
     const sudah = new Set((S.me.nanti || []).map(x => x.kelasId));
     renderEvent(list.filter(c => c.jenis === 'Event' && c.poster));
     if (!list.length && !LIBUR.length && !SEGERA.length) { $('buka').replaceChildren(h('p', { class: 'muted' }, 'Belum ada kelas yang dibuka. Pantau Instagram Pound.Sky ya!')); return; }
-    // A Kelas Rutin day off stays in the list, struck through, so nobody wonders where it went
+    // A Kelas Rutin day off stays in the list, as a day-off ticket, so nobody wonders where it went
     // Coming Soon events show only their name; their date is used for the order
     const semua = list.concat(LIBUR.map(c => Object.assign({ libur: true }, c)), SEGERA.map(c => Object.assign({ soon: true, tanggal: c.urut, jam: '~' }, c))).sort((a, b) => (a.tanggal + a.jam < b.tanggal + b.jam ? -1 : 1));
-    $('buka').replaceChildren(...semua.map(c => c.soon ? (window.tiketSoon ? window.tiketSoon(c.nama, c.desain, (TEMA_TK[c.tema] || TEMA_TK['Biru Langit'])[0]) : h('span')) : tiketKelas(c, sudah)));
+    $('buka').replaceChildren(...semua.map(c => c.soon ? (window.tiketSoon ? window.tiketSoon(c.nama, c.desain, (TEMA_TK[c.tema] || TEMA_TK['Biru Langit'])[0]) : h('span')) : tiketKelas(c, sudah, list)));
     if (window.tiketSamakan) window.tiketSamakan($('buka'));
   });
 }

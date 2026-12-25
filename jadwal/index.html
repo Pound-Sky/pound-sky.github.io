@@ -131,9 +131,9 @@ input,textarea,select,option{text-wrap:wrap}
 .tk .nm{font-weight:800;font-size:15px;line-height:1.25;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
 .tk .mt{font-size:12.5px;color:var(--muted)}
 .tk.lewat{opacity:.72}
-.tk.batal .sb,.tk.libur .sb{background:#b7c3cd}
-.tk.libur,.tk.batal{background:repeating-linear-gradient(-45deg,#fbfcfd 0 10px,#f3f6f8 10px 20px)}
-.tk.libur .nm>span:first-child,.tk.batal .nm>span:first-child{color:#7d8b97;text-decoration:line-through;text-decoration-color:#b9c4cd}
+.tk.batal .sb{background:#b7c3cd}
+.tk.batal{background:repeating-linear-gradient(-45deg,#fbfcfd 0 10px,#f3f6f8 10px 20px)}
+.tk.batal .nm>span:first-child{color:#7d8b97;text-decoration:line-through;text-decoration-color:#b9c4cd}
 .bar{height:6px;border-radius:9px;background:#eef3f7;margin:7px 0 3px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--t,#2f7fc1);border-radius:9px}
 .cap{display:inline-block;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;background:#fff1d6;color:#a35a00;margin-top:4px}
@@ -179,6 +179,10 @@ input,textarea,select,option{text-wrap:wrap}
 .pv .csisa{font-size:11px;font-weight:800;border:1.5px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--t)}
 .step[hidden]{display:none}
 .sec{font-size:14.5px;font-weight:800;margin:16px 0 4px;display:flex;align-items:center;gap:6px}
+.ikonPilih{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ikonPilih button{font:inherit;font-size:11px;font-weight:700;line-height:1.25;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:8px 2px;cursor:pointer;color:var(--ink)}
+.ikonPilih button i{display:block;font-style:normal;font-size:24px;line-height:1.3}
+.ikonPilih button[aria-pressed=true]{border-color:var(--deep);box-shadow:0 0 0 1.5px var(--deep);color:var(--deep)}
 .chipPilih{display:flex;flex-wrap:wrap;gap:6px}
 .chipPilih button{font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;color:var(--ink)}
 .chipPilih button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
@@ -620,7 +624,8 @@ input,textarea,select,option{text-wrap:wrap}
     <div class="field" id="liburTglF" hidden><label for="liburTgl">Tanggal yang Libur</label><input type="date" id="liburTgl"><p class="hint" id="liburTglHint"></p></div>
     <div class="field"><span class="lb">Alasan (Tampil ke Poses)</span><div class="seg" id="liburAlasanSeg"></div>
       <div id="liburAlasanF"><input type="text" id="liburAlasan" placeholder="Contoh: Libur Natal" style="margin-top:8px" aria-label="Alasan libur"><div class="hitung" id="liburHitung"></div></div></div>
-    <div class="field"><span class="lb">Arahkan ke Kelas Lain (Opsional)</span><div class="chipPilih" id="liburArah"></div><p class="hint">Di form muncul tombol untuk langsung pilih kelas ini.</p></div>
+    <div class="field" id="liburIkonF"><span class="lb">Ikon di Tiket</span><div class="ikonPilih" id="liburIkonP"></div><p class="hint">Terpilih sendiri dari alasannya. Ketuk ikon lain kalau mau ganti.</p></div>
+    <div class="field"><span class="lb">Arahkan ke Kelas Lain (Opsional)</span><div class="chipPilih" id="liburArah"></div><p class="hint">Di form muncul tombol untuk langsung pilih kelas ini. Kalau kelasnya penuh, hanya tertulis sudah penuh.</p></div>
     <div class="warnBox" id="liburWarn" hidden></div>
     <div class="err" id="liburErr" hidden></div>
     <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="liburSimpan">🌴 Liburkan</button></div>
@@ -811,6 +816,16 @@ input,textarea,select,option{text-wrap:wrap}
 .tkSoon.d-vip{box-shadow:0 0 0 1.5px #d9ad3c,0 10px 24px rgba(150,110,20,.35)!important}
 .tkSoon.d-vip .isi{background:radial-gradient(circle at 100% 100%,rgba(217,173,60,.25),transparent 55%),linear-gradient(150deg,#2a2210,#0b0a06)!important;border-left-color:rgba(217,173,60,.5)!important}
 .tkSoon.d-vip .tkDeco::before{border-color:rgba(217,173,60,.6)}
+.libur{cursor:default!important}.libur:hover{transform:none!important}
+.libur .stub{background:var(--ts)!important;color:var(--t)!important}
+.libur .isi{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding-top:12px!important;padding-bottom:12px!important}
+.libur .cname{max-width:calc(100% - 52px);margin:0}
+.lbCap{max-width:calc(100% - 52px);font-size:12px;font-weight:800;line-height:1.35;border-radius:10px;padding:2px 10px;background:#fff1d6;color:#8a4b00}
+.lbKet{font-size:13px;line-height:1.5;color:#44515d}
+.lbIk{position:absolute;right:12px;top:14px;width:46px;height:46px;border-radius:50%;background:var(--ts);display:grid;place-items:center;font-size:25px;line-height:1}
+.lbGanti{all:unset;box-sizing:border-box;cursor:pointer;margin-top:5px;font-size:12.5px;font-weight:800;line-height:1.3;color:#fff;background:#2f7fc1;border-radius:99px;padding:6px 13px}
+.lbGanti:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.lbPenuh{margin-top:3px;font-size:12.5px;font-weight:600;color:#5e6c78}
 </style>
 <script>
 (function () {
@@ -936,10 +951,38 @@ input,textarea,select,option{text-wrap:wrap}
     return el;
   }
   window.TIKET_DESAIN = DESAIN; window.tiketHias = tiketHias; window.tiketSoon = tiketSoon;
-  /** A Coming Soon ticket is as tall as the tallest normal ticket in the list, so every ticket has the same size. */
+  /** A Coming Soon or day-off ticket is as tall as the tallest normal ticket in the list, so every ticket has the same size. */
+  /* ---------- Day off (Libur): same ticket and size as the others, with an icon and the reason ---------- */
+  const LIBUR_IKON = [['pantai', '🌴', 'Liburan'], ['natal', '🎄', 'Natal'], ['tahunbaru', '🎆', 'Tahun Baru'], ['lebaran', '🌙', 'Lebaran'], ['travel', '🧳', 'Travel'], ['kerja', '💼', 'Kerja'],
+    ['kantor', '🏢', 'Kantor'], ['event', '🎟️', 'Ada Event'], ['ganti', '🔄', 'Ganti Jadwal'], ['bintang', '⭐', 'Spesial'], ['istirahat', '🤒', 'Istirahat'], ['cuaca', '🌧️', 'Cuaca']];
+  const LIBUR_TEBAK = [['natal', /natal|christmas/i], ['tahunbaru', /tahun baru|new year/i], ['lebaran', /lebaran|idul|ramadh?an|puasa|imlek/i], ['event', /event|collab|kolab/i], ['ganti', /ganti|pindah|tukar/i],
+    ['kantor', /kantor|office/i], ['kerja', /kerja|dinas|meeting/i], ['istirahat', /sakit|istirahat|kurang sehat/i], ['cuaca', /hujan|banjir|cuaca/i], ['travel', /travel|mudik|luar kota|luar negeri|jalan-jalan/i]];
+  /** [key, emoji, label]: the icon Ninette picked, else a guess from the reason, else the palm tree. */
+  function liburIkon(kunci, alasan) {
+    const g = LIBUR_TEBAK.find(x => x[1].test(alasan || ''));
+    return LIBUR_IKON.find(x => x[0] === kunci) || LIBUR_IKON.find(x => g && x[0] === g[0]) || LIBUR_IKON[0];
+  }
+  const tglPendek = iso => { const [, m, d] = iso.split('-').map(Number); return d + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][m - 1]; };
+  /**
+   * The .isi of a day-off ticket. c = {nama, lokasi, alasan, ikon, lagi}; ganti = the class poses can join instead (or null).
+   * A full replacement class is only mentioned, never a button: nobody should pay for a class that is full.
+   */
+  window.liburIsi = function (c, ganti, pilih) {
+    const el = (tag, cls, ...k) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...k.filter(Boolean)); return e; };
+    const ik = el('span', 'lbIk', liburIkon(c.ikon, c.alasan)[1]); ik.setAttribute('aria-hidden', 'true');
+    const alasan = String(c.alasan || ''), isi = el('span', 'isi', ik, el('span', 'cname', c.nama || 'Kelas ' + c.lokasi), el('span', 'lbCap', /libur/i.test(alasan) ? alasan : 'Libur' + (alasan ? ' · ' + alasan : '')),
+      el('span', 'lbKet', c.lagi ? 'Masuk lagi ' + tglPendek(c.lagi) : c.lokasi));
+    if (ganti) {
+      const teks = tglPendek(ganti.tanggal) + ' di ' + String(ganti.lokasi).split(' ')[0];
+      if (ganti.sisa === 0) isi.append(el('span', 'lbPenuh', teks + ' sudah penuh'));
+      else { const b = el('button', 'lbGanti', 'Ikut ' + teks + ' →'); b.type = 'button'; b.onclick = e => { e.stopPropagation(); pilih(ganti); }; isi.append(b); }
+    }
+    return isi;
+  };
+  window.LIBUR_IKON = LIBUR_IKON; window.liburIkon = liburIkon;
   window.tiketSamakan = function (box) {
     const ukur = () => {
-      const soon = box.querySelectorAll('.tkSoon'); if (!soon.length) return;
+      const soon = box.querySelectorAll('.tkSoon,.libur'); if (!soon.length) return;
       let t = 0; [...box.children].forEach(el => { if (!el.classList.contains('tkSoon') && !el.classList.contains('libur')) t = Math.max(t, el.offsetHeight); });
       soon.forEach(el => { el.style.minHeight = t ? t + 'px' : ''; });
     };
@@ -1087,7 +1130,7 @@ function kartu(k, lewat) {
     h('div', { class: 'is' },
       h('div', { class: 'nm' }, h('span', {}, k.nama || 'Kelas ' + k.lokasi),
         k.jenis === 'Event' ? h('span', { class: 'tag ev' }, k.desain === 'vip' ? 'VIP' : '🎉 Event') : rutin ? h('span', { class: 'tag' }, 'Rutin') : null,
-        k.status !== 'Buka' ? h('span', { class: 'tag ' + k.status }, k.status === 'Libur' ? '🌴 Libur' : k.status) : null),
+        k.status !== 'Buka' ? h('span', { class: 'tag ' + k.status }, k.status === 'Libur' ? liburIkon(k.ikon, k.alasan)[1] + ' Libur' : k.status) : null),
       k.status === 'Coming Soon' ? h('div', { class: 'mt' }, '🔒 Di form hanya tampil COMING SOON dan nama event.' + (kurangEvent(k).length ? ' Untuk dibuka masih perlu: ' + kurangEvent(k).join(', ') + '.' : ' Siap dibuka ✓'))
         : h('div', { class: 'mt' }, h('span', { class: 'nw' }, k.jam + ' WIB'), ' · ' + k.lokasi),
       mati ? null : pengajar(k.pro),
@@ -1095,11 +1138,11 @@ function kartu(k, lewat) {
       mati ? null : kuota ? [h('div', { class: 'bar' }, h('i', { style: 'width:' + pct + '%' })),
         h('div', { class: 'mt' }, h('b', { style: 'color:var(--ink)' }, String(isi)), ' dari ' + kuota + ' slot terisi' + (k.tambah ? ' (termasuk ' + k.tambah + ' tambahan)' : ''), pct >= 100 ? ' · Penuh' : pct >= 80 ? ' · Hampir Penuh' : '')]
         : h('div', { class: 'mt', style: 'margin-top:4px' }, '👥 ' + isi + ' pendaftar' + (k.harga !== '' ? ' · ' + rp(k.harga) : '')),
-      k.status === 'Libur' ? h('div', {}, h('span', { class: 'cap' }, '🌴 ' + (k.alasan || 'Libur')), arah ? h('div', { class: 'mt', style: 'margin-top:3px' }, '→ Diarahkan ke ' + tglTeks(arah.tgl) + ' · ' + arah.lokasi) : null) : null,
+      k.status === 'Libur' ? h('div', {}, h('span', { class: 'cap' }, liburIkon(k.ikon, k.alasan)[1] + ' ' + (k.alasan || 'Libur')), arah ? h('div', { class: 'mt', style: 'margin-top:3px' }, '→ Diarahkan ke ' + tglTeks(arah.tgl) + ' · ' + arah.lokasi) : null) : null,
       k.refund && k.refund.perlu ? h('button', { type: 'button', class: 'cap warn', onclick: () => bukaRefund(k.id) }, '💸 ' + k.refund.perlu + ' perlu refund →')
         : k.refund && k.refund.orang ? h('button', { type: 'button', class: 'cap', style: 'border:0;cursor:pointer;background:#e3f4e8;color:#1e6b34;font:inherit;font-size:11.5px;font-weight:800', onclick: () => bukaRefund(k.id) }, '✓ Refund beres') : null,
       h('div', { class: 'aksi' },
-        k.status === 'Libur' && !lewat ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => batalLibur(k) }, '↩️ Batalkan Libur')
+        k.status === 'Libur' && !lewat ? [h('button', { type: 'button', class: 'btn small ghost', onclick: () => bukaLibur(k) }, '✏️ Ubah'), h('button', { type: 'button', class: 'btn small ghost', onclick: () => batalLibur(k) }, '↩️ Batalkan Libur')]
           : h('button', { type: 'button', class: 'btn small', onclick: () => bukaEd('kelas', k, 'ubah') }, '✏️ Ubah'),
         !mati ? h('a', { class: 'btn small ghost', href: '../poster/?kelas=' + encodeURIComponent(k.id) }, '🖼️ Poster') : null,
         !mati && !lewat && k.status === 'Buka' ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => salinLink(k) }, '🔗 Link Daftar') : null,
@@ -1598,21 +1641,28 @@ $('slotSimpan').onclick = () => {
     .catch(e => { $('slotErr').hidden = false; $('slotErr').textContent = e.message; }).finally(() => { b.disabled = false; });
 };
 
-/* ---------- Libur: a Kelas Rutin date off, shown to poses struck through ---------- */
+/* ---------- Libur: a Kelas Rutin date off, shown to poses as a day-off ticket ---------- */
 function bukaLibur(k, rutin) {
-  S.libur = { k: k, rutin: rutin, alasan: true, arah: '' };
-  const x = k || rutin;
+  const x = k || rutin, ubah = !!k && k.status === 'Libur', pakai = !ubah || !!k.alasan; // ubah = change a day off that is already set
+  S.libur = { k: k, rutin: rutin, alasan: pakai, arah: ubah ? k.arah : '', ikon: ubah ? k.ikon || '' : '', ubah: ubah };
+  $('liburT').textContent = ubah ? 'Ubah Libur' : 'Liburkan Kelas';
   $('liburKelas').replaceChildren(h('b', {}, x.nama), k ? tglTeks(k.tgl) + ' · ' + k.jam + ' WIB · ' + k.lokasi : 'Setiap ' + rutin.hari + ' · ' + rutin.jam + ' WIB · ' + rutin.lokasi);
   $('liburTglF').hidden = !!k; $('liburTgl').value = ''; $('liburTgl').min = S.d.hariIni;
   $('liburTglHint').textContent = rutin ? 'Pilih tanggal hari ' + rutin.hari + '.' : '';
-  $('liburAlasan').value = ''; $('liburAlasan').maxLength = S.d.liburMaks || 40;
-  seg($('liburAlasanSeg'), ['Tulis Alasan', 'Tanpa Alasan'], 'Tulis Alasan', v => { S.libur.alasan = v === 'Tulis Alasan'; $('liburAlasanF').hidden = !S.libur.alasan; });
-  $('liburAlasanF').hidden = false; hitungAlasan();
-  $('liburWarn').hidden = !(k && k.terdaftar);
+  $('liburAlasan').value = ubah ? k.alasan : ''; $('liburAlasan').maxLength = S.d.liburMaks || 40;
+  seg($('liburAlasanSeg'), ['Tulis Alasan', 'Tanpa Alasan'], pakai ? 'Tulis Alasan' : 'Tanpa Alasan', v => { S.libur.alasan = v === 'Tulis Alasan'; $('liburAlasanF').hidden = !S.libur.alasan; renderIkon(); });
+  $('liburAlasanF').hidden = !pakai; hitungAlasan(); renderIkon();
+  $('liburWarn').hidden = ubah || !(k && k.terdaftar);
   $('liburWarn').textContent = k && k.terdaftar ? '⚠️ Sudah ada ' + k.terdaftar + ' poses yang daftar. Setelah diliburkan, kirim email ke mereka dan catat refundnya di langkah berikutnya.' : '';
   $('liburErr').hidden = true;
   renderArah();
   $('liburDlg').showModal(); dlgClean($('liburDlg'));
+}
+/** The icon follows the reason until Ninette taps one herself */
+function renderIkon() {
+  $('liburIkonF').hidden = !S.d.liburIkon; // older server: the icon is only guessed
+  const on = liburIkon(S.libur.ikon, S.libur.alasan ? $('liburAlasan').value : '')[0];
+  $('liburIkonP').replaceChildren(...LIBUR_IKON.map(x => h('button', { type: 'button', 'aria-pressed': String(x[0] === on), onclick: () => { S.libur.ikon = x[0]; dlgTouch($('liburDlg')); renderIkon(); } }, h('i', {}, x[1]), x[2])));
 }
 function liburTgl() { return S.libur.k ? S.libur.k.tgl : $('liburTgl').value; }
 /** Classes still open within 6 days of the day off, to send poses to instead. */
@@ -1623,10 +1673,10 @@ function renderArah() {
   $('liburArah').replaceChildren(...dekat.map(c => h('button', { type: 'button', 'aria-pressed': String(S.libur.arah === c.id), onclick: () => { S.libur.arah = c.id; renderArah(); } },
     tglTeks(c.tgl) + ' · ' + c.lokasi.split(' ')[0])),
     h('button', { type: 'button', 'aria-pressed': String(!S.libur.arah), onclick: () => { S.libur.arah = ''; renderArah(); } }, 'Tidak Ada'));
-  $('liburSimpan').textContent = '🌴 Liburkan' + (tgl ? ' ' + tglTeks(tgl).replace(/^\w+, /, '') : '');
+  $('liburSimpan').textContent = S.libur.ubah ? 'Simpan' : '🌴 Liburkan' + (tgl ? ' ' + tglTeks(tgl).replace(/^\w+, /, '') : '');
 }
 function hitungAlasan() { $('liburHitung').textContent = $('liburAlasan').value.length + '/' + (S.d.liburMaks || 40); }
-$('liburAlasan').oninput = hitungAlasan;
+$('liburAlasan').oninput = () => { hitungAlasan(); renderIkon(); };
 $('liburTgl').onchange = renderArah;
 $('liburSimpan').onclick = () => {
   const L = S.libur, tgl = liburTgl();
@@ -1634,12 +1684,12 @@ $('liburSimpan').onclick = () => {
   if (!tgl) { $('liburErr').hidden = false; $('liburErr').textContent = 'Pilih tanggal yang mau diliburkan.'; return; }
   if (L.rutin && HARI[tglObj(tgl).getDay()] !== L.rutin.hari) { $('liburErr').hidden = false; $('liburErr').textContent = L.rutin.nama + ' hanya ada di hari ' + L.rutin.hari + '. Pilih tanggal hari ' + L.rutin.hari + '.'; return; }
   const b = $('liburSimpan'); b.disabled = true;
-  api('adminJadwalLibur', { id: L.k ? L.k.id : '', rutinRow: L.rutin ? L.rutin.row : '', tgl: tgl, alasan: L.alasan ? $('liburAlasan').value : '', arah: L.arah })
+  api('adminJadwalLibur', { id: L.k ? L.k.id : '', rutinRow: L.rutin ? L.rutin.row : '', tgl: tgl, alasan: L.alasan ? $('liburAlasan').value : '', arah: L.arah, ikon: L.ikon })
     .then(d => {
       S.d = d; render(); dlgClean($('liburDlg')); $('liburDlg').close();
       const k = d.kelas.find(x => x.id === d.libur);
-      ok('🌴 ' + tglTeks(tgl) + ' diliburkan ✓ Poses melihatnya tercoret di form dan app member.');
-      if (k && k.terdaftar) bukaRefund(k.id);
+      ok(L.ubah ? 'Info libur disimpan ✓' : '🌴 ' + tglTeks(tgl) + ' diliburkan ✓ Poses melihat tiket liburnya di form dan app member.');
+      if (!L.ubah && k && k.terdaftar) bukaRefund(k.id);
     })
     .catch(e => { $('liburErr').hidden = false; $('liburErr').textContent = e.message; }).finally(() => { b.disabled = false; });
 };
