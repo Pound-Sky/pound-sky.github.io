@@ -398,7 +398,7 @@ $('hapusLogo').onclick = () => simpanGambar('logo', null);
 
 function renderMomen() {
   const ids = S.d.profil.momen || [], maks = S.d.maksMomen;
-  $('momenInfo').textContent = 'Foto terbaikmu saat ngajar, maksimal ' + maks + '. Foto pertama tampil paling depan.';
+  $('momenInfo').textContent = 'Foto terbaikmu saat ngajar, maksimal ' + maks + '. Foto pertama tampil paling depan.' + (S.d.profil.id === 'PRO-001' ? ' 5 foto pertama juga tampil di halaman utama Pound.Sky.' : '');
   $('momen').replaceChildren(...ids.map((id, i) => h('div', { class: 'm' },
     h('img', { src: 'https://lh3.googleusercontent.com/d/' + id + '=w300', alt: '' }), h('span', { class: 'no' }, String(i + 1)),
     h('span', { class: 'ak' }, i > 0 ? h('button', { type: 'button', 'aria-label': 'Majukan foto', onclick: () => ubahMomen('proUrutMomen', id) }, '⬅️') : null,

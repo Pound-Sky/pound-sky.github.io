@@ -780,7 +780,7 @@ window.LoyaltyCard = (function () {
       <div id="sBaru" hidden>
         <p style="margin-top:0"><b>Nomor <span class="waTxt2"></span> belum terdaftar.</b></p>
         <p class="muted">Kamu otomatis jadi Sky Squad setelah ikut kelas pertama. Yuk daftar kelas dulu, nomormu sudah kami isikan di form!</p>
-        <a class="btn" id="baruBtn" href="../">🥁 Daftar Kelas Pertama</a>
+        <a class="btn" id="baruBtn" href="../daftar/">🥁 Daftar Kelas Pertama</a>
         <p style="text-align:center;margin:10px 0 0"><button class="link" type="button" data-back>Salah ketik nomor?</button></p>
       </div>
       <div id="sKode" hidden>
@@ -798,7 +798,7 @@ window.LoyaltyCard = (function () {
       </div>
     </div>
     <p class="muted" id="keFormInfo" style="text-align:center" hidden>Setelah masuk, kamu langsung kembali ke form daftar kelas dengan data yang sudah terisi 💙</p>
-    <p class="muted" style="text-align:center">Belum pernah ikut kelas? <a href="../">Daftar kelas di sini</a></p>
+    <p class="muted" style="text-align:center">Belum pernah ikut kelas? <a href="../daftar/">Daftar kelas di sini</a></p>
     <p class="kredit">Kelas Pound<sup>®</sup> bersama <button type="button" class="link kreditPro" data-pro="PRO-001">Pro Ninette</button> · <a href="https://poundfit.com/" target="_blank" rel="noopener">Tentang Pound →</a></p>
   </section>
 
@@ -1558,7 +1558,7 @@ function masuk(r, dariLink) {
   try { localStorage.setItem('psMemberData', JSON.stringify(r.data)); } catch (e) { /* storage full */ }
   ['pin', 'pin1', 'pin2', 'kode'].forEach(id => { $(id).value = ''; });
   // Came from the class form's "Masuk member" button: back to the form, now with the number filled in
-  if (KE_FORM) { location.replace('../'); return; }
+  if (KE_FORM) { location.replace('../daftar/'); return; }
   tampil(r.data);
   // Just made the account from Ninette's link: offer the missing data once (can be skipped)
   if (dariLink && (r.data.lengkapi || []).length && !r.data.pro) setTimeout(() => bukaLengkapi(r.data), 600);
@@ -2371,7 +2371,7 @@ function tiketKelas(c, sudah, list) {
   const penuh = c.sisa === 0, ikut = sudah.has(c.id);
   const ngajar = !!(S.me.pro && (c.pro || []).some(p => p.id === S.me.pro.id));
   const bisa = !ngajar && !ikut && !penuh;
-  const daftar = () => { if (!bisa) return; localStorage.setItem('psDaftar', JSON.stringify({ kelas: c.id, wa: S.me.wa, t: Date.now() })); location.href = '../'; };
+  const daftar = () => { if (!bisa) return; localStorage.setItem('psDaftar', JSON.stringify({ kelas: c.id, wa: S.me.wa, t: Date.now() })); location.href = '../daftar/'; };
   const sisa = c.sisa != null ? 'Sisa ' + c.sisa : '';
   // The slot pill is the button: "Daftar · Sisa 8"; registered, teaching or full show a quiet pill instead
   const pill = ngajar ? h('span', { class: 'csisa ngajar' }, '✦ Ngajar')
@@ -2401,7 +2401,7 @@ function evHitung(box, c) {
   const sisa = Math.max(0, evMulai(c) - Date.now()), hr = Math.floor(sisa / 864e5), jm = Math.floor(sisa / 36e5) % 24, mn = Math.floor(sisa / 6e4) % 60;
   box.replaceChildren(...[[hr, 'HARI'], [jm, 'JAM'], [mn, 'MENIT']].map(([n, l]) => h('span', {}, String(n).padStart(2, '0'), h('small', {}, l))));
 }
-function evDaftar(c) { localStorage.setItem('psDaftar', JSON.stringify({ kelas: c.id, wa: S.me && S.me.wa, t: Date.now() })); location.href = '../'; }
+function evDaftar(c) { localStorage.setItem('psDaftar', JSON.stringify({ kelas: c.id, wa: S.me && S.me.wa, t: Date.now() })); location.href = '../daftar/'; }
 function evTombol(c, kelas) {
   const ikut = (S.me.nanti || []).some(x => x.kelasId === c.id), penuh = c.sisa === 0;
   return h('button', { type: 'button', class: kelas, disabled: ikut || penuh ? '' : null, onclick: () => evDaftar(c) }, ikut ? '✓ Terdaftar' : penuh ? 'Penuh' : 'Daftar →');
@@ -2501,7 +2501,7 @@ function renderBuka() {
   }
   JADWAL.then(list => {
     $('cpAjak').hidden = !(list && list.length);
-    if (!list) { $('buka').replaceChildren(h('p', { class: 'muted' }, 'Jadwal belum bisa dimuat. '), h('a', { class: 'btn ghost', href: '../' }, 'Buka Form Pendaftaran')); return; }
+    if (!list) { $('buka').replaceChildren(h('p', { class: 'muted' }, 'Jadwal belum bisa dimuat. '), h('a', { class: 'btn ghost', href: '../daftar/' }, 'Buka Form Pendaftaran')); return; }
     const sudah = new Set((S.me.nanti || []).map(x => x.kelasId));
     renderEvent(list.filter(c => c.jenis === 'Event' && c.poster));
     if (!list.length && !LIBUR.length && !SEGERA.length) { $('buka').replaceChildren(h('p', { class: 'muted' }, 'Belum ada kelas yang dibuka. Pantau Instagram Pound.Sky ya!')); return; }
@@ -2591,7 +2591,7 @@ function bukaPro(id) {
   api('proProfil', id).then(p => {
     $('proBody').replaceChildren(window.proKartu(p, { waAdmin: (S.me && S.me.waAdmin) || S.waAdmin, daftar: k => {
       localStorage.setItem('psDaftar', JSON.stringify({ kelas: k.id, wa: S.me && S.me.wa, t: Date.now() }));
-      location.href = '../';
+      location.href = '../daftar/';
     } }));
   }).catch(e => $('proBody').replaceChildren(h('p', { style: 'background:#fff;border-radius:20px;padding:20px 52px 20px 20px' }, e.message)));
 }
@@ -2637,7 +2637,7 @@ $('cpAjak').onclick = () => {
 };
 /* ---------- Pound Buddy tab: invite a friend over WhatsApp with the open classes ---------- */
 function pesanAjak(list) {
-  const form = 'https://pound-sky.github.io/', N = '\n';
+  const form = 'https://pound-sky.github.io/daftar/', N = '\n';
   if (!list || !list.length) return 'Bestie, ikut Pound yuk di Pound.Sky! 🥁✨' + N + N + 'Cek jadwal kelasnya di sini ya: ' + form + N + N + 'Yuk ikut yuk! 💙';
   const baris = list.map((c, i) => {
     const [y, m, d] = c.tanggal.split('-').map(Number);
@@ -2723,7 +2723,7 @@ $('keluar').onclick = () => {
 renderTema();
 if (!API_URL) { $('loading').textContent = 'Halaman belum tersambung.'; }
 else if (LINK) bukaLink();
-else if (S.token && KE_FORM) location.replace('../');
+else if (S.token && KE_FORM) location.replace('../daftar/');
 else if (S.token) {
   try { const c = JSON.parse(localStorage.getItem('psMemberData') || 'null'); if (c) tampil(c); } catch (e) { /* ignore */ }
   api('memberMe', S.token).then(d => { localStorage.setItem('psMemberData', JSON.stringify(d)); tampil(d); })

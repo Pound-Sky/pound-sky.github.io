@@ -451,7 +451,7 @@ function dataPoster() {
   let extra = t.extra != null ? t.extra : freebiesDari(k);
   if (!minum && extra.length) { minum = extra[0].charAt(0).toUpperCase() + extra[0].slice(1); extra = extra.slice(1); }
   const jamAngka = Number(String(k.jam || '').replace(/[^\d].*$/, '')) || 0;
-  const ig = (S.form && S.form.instagram) || '@netsky.go';
+  const ig = (S.form && S.form.instagram) || '@pound.sky_bekasi';
   // Venue logo: from Sponsor & Venue data (Jenis Venue, its place = this class's location); the built-in two until that loads
   const lok = String(k.lokasi || '').toLowerCase().trim(), vs = (S.venue || []).find(v => v.tempat && v.tempat.toLowerCase().trim() === lok);
   const venue = vs ? (S.logoVenue[vs.id] || null) : (VENUE.find(v => v.cari.test(lok)) || null);

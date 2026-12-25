@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<base href="/">
 <meta name="robots" content="noindex">
+<base href="/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="description" content="Daftar kelas POUND bersama Pound.Sky">
@@ -821,7 +821,7 @@ const MOCK = {
       { id: 'K-20261213-MUB', tanggal: '2026-12-13', jam: '06.30', lokasi: 'Mubar Coffee', nama: 'POUND MINGGU PAGI', jenis: 'Reguler', harga: 35000, hargaBerdua: 0, minuman: [{ nama: 'Es Kopi Mubar', tambahan: 0 }, { nama: 'Es Teh Lychee', tambahan: 0 }, { nama: 'Es Americano', tambahan: 0 }], freebies: 'Voucher diskon Mubar 20%, voucher fotografer/videografer 10%, hand sanitizer', matras: 5000, matrasSisa: 4, sisa: 8, tema: 'Hijau', catatan: 'Dress code biru muda' },
       ...['Kuning-Hitam', 'Pink Peach', 'Toska', 'Navy Lime', 'Oranye Senja', 'Biru Langit'].map((t, i) => ({ id: 'K-X' + i, tanggal: '2026-12-' + (19 + i), jam: '07.00', lokasi: 'Contoh lokasi', nama: 'TEMA ' + t.toUpperCase(), jenis: i ? 'Reguler' : 'Event', harga: 45000, hargaBerdua: 0, minuman: [], freebies: 'Goodie bag', matras: 0, sisa: null, tema: t, catatan: '' }))
     ],
-    bank: 'Bank Central Asia', rekening: '230-099-1028', atasNama: 'Ninette Ika Asyifa', waAdmin: '085179546220', instagram: '@netsky.go',
+    bank: 'Bank Central Asia', rekening: '230-099-1028', atasNama: 'Ninette Ika Asyifa', waAdmin: '085179546220', instagram: '@pound.sky_bekasi',
     tagline: 'Sky High, Rock Harder!', kebijakan: 'NO CANCEL NO REFUND',
     wajib: ['KTP/SIM, ditukar dengan ripstix selama kelas'],
     saran: ['Air mineral', 'Handuk kecil', 'Obat-obatan pribadi (jika perlu)']
@@ -875,7 +875,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 applyTheme('Biru Langit');
 // Link Spot Khusus (page /spot/#t=TOKEN): a place Ninette gives to one poses, so the form shows only that class, for that number
 const SPOT = (() => { const m = /^#t=([a-f0-9]{40})$/.exec(location.hash); return m ? m[1] : ''; })();
-if (/\/spot\/$/.test(location.pathname) && !SPOT) location.replace('/');
+if (/\/spot\/$/.test(location.pathname) && !SPOT) location.replace('/daftar/');
 function spotSiap(data) {
   const sp = data.spot, c = sp && !sp.salah && data.classes.find(x => x.id === sp.kelasId);
   if (!c) throw new Error('SPOT:' + (sp && sp.salah || (data.spot === undefined ? 'Link ini belum aktif. Coba lagi nanti ya.' : 'Kelas untuk link ini tidak ditemukan. Chat Pro Ninette ya.')));
@@ -902,12 +902,12 @@ api('getFormData', ...(SPOT ? [SPOT] : [])).then(data => {
   let lj = null;
   try { lj = JSON.parse(localStorage.getItem('psLanjut') || 'null'); localStorage.removeItem('psLanjut'); } catch (e) { lj = null; }
   const lc = !pc && lj && Date.now() - lj.t < 600000 ? data.classes.find(x => x.id === lj.kelas && x.sisa !== 0) : null;
-  // A class link shared by Ninette (Jadwal Kelas · Link Daftar): pound-sky.github.io/?kelas=ID
+  // A class link shared by Ninette (Jadwal Kelas · Link Daftar): pound-sky.github.io/daftar/?kelas=ID
   const lk = new URLSearchParams(location.search).get('kelas'), kl = lk && data.classes.find(x => x.id === lk && x.sisa !== 0);
   if (pc) pickClass(pc);
   else if (lc) { pickClass(lc); if (lj.mode === 2 && lc.hargaBerdua) S.mode = 2; keData(); }
   else if (kl) pickClass(kl);
-}).catch(e => /^SPOT:/.test(e.message) ? $('cards').replaceChildren(h('div', { class: 'notice', id: 'spotSalah' }, '💌', h('span', {}, e.message.slice(5))), h('a', { class: 'btn garis', href: '/', style: 'display:block;text-align:center;margin-top:12px;text-decoration:none' }, 'Lihat Jadwal Kelas')) : $('cards').replaceChildren(h('div', { class: 'err' }, 'Jadwal gagal dimuat. Coba muat ulang halaman.', e && e.message ? ' (' + e.message + ')' : '')));
+}).catch(e => /^SPOT:/.test(e.message) ? $('cards').replaceChildren(h('div', { class: 'notice', id: 'spotSalah' }, '💌', h('span', {}, e.message.slice(5))), h('a', { class: 'btn garis', href: '/daftar/', style: 'display:block;text-align:center;margin-top:12px;text-decoration:none' }, 'Lihat Jadwal Kelas')) : $('cards').replaceChildren(h('div', { class: 'err' }, 'Jadwal gagal dimuat. Coba muat ulang halaman.', e && e.message ? ' (' + e.message + ')' : '')));
 
 function renderCards() {
   const list = S.data.classes, libur = S.data.libur || [], segera = S.data.segera || [];
@@ -1119,7 +1119,7 @@ function pergi(key, mundur) {
 }
 function geser(n) { if (n < 0) return history.back(); const l = halamanList(), j = l.indexOf(W.key) + 1; if (l[j]) pergi(l[j]); }
 addEventListener('popstate', e => {
-  if (W.selesai) return location.replace(S.spot ? '/' : location.pathname); // setelah mendaftar: mulai form baru
+  if (W.selesai) return location.replace(S.spot ? '/daftar/' : location.pathname); // setelah mendaftar: mulai form baru
   if (W.kirim) return history.pushState({ wz: W.key }, '');  // sedang mengirim: jangan pindah
   const l = halamanList(), key = S.kelas && e.state && l.includes(e.state.wz) ? e.state.wz : 'kelas';
   if (key === W.key) return;

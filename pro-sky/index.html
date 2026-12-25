@@ -87,13 +87,13 @@ input,textarea,select,option{text-wrap:wrap}
   <div class="ajak">
     <a class="aj wa" id="ajPrivat" target="_blank" rel="noopener"><i>🔒</i><span><b>Kelas Privat</b><small>Keluarga, geng, atau acara spesial</small></span><span class="go">›</span></a>
     <a class="aj wa" id="ajKerja" target="_blank" rel="noopener"><i>🤝</i><span><b>Kerja Sama &amp; Event</b><small>Kantor, komunitas, brand, atau event</small></span><span class="go">›</span></a>
-    <a class="aj utama" href="../"><i>🥁</i><span><b>Ikut Kelas Reguler</b><small>Lihat jadwal dan daftar dalam semenit</small></span><span class="go">›</span></a>
+    <a class="aj utama" href="../daftar/"><i>🥁</i><span><b>Ikut Kelas Reguler</b><small>Lihat jadwal dan daftar dalam semenit</small></span><span class="go">›</span></a>
   </div>
 
   <footer>
     <p id="ig"></p>
     <p>Kelas Pound<sup>®</sup> bersama Pound.Sky · Pound adalah program fitness milik <a href="https://poundfit.com/" target="_blank" rel="noopener">Pound</a>.</p>
-    <a class="balik" href="../">← Kembali Ke Form Daftar Kelas</a>
+    <a class="balik" href="../daftar/">← Kembali Ke Form Daftar Kelas</a>
   </footer>
 </main>
 <dialog class="pop" id="proDlg" aria-label="Profil Pro"><button type="button" class="tutup" aria-label="Tutup" onclick="this.closest('dialog').close()">✕</button><div id="proIsi"></div></dialog>
@@ -368,12 +368,12 @@ function waLink(no, teks) { const n = String(no || '').replace(/\D/g, '').replac
 const ME = (() => { try { return localStorage.getItem('psMember') ? JSON.parse(localStorage.getItem('psMemberData') || 'null') : null; } catch (e) { return null; } })();
 function daftar(k) {
   localStorage.setItem('psDaftar', JSON.stringify({ kelas: k.id, wa: ME && ME.wa, t: Date.now() }));
-  location.href = '../';
+  location.href = '../daftar/';
 }
 Promise.all([api('getFormData').catch(() => ({})), api('proList')]).then(([form, list]) => {
   const wa = form.waAdmin || '';
-  $('ajPrivat').href = waLink(wa, 'Halo Pro Ninette! Aku lihat halaman Pro Sky dan mau tanya soal kelas privat 😊') || '../';
-  $('ajKerja').href = waLink(wa, 'Halo Pro Ninette! Aku mau tanya soal kerja sama / event bareng Pound.Sky 😊') || '../';
+  $('ajPrivat').href = waLink(wa, 'Halo Pro Ninette! Aku lihat halaman Pro Sky dan mau tanya soal kelas privat 😊') || '../daftar/';
+  $('ajKerja').href = waLink(wa, 'Halo Pro Ninette! Aku mau tanya soal kerja sama / event bareng Pound.Sky 😊') || '../daftar/';
   if (form.instagram) $('ig').replaceChildren('Ikuti keseruannya di Instagram ', h('a', { href: 'https://instagram.com/' + String(form.instagram).replace('@', ''), target: '_blank', rel: 'noopener' }, form.instagram));
   const pros = (list || []).filter(p => p.jenis === 'Pound.Sky');
   if (!pros.length) { $('pros').replaceChildren(h('p', { class: 'muat' }, 'Profil Pro Sky sedang disiapkan. Sementara itu yuk ikut kelasnya dulu!')); return; }
