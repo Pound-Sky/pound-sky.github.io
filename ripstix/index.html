@@ -672,7 +672,8 @@ function pinjamDetail(x) {
   put($('pdIsi'), h('h2', { id: 'pdT' }, '🤝 ' + x.nama), baris('Tanggal dipakai', tgl(x.tgl)), baris('Acara / tempat', x.acara), baris('Nomor', x.nomor.join(', ')), baris('Jumlah', x.nomor.length + ' pasang'),
     baris('Biaya', x.biaya ? rp(x.biaya) : 'Gratis'), x.uang === 'Diterima' ? baris('Uang diterima', tgl(x.tglTerima) + ' · ' + (x.metode === 'Cash' ? 'Tunai' : x.metode)) : null,
     /^https:/.test(x.bukti) ? h('a', { class: 'btn ghost', href: x.bukti, target: '_blank', rel: 'noopener', style: 'display:block;text-align:center;margin-top:10px;text-decoration:none' }, '📎 Lihat Bukti Transfer') : null,
-    x.uang === 'Belum diterima' ? [h('div', { class: 'field' }, h('label', {}, 'Uangnya sudah diterima lewat'), seg), box, simpan] : null, err, hapus,
+    x.uang === 'Belum diterima' ? [h('div', { class: 'field' }, h('label', {}, 'Uangnya sudah diterima lewat'), seg), box, simpan] : null, err,
+    S.d.kartu.some(k => masihAda(k) && x.nomor.includes(k.no)) ? h('button', { type: 'button', class: 'btn ghost', style: 'width:100%;margin-top:10px', onclick: () => { $('pdDlg').close(); bukaPatah(x); } }, '💥 Ada Yang Patah') : null, hapus,
     h('button', { type: 'button', class: 'btn ghost', style: 'width:100%;margin-top:8px', onclick: () => $('pdDlg').close() }, 'Tutup'));
   $('pdDlg').showModal();
 }
@@ -701,20 +702,38 @@ function nasib() {
     : S.rakit ? h('p', {}, '🔧 Sisa 1 stik no. ' + k.no + ' digabung dengan cadangan no. ' + cad.no + ' jadi ', h('b', {}, 'nomor baru ' + baru), '. Nomor ' + k.no + ' dan ' + cad.no + ' tidak dipakai lagi, stiknya lanjut sebagai no. ' + baru + '.')
     : h('p', {}, '🧩 No. ' + k.no + ' jadi cadangan (sisa 1 stik). Nanti kalau ada yang patah lagi, keduanya digabung jadi nomor baru.'));
 }
-$('ptNo').onchange = nasib;
+$('ptNo').onchange = () => { tempatPatah(); nasib(); };
 document.querySelectorAll('#ptDlg .seg button').forEach(b => { b.onclick = () => { S.stik = Number(b.dataset.s); document.querySelectorAll('#ptDlg .seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); nasib(); }; });
-$('ptTgl').onchange = () => { const k = (S.d.kelas || []).find(x => x.tgl === $('ptTgl').value); if (k) $('ptKelas').value = k.lokasi; };
-$('catatBtn').onclick = () => {
+$('ptTgl').onchange = () => {
+  const s = $('ptKelas'), t = $('ptTgl').value; if (s.selectedOptions[0] && s.selectedOptions[0].dataset.tgl === t) return;
+  const o = [...s.options].find(x => x.dataset.tgl === t); if (o) o.selected = true;
+};
+// Picking a class or a loan fills in its date
+$('ptKelas').onchange = () => { const t = $('ptKelas').selectedOptions[0].dataset.tgl; if (t) $('ptTgl').value = t; };
+/** "Di mana": the latest classes, plus the latest loans of the chosen number ("Dipinjam Sari"). x = the loan this form was opened from. */
+function tempatPatah(x) {
+  const s = $('ptKelas'), lama = s.selectedOptions[0] && s.selectedOptions[0].dataset.kunci, no = $('ptNo').value;
+  const opsi = (kunci, nilai, t, teks) => h('option', { value: nilai, 'data-kunci': kunci, 'data-tgl': t }, teks);
+  const pj = x ? [x] : ((S.d.dipinjam || {}).list || []).filter(y => y.nomor.includes(no)).slice(0, 3);
+  s.replaceChildren(...pj.map(y => opsi(y.id, 'Dipinjam ' + y.nama, y.tgl, tgl(y.tgl) + ' · Dipinjam ' + y.nama)),
+    ...(x ? [] : (S.d.kelas || []).map(k => opsi(k.tgl + k.lokasi, k.lokasi, k.tgl, tgl(k.tgl) + ' · ' + k.lokasi)).concat(opsi('-', '', null, 'Bukan saat kelas'))));
+  const o = [...s.options].find(y => y.dataset.kunci === lama) || [...s.options].find(y => y.dataset.tgl && y.dataset.tgl === $('ptTgl').value) || s.options[0];
+  o.selected = true;
+}
+const masihAda = k => k.keadaan === 'aktif' || k.keadaan === 'cadangan';
+$('catatBtn').onclick = () => bukaPatah();
+/** x = opened from a loan: only its numbers, with its date and name filled in */
+function bukaPatah(x) {
   if (!S.d) return;
-  const bisa = S.d.kartu.filter(k => k.keadaan === 'aktif' || k.keadaan === 'cadangan');
+  const bisa = S.d.kartu.filter(k => masihAda(k) && (!x || x.nomor.includes(k.no)));
   $('ptNo').replaceChildren(...bisa.map(k => h('option', { value: k.no }, 'No. ' + k.no + (k.keadaan === 'cadangan' ? ' (cadangan)' : ''))));
   const kls = S.d.kelas || [];
-  $('ptKelas').replaceChildren(...kls.map(k => h('option', { value: k.lokasi }, tgl(k.tgl) + ' · ' + k.lokasi)), h('option', { value: '' }, 'Bukan saat kelas'));
-  $('ptTgl').value = kls[0] ? kls[0].tgl : hariIni();
+  $('ptTgl').value = x ? x.tgl : kls[0] ? kls[0].tgl : hariIni();
+  $('ptKelas').replaceChildren(); tempatPatah(x);
   $('ptKet').value = ''; $('ptErr').hidden = true;
   S.stik = 1; document.querySelectorAll('#ptDlg .seg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.s === '1')));
   nasib(); $('ptDlg').showModal();
-};
+}
 /** Undo the latest break of this number (and the new number it made, if it is still unused) */
 function batal(k) {
   const p = k.patah[k.patah.length - 1];
