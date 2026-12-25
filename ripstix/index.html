@@ -141,6 +141,13 @@ input.icari{margin-bottom:6px}.ikosong{grid-row:1/3;width:240px;align-self:cente
 .fab2{position:fixed;right:16px;bottom:18px;z-index:5;display:flex;gap:8px}
 .fab2 .btn{border-radius:999px;padding:13px 16px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 .tile small{display:block;font-size:10.5px;color:var(--muted);line-height:1.3}
+#pjUang{grid-template-columns:repeat(3,1fr)}
+.nogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}
+.nogrid button{font:inherit;font-weight:800;font-size:15px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.nogrid button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.pj{width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;cursor:pointer}
+.pj .chip{display:inline-block;padding:3px 10px;margin:3px 0 0;font-size:11.5px;font-weight:700;border-radius:99px}
+.pj+.pj{border-top:1px solid var(--line)}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
 .rk{display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--soft);border:0;border-radius:16px;padding:10px 4px 9px;font:inherit;color:var(--ink);cursor:pointer;transition:transform .15s}
 .rk:active{transform:scale(.95)}
@@ -410,11 +417,30 @@ input,textarea,select,option{text-wrap:wrap}
     <div class="ok" id="kabarBaru" hidden></div>
     <div class="tiles" id="tiles"></div>
     <div class="panel"><h2>🥢 Siap Dipakai</h2><div class="rgrid" id="gAktif"><p class="muted"><span class="spin"></span> Memuat…</p></div></div>
+    <div class="panel" id="pPinjam" hidden><h2>🤝 Dipinjam Orang</h2><div id="gPinjam"></div></div>
     <div class="panel" id="pPensiun" hidden><h2>📜 Nomor Lama</h2><div id="gPensiun"></div></div>
     <div class="panel log"><h2>💥 Catatan Patah</h2><div id="vLog"></div><div id="vLogInfo"></div></div>
   </section>
 </main>
-<button class="btn fab" id="catatBtn" type="button">💥 Catat Patah</button>
+<div class="fab2"><button class="btn" id="pjBtn" type="button" hidden>🤝 Catat Dipinjam</button><button class="btn" id="catatBtn" type="button">💥 Catat Patah</button></div>
+<dialog id="pjDlg" aria-labelledby="pjT">
+  <div class="dlg">
+    <h2 id="pjT">🤝 Ripstix Dipinjam Orang</h2>
+    <p class="muted" style="margin:0">Catat setelah ripstixnya kembali. Event yang dihitung di Bagi Hasil tidak perlu dicatat di sini.</p>
+    <div class="grid2">
+      <div class="field"><label for="pjNama">Nama peminjam</label><input type="text" id="pjNama" maxlength="40" autocomplete="off" placeholder="contoh: Sari"></div>
+      <div class="field"><label for="pjTgl">Tanggal dipakai</label><input type="date" id="pjTgl"></div>
+    </div>
+    <div class="field"><label for="pjAcara">Acara / tempat</label><input type="text" id="pjAcara" maxlength="80" autocomplete="off" placeholder="contoh: Kelas di Summarecon"></div>
+    <div class="field"><label id="pjNoL">Nomor yang dipakai</label><div class="nogrid" id="pjNo" role="group" aria-labelledby="pjNoL"></div></div>
+    <div class="field"><label for="pjBiaya">Biaya total (Rp)</label><input type="text" id="pjBiaya" inputmode="numeric"><p class="muted" id="pjHitung" style="margin:4px 0 0;font-size:12.5px"></p></div>
+    <div class="field" id="pjUangWrap"><label>Uangnya</label><div class="seg" id="pjUang"><button type="button" data-u="">Belum</button><button type="button" data-u="Cash">Tunai</button><button type="button" data-u="Transfer">Transfer</button></div></div>
+    <div id="pjTerima"></div>
+    <div class="err" id="pjErr" role="alert" hidden></div>
+    <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="pjSimpan">Simpan</button></div>
+  </div>
+</dialog>
+<dialog id="pdDlg" aria-labelledby="pdT"><div class="dlg" id="pdIsi"></div></dialog>
 <dialog id="ptDlg" aria-labelledby="ptT">
   <div class="dlg">
     <h2 id="ptT">💥 Ada Yang Patah</h2>
@@ -516,13 +542,14 @@ function detail(k) {
   const p = k.patah[k.patah.length - 1];
   put($('dtIsi'), h('div', { class: 'dtHead' }, svgEl(ikon(k.keadaan === 'aktif' ? 'utuh' : k.keadaan === 'cadangan' ? 'patah' : k.keadaan)), h('div', {}, h('h2', { style: 'margin:0' }, 'No. ' + k.no),
       h('span', { class: 'chip ' + (k.keadaan === 'aktif' ? 'ok' : k.keadaan === 'cadangan' ? 'mid' : 'off') }, k.keadaan === 'aktif' ? 'siap dipakai' : k.keadaan === 'cadangan' ? 'cadangan · sisa 1 stik' : k.keadaan === 'pindah' ? 'stiknya lanjut di no. ' + k.pindah.baru : 'patah semua'))),
-    baris(k.keadaan === 'pensiun' || k.keadaan === 'pindah' ? 'Dipakai sampai patah' : 'Sudah dipakai', k.pakai + '× kelas'),
+    baris(k.keadaan === 'pensiun' || k.keadaan === 'pindah' ? 'Dipakai sampai patah' : 'Sudah dipakai', k.pakai + '×'),
+    baris('Termasuk dipinjam orang', k.dipinjam ? k.dipinjam + '×' : ''),
     baris('Pertama dipakai', k.pertama ? tgl(k.pertama) : ''),
     baris(k.keadaan === 'pensiun' || k.keadaan === 'pindah' ? 'Terakhir dipakai' : 'Terakhir', k.terakhir ? tgl(k.terakhir) : ''),
     k.patah.map(x => baris('Patah ' + x.stik + ' stik', x.tgl ? tgl(x.tgl) + (x.lokasi ? ' · ' + x.lokasi : '') : '–')),
     k.asal ? baris('Rakitan', 'dari no. ' + k.asal.dari.join(' + ') + ' · ' + tgl(k.asal.tgl)) : null,
     k.pindah ? baris('Sisa stiknya', 'jadi no. ' + k.pindah.baru) : null,
-    !k.pakai && !k.patah.length && !k.asal ? h('p', { class: 'muted' }, 'Belum pernah dipakai di kelas.') : null,
+    !k.pakai && !k.patah.length && !k.asal ? h('p', { class: 'muted' }, 'Belum pernah dipakai.') : null,
     k.patah.length && (!k.pindah || k.pindah.dari[0] === k.no) ? h('button', { type: 'button', class: 'btn ghost', style: 'width:100%;margin-top:14px', onclick: () => batal(k) }, '↩️ Salah catat? Batalkan patah terakhir') : null,
     h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:8px', onclick: () => $('dtDlg').close() }, 'Tutup'));
   $('dtDlg').showModal();
@@ -538,6 +565,7 @@ function tampil(d) {
   const siap = d.kartu.filter(k => !lama(k)).sort((a, b) => (a.keadaan === b.keadaan ? Number(a.no) - Number(b.no) : a.keadaan === 'aktif' ? -1 : 1));
   const pensiun = d.kartu.filter(lama).sort((a, b) => Number(a.no) - Number(b.no));
   put($('gAktif'), siap.length ? siap.map(kartu) : h('p', { class: 'muted' }, 'Tab Ripstix masih kosong.'));
+  pinjamTampil();
   $('pPensiun').hidden = !pensiun.length;
   const lanjut = pensiun.filter(k => k.keadaan === 'pindah'), habis = pensiun.filter(k => k.keadaan === 'pensiun');
   put($('gPensiun'), lanjut.length ? [h('h3', { class: 'subH' }, '🔁 Lanjut Di Nomor Baru'), h('div', { class: 'rgrid' }, lanjut.map(kartu))] : null,
@@ -549,6 +577,104 @@ function tampil(d) {
       svgEl('<svg viewBox="0 0 34 20" aria-hidden="true"><path d="M7 6l10 9 10-9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')));
   batasLog();
   put($('vLogInfo'), d.pinjam30 || d.bawa30 || d.pro30 ? h('p', { class: 'muted', style: 'margin:10px 0 0;font-size:12.5px' }, '30 hari terakhir: ' + [d.pro30 ? d.pro30 + '× pakai ripstix Pro lain' : '', d.pinjam30 ? d.pinjam30 + '× pinjam ripstix orang' : '', d.bawa30 ? d.bawa30 + '× Sky Squad bawa sendiri' : ''].filter(Boolean).join(' · ')) : null);
+}
+/* ---------- Dipinjam orang ----------
+   Ninette's pairs lent to someone else, logged once they are back. Money goes to Keuangan when it is received. */
+const PJ = { no: new Set(), uang: '', file: null, semua: false, biayaDiubah: false };
+function pinjamTampil() {
+  const dp = S.d.dipinjam; // missing while the server is an older version: the menu part stays hidden
+  $('pPinjam').hidden = $('pjBtn').hidden = !dp;
+  if (!dp) return;
+  const belum = dp.list.filter(x => x.uang === 'Belum diterima'), list = PJ.semua ? dp.list : dp.list.filter((x, i) => i < 5 || x.uang === 'Belum diterima');
+  put($('gPinjam'), belum.length ? h('p', { class: 'chip warn', style: 'display:inline-block;margin:0 0 6px' }, 'Belum diterima ' + rp(belum.reduce((a, x) => a + x.biaya, 0))) : null,
+    list.map(x => h('button', { type: 'button', class: 'it pj', onclick: () => pinjamDetail(x) },
+      h('div', { class: 'nm' }, h('b', {}, x.nama), h('small', {}, [tgl(x.tgl), x.acara].filter(Boolean).join(' · ')), h('small', {}, x.nomor.length + ' pasang · no. ' + x.nomor.join(', '))),
+      h('div', { class: 'r' }, h('b', {}, x.biaya ? rp(x.biaya) : 'Gratis'), x.biaya ? h('span', { class: 'chip ' + (x.uang === 'Diterima' ? 'ok' : 'warn') }, x.uang === 'Diterima' ? '✓ Diterima' : 'Belum') : null))),
+    !dp.list.length ? h('p', { class: 'muted', style: 'margin:0' }, 'Belum ada catatan. Kalau ada yang pinjam, catat setelah ripstixnya kembali.') : null,
+    list.length < dp.list.length ? h('button', { type: 'button', class: 'btn ghost', style: 'width:100%;margin-top:8px', onclick: () => { PJ.semua = true; pinjamTampil(); } }, 'Lihat Semua (' + dp.list.length + ')') : null);
+}
+/** Same rule as the server (pinjamBisa_): a good pair, or one that broke on or after that day */
+function pinjamBisa(k, t) { const p = k.patah[k.patah.length - 1]; return (k.keadaan === 'aktif' || !!(p && p.tgl && p.tgl >= t)) && !(k.asal && k.asal.tgl > t); }
+function pinjamForm() {
+  const t = $('pjTgl').value || hariIni(), bisa = S.d.kartu.filter(k => pinjamBisa(k, t)).sort((a, b) => Number(a.no) - Number(b.no));
+  [...PJ.no].forEach(n => { if (!bisa.some(k => k.no === n)) PJ.no.delete(n); });
+  put($('pjNo'), bisa.map(k => h('button', { type: 'button', 'aria-pressed': String(PJ.no.has(k.no)), onclick: e => { if (PJ.no.has(k.no)) PJ.no.delete(k.no); else PJ.no.add(k.no); e.currentTarget.setAttribute('aria-pressed', String(PJ.no.has(k.no))); pinjamBiaya(); } }, k.no)));
+  pinjamBiaya();
+}
+function pinjamBiaya() {
+  const n = PJ.no.size, tarif = S.d.dipinjam.tarif;
+  if (!PJ.biayaDiubah) $('pjBiaya').value = n ? (n * tarif).toLocaleString('id-ID') : '';
+  $('pjHitung').textContent = n ? n + ' pasang × ' + rp(tarif) + ' = ' + rp(n * tarif) : 'Pilih nomornya, biaya terhitung sendiri.';
+  $('pjUangWrap').hidden = $('pjTerima').hidden = $('pjBiaya').value.replace(/\D/g, '') === '0';
+}
+/** Date received + proof (transfer only); used by the form and by "Sudah Diterima" */
+function terimaIsi(box, metode) {
+  PJ.file = null;
+  if (!metode) return put(box);
+  const inp = h('input', { type: 'date', id: 'tmTgl', value: hariIni(), max: hariIni() });
+  const teks = h('span', {}, '📎 Pilih Foto Bukti Transfer');
+  const f = h('input', { type: 'file', accept: 'image/*,application/pdf', hidden: '' });
+  f.onchange = () => { const x = f.files[0]; if (!x) return; teks.textContent = '⏳ Menyiapkan…'; bacaBukti(x).then(y => { PJ.file = y; teks.textContent = '✅ ' + x.name; }, e => { PJ.file = null; teks.textContent = '⚠️ ' + e.message; }); };
+  put(box, h('div', { class: 'field' }, h('label', { for: 'tmTgl' }, 'Tanggal diterima'), inp),
+    metode === 'Transfer' ? h('div', { class: 'field' }, h('label', { class: 'btn ghost', style: 'display:block;text-align:center;overflow-wrap:anywhere' }, teks, f)) : null);
+}
+function bacaBukti(f) {
+  const baca = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(new Error('File tidak terbaca.')); r.readAsDataURL(b); });
+  const utuh = () => { if (f.size > 8 * 1024 * 1024) throw new Error('File terlalu besar (maks. 8 MB).'); return baca(f).then(d => ({ type: f.type, data: d })); };
+  if (!f.type.startsWith('image/')) return Promise.resolve().then(utuh);
+  return new Promise((ok, no) => {
+    const im = new Image(), u = URL.createObjectURL(f);
+    im.onload = () => { const s = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok({ type: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] }); };
+    im.onerror = () => { URL.revokeObjectURL(u); Promise.resolve().then(utuh).then(ok, no); };
+    im.src = u;
+  });
+}
+function pilihUang(u) { PJ.uang = u; document.querySelectorAll('#pjUang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.u === u))); terimaIsi($('pjTerima'), u); }
+document.querySelectorAll('#pjUang button').forEach(b => { b.onclick = () => pilihUang(b.dataset.u); });
+$('pjBiaya').oninput = () => { PJ.biayaDiubah = $('pjBiaya').value.trim() !== ''; pinjamBiaya(); };
+$('pjTgl').onchange = pinjamForm;
+$('pjBtn').onclick = () => {
+  PJ.no.clear(); PJ.biayaDiubah = false;
+  $('pjNama').value = $('pjAcara').value = ''; $('pjTgl').value = $('pjTgl').max = hariIni(); $('pjErr').hidden = true;
+  pilihUang(''); pinjamForm(); $('pjDlg').showModal();
+};
+/** Saves, then shows the fresh page. The dialog stays open while saving, so nothing typed is lost when it fails. */
+function pinjamKirim(btn, err, dlg, fn, ...args) {
+  const teks = btn.textContent; btn.disabled = true; btn.textContent = 'Menyimpan…'; err.hidden = true;
+  return api(fn, ...args).then(d => {
+    tampil(d); try { localStorage.setItem('psC:' + FN + ':[]', JSON.stringify(d)); } catch (e) { /* full */ }
+    if (window.dlgClean) dlgClean(dlg);
+    dlg.close(); catatan('✓ Tersimpan', 'ok');
+  }).catch(e => { err.hidden = false; err.textContent = e.message; }).finally(() => { btn.disabled = false; btn.textContent = teks; });
+}
+$('pjSimpan').onclick = () => {
+  const salah = m => { $('pjErr').hidden = false; $('pjErr').textContent = m; }, biaya = $('pjBiaya').value.replace(/\D/g, '');
+  if (!$('pjNama').value.trim()) return salah('Isi nama peminjamnya.');
+  if (!$('pjTgl').value) return salah('Isi tanggal dipakainya.');
+  if (!PJ.no.size) return salah('Pilih nomor ripstix yang dipakai.');
+  if (!biaya) return salah('Isi biayanya (tulis 0 kalau gratis).');
+  const terima = Number(biaya) > 0 && !!PJ.uang;
+  if (terima && PJ.uang === 'Transfer' && !PJ.file) return salah('Upload bukti transfernya dulu.');
+  pinjamKirim($('pjSimpan'), $('pjErr'), $('pjDlg'), 'adminRipstixPinjam', { nama: $('pjNama').value, tgl: $('pjTgl').value, acara: $('pjAcara').value,
+    nomor: [...PJ.no].sort((a, b) => Number(a) - Number(b)), biaya: Number(biaya), terima: terima, metode: PJ.uang, tglTerima: terima ? $('tmTgl').value : '', bukti: terima ? PJ.file : null });
+};
+function pinjamDetail(x) {
+  const baris = (l, v) => v ? h('div', { class: 'dr' }, h('span', {}, l), h('b', {}, v)) : null, err = h('div', { class: 'err', hidden: '' }), box = h('div');
+  let metode = '';
+  const simpan = h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:10px', hidden: '', onclick: () => {
+    if (metode === 'Transfer' && !PJ.file) { err.hidden = false; err.textContent = 'Upload bukti transfernya dulu.'; return; }
+    pinjamKirim(simpan, err, $('pdDlg'), 'adminRipstixPinjamTerima', x.id, { metode: metode, tglTerima: $('tmTgl').value, bukti: PJ.file });
+  } }, 'Simpan Uang Diterima');
+  const seg = h('div', { class: 'seg' }, ['Cash', 'Transfer'].map(m => h('button', { type: 'button', 'aria-pressed': 'false', onclick: e => { metode = m; seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); $('pjTerima').replaceChildren(); terimaIsi(box, m); simpan.hidden = false; err.hidden = true; } }, m === 'Cash' ? 'Tunai' : 'Transfer')));
+  const hapus = h('button', { type: 'button', class: 'btn ghost', style: 'width:100%;margin-top:8px', onclick: () => {
+    if (confirm('Hapus catatan ' + x.nama + ' (' + tgl(x.tgl) + ')? Hitungan pakainya' + (x.uang === 'Diterima' ? ' dan uangnya di Keuangan' : '') + ' ikut dihapus.')) pinjamKirim(hapus, err, $('pdDlg'), 'adminRipstixPinjamHapus', x.id);
+  } }, '🗑️ Salah Catat? Hapus');
+  put($('pdIsi'), h('h2', { id: 'pdT' }, '🤝 ' + x.nama), baris('Tanggal dipakai', tgl(x.tgl)), baris('Acara / tempat', x.acara), baris('Nomor', x.nomor.join(', ')), baris('Jumlah', x.nomor.length + ' pasang'),
+    baris('Biaya', x.biaya ? rp(x.biaya) : 'Gratis'), x.uang === 'Diterima' ? baris('Uang diterima', tgl(x.tglTerima) + ' · ' + (x.metode === 'Cash' ? 'Tunai' : x.metode)) : null,
+    /^https:/.test(x.bukti) ? h('a', { class: 'btn ghost', href: x.bukti, target: '_blank', rel: 'noopener', style: 'display:block;text-align:center;margin-top:10px;text-decoration:none' }, '📎 Lihat Bukti Transfer') : null,
+    x.uang === 'Belum diterima' ? [h('div', { class: 'field' }, h('label', {}, 'Uangnya sudah diterima lewat'), seg), box, simpan] : null, err, hapus,
+    h('button', { type: 'button', class: 'btn ghost', style: 'width:100%;margin-top:8px', onclick: () => $('pdDlg').close() }, 'Tutup'));
+  $('pdDlg').showModal();
 }
 /** Breaks log: five rows plus a peek of the sixth, fading out, with a bobbing arrow (same as Riwayat Poundku) */
 const LOG_BARIS = 5;

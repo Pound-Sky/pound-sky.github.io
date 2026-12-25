@@ -523,7 +523,7 @@ function txList(list) {
       open ? h('div', { class: 'detail' },
         row('No. transaksi', t.no), row('Kelompok', t.kelompok), t.tglKelas ? row('Kelas', tgl(t.tglKelas) + ' · ' + t.lokasi) : null,
         row('Tagihan', rp(t.tagihan)), row('Dibayar', rp(t.dibayar)), t.metode ? row('Metode', t.metode) : null, t.ket ? row('Keterangan', t.ket) : null,
-        t.manual ? delBtn(t) : h('p', { class: 'muted', style: 'margin:6px 0 0' }, 'Dicatat otomatis dari kelas. Untuk mengubah, ubah data di halaman Kelas lalu tekan "Catat ulang ke keuangan".')) : null
+        t.manual ? delBtn(t) : h('p', { class: 'muted', style: 'margin:6px 0 0' }, /^RP-/.test(t.no) ? 'Dicatat otomatis dari menu Ripstix (Dipinjam Orang). Untuk mengubah, hapus catatannya di sana lalu catat lagi.' : 'Dicatat otomatis dari kelas. Untuk mengubah, ubah data di halaman Kelas lalu tekan "Catat ulang ke keuangan".')) : null
     ];
   });
 }

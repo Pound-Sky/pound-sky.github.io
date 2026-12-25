@@ -842,7 +842,17 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 }
 /* ---------- Load ---------- */
 applyTheme('Biru Langit');
-api('getFormData').then(data => {
+// Link Spot Khusus (page /spot/#t=TOKEN): a place Ninette gives to one poses, so the form shows only that class, for that number
+const SPOT = (() => { const m = /^#t=([a-f0-9]{40})$/.exec(location.hash); return m ? m[1] : ''; })();
+if (/\/spot\/$/.test(location.pathname) && !SPOT) location.replace('/');
+function spotSiap(data) {
+  const sp = data.spot, c = sp && !sp.salah && data.classes.find(x => x.id === sp.kelasId);
+  if (!c) throw new Error('SPOT:' + (sp && sp.salah || (data.spot === undefined ? 'Link ini belum aktif. Coba lagi nanti ya.' : 'Kelas untuk link ini tidak ditemukan. Chat Pro Ninette ya.')));
+  c.sisa = null; c.hargaBerdua = 0; data.classes = [c]; data.libur = []; data.segera = [];
+  S.people[0].wa = sp.wa; S.spot = { token: SPOT, nama: sp.nama };
+}
+api('getFormData', ...(SPOT ? [SPOT] : [])).then(data => {
+  if (SPOT) spotSiap(data);
   S.data = data;
   $('tagline').textContent = txt(data.tagline);
   const wa = txt(data.waAdmin).replace(/\D/g, '').replace(/^0/, '');
@@ -850,6 +860,7 @@ api('getFormData').then(data => {
     data.instagram ? ' · ' : '', data.instagram ? h('a', { href: 'https://instagram.com/' + txt(data.instagram).replace('@', ''), target: '_blank', rel: 'noopener' }, data.instagram) : '');
   gambar(null);
   renderCards();
+  if (S.spot) return pickClass(data.classes[0]);
   // Opened from the member page: class picked and WhatsApp number filled in (same device, kept for 10 minutes)
   let pre = null;
   try { pre = JSON.parse(localStorage.getItem('psDaftar') || 'null'); localStorage.removeItem('psDaftar'); } catch (e) { pre = null; }
@@ -865,7 +876,7 @@ api('getFormData').then(data => {
   if (pc) pickClass(pc);
   else if (lc) { pickClass(lc); if (lj.mode === 2 && lc.hargaBerdua) S.mode = 2; keData(); }
   else if (kl) pickClass(kl);
-}).catch(e => $('cards').replaceChildren(h('div', { class: 'err' }, 'Jadwal gagal dimuat. Coba muat ulang halaman.', e && e.message ? ' (' + e.message + ')' : '')));
+}).catch(e => /^SPOT:/.test(e.message) ? $('cards').replaceChildren(h('div', { class: 'notice', id: 'spotSalah' }, '💌', h('span', {}, e.message.slice(5))), h('a', { class: 'btn garis', href: '/', style: 'display:block;text-align:center;margin-top:12px;text-decoration:none' }, 'Lihat Jadwal Kelas')) : $('cards').replaceChildren(h('div', { class: 'err' }, 'Jadwal gagal dimuat. Coba muat ulang halaman.', e && e.message ? ' (' + e.message + ')' : '')));
 
 function renderCards() {
   const list = S.data.classes, libur = S.data.libur || [], segera = S.data.segera || [];
@@ -1083,7 +1094,7 @@ function pergi(key, mundur) {
 }
 function geser(n) { if (n < 0) return history.back(); const l = halamanList(), j = l.indexOf(W.key) + 1; if (l[j]) pergi(l[j]); }
 addEventListener('popstate', e => {
-  if (W.selesai) return location.replace(location.pathname); // setelah mendaftar: mulai form baru
+  if (W.selesai) return location.replace(S.spot ? '/' : location.pathname); // setelah mendaftar: mulai form baru
   if (W.kirim) return history.pushState({ wz: W.key }, '');  // sedang mengirim: jangan pindah
   const l = halamanList(), key = S.kelas && e.state && l.includes(e.state.wz) ? e.state.wz : 'kelas';
   if (key === W.key) return;
@@ -1091,7 +1102,7 @@ addEventListener('popstate', e => {
   pergi(key, true);
 });
 /** Ke halaman Data; yang sudah masuk di app member nomornya langsung terisi dan dicek. */
-function keData() { pergi('data'); if (ME && ME.wa && !S.people[0].lookup) { S.people[0].wa = ME.wa; cekNomor(0); } }
+function keData() { pergi('data'); if (S.spot) { if (!S.people[0].lookup) cekNomor(0); return; } if (ME && ME.wa && !S.people[0].lookup) { S.people[0].wa = ME.wa; cekNomor(0); } }
 
 function sambut(i) {
   const L = S.people[i].lookup;
@@ -1101,13 +1112,13 @@ function sambut(i) {
 /** Isian satu orang: nomor dulu, sisanya muncul di bawahnya setelah nomor dicek. */
 function orang(i) {
   const st = S.people[i], c = S.kelas, L = st.lookup, out = [];
-  const inp = h('input', { type: 'tel', id: 'wa' + i, inputmode: 'tel', autocomplete: i ? 'off' : 'tel', placeholder: '08xxxxxxxxxx', value: txt(st.wa) });
+  const inp = h('input', { type: 'tel', id: 'wa' + i, inputmode: 'tel', autocomplete: i ? 'off' : 'tel', placeholder: '08xxxxxxxxxx', value: txt(st.wa), readonly: S.spot ? '' : null });
   inp.oninput = () => { st.wa = inp.value; if (st.lookup) { st.lookup = null; gambar(null); } };
   inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); cekNomor(i); } };
   out.push(h('label', { class: 'req', for: 'wa' + i }, '🎫 Nomor Member'), h('div', { class: 'row' }, inp, h('button', { type: 'button', class: 'btn', disabled: W.cekI === i, onclick: () => cekNomor(i) }, W.cekI === i ? h('span', { class: 'spin' }) : L ? '✓' : 'Cek')),
-    h('p', { class: 'hint' }, 'Nomor Member adalah nomor WhatsApp kamu.'));
+    h('p', { class: 'hint' }, S.spot ? '💌 Spot khusus dari Pro Ninette untuk nomor ini.' : 'Nomor Member adalah nomor WhatsApp kamu.'));
   if (!L) return out.concat(h('div', { class: 'notice' }, '✨', h('span', {}, 'Baru pertama ikut? Masukkan nomor WhatsApp, otomatis jadi member!')),
-    !i && !ME ? h('div', { class: 'msk' }, h('span', { class: 'atau' }, 'atau'), h('a', { class: 'btn garis', id: 'mskMember', href: 'member/?ke=daftar',
+    !i && !ME && !S.spot ? h('div', { class: 'msk' }, h('span', { class: 'atau' }, 'atau'), h('a', { class: 'btn garis', id: 'mskMember', href: 'member/?ke=daftar',
       onclick: () => { try { localStorage.setItem('psLanjut', JSON.stringify({ kelas: c.id, mode: S.mode, t: Date.now() })); } catch (e) { /* private mode */ } } }, 'Masuk Member'), h('p', { class: 'hint' }, 'Nomor kamu langsung terisi setelah masuk.')) : null);
   out.push(sambut(i));
   if (L.loyalty) out.push(h('div', { class: 'loyal' }, '🎁 Kelas ini jadi kelas ke-' + L.loyalty.ke + ' di loyalty card kamu: ' +
@@ -1150,7 +1161,7 @@ const HAL = {
     return [h('div', { class: 'wzHead' }, h('img', { class: 'logo', src: logoSrc, alt: 'Logo Pound.Sky' }),
         h('div', { class: 't' }, h('p', { class: 'brand' }, 'POUND.SKY'), h('p', { class: 'tagline' }, txt(S.data && S.data.tagline) || 'Sky High, Rock Harder!'))),
       h('a', { class: 'proSkyLink', href: 'pro-sky/' }, '✦ Kenalan Sama Pro Sky →'),
-      h('h1', { class: 'wzJudul' }, 'Daftar ', h('em', {}, 'Kelas Pound')), h('p', { class: 'wzSub' }, ME && ME.wa ? 'Halo, ' + (ME.pro ? ME.pro.nama : txt(ME.panggilan) || txt(ME.nama).split(' ')[0]) + '! Yuk pilih kelasmu.' : 'Ketuk kelas yang mau kamu ikuti.'),
+      h('h1', { class: 'wzJudul' }, 'Daftar ', h('em', {}, 'Kelas Pound')), h('p', { class: 'wzSub' }, S.spot ? 'Halo, ' + txt(S.spot.nama) + '! Ada spot khusus buat kamu.' : ME && ME.wa ? 'Halo, ' + (ME.pro ? ME.pro.nama : txt(ME.panggilan) || txt(ME.nama).split(' ')[0]) + '! Yuk pilih kelasmu.' : 'Ketuk kelas yang mau kamu ikuti.'),
       W.cards,
       W.foot];
   },
@@ -1238,7 +1249,7 @@ function lanjut() {
     if (!S.file && S.total !== 0) return salah('Upload bukti transfer dulu ya.');
     W.cek = W.kirim = true; gambar(null);
     const payload = {
-      kelasId: S.kelas.id, berdua: S.mode === 2,
+      kelasId: S.kelas.id, berdua: S.mode === 2, spot: S.spot ? S.spot.token : undefined,
       orang: S.people.slice(0, S.mode).map(st => ({ wa: st.wa, nama: st.nama, panggilan: st.panggilan, ig: st.ig, lahir: st.lahir, email: st.email, minuman: st.minuman || '', matras: !!st.matras, pernahIkut: !!st.pernahIkut })),
       bukti: S.file ? { name: S.file.name, type: S.file.type, data: S.file.data } : null
     };

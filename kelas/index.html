@@ -187,6 +187,10 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
 @keyframes s{to{transform:rotate(360deg)}}
 .lamaMonth{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#5e6c78;margin:16px 0 6px}
 .lamaRow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;width:100%;text-align:left;font:inherit;font-size:14px;color:#1f2d3a;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;cursor:pointer}
+.spotRow{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+.spotNm{display:flex;justify-content:space-between;align-items:center;gap:8px}.spotNm b,.spotNm small{display:block}.spotNm small{color:var(--muted);font-size:12.5px}
+.spotKirim{display:block;text-align:center;text-decoration:none;margin-top:10px;background:#1b7f45;border-color:#1b7f45;color:#fff}
+.spotAksi{display:flex;gap:8px;margin-top:8px}.spotAksi .btn{flex:1}
 .lamaRow:hover{border-color:var(--deep)}
 /* Compact top: counters that also filter the list */
 .headp{padding:10px 12px;margin:8px 0}
@@ -513,6 +517,7 @@ input,textarea,select,option{text-wrap:wrap}
       <h2 class="ph">🧰 Alat Kelas</h2>
       <div class="slbox" id="slbox"></div>
       <div class="tools">
+        <button type="button" class="btn ghost small" id="spotBtn" style="flex:1 1 100%" hidden>💌 Spot Khusus</button>
         <button type="button" class="btn ghost small" id="fotoBtn">📸 Foto Kenangan</button>
         <button type="button" class="btn ghost small" id="copyWa">Salin Nomor WA</button>
         <button type="button" class="btn ghost small" id="refresh">↻ Muat Ulang</button>
@@ -541,6 +546,19 @@ input,textarea,select,option{text-wrap:wrap}
   </section>
 </main>
 
+<dialog id="spotDlg" aria-labelledby="spotTitle">
+  <div class="dlg">
+    <h2 id="spotTitle">💌 Spot Khusus</h2>
+    <p class="muted" style="margin:0">Untuk poses yang kamu kasih tempat di luar kuota. Di form umum, sisa slot kelas ini tidak berubah.</p>
+    <div class="field"><label for="spNama">Nama panggilan</label><input type="text" id="spNama" maxlength="40" autocomplete="off" placeholder="Ketik nama poses" data-nodirty></div>
+    <div id="spCari"></div>
+    <div class="field"><label for="spWa">Nomor WhatsApp</label><input type="tel" id="spWa" inputmode="tel" autocomplete="off" placeholder="08xxxxxxxxxx" data-nodirty></div>
+    <div class="err" id="spErr" role="alert" hidden></div>
+    <button type="button" class="btn" id="spBuat" style="width:100%;margin-top:12px">Buat Link</button>
+    <div id="spList"></div>
+    <button type="button" class="btn ghost" style="width:100%;margin-top:12px" onclick="this.closest('dialog').close()">Tutup</button>
+  </div>
+</dialog>
 <dialog id="fotoDlg" aria-labelledby="fotoTitle">
   <div class="dlg">
     <h2 id="fotoTitle">📸 Foto Kenangan</h2>
@@ -781,7 +799,10 @@ S.filter = 'semua';
 function stats() {
   const p = S.data.people, kuota = S.data.kuota, rip = S.data.ripstixPunya;
   const warn = [];
-  if (kuota && p.length > kuota) warn.push('Kuota penuh: ' + p.length + ' pendaftar, kuota ' + kuota + '.');
+  // Spot Khusus = extra places Ninette gave herself, outside the kuota
+  const umum = p.filter(x => x.sumber !== 'Spot Khusus').length, spotBuka = (S.data.spot || []).filter(x => !x.reg).length;
+  $('spotBtn').hidden = !S.data.spot;
+  if (kuota && umum > kuota) warn.push('Kuota penuh: ' + umum + ' pendaftar, kuota ' + kuota + '.');
   // Sticks from the other Pros of this class cover part of the need
   const pakaiPro = p.filter(x => /^Ripstix /.test(x.ripstix)).length;
   if (rip && p.length - pakaiPro > rip) warn.push('Ripstix kurang: perlu pinjam ' + (p.length - pakaiPro - rip) + ' pasang (punya ' + rip + ').');
@@ -810,9 +831,9 @@ function stats() {
   // One short line at the top; a tap jumps to the full info below the list
   const kabar = [[warn.length, '⚠️ ' + warn.length + ' peringatan', 'warn'], [baru, '🎉 ' + baru + ' member baru', 'newbox'],
     [ultah.length, '🎂 ' + ultah.length + ' ultah', 'bday'], [pros.length, '✦ ' + pros.length + ' Pro ikut', 'probox'],
-    [hadiah.length, '🎁 ' + hadiah.length + ' hadiah loyalty', 'reward'], [minum, '🥤 ' + minum + ' minuman', 'drinks'], [akun, '📱 ' + akun + ' belum punya akun', 'akunbox']].filter(x => x[0]);
+    [hadiah.length, '🎁 ' + hadiah.length + ' hadiah loyalty', 'reward'], [minum, '🥤 ' + minum + ' minuman', 'drinks'], [akun, '📱 ' + akun + ' belum punya akun', 'akunbox'], [spotBuka, '💌 ' + spotBuka + ' spot belum daftar', 'spot']].filter(x => x[0]);
   $('kabar').hidden = !kabar.length;
-  put($('kabar'), kabar.map(([, t, id]) => h('button', { type: 'button', onclick: () => sorot($(id)) }, t)));
+  put($('kabar'), kabar.map(([, t, id]) => h('button', { type: 'button', onclick: () => id === 'spot' ? spotBuka_() : sorot($(id)) }, t)));
   $('infoKosong').hidden = !!(warn.length || baru || ultah.length || pros.length || hadiah.length || minum || akun);
 }
 function sorot(el) {
@@ -1031,7 +1052,7 @@ function card(p) {
   const nama = txt(p.panggilan) || txt(p.nama);
   const box = h('article', { class: 'person' + (p.hadir === 'Ya' ? ' hadir' : p.hadir === 'Tidak' ? ' absen' : '') + (p.ultah ? ' ultah' : '') + (p.pro ? ' pro' : ''), id: 'card-' + p.id });
   const ikon = [p.baru ? '🎉' : '', p.ultah ? '🎂' : '', p.pro ? '✦' : '', p.tamu ? '💙' : '', p.loyalty && p.loyalty.hadiah ? '🎁' : ''].filter(Boolean).join('');
-  const sub = [txt(p.nama) && txt(p.nama) !== nama ? txt(p.nama) : '', p.sumber === 'OTS' ? 'OTS' : '', p.minuman ? '🥤 ' + p.minuman : '', p.grup ? 'Berdua' : '',
+  const sub = [txt(p.nama) && txt(p.nama) !== nama ? txt(p.nama) : '', p.sumber === 'OTS' ? 'OTS' : p.sumber === 'Spot Khusus' ? '💌 Spot Khusus' : '', p.minuman ? '🥤 ' + p.minuman : '', p.grup ? 'Berdua' : '',
     p.matras ? 'Sewa matras' : '', p.loyalty && p.loyalty.hadiah ? '🎁 ' + p.loyalty.hadiah : ''].filter(Boolean).join(' · ');
   box.append(h('div', { class: 'prow' },
     h('div', { class: 'ell' }, h('div', { class: 'pname ell' }, nama, ikon ? h('span', { class: 'ic1' }, ikon) : null), sub ? h('div', { class: 'psub ell' }, sub) : null),
@@ -1358,6 +1379,64 @@ $('oSimpan').onclick = () => {
     .then(r => hj === 'normal' ? r : api('adminHargaKhusus', r.id, hj === 'gratis' ? 0 : hk, alasan, $('oMetode').value))
     .then(() => { dlgClean(dlg); dlg.close(); load(); })
     .catch(e => { $('oErr').hidden = false; $('oErr').textContent = e.message; $('oSimpan').disabled = false; });
+};
+
+/* ---------- Spot Khusus ----------
+   A one-time link for one WA number: a place outside the public kuota. The poses fills the form and uploads the proof herself. */
+const SP = { poses: null, sibuk: false };
+const spotUrl = t => 'https://pound-sky.github.io/spot/#t=' + t;
+function spotWa(x) {
+  const k = S.data.kelas, NL = String.fromCharCode(10);
+  return 'https://wa.me/62' + x.wa.replace(/^0/, '') + '?text=' + encodeURIComponent('Halo ' + x.nama + '! Ini Ninette dari Pound.Sky 💙' + NL + NL +
+    'Ada 1 spot khusus buat kamu di kelas ini:' + NL + '🥁 ' + (k.nama || 'Kelas Pound') + NL + '🗓️ ' + tgl(k.tanggal) + ', ' + k.jam + ' WIB' + NL + '📍 ' + k.lokasi + NL + NL +
+    'Daftar lewat link ini dan upload bukti transfernya di sana ya:' + NL + spotUrl(x.token) + NL + NL + 'Link ini khusus untuk nomor kamu dan hanya bisa dipakai sekali 🥁');
+}
+function spotErr(m) { $('spErr').hidden = !m; $('spErr').textContent = /tidak dikenal/i.test(m || '') ? 'Spot Khusus belum aktif: minta Ninette deploy Apps Script dulu (Kelola deployment → Versi baru).' : m || ''; }
+function spotTampil() {
+  const list = S.data.spot || [];
+  put($('spList'), list.length ? h('h3', { class: 'lamaMonth' }, 'Link Kelas Ini') : null, list.map(x => {
+    // Used, but the registration was deleted afterwards: the link stays closed, a new one can be made
+    const ada = x.reg && S.data.people.some(p => p.id === x.reg);
+    const salin = h('button', { type: 'button', class: 'btn ghost small', onclick: () => { navigator.clipboard.writeText(spotUrl(x.token)).then(() => { salin.textContent = 'Tersalin ✓'; }, () => { prompt('Salin link ini:', spotUrl(x.token)); }); } }, 'Salin Link');
+    const batal = h('button', { type: 'button', class: 'btn ghost small', style: 'color:#8c1d13', onclick: () => {
+      if (!confirm('Batalkan link untuk ' + x.nama + '? Linknya langsung tidak bisa dipakai.')) return;
+      batal.disabled = true; spotErr(''); const id = S.kelasId;
+      api('adminSpotBatal', id, x.token).then(r => { if (id === S.kelasId) { S.data.spot = r.list; spotTampil(); stats(); } }).catch(e => { batal.disabled = false; spotErr(e.message); });
+    } }, 'Batalkan');
+    return h('div', { class: 'spotRow' }, h('div', { class: 'spotNm' }, h('span', {}, h('b', {}, x.nama), h('small', {}, x.wa)),
+        h('span', { class: 'tag ' + (ada ? 'ok' : x.reg ? '' : 'warn') }, ada ? '✓ Sudah Daftar' : x.reg ? 'Pendaftaran Dihapus' : 'Belum Dipakai')),
+      x.reg ? null : h('a', { class: 'btn small spotKirim', href: spotWa(x), target: '_blank', rel: 'noopener' }, '💬 Kirim Ke WhatsApp'),
+      x.reg ? null : h('div', { class: 'spotAksi' }, salin, batal));
+  }));
+}
+function spotCari() {
+  const q = $('spNama').value.trim().toLowerCase();
+  const hasil = q.length < 2 || !SP.poses || SP.pilih === $('spNama').value ? [] : SP.poses.filter(p => p.wa && (p.panggilan + ' ' + p.nama).toLowerCase().split(/\s+/).some(w => w.startsWith(q)) || (p.panggilan + ' ' + p.nama).toLowerCase().includes(q) && p.wa).slice(0, 5);
+  put($('spCari'), hasil.map(p => h('button', { type: 'button', class: 'lamaRow', onclick: () => { $('spNama').value = SP.pilih = p.panggilan || p.nama.split(' ')[0]; $('spWa').value = p.wa; spotErr(''); spotCari(); } },
+    h('span', {}, h('b', {}, p.panggilan || p.nama), ' · ' + p.nama), h('span', { class: 'muted' }, p.wa))));
+}
+function spotBuka_() {
+  if (!S.data || !S.data.spot) return;
+  $('spNama').value = $('spWa').value = ''; SP.pilih = ''; spotErr(''); spotCari(); spotTampil();
+  $('spotDlg').showModal();
+  if (SP.poses) return;
+  // Poses list: the copy saved by the Database Peserta page first, then the fresh one
+  try { SP.poses = (JSON.parse(localStorage.getItem('psC:adminPeserta:[]')) || {}).peserta || null; } catch (e) { SP.poses = null; }
+  api('adminPeserta').then(r => { SP.poses = r.peserta; spotCari(); }).catch(() => { /* the number can still be typed by hand */ });
+}
+$('spotBtn').onclick = spotBuka_;
+$('spNama').oninput = () => { if (SP.pilih && $('spNama').value !== SP.pilih) { SP.pilih = ''; $('spWa').value = ''; } spotCari(); };
+$('spBuat').onclick = () => {
+  if (SP.sibuk) return;
+  const nama = $('spNama').value.trim(), wa = $('spWa').value, id = S.kelasId;
+  if (!nama) return spotErr('Isi nama panggilannya.');
+  if (wa.replace(/\D/g, '').length < 9) return spotErr('Isi nomor WhatsAppnya.');
+  spotErr(''); SP.sibuk = true; $('spBuat').disabled = true; $('spBuat').textContent = 'Membuat Link…';
+  api('adminSpotBuat', id, { nama: nama, wa: wa }).then(r => {
+    if (id !== S.kelasId) return;
+    S.data.spot = r.list; $('spNama').value = $('spWa').value = ''; SP.pilih = ''; spotCari(); spotTampil(); stats();
+    const el = $('spList').querySelector('.spotRow'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }).catch(e => spotErr(e.message)).finally(() => { SP.sibuk = false; $('spBuat').disabled = false; $('spBuat').textContent = 'Buat Link'; });
 };
 
 /* ---------- Start ---------- */
