@@ -130,15 +130,15 @@ $('nin').onclick=e=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)re
 $('nin').firstChild.animate([{transform:'none'},{transform:`rotate(${a(-3,3)}deg) scale(1.035,.975)`},{transform:`rotate(${a(-1.5,1.5)}deg) scale(.99,1.012)`},{transform:'none'}],{duration:480,easing:'ease-out'});
 for(let i=0,n=9+Math.random()*5|0;i<n;i++){const s=document.createElement('span'),vx=a(-150,150),up=a(70,190),fall=a(40,170),rot=a(-200,200),z=a(.7,1.5);s.className='pop';s.textContent=I[Math.random()*I.length|0];s.style.fontSize=a(15,27)+'px';document.body.append(s);const K=[];for(let k=0;k<=12;k++){const u=k/12;K.push({transform:`translate(${x-10+vx*u}px,${y-12-up*Math.sin(Math.min(1,u*1.25)*Math.PI/2)+(up+fall)*u*u}px) rotate(${rot*u}deg) scale(${u<.15?z*(.3+u*4.7):z})`,opacity:u<.6?1:1-(u-.6)/.4})}
 s.animate(K,{duration:a(850,1500),delay:a(0,110),fill:'both'}).onfinish=()=>s.remove()}};
-/* Foto momen: 5 foto pertama dari Ruang Pro Pro Ninette; kurang dari 5 = ditambah pose Ninette. Tanpa ujung: tiga rangkaian yang
+/* Foto momen: 5 foto pertama dari Ruang Pro Pro Ninette; kurang dari 5 = ditambah foto kelas (aset-landing/kelas1-4). Tanpa ujung: tiga rangkaian yang
    sama, posisi diam-diam dikembalikan ke rangkaian tengah */
-const MOMEN_AWAL=['11KyESM0fdSj_Lghk5obTNax125Z-bfAT'],KET=['Sky High, Rock Harder!','Ayo Rock On!','Satu Irama, Satu Rasa','Siap Main Stik?','Sampai Ketemu Di Kelas!'];
+const MOMEN_AWAL=['11KyESM0fdSj_Lghk5obTNax125Z-bfAT'],KET=['Sky High, Rock Harder!','Ayo Rock On!','Satu Irama, Satu Rasa','Siap Main Stik?','Sampai Ketemu Di Kelas!'],KELAS=['Jumat Malam Di KFC','Minggu Pagi Di Mubar','Ketawa Bareng Di Mubar','Kompak Di KFC'];
 const G=$('g');let P=[],N=5,kunciFoto='';
 const pos=i=>P[i].offsetLeft-(G.clientWidth-P[i].offsetWidth)/2,kini=()=>{let b=0,d=1e9;P.forEach((x,i)=>{const q=Math.abs(pos(i)-G.scrollLeft);if(q<d){d=q;b=i}});return b},lompat=i=>G.scrollTo({left:pos(i),behavior:'instant'});
 const cek=()=>{const w=P[1].offsetLeft-P[0].offsetLeft;P.forEach((x,i)=>{const d=Math.max(-1.5,Math.min(1.5,(pos(i)-G.scrollLeft)/w)),a=Math.min(1,Math.abs(d));x.style.transform=`translateY(${a*9}px) rotate(${(d*2.6).toFixed(2)}deg) scale(${1-.1*a})`});const k=kini()%N;[...$('d').children].forEach((x,i)=>x.classList.toggle('on',i===k))};
 function pasangFoto(ids){ids=(ids||[]).filter(x=>/^[-\w]{20,}$/.test(x)).slice(0,5);const k=ids.join();if(P.length&&k===kunciFoto)return;kunciFoto=k;
-const L=ids.map(x=>'https://lh3.googleusercontent.com/d/'+x+'=w700');for(let i=1;L.length<5;i++)L.push('/landing/pose'+i+'.webp');N=L.length;
-G.replaceChildren(...[0,1,2].flatMap(s=>L.map((u,i)=>{const f=document.createElement('figure'),im=new Image,c=document.createElement('figcaption');f.className='pol';if(s!==1)f.setAttribute('aria-hidden','true');im.alt='Momen seru bersama Pro Ninette';im.onerror=()=>{im.onerror=null;im.src='/landing/pose'+(i%4+1)+'.webp'};im.src=u;c.textContent=KET[i];f.append(im,c);return f})));
+const L=ids.map(x=>'https://lh3.googleusercontent.com/d/'+x+'=w700');for(let i=1;L.length<5;i++)L.push('/landing/kelas'+i+'.webp');N=L.length;
+G.replaceChildren(...[0,1,2].flatMap(s=>L.map((u,i)=>{const f=document.createElement('figure'),im=new Image,c=document.createElement('figcaption');f.className='pol';if(s!==1)f.setAttribute('aria-hidden','true');im.alt='Momen seru bersama Pro Ninette';im.onerror=()=>{im.onerror=null;im.src='/landing/kelas'+(i%4+1)+'.webp'};im.src=u;c.textContent=i<ids.length?KET[i]:KELAS[i-ids.length];f.append(im,c);return f})));
 P=[...G.children];$('d').replaceChildren(...L.map(()=>document.createElement('i')));lompat(N);cek()}
 let td;G.onscroll=()=>{cek();clearTimeout(td);td=setTimeout(()=>{const i=kini();if(i<N||i>=2*N)lompat(i%N+N)},140)};
 pasangFoto(SIMPAN.momen||MOMEN_AWAL);addEventListener('resize',()=>lompat(kini()%N+N));
