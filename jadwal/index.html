@@ -146,6 +146,9 @@ input,textarea,select,option{text-wrap:wrap}
 .lebih .menu{position:absolute;right:0;z-index:4;margin-top:6px;background:#fff;border-radius:12px;box-shadow:0 10px 26px rgba(20,40,60,.2);padding:8px;display:grid;gap:6px;min-width:190px}
 .lebih .menu .btn{width:100%;text-align:left}
 .lebih .menu label{font-size:12px;font-weight:700;color:var(--muted)}
+.tungguK{background:#fff;border:1.5px solid #ffd79a;border-radius:16px;padding:13px 14px;margin-top:12px}
+.tungguK b,.tungguK span{display:block}.tungguK .cap{display:inline-block;margin-bottom:6px}
+.tungguK .aksi{display:flex;gap:8px;margin-top:10px}.tungguK .aksi .btn{flex:1}
 .refundBar{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;font:inherit;text-align:left;cursor:pointer;background:#fff4e0;color:#8a4b00;border:1.5px solid #ffd79a;border-radius:14px;padding:11px 14px;font-weight:800;font-size:14px;margin-top:12px}
 /* ---------- Tambah: start from what is most alike ---------- */
 .opsi{display:flex;gap:12px;align-items:center;width:100%;font:inherit;text-align:left;color:var(--ink);cursor:pointer;border:0;border-radius:14px;padding:12px;background:#f5f9fc;box-shadow:0 0 0 1.5px #e3edf4;margin-top:8px}
@@ -484,12 +487,13 @@ input,textarea,select,option{text-wrap:wrap}
   <div class="sukses" id="sukses" role="status" hidden></div>
 
   <div id="pJadwal">
+    <div id="tunggu"></div>
     <button type="button" class="refundBar" id="refundBar" hidden></button>
     <div class="chips"><button type="button" class="chip" id="fNanti" aria-pressed="true">Akan Datang</button><button type="button" class="chip" id="fLewat" aria-pressed="false">2 Minggu Terakhir</button></div>
     <div id="list"><p class="muted"><span class="spin"></span> Memuat…</p></div>
   </div>
   <div id="pRutin" hidden>
-    <div class="info">Kelas rutin minggu depan otomatis dibuat dan langsung tampil di form jam 01.00, sehari setelah kelas minggu ini. Ada tanggal yang libur? Ketuk 🌴 Liburkan Tanggal di kelas rutinnya.</div>
+    <div class="info">Sehari setelah kelas, sekitar jam 09.00, email konfirmasi untuk kelas minggu depan dikirim. Tiketnya baru tampil setelah kamu setujui. Ada tanggal yang libur? Ketuk 🌴 Liburkan Tanggal di kelas rutinnya.</div>
     <div id="rList"></div>
     <div class="row"><button type="button" class="btn ghost" id="buatSekarang">⚡ Buat Jadwal Dari Kelas Rutin Sekarang</button></div>
   </div>
@@ -963,14 +967,14 @@ input,textarea,select,option{text-wrap:wrap}
   }
   const tglPendek = iso => { const [, m, d] = iso.split('-').map(Number); return d + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][m - 1]; };
   /**
-   * The .isi of a day-off ticket. c = {nama, lokasi, alasan, ikon, lagi}; ganti = the class poses can join instead (or null).
+   * The .isi of a day-off ticket. c = {nama, lokasi, alasan, ikon}; ganti = the class poses can join instead (or null).
    * A full replacement class is left out: the ticket is about the day off, and nobody should pay for a full class.
    */
   window.liburIsi = function (c, ganti, pilih) {
     const el = (tag, cls, ...k) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...k.filter(Boolean)); return e; };
     const ik = el('span', 'lbIk', liburIkon(c.ikon, c.alasan)[1]); ik.setAttribute('aria-hidden', 'true');
     const alasan = String(c.alasan || ''), isi = el('span', 'isi', ik, el('span', 'cname', c.nama || 'Kelas ' + c.lokasi), el('span', 'lbCap', /libur/i.test(alasan) ? alasan : 'Libur' + (alasan ? ' · ' + alasan : '')),
-      el('span', 'lbKet', c.lagi ? 'Masuk lagi ' + tglPendek(c.lagi) : c.lokasi));
+      el('span', 'lbKet', c.lokasi));
     if (ganti && ganti.sisa !== 0) {
       const b = el('button', 'lbGanti', 'Ikut ' + tglPendek(ganti.tanggal) + ' di ' + String(ganti.lokasi).split(' ')[0] + ' →');
       b.type = 'button'; b.onclick = e => { e.stopPropagation(); pilih(ganti); }; isi.append(b);
@@ -1098,6 +1102,12 @@ function render() {
     });
     $('list').replaceChildren(...out);
   }
+  // Kelas Rutin dates that wait for Ninette's OK (the email asks the same)
+  $('tunggu').replaceChildren(...(S.d.tunggu || []).map(x => h('div', { class: 'tungguK' }, h('span', { class: 'cap' }, '🔔 Menunggu Persetujuan'), h('b', {}, x.nama),
+    h('span', { class: 'mt' }, tglTeks(x.tgl) + ' · ' + x.jam + ' WIB'), h('span', { class: 'mt' }, x.lokasi),
+    h('div', { class: 'aksi' },
+      h('button', { type: 'button', class: 'btn small', onclick: e => { const b = e.currentTarget; b.disabled = true; api('adminRutinBuka', x.id).then(d => { S.d = d; render(); ok('Tiket ' + tglTeks(x.tgl) + ' sudah dibuka ✓'); }).catch(er => { b.disabled = false; alertErr(er); }); } }, '✅ Buka Tiketnya'),
+      h('button', { type: 'button', class: 'btn small ghost', onclick: () => { bukaLibur(null, S.d.rutin.find(r => r.row === x.row)); $('liburTgl').value = x.tgl; renderArah(); } }, '🌴 Liburkan')))));
   // Paid registrations of classes that are off: Ninette must not forget to refund them
   const perlu = S.d.kelas.reduce((n, k) => n + (k.refund ? k.refund.perlu : 0), 0);
   $('refundBar').hidden = !perlu;

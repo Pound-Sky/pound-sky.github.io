@@ -736,14 +736,14 @@ window.POUND_API = 'https://script.google.com/macros/s/AKfycbym-CJkjd1uZvY1mi3eG
   }
   const tglPendek = iso => { const [, m, d] = iso.split('-').map(Number); return d + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][m - 1]; };
   /**
-   * The .isi of a day-off ticket. c = {nama, lokasi, alasan, ikon, lagi}; ganti = the class poses can join instead (or null).
+   * The .isi of a day-off ticket. c = {nama, lokasi, alasan, ikon}; ganti = the class poses can join instead (or null).
    * A full replacement class is left out: the ticket is about the day off, and nobody should pay for a full class.
    */
   window.liburIsi = function (c, ganti, pilih) {
     const el = (tag, cls, ...k) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...k.filter(Boolean)); return e; };
     const ik = el('span', 'lbIk', liburIkon(c.ikon, c.alasan)[1]); ik.setAttribute('aria-hidden', 'true');
     const alasan = String(c.alasan || ''), isi = el('span', 'isi', ik, el('span', 'cname', c.nama || 'Kelas ' + c.lokasi), el('span', 'lbCap', /libur/i.test(alasan) ? alasan : 'Libur' + (alasan ? ' · ' + alasan : '')),
-      el('span', 'lbKet', c.lagi ? 'Masuk lagi ' + tglPendek(c.lagi) : c.lokasi));
+      el('span', 'lbKet', c.lokasi));
     if (ganti && ganti.sisa !== 0) {
       const b = el('button', 'lbGanti', 'Ikut ' + tglPendek(ganti.tanggal) + ' di ' + String(ganti.lokasi).split(' ')[0] + ' →');
       b.type = 'button'; b.onclick = e => { e.stopPropagation(); pilih(ganti); }; isi.append(b);
