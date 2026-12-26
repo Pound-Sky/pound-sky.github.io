@@ -510,8 +510,9 @@ function vTransaksi() {
     list.length ? txList(list) : h('p', { class: 'muted' }, 'Tidak ada transaksi yang cocok.'));
 }
 
+/** Newest date first; on the same date the one typed last comes first (the server sends the sheet's order, last row first) */
 function txList(list) {
-  return list.map(t => {
+  return list.slice().sort((a, b) => (a.tanggal < b.tanggal ? 1 : a.tanggal > b.tanggal ? -1 : 0)).map(t => {
     const masuk = MASUK.includes(t.kelompok), open = S.txOpen === t.no;
     const belum = t.sisa > 0;
     return [

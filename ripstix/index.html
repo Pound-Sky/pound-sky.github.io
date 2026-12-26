@@ -463,8 +463,8 @@ input,textarea,select,option{text-wrap:wrap}
     <div class="field" id="blHargaWrap"><label for="blHarga">Harga per pasang (Rp)</label><input type="text" id="blHarga" inputmode="numeric" autocomplete="off" placeholder="contoh: 200.000"></div>
     <div class="field" id="blBayarWrap"><label>Dibayar pakai</label><div class="seg" id="blBayar" style="grid-template-columns:repeat(3,1fr)"><button type="button" data-b="Uang pribadi">Uang Pribadi</button><button type="button" data-b="Transfer">Kas, Transfer</button><button type="button" data-b="Cash">Kas, Tunai</button></div></div>
     <div class="grid2">
-      <div class="field"><label for="blDari">Beli dari (opsional)</label><input type="text" id="blDari" maxlength="40" autocomplete="off"></div>
-      <div class="field"><label for="blMerk">Warna (opsional)</label><input type="text" id="blMerk" maxlength="40" autocomplete="off"></div>
+      <div class="field"><label for="blDari">Nama penjual</label><input type="text" id="blDari" maxlength="40" autocomplete="off" placeholder="contoh: Sari"></div>
+      <div class="field"><label for="blKontak">Kontak penjual</label><input type="text" id="blKontak" maxlength="200" autocomplete="off" placeholder="WA, IG, atau link"></div>
     </div>
     <div class="field"><label for="blKet">Catatan (opsional)</label><input type="text" id="blKet" maxlength="80" autocomplete="off" placeholder="contoh: ada yang sudah lecet"></div>
     <div id="blHitung"></div>
@@ -584,6 +584,7 @@ function detail(k) {
     k.asal ? baris('Rakitan', 'dari no. ' + k.asal.dari.join(' + ') + ' · ' + tgl(k.asal.tgl)) : null,
     k.pindah ? baris('Sisa stiknya', 'jadi no. ' + k.pindah.baru) : null,
     !k.pakai && !k.patah.length && !k.asal ? h('p', { class: 'muted' }, 'Belum pernah dipakai.') : null,
+    k.beli ? tombolPenjual(k.beli) : null,
     k.patah.length && (!k.pindah || k.pindah.dari[0] === k.no) ? h('button', { type: 'button', class: 'btn ghost', style: 'width:100%;margin-top:14px', onclick: () => batal(k) }, '↩️ Salah catat? Batalkan patah terakhir') : null,
     h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:8px', onclick: () => $('dtDlg').close() }, 'Tutup'));
   $('dtDlg').showModal();
@@ -626,6 +627,11 @@ function patahSetelah(x) {
   const t = [x.ke != null ? 'setelah ' + x.ke + '× dipakai' : '', k && k.beli ? 'dibeli ' + k.beli.kondisi.toLowerCase() : ''].filter(Boolean).join(' · ');
   return t ? h('small', {}, t) : null;
 }
+/** Opens the seller's WhatsApp, Instagram or shop; plain text gets no button */
+function tombolPenjual(b) {
+  const c = b.kontak || '', url = /^0\d{8,}$/.test(c) ? 'https://wa.me/62' + c.slice(1) : /^https?:\/\//i.test(c) ? c : /^@[\w.]+$/.test(c) ? 'https://instagram.com/' + c.slice(1) : '';
+  return url ? h('a', { class: 'btn ghost', href: url, target: '_blank', rel: 'noopener', style: 'display:block;text-align:center;margin-top:10px;text-decoration:none' }, '💬 Hubungi Penjual') : null;
+}
 function beliTampil() {
   const b = S.d.beli; // missing while the server is an older version
   $('blBtn').hidden = $('pBeli').hidden = !b;
@@ -656,7 +662,7 @@ function beliBuka(x, no) {
   $('blPasang').value = x ? x.pasang : ''; $('blPasang').disabled = !!x;
   $('blTgl').max = hariIni(); $('blTgl').value = x ? x.tgl : hariIni();
   $('blHarga').value = x ? x.harga.toLocaleString('id-ID') : '';
-  $('blDari').value = x ? x.dari : ''; $('blMerk').value = x ? x.merk : ''; $('blKet').value = x ? x.ket : ''; $('blErr').hidden = true;
+  $('blDari').value = x ? x.dari : ''; $('blKontak').value = x ? x.kontak : ''; $('blKet').value = x ? x.ket : ''; $('blErr').hidden = true;
   if (no) beliIsiTrx();
   pilihSeg('blKondisi', 'k', BL.kondisi); pilihSeg('blBayar', 'b', BL.bayar); beliHitung(); $('blDlg').showModal();
 }
@@ -691,9 +697,11 @@ $('blSimpan').onclick = () => {
   if (!$('blTgl').value) return salah('Isi tanggal belinya.');
   if (uang && !harga) return salah('Isi harga per pasangnya (tulis 0 kalau gratis).');
   if (uang && Number(harga) && !['Uang pribadi', 'Transfer', 'Cash'].includes(BL.bayar)) return salah('Pilih dibayar pakai apa.');
+  if (!$('blDari').value.trim()) return salah('Isi nama penjualnya.');
+  if (!$('blKontak').value.trim()) return salah('Isi kontak penjualnya (WA, Instagram, atau link toko).');
   const ubah = !!BL.id, sebelum = S.d;
   pinjamKirim($('blSimpan'), $('blErr'), $('blDlg'), 'adminRipstixBeli', { id: BL.id, kunci: BL.kunci, tgl: $('blTgl').value, kondisi: BL.kondisi, pasang: n, harga: uang ? Number(harga) : '',
-    bayar: BL.bayar, dari: $('blDari').value, merk: $('blMerk').value, ket: $('blKet').value, trx: t ? t.no : '' }).then(() => {
+    bayar: BL.bayar, dari: $('blDari').value, kontak: $('blKontak').value, ket: $('blKet').value, trx: t ? t.no : '' }).then(() => {
     if (S.d === sebelum || ubah) return; // not saved, or only corrected
     const x = S.d.beli.list.find(y => y.id === S.d.beliId); if (x) beliTempel(x, true);
   });
@@ -713,9 +721,9 @@ function beliDetail(x) {
   const hapus = h('button', { type: 'button', class: 'btn ghost', style: 'width:100%;margin-top:8px', onclick: () => {
     if (confirm('Hapus pembelian ini? Nomor ' + rentang(x.nomor) + (x.trx === x.id ? ' dan uangnya di Keuangan' : '') + ' ikut dihapus.')) pinjamKirim(hapus, err, $('bdDlg'), 'adminRipstixBeliHapus', x.id);
   } }, '🗑️ Salah Catat? Hapus');
-  put($('bdIsi'), h('h2', { id: 'bdT' }, '📦 ' + x.pasang + ' Pasang Ripstix'), baris('Kondisi saat dibeli', kondisiTeks(x.kondisi)), baris('Tanggal beli', tglT(x.tgl)), baris('Beli dari', x.dari), baris('Warna', x.merk),
+  put($('bdIsi'), h('h2', { id: 'bdT' }, '📦 ' + x.pasang + ' Pasang Ripstix'), baris('Kondisi saat dibeli', kondisiTeks(x.kondisi)), baris('Tanggal beli', tglT(x.tgl)), baris('Beli dari', x.dari), baris('Kontak penjual', /^https?:/.test(x.kontak) ? '' : x.kontak),
     baris('Harga per pasang', x.harga ? rp(x.harga) : 'Gratis'), baris('Total', x.total ? rp(x.total) : ''), baris('Dibayar pakai', { Transfer: 'Kas, transfer', Cash: 'Kas, tunai', Gratis: '' }[x.bayar] ?? x.bayar), baris('Nomor', rentang(x.nomor)), baris('Catatan', x.ket),
-    baris('Sudah dipakai', pakai + '× semuanya'), baris('Pernah patah', patah.length ? patah.length + ' pasang (no. ' + patah.map(k => k.no).join(', ') + ')' : 'belum ada'), err,
+    baris('Sudah dipakai', pakai + '× semuanya'), baris('Pernah patah', patah.length ? patah.length + ' pasang (no. ' + patah.map(k => k.no).join(', ') + ')' : 'belum ada'), err, tombolPenjual(x),
     h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:14px', onclick: () => beliTempel(x) }, '🏷️ Lihat Nomor Untuk Ditempel'),
     h('button', { type: 'button', class: 'btn ghost', style: 'width:100%;margin-top:8px', onclick: () => { $('bdDlg').close(); beliBuka(x); } }, '✏️ Ubah'),
     pakai || patah.length ? null : hapus,
