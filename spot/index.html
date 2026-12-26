@@ -1134,7 +1134,7 @@ function updateKet() {
 
 /* ---------- People ---------- */
 const FIELDS = {
-  nama: { label: 'Nama lengkap sesuai KTP', type: 'text', ac: 'name' },
+  nama: { label: 'Nama lengkap sesuai KTP', type: 'text', ac: 'name', hint: 'Tulis namanya saja, bukan nomor KTP.' },
   panggilan: { label: 'Nama panggilan', type: 'text', ac: 'nickname', hint: 'Nama yang mau dipanggil di kelas' },
   ig: { label: 'Akun Instagram', type: 'text', ac: 'off' },
   lahir: { label: 'Tanggal lahir', type: 'date', ac: 'bday', hint: 'Untuk melengkapi data member Pound.Sky. Tidak ditampilkan ke orang lain.' },
@@ -1409,6 +1409,7 @@ function lanjut() {
     for (const f of isianDiri(i)) {
       const v = txt(st[f]).trim();
       if (!v) return salah(FIELDS[f].label + w + ' wajib diisi.', f + i);
+      if ((f === 'nama' || f === 'panggilan') && /\d{3}/.test(v.replace(/[\s.\-]/g, ''))) return salah('Tulis nama' + w + ' ya, bukan nomor KTP.', f + i);
       if (f === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return salah('Format email' + w + ' belum benar.', f + i);
     }
     if (S.kelas.minuman.length && !st.minuman) return salah('Pilih minuman' + w + ' dulu ya.', 'minum' + i);

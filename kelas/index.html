@@ -171,6 +171,7 @@ dialog.undi{background:linear-gradient(180deg,#f3f9fd 0%,#e3f1fa 100%)}
 .uKartuHasil .row{display:flex;gap:8px;margin-top:16px}.uKartuHasil .row .btn{flex:1;padding:12px}
 .uAlasan{margin-top:14px;text-align:left}.uAlasan .uChip button[aria-pressed=true]{background:#fff1c2;border-color:#f0a500;color:#7a4b00}
 dialog::backdrop{background:rgba(10,20,30,.45)}
+body.pindah :is(#info,.sum,#kabar,.cariBar,#infoPanel,#infoPanel~.panel,#warn,#reward,#addOts){opacity:.3;pointer-events:none;transition:opacity .15s}
 .fotoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:50vh;overflow:auto}
 .fotoGrid .ft{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#eef3f7;display:flex;align-items:center;justify-content:center;color:#8a99a6;font-size:12px;text-align:center}
 .fotoGrid img{width:100%;height:100%;object-fit:cover}
@@ -768,6 +769,8 @@ function openLama() {
 }
 function pick(id) {
   if (!id) { put($('list'), h('p', { class: 'muted' }, 'Belum ada kelas.')); return; }
+  // Until the new class arrives the rest of the page still belongs to the old one: dimmed and not tappable
+  document.body.classList.toggle('pindah', !!S.data && S.data.kelas.id !== id);
   S.kelasId = id; renderClasses(); load();
   const chip = document.querySelector('.chip[aria-pressed="true"]'); if (chip) chip.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
@@ -777,7 +780,7 @@ function load() {
   cached('adminRoster', [id], d => {
     if (id !== S.kelasId) return; // another class was picked meanwhile
     pakaiAntrean(d);
-    S.data = d;
+    S.data = d; document.body.classList.remove('pindah');
     document.body.style.setProperty('--deep', DEEP[d.kelas.tema] || DEEP['Biru Langit']);
     document.body.style.setProperty('--soft', SOFT[d.kelas.tema] || SOFT['Biru Langit']);
     $('judul').textContent = d.kelas.nama || 'Kelas ' + d.kelas.lokasi;
@@ -786,7 +789,7 @@ function load() {
     $('catatHasil').hidden = true; renderCatat();
     renderSetlist(false);
     render();
-  }).catch(e => { if (id === S.kelasId && !S.data) put($('list'), h('div', { class: 'err' }, e.message)); });
+  }).catch(e => { if (id === S.kelasId && (!S.data || S.data.kelas.id !== id)) put($('list'), h('div', { class: 'err' }, e.message)); });
 }
 $('refresh').onclick = load;
 $('cari').oninput = render;

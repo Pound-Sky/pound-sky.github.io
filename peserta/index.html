@@ -660,7 +660,7 @@ function igIssue(ig) { return /\s/.test(ig) ? 'Username IG tidak bisa pakai spas
 /** Adds computed fields: what is missing, what looks wrong, birthday, absence. */
 function enrich(p) {
   p.kurang = [];
-  if (p.nama.trim().split(/\s+/).length < 2 && !p.namaOk) p.kurang.push('Nama lengkap');
+  if (/\d{3}/.test(p.nama) || p.nama.trim().split(/\s+/).length < 2 && !p.namaOk) p.kurang.push('Nama lengkap');
   if (!p.panggilan) p.kurang.push('Panggilan');
   if (!p.wa) p.kurang.push('WhatsApp');
   if (!p.lahir) p.kurang.push('Tanggal lahir');
