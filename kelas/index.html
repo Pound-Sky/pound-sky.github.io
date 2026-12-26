@@ -710,7 +710,17 @@ function staleBar(on) {
   b.textContent = on ? '⟳ Menampilkan data terakhir, sedang memperbarui…' : '';
   b.hidden = !on;
 }
-function clearCache() { Object.keys(localStorage).filter(k => k.startsWith(CKEY)).forEach(k => localStorage.removeItem(k)); }
+/* Rosters: the last copy of every class. Switching to a class shows its copy at once (the server needs 7 to 12 s) and the
+   fresh data follows quietly. Reloads after a change (load() without salinan) still wait for the server. */
+const ROSTER = {}, kunciR = id => CKEY + 'adminRoster:' + JSON.stringify([id]);
+function ingatR(d) { ROSTER[d.kelas.id] = d; try { localStorage.setItem(kunciR(d.kelas.id), JSON.stringify(d)); } catch (e) { /* storage full: memory only */ } }
+function salinanR(id) { if (ROSTER[id]) return ROSTER[id]; try { return JSON.parse(localStorage.getItem(kunciR(id)) || 'null'); } catch (e) { return null; } }
+/** Fetches the classes in the bar that this device has never opened, one by one, so the first tap on them is quick too. */
+async function siapkanR() {
+  if (siapkanR.jalan) return; siapkanR.jalan = true;
+  for (const c of S.classes.slice()) { if (salinanR(c.id)) continue; try { const d = await api('adminRoster', c.id); if (!salinanR(c.id)) ingatR(d); } catch (e) { return; } }
+}
+function clearCache() { Object.keys(ROSTER).forEach(k => delete ROSTER[k]); Object.keys(localStorage).filter(k => k.startsWith(CKEY)).forEach(k => localStorage.removeItem(k)); }
 
 /* ---------- Login ---------- */
 function showLogin(msg) {
@@ -771,15 +781,14 @@ function pick(id) {
   if (!id) { put($('list'), h('p', { class: 'muted' }, 'Belum ada kelas.')); return; }
   // Until the new class arrives the rest of the page still belongs to the old one: dimmed and not tappable
   document.body.classList.toggle('pindah', !!S.data && S.data.kelas.id !== id);
-  S.kelasId = id; renderClasses(); load();
+  if (S.data) ingatR(S.data); // with the taps made just now
+  S.kelasId = id; renderClasses(); load(true);
   const chip = document.querySelector('.chip[aria-pressed="true"]'); if (chip) chip.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
-function load() {
-  const id = S.kelasId;
-  put($('list'), h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat…'));
-  cached('adminRoster', [id], d => {
-    if (id !== S.kelasId) return; // another class was picked meanwhile
-    pakaiAntrean(d);
+function load(salinan) {
+  const id = S.kelasId, no = S.muat = (S.muat || 0) + 1, mulai = Date.now(), c = salinan === true ? salinanR(id) : null;
+  const pakai = d => {
+    pakaiAntrean(d, mulai);
     S.data = d; document.body.classList.remove('pindah');
     document.body.style.setProperty('--deep', DEEP[d.kelas.tema] || DEEP['Biru Langit']);
     document.body.style.setProperty('--soft', SOFT[d.kelas.tema] || SOFT['Biru Langit']);
@@ -789,9 +798,23 @@ function load() {
     $('catatHasil').hidden = true; renderCatat();
     renderSetlist(false);
     render();
-  }).catch(e => { if (id === S.kelasId && (!S.data || S.data.kelas.id !== id)) put($('list'), h('div', { class: 'err' }, e.message)); });
+  };
+  if (c) pakai(c); else put($('list'), h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat…'));
+  staleBar(!!c);
+  api('adminRoster', id).then(d => {
+    if (no !== S.muat) { if (id !== S.kelasId) { pakaiAntrean(d, mulai); ingatR(d); } return; } // another class, or a newer load of this one
+    staleBar(false);
+    pakaiAntrean(d, mulai);
+    // Nothing new: leave the page as it is, so an open card or a half-typed price is not disturbed
+    if (!c || JSON.stringify(d) !== JSON.stringify(S.data)) pakai(d);
+    ingatR(S.data); siapkanR();
+  }).catch(e => {
+    if (no !== S.muat) return;
+    if (c) { staleBar(true); $('staleBar').textContent = '⚠️ Belum bisa memperbarui (' + e.message + '). Yang tampil adalah data terakhir.'; }
+    else { staleBar(false); put($('list'), h('div', { class: 'err' }, e.message)); }
+  });
 }
-$('refresh').onclick = load;
+$('refresh').onclick = () => load();
 $('cari').oninput = render;
 
 /* ---------- Roster ---------- */
@@ -852,7 +875,7 @@ $('filterTag').onclick = () => { S.filter = 'semua'; render(); };
 /* ---------- Saving in the background ----------
    A tap changes the card at once; the sheet is updated behind it (Apps Script needs ~3 s per call),
    up to 3 at a time. A later change to the same field replaces one that has not been sent yet. */
-const Q = { list: [], jalan: 0, ok: 0, timer: 0 };
+const Q = { list: [], baru: [], jalan: 0, ok: 0, timer: 0 };
 function simpan(p, kunci, patch, kirim) {
   Q.list = Q.list.filter(x => !(x.kunci === p.id + '|' + kunci && !x.kirim));
   Q.list.push({ kunci: p.id + '|' + kunci, id: p.id, patch: patch, run: kirim, nama: txt(p.panggilan || p.nama) });
@@ -865,7 +888,7 @@ function jalanQ() {
     const x = Q.list.find(y => !y.kirim && !y.gagal && !sibuk.has(y.kunci));
     if (!x) break;
     x.kirim = true; Q.jalan++;
-    x.run().then(() => { Q.list.splice(Q.list.indexOf(x), 1); Q.ok++; }, e => { x.kirim = false; x.gagal = e.message || 'gagal'; })
+    x.run().then(() => { Q.list.splice(Q.list.indexOf(x), 1); Q.ok++; Q.baru.push({ id: x.id, patch: x.patch, t: Date.now() }); }, e => { x.kirim = false; x.gagal = e.message || 'gagal'; })
       .finally(() => { Q.jalan--; jalanQ(); saveBar(); });
   }
   saveBar();
@@ -883,7 +906,8 @@ function saveBar() {
   if (Q.ok) { b.hidden = false; b.className = 'savebar ok'; put(b, '✓ Semua tersimpan'); Q.ok = 0; Q.timer = setTimeout(() => { b.hidden = true; }, 1600); }
 }
 // Fresh data from the sheet must not undo changes that are still on their way
-function pakaiAntrean(d) { Q.list.forEach(x => { const p = d.people.find(y => y.id === x.id); if (p) Object.assign(p, x.patch); }); }
+// mulai = when d was asked for: a tap saved after that may be missing in d as well
+function pakaiAntrean(d, mulai) { Q.baru.filter(x => x.t >= mulai).concat(Q.list).forEach(x => { const p = d.people.find(y => y.id === x.id); if (p) Object.assign(p, x.patch); }); }
 addEventListener('beforeunload', e => { if (Q.list.length) { e.preventDefault(); e.returnValue = ''; } });
 /** Redraw one card (and the counters) after a change, without touching the rest of the list. */
 function perbarui(p) {
