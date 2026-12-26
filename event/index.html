@@ -276,6 +276,18 @@ body.evSampul .card .isi::before,body.evSampul .card .isi::after{background:#262
 .evPro button:focus-visible .ft{outline:3px solid #f0a500;outline-offset:5px}
 .evPro b{display:block;margin-top:9px;font-size:14px;line-height:1.25}
 .evPro small{display:block;font-size:12px;line-height:1.3;opacity:.85}
+/* Ada sponsor: poster sedikit lebih kecil supaya bagian sponsornya sudah mengintip di layar pertama */
+.evAtas.spon .evPoster img{max-height:35vh;max-height:35svh}
+.evAtas.spon~.evPro{margin:15px auto 13px}
+/* Sponsor event: logo melayang di kotak putih (logo gelap tetap terbaca di latar poster) */
+.evSpon{margin:14px 0 4px;text-align:center}
+.evSpon h3{margin:16px 0 0}.evSpon h3:first-child{margin-top:0}
+.evSpon h3{font-size:13px;font-weight:800;line-height:1.3;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+.evSpon .br{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.evSpon .lg{box-sizing:border-box;width:var(--l);height:calc(var(--l)*.64);padding:calc(var(--l)*.075);border-radius:calc(var(--l)*.13);background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.3);animation:evTerbang calc(3.6s + var(--i)*.23s) ease-in-out calc(var(--i)*-.9s) infinite alternate}
+.evSpon img{display:block;width:100%;height:100%;object-fit:contain}
+@keyframes evTerbang{from{transform:translateY(3px) rotate(-.6deg)}to{transform:translateY(-5px) rotate(.6deg)}}
+@media(prefers-reduced-motion:reduce){.evSpon .lg{animation:none}}
 #evDlg{box-sizing:border-box;width:min(340px,calc(100% - 32px));max-height:86vh;overflow:auto;border:0;border-radius:24px;padding:24px 18px 20px;text-align:center;color:#1d3d5c;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 #evDlg::backdrop{background:rgba(10,14,26,.66)}
 #evDlg.gbr{width:auto;max-width:calc(100% - 16px);padding:0;background:none;box-shadow:none;border-radius:14px}
@@ -973,6 +985,24 @@ function kartuPro(p) {
     brs.length ? h('dl', {}, brs.map(x => h('div', {}, h('dt', {}, x[0]), h('dd', {}, txt(x[1]))))) : null,
     ig ? h('a', { class: 'ig', href: 'https://instagram.com/' + encodeURIComponent(ig), target: '_blank', rel: 'noopener' }, '📷 @' + ig) : null);
 }
+/** The sponsors of this event only, with the same tiers as Detail Event on the member page. Nothing is drawn when there are none. */
+function evSponsor(list) {
+  list = (list || []).filter(x => x.logo); if (!list.length) return null;
+  const kotak = h('section', { class: 'evSpon', 'aria-label': 'Sponsor event' }); let i = 0;
+  const baris = (isi, lebar, maks) => { // rows as even as possible: 4 = 2 + 2, 5 = 3 + 2
+    const n = Math.ceil(isi.length / maks), out = []; let a = 0;
+    for (let r = 0; r < n; r++) { const q = Math.ceil((isi.length - a) / (n - r)); out.push(isi.slice(a, a += q)); }
+    return out.map(b => h('div', { class: 'br' }, b.map(x => {
+      const im = h('img', { alt: txt(x.nama) }), el = h('div', { class: 'lg', style: '--l:' + lebar + 'px;--i:' + i++ }, im), asli = txt(x.logo);
+      im.onerror = () => { if (im.src !== asli) { im.src = asli; return; } const br = el.parentNode; el.remove(); if (br && !br.children.length) br.remove(); if (!kotak.querySelector('img')) kotak.remove(); };
+      im.src = asli.replace(/=[sw]\d+$/, '=w480-rw'); return el; })));
+  };
+  const t = k => list.filter(x => x.t === k), bagian = (judul, ...b) => { b = b.flat(); if (b.length) kotak.append(h('h3', {}, judul), ...b); };
+  bagian('Dipersembahkan Oleh', baris(t('1'), 148, 2));
+  bagian('Didukung Oleh', baris(t('2'), 102, 3), baris(t('3'), 84, 3));
+  bagian('Sponsor', baris(t('fb'), 74, 4));
+  return kotak;
+}
 function halEvent() {
   const c = S.event; if (!c) return [W.cards];
   const nama = className(c);
@@ -983,11 +1013,11 @@ function halEvent() {
     g.onerror = () => { W.poster = null; c.poster = ''; if (W.key === 'kelas' && !W.selesai) gambar(null); };
   }
   if (!W.cards.querySelector('.card')) renderCards();
-  return [h('div', { class: 'evAtas' }, W.poster || h('h1', { class: 'wzJudul', style: 'text-align:center' }, nama)),
+  return [h('div', { class: 'evAtas' + ((c.sponsor || []).some(x => x.logo) ? ' spon' : '') }, W.poster || h('h1', { class: 'wzJudul', style: 'text-align:center' }, nama)),
     ...(W.pros.length ? [
       // At most 3 in a row: 5 = 3 + 2, 4 = 2 + 2
       h('div', { class: 'evPro' + (W.pros.length === 4 || W.pros.length === 2 ? ' dua' : '') }, W.pros.map((p, i) => h('button', { type: 'button', 'aria-label': 'Info ' + txt(p.nama), onclick: () => evBuka(kartuPro(W.pros[i])) }, evFoto(p), h('b', {}, txt(p.nama)), h('small', {}, txt(p.brand)))))] : []),
-    W.cards, W.foot];
+    W.cards, evSponsor(c.sponsor), W.foot];
 }
 /** The event form wears the theme Ninette picked in Jadwal Kelas: page colour, text, buttons. (The normal form stays Biru Langit.) */
 const EV_HAL = { 'Biru Langit': '#dff0fb', 'Hijau': '#3f7a46', 'Ungu': '#e4ddf9', 'Kuning-Hitam': '#141414', 'Pink Peach': '#ffdde1', 'Toska': '#1f7f74', 'Navy Lime': '#1b2946', 'Oranye Senja': '#ffd3a6' };
@@ -1470,6 +1500,7 @@ function done(r) {
       h('p', { class: 'r' }, h('span', {}, '📍'), lokasi),
       h('p', { class: 'r m' }, h('span', {}, '🪪'), h('span', {}, 'Jangan lupa bawa KTP/SIM ya!')),
       h('a', { class: 'b2', href: EVENT ? txt(r.calendarUrl).replace('%20%C2%B7%20Pound.Sky', '') : r.calendarUrl, target: '_blank', rel: 'noopener' }, '📅 Simpan Ke Calendar')),
+    c.jenis === 'Event' && evSponsor(c.sponsor) || '',
     EVENT ? '' : h('div', { class: 'dc1 lcT' }, mini, h('b', {}, 'Loyalty Card'),
       h('span', { class: 'ts' }, n === null ? 'Stempel bertambah setiap kamu hadir'
         : n + '/10 stempel · ' + (n < 5 ? (5 - n) + ' lagi ke 50% OFF' : n < 10 ? (10 - n) + ' lagi ke FREE POUND' : 'FREE POUND!')),
