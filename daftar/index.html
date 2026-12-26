@@ -1003,7 +1003,8 @@ function evSponsor(list, gelap) {
         if (!siap) { siap = true; logoRapi(im, gelap); } };
       im.onerror = () => { if (im.crossOrigin) { im.removeAttribute('crossorigin'); im.src = asli; return; }
         const br = im.parentNode; im.remove(); if (br && !br.children.length) br.remove(); if (!kotak.querySelector('img')) kotak.remove(); };
-      im.crossOrigin = 'anonymous'; im.src = asli.replace(/=[sw]\d+$/, '=w480-rw'); return im; })));
+      // The original file: Google's resized copies (=w480) lose their transparency and turn black
+      im.crossOrigin = 'anonymous'; im.src = asli; return im; })));
     a += q;
   }
   return kotak;
