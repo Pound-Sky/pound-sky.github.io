@@ -923,16 +923,38 @@ if (/\/spot\/$/.test(location.pathname) && !SPOT) location.replace('/daftar/');
 // never looks like one Pro's own page (no Pound.Sky header, schedule, member button, loyalty card or Sky Squad invite)
 const EVENT = /\/event\/$/.test(location.pathname) ? new URLSearchParams(location.search).get('id') || '-' : '';
 if (EVENT) $('fabMember').remove();
+// The cover shows at once from saved public info (this phone's last visit, or /event/awal.json made by build-web.py), because
+// the server needs 5 to 9 seconds. The live data then replaces it; nobody gets past the cover on saved info (W.awal).
+const PRO_ISI = ['id', 'nama', 'brand', 'ig', 'kalimat', 'gaya', 'sejak', 'lagu', 'ngajar', 'foto'];
+const proIsi = p => { const o = {}; PRO_ISI.forEach(x => { if (p[x]) o[x] = p[x]; }); return o; };
+const simpanEv = () => { if (W.awal || !S.event) return; try { localStorage.setItem('psEv', JSON.stringify({ kelas: S.event, waAdmin: S.data.waAdmin, pros: W.pros.map(proIsi) })); } catch (e) { /* private mode */ } };
+function sampulAwal(x) {
+  if (!x || !x.kelas || x.kelas.id !== EVENT || S.event || W.data || !(new Date(x.kelas.mulai) > new Date())) return;
+  W.awal = true; S.data = { classes: [Object.assign({}, x.kelas, { sisa: null })], waAdmin: x.waAdmin };
+  W.pros = x.pros || []; eventSiap(S.data);
+}
 function eventSiap(data) {
-  const c = data.classes.find(x => x.id === EVENT);
+  const c = data.classes.find(x => x.id === EVENT), lama = S.event, tunggu = W.tunggu;
+  if (data !== S.data || !W.awal) W.data = true;
+  W.tunggu = false; if (tunggu) W.cek = false;
+  if (!c) { S.event = null; W.awal = false; try { localStorage.removeItem('psEv'); } catch (e) { /* private mode */ } if (lama) gambar(null); }
+  if (lama && c && lama.poster !== c.poster) { W.poster = null; const l = $('evLatar'); if (l) l.remove(); }
   if (!c) return $('cards').replaceChildren(h('div', { class: 'notice', id: 'eventSalah' }, '🎟️', h('span', {}, 'Pendaftaran event ini belum dibuka atau sudah ditutup.')));
   data.classes = [c]; data.libur = []; data.segera = []; S.event = c; evTema(c.tema); document.title = 'Daftar ' + className(c);
   const wa = txt(data.waAdmin).replace(/\D/g, '').replace(/^62/, '').replace(/^0/, '');
   $('foot').replaceChildren(...(wa ? ['Ada pertanyaan? ', h('a', { href: 'https://wa.me/62' + wa + '?text=' + encodeURIComponent('Halo Admin! Aku mau tanya soal ' + className(c) + '.'), target: '_blank', rel: 'noopener' }, 'Chat Admin Pendaftaran')] : []));
   // Same order for everyone: by name
-  W.pros = (c.pro || []).slice().sort((a, b) => txt(a.nama).localeCompare(txt(b.nama)));
+  const kenal = W.pros || [];
+  W.pros = (c.pro || []).map(p => Object.assign({}, kenal.find(x => x.id === p.id), p)).sort((a, b) => txt(a.nama).localeCompare(txt(b.nama)));
+  if (lama) renderCards(); // new price and slots on the ticket
   gambar(null);
-  W.pros.forEach((p, i) => api('proProfil', p.id).then(x => { W.pros[i] = Object.assign({}, p, x); if (W.key === 'kelas' && !W.selesai) gambar(null); }).catch(() => {}));
+  if (W.awal) return;
+  simpanEv();
+  W.pros.forEach((p, i) => api('proProfil', p.id).then(x => {
+    const baru = Object.assign({}, p, x), beda = JSON.stringify(proIsi(baru)) !== JSON.stringify(proIsi(p));
+    W.pros[i] = baru; simpanEv(); if (beda && W.key === 'kelas' && !W.selesai) gambar(null);
+  }).catch(() => {}));
+  if (tunggu && c.sisa !== 0) pickClass(c); // Daftar Sekarang was tapped while loading
 }
 const evFoto = p => p.foto ? h('img', { class: 'ft', src: p.foto, alt: 'Foto ' + txt(p.nama) }) : h('span', { class: 'ft' }, txt(p.nama).replace(/^pro\s+/i, '').charAt(0));
 /** Pop-up on the event page: a Pro's info, or the poster in full (gbr) */
@@ -955,8 +977,9 @@ function halEvent() {
   const c = S.event; if (!c) return [W.cards];
   const nama = className(c);
   if (!W.poster && c.poster) {
-    const g = h('img', { src: c.poster + '=w1000', alt: 'Poster ' + nama });
-    W.poster = h('button', { type: 'button', class: 'evPoster', 'aria-label': 'Perbesar poster ' + nama, onclick: () => evBuka(h('img', { src: g.src, alt: 'Poster ' + nama }), true) }, g);
+    const g = h('img', { src: c.poster + '=w800-rw', alt: 'Poster ' + nama });
+    W.poster = h('button', { type: 'button', class: 'evPoster', 'aria-label': 'Perbesar poster ' + nama, onclick: () => { // the loaded picture at once, then the sharper one
+      const b = h('img', { src: g.src, alt: 'Poster ' + nama }), tajam = new Image(); tajam.onload = () => { b.src = tajam.src; }; tajam.src = c.poster + '=w1200-rw'; evBuka(b, true); } }, g);
     g.onerror = () => { W.poster = null; c.poster = ''; if (W.key === 'kelas' && !W.selesai) gambar(null); };
   }
   if (!W.cards.querySelector('.card')) renderCards();
@@ -987,9 +1010,9 @@ function spotSiap(data) {
   c.sisa = null; c.hargaBerdua = 0; data.classes = [c]; data.libur = []; data.segera = [];
   S.people[0].wa = sp.wa; S.spot = { token: SPOT, nama: sp.nama };
 }
-api('getFormData', ...(SPOT ? [SPOT] : [])).then(data => {
+const muatData = () => api('getFormData', ...(SPOT ? [SPOT] : [])).then(data => {
   if (SPOT) spotSiap(data);
-  S.data = data;
+  W.awal = false; S.data = data;
   if (EVENT) return eventSiap(data);
   $('tagline').textContent = txt(data.tagline);
   const wa = txt(data.waAdmin).replace(/\D/g, '').replace(/^0/, '');
@@ -1013,7 +1036,8 @@ api('getFormData', ...(SPOT ? [SPOT] : [])).then(data => {
   if (pc) pickClass(pc);
   else if (lc) { pickClass(lc); if (lj.mode === 2 && lc.hargaBerdua) S.mode = 2; keData(); }
   else if (kl) pickClass(kl);
-}).catch(e => /^SPOT:/.test(e.message) ? $('cards').replaceChildren(h('div', { class: 'notice', id: 'spotSalah' }, '💌', h('span', {}, e.message.slice(5))), h('a', { class: 'btn garis', href: '/daftar/', style: 'display:block;text-align:center;margin-top:12px;text-decoration:none' }, 'Lihat Jadwal Kelas')) : $('cards').replaceChildren(h('div', { class: 'err' }, 'Jadwal gagal dimuat. Coba muat ulang halaman.', e && e.message ? ' (' + e.message + ')' : '')));
+}).catch(e => (W.gagal = true, W.awal) ? (W.tunggu && (W.tunggu = false, salah('Koneksi gagal. Cek internet kamu lalu coba lagi.'))) : /^SPOT:/.test(e.message) ? $('cards').replaceChildren(h('div', { class: 'notice', id: 'spotSalah' }, '💌', h('span', {}, e.message.slice(5))), h('a', { class: 'btn garis', href: '/daftar/', style: 'display:block;text-align:center;margin-top:12px;text-decoration:none' }, 'Lihat Jadwal Kelas')) : $('cards').replaceChildren(h('div', { class: 'err' }, 'Jadwal gagal dimuat. Coba muat ulang halaman.', e && e.message ? ' (' + e.message + ')' : '')));
+muatData();
 
 function renderCards() {
   const list = S.data.classes, libur = S.data.libur || [], segera = S.data.segera || [];
@@ -1049,7 +1073,7 @@ function renderCards() {
     return card;
   }));
   if (window.tiketSamakan) window.tiketSamakan($('cards'));
-  isiFotoPro();
+  if (!EVENT) isiFotoPro(); // the event page shows its Pros as big circles
 }
 function tiketLibur(c) {
   const p = dParts(c.tanggal), th = theme(c.tema);
@@ -1341,7 +1365,7 @@ function gambar(mundur) {
   const back = h('button', { type: 'button', class: 'wzBack', 'aria-label': 'Kembali', onclick: () => geser(-1) }); back.innerHTML = KIRI;
   const hal = h('div', { class: 'hal', 'data-hal': W.key }); hal.append(...[HAL[nm]()].flat().filter(Boolean));
   if (mundur === null) hal.style.animation = 'none';
-  const teks = W.cek ? [h('span', { class: 'spin' }), akhir ? ' Mengirim…' : ' Mengecek…'] : nm === 'info' ? 'Setuju & Lanjut' : akhir ? 'Daftar Sekarang' : sampul ? (S.event && S.event.sisa === 0 ? 'Pendaftaran Penuh' : 'Daftar Sekarang') : 'Lanjut';
+  const teks = W.cek ? [h('span', { class: 'spin' }), akhir ? ' Mengirim…' : sampul ? ' Memuat…' : ' Mengecek…'] : nm === 'info' ? 'Setuju & Lanjut' : akhir ? 'Daftar Sekarang' : sampul ? (S.event && S.event.sisa === 0 ? 'Pendaftaran Penuh' : 'Daftar Sekarang') : 'Lanjut';
   put($('wiz'), nm === 'kelas' ? null : h('div', { class: 'wzTop' }, back, h('div', { class: 'wzLk', role: 'img', 'aria-label': 'Langkah ' + (kini + 1) + ' dari 4' },
       [EVENT ? 'Event' : 'Kelas', 'Info', 'Data', 'Bayar'].map((t, j) => { const u = h('u'); u.style.width = j <= kini ? '100%' : '0'; return h('span', { class: j <= kini ? 'on' : '' }, h('i', {}, u), t); }))),
     h('div', { class: 'wzIsi' + (mundur ? ' mundur' : '') }, hal),
@@ -1375,6 +1399,7 @@ function salah(msg, el) { W.err = msg; W.cek = false; gambar(null); const e = el
 function lanjut() {
   if (W.cek) return;
   const nm = W.key; W.err = '';
+  if (nm === 'kelas' && W.awal) { W.tunggu = W.cek = true; gambar(null); if (W.gagal) { W.gagal = false; muatData(); } return; }
   if (nm === 'kelas') return S.event && pickClass(S.event);
   if (nm === 'info') return keData(); // tombolnya "Setuju & Lanjut": menyetujui kebijakan
   if (nm === 'data') for (let i = 0; i < S.mode; i++) {
@@ -1453,6 +1478,11 @@ function done(r) {
     waSquad && !EVENT ? h('a', { class: 'sq', href: waSquad, target: '_blank', rel: 'noopener' }, '💬 Gabung Grup Sky Squad') : '');
   try { localStorage.setItem('psWa', norm(S.people[0].wa)); } catch (e) { /* private mode */ }
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+/* Event cover from saved info: at the very end, when every part of the page exists */
+if (EVENT) {
+  try { sampulAwal(JSON.parse(localStorage.getItem('psEv') || 'null')); } catch (e) { /* private mode */ }
+  if (!S.event) fetch('/event/awal.json').then(r => r.json()).then(l => sampulAwal(l.find(x => x.kelas.id === EVENT))).catch(() => {});
 }
 </script>
 <!-- Sound, vibration and small motion for every Pound.Sky page. build-web.py puts this right before </body>.
