@@ -832,7 +832,7 @@ function stats() {
   const baru = p.filter(x => x.baru).length;
   const akun = renderAkun();
   // One short line at the top; a tap jumps to the full info below the list
-  const kabar = [[warn.length, '⚠️ ' + warn.length + ' peringatan', 'warn'], [baru, '🎉 ' + baru + ' member baru', 'newbox'],
+  const kabar = [[warn.length, '⚠️ ' + warn.length + ' peringatan', 'warn'], [baru, '🎉 ' + baru + (S.data.bersama ? ' peserta baru' : ' member baru'), 'newbox'],
     [ultah.length, '🎂 ' + ultah.length + ' ultah', 'bday'], [pros.length, '✦ ' + pros.length + ' Pro ikut', 'probox'],
     [hadiah.length, '🎁 ' + hadiah.length + ' hadiah loyalty', 'reward'], [minum, '🥤 ' + minum + ' minuman', 'drinks'], [akun, '📱 ' + akun + ' belum punya akun', 'akunbox'], [spotBuka, '💌 ' + spotBuka + ' spot belum daftar', 'spot']].filter(x => x[0]);
   $('kabar').hidden = !kabar.length;
@@ -1014,7 +1014,7 @@ function renderNew() {
   if (!baru.length) return;
   const datang = baru.filter(p => p.hadir === 'Ya').length;
   put(box,
-    h('h2', { id: 'newTitle' }, '🎉 ' + baru.length + ' member baru'),
+    h('h2', { id: 'newTitle' }, '🎉 ' + baru.length + (S.data.bersama ? ' peserta baru' : ' member baru')),
     h('p', {}, 'Hafalkan panggilannya, lalu sapa namanya waktu mereka datang ✨' + (datang ? ' · ' + datang + ' sudah datang' : '')),
     h('div', { class: 'newlist' }, baru.map(p => h('button', { type: 'button', class: 'newname' + (p.hadir === 'Ya' ? ' datang' : ''),
       onclick: () => { if (!document.getElementById('card-' + p.id)) { S.filter = 'semua'; $('cari').value = ''; render(); } sorot(document.getElementById('card-' + p.id)); } },
