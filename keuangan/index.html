@@ -523,7 +523,7 @@ function txList(list) {
       open ? h('div', { class: 'detail' },
         row('No. transaksi', t.no), row('Kelompok', t.kelompok), t.tglKelas ? row('Kelas', tgl(t.tglKelas) + ' · ' + t.lokasi) : null,
         row('Tagihan', rp(t.tagihan)), row('Dibayar', rp(t.dibayar)), t.metode ? row('Metode', t.metode) : null, t.ket ? row('Keterangan', t.ket) : null,
-        t.manual ? delBtn(t) : h('p', { class: 'muted', style: 'margin:6px 0 0' }, /^RP-/.test(t.no) ? 'Dicatat otomatis dari menu Ripstix (Dipinjam Orang). Untuk mengubah, hapus catatannya di sana lalu catat lagi.' : 'Dicatat otomatis dari kelas. Untuk mengubah, ubah data di halaman Kelas lalu tekan "Catat ulang ke keuangan".')) : null
+        t.manual ? delBtn(t) : h('p', { class: 'muted', style: 'margin:6px 0 0' }, /^RB-/.test(t.no) ? 'Dicatat otomatis dari menu Ripstix (Pembelian Ripstix). Untuk mengubah, buka pembeliannya di sana.' : /^RP-/.test(t.no) ? 'Dicatat otomatis dari menu Ripstix (Dipinjam Orang). Untuk mengubah, hapus catatannya di sana lalu catat lagi.' : 'Dicatat otomatis dari kelas. Untuk mengubah, ubah data di halaman Kelas lalu tekan "Catat ulang ke keuangan".')) : null
     ];
   });
 }
@@ -566,7 +566,9 @@ function setJenis(j) {
 }
 function onKat() {
   const k = S.d.kategori.find(x => x.nama === $('fKat').value) || {};
-  $('fKatKet').textContent = k.ket || '';
+  // Buying pairs belongs in menu Ripstix: it makes the numbers and books the money in one go
+  if (k.nama === 'Ripstix') put($('fKatKet'), 'Beli ripstix? Catat di ', h('a', { href: '../ripstix/' }, 'menu Ripstix'), ' lewat Tambah Ripstix. Nomornya langsung dibuat dan uangnya otomatis masuk ke sini.');
+  else $('fKatKet').textContent = k.ket || '';
   $('fFreebies').hidden = k.nama !== 'Beli freebies';
   $('fPribadiWrap').hidden = !KELUAR_BIAYA.includes(k.kelompok);
   if ($('fPribadiWrap').hidden) $('fPribadi').checked = false;

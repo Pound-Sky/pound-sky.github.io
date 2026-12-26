@@ -148,6 +148,13 @@ input.icari{margin-bottom:6px}.ikosong{grid-row:1/3;width:240px;align-self:cente
 .pj{width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;cursor:pointer}
 .pj .chip{display:inline-block;padding:3px 10px;margin:3px 0 0;font-size:11.5px;font-weight:700;border-radius:99px}
 .pj+.pj{border-top:1px solid var(--line)}
+.nogrid.tempel button[aria-pressed=true]{background:#2e9e4f;border-color:#2e9e4f}
+.umur{display:grid;gap:6px;margin-top:10px}.umur p{margin:0;background:var(--soft);border-radius:12px;padding:9px 12px;font-size:13.5px;text-wrap:pretty}
+#blHitung .info{margin:10px 0 0;text-wrap:pretty}
+.total{display:flex;justify-content:space-between;gap:12px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}.total b{text-align:right}
+#saring{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button.chip{font:inherit;font-size:13px;font-weight:700;border:1.5px solid #cfdde8;background:#fff;color:#1d3d5c;padding:6px 13px;margin:0;cursor:pointer}
+button.chip[aria-pressed=true]{background:#2f7fc1;border-color:#2f7fc1;color:#fff}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
 .rk{display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--soft);border:0;border-radius:16px;padding:10px 4px 9px;font:inherit;color:var(--ink);cursor:pointer;transition:transform .15s}
 .rk:active{transform:scale(.95)}
@@ -416,8 +423,11 @@ input,textarea,select,option{text-wrap:wrap}
     <div class="top"><small>POUND.SKY · ADMIN</small><h1>Ripstix</h1></div>
     <div class="ok" id="kabarBaru" hidden></div>
     <div class="tiles" id="tiles"></div>
+    <div id="blKabar"></div>
+    <button class="btn" id="blBtn" type="button" style="width:100%;margin-bottom:12px" hidden>＋ Tambah Ripstix</button>
     <div class="panel"><h2>🥢 Siap Dipakai</h2><div class="rgrid" id="gAktif"><p class="muted"><span class="spin"></span> Memuat…</p></div></div>
     <div class="panel" id="pPinjam" hidden><h2>🤝 Dipinjam Orang</h2><div id="gPinjam"></div></div>
+    <div class="panel" id="pBeli" hidden><h2>📦 Pembelian Ripstix</h2><div id="gBeli"></div></div>
     <div class="panel" id="pPensiun" hidden><h2>📜 Nomor Lama</h2><div id="gPensiun"></div></div>
     <div class="panel log"><h2>💥 Catatan Patah</h2><div id="vLog"></div><div id="vLogInfo"></div></div>
   </section>
@@ -440,6 +450,29 @@ input,textarea,select,option{text-wrap:wrap}
     <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="pjSimpan">Simpan</button></div>
   </div>
 </dialog>
+<dialog id="blDlg" aria-labelledby="blT">
+  <div class="dlg">
+    <h2 id="blT">📦 Tambah Ripstix</h2>
+    <p class="muted" id="blPetunjuk" style="margin:0">Harganya beda? Catat satu per satu, satu harga satu catatan.</p>
+    <div class="field" id="blTrxWrap"><label for="blTrx">Uangnya sudah dicatat di Keuangan?</label><select id="blTrx"></select></div>
+    <div class="field"><label>Kondisi saat dibeli</label><div class="seg" id="blKondisi"><button type="button" data-k="Baru">✨ Baru</button><button type="button" data-k="Bekas">♻️ Bekas</button></div></div>
+    <div class="grid2">
+      <div class="field"><label for="blPasang">Jumlah pasang</label><input type="text" id="blPasang" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="contoh: 3"></div>
+      <div class="field"><label for="blTgl">Tanggal beli</label><input type="date" id="blTgl"></div>
+    </div>
+    <div class="field" id="blHargaWrap"><label for="blHarga">Harga per pasang (Rp)</label><input type="text" id="blHarga" inputmode="numeric" autocomplete="off" placeholder="contoh: 200.000"></div>
+    <div class="field" id="blBayarWrap"><label>Dibayar pakai</label><div class="seg" id="blBayar" style="grid-template-columns:repeat(3,1fr)"><button type="button" data-b="Uang pribadi">Uang Pribadi</button><button type="button" data-b="Transfer">Kas, Transfer</button><button type="button" data-b="Cash">Kas, Tunai</button></div></div>
+    <div class="grid2">
+      <div class="field"><label for="blDari">Beli dari (opsional)</label><input type="text" id="blDari" maxlength="40" autocomplete="off"></div>
+      <div class="field"><label for="blMerk">Warna (opsional)</label><input type="text" id="blMerk" maxlength="40" autocomplete="off"></div>
+    </div>
+    <div class="field"><label for="blKet">Catatan (opsional)</label><input type="text" id="blKet" maxlength="80" autocomplete="off" placeholder="contoh: ada yang sudah lecet"></div>
+    <div id="blHitung"></div>
+    <div class="err" id="blErr" role="alert" hidden></div>
+    <div class="row"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn" type="button" id="blSimpan">Simpan</button></div>
+  </div>
+</dialog>
+<dialog id="bdDlg" aria-labelledby="bdT"><div class="dlg" id="bdIsi"></div></dialog>
 <dialog id="pdDlg" aria-labelledby="pdT"><div class="dlg" id="pdIsi"></div></dialog>
 <dialog id="ptDlg" aria-labelledby="ptT">
   <div class="dlg">
@@ -543,10 +576,11 @@ function detail(k) {
   put($('dtIsi'), h('div', { class: 'dtHead' }, svgEl(ikon(k.keadaan === 'aktif' ? 'utuh' : k.keadaan === 'cadangan' ? 'patah' : k.keadaan)), h('div', {}, h('h2', { style: 'margin:0' }, 'No. ' + k.no),
       h('span', { class: 'chip ' + (k.keadaan === 'aktif' ? 'ok' : k.keadaan === 'cadangan' ? 'mid' : 'off') }, k.keadaan === 'aktif' ? 'siap dipakai' : k.keadaan === 'cadangan' ? 'cadangan · sisa 1 stik' : k.keadaan === 'pindah' ? 'stiknya lanjut di no. ' + k.pindah.baru : 'patah semua'))),
     baris(k.keadaan === 'pensiun' || k.keadaan === 'pindah' ? 'Dipakai sampai patah' : 'Sudah dipakai', k.pakai + '×'),
+    k.beli ? [baris('Kondisi saat dibeli', kondisiTeks(k.beli.kondisi)), baris('Dibeli', [tglT(k.beli.tgl), k.beli.dari].filter(Boolean).join(' · ')), baris('Harga', k.beli.harga ? rp(k.beli.harga) : 'Gratis'), baris('Catatan', k.beli.ket)] : null,
     baris('Termasuk dipinjam orang', k.dipinjam ? k.dipinjam + '×' : ''),
     baris('Pertama dipakai', k.pertama ? tgl(k.pertama) : ''),
     baris(k.keadaan === 'pensiun' || k.keadaan === 'pindah' ? 'Terakhir dipakai' : 'Terakhir', k.terakhir ? tgl(k.terakhir) : ''),
-    k.patah.map(x => baris('Patah ' + x.stik + ' stik', x.tgl ? tgl(x.tgl) + (x.lokasi ? ' · ' + x.lokasi : '') : '–')),
+    k.patah.map(x => baris('Patah ' + x.stik + ' stik', x.tgl ? tgl(x.tgl) + (x.lokasi ? ' · ' + x.lokasi : '') + (x.ke != null ? ' · setelah ' + x.ke + '×' : '') : '–')),
     k.asal ? baris('Rakitan', 'dari no. ' + k.asal.dari.join(' + ') + ' · ' + tgl(k.asal.tgl)) : null,
     k.pindah ? baris('Sisa stiknya', 'jadi no. ' + k.pindah.baru) : null,
     !k.pakai && !k.patah.length && !k.asal ? h('p', { class: 'muted' }, 'Belum pernah dipakai.') : null,
@@ -565,18 +599,128 @@ function tampil(d) {
   const siap = d.kartu.filter(k => !lama(k)).sort((a, b) => (a.keadaan === b.keadaan ? Number(a.no) - Number(b.no) : a.keadaan === 'aktif' ? -1 : 1));
   const pensiun = d.kartu.filter(lama).sort((a, b) => Number(a.no) - Number(b.no));
   put($('gAktif'), siap.length ? siap.map(kartu) : h('p', { class: 'muted' }, 'Tab Ripstix masih kosong.'));
-  pinjamTampil();
+  pinjamTampil(); beliTampil();
   $('pPensiun').hidden = !pensiun.length;
   const lanjut = pensiun.filter(k => k.keadaan === 'pindah'), habis = pensiun.filter(k => k.keadaan === 'pensiun');
   put($('gPensiun'), lanjut.length ? [h('h3', { class: 'subH' }, '🔁 Lanjut Di Nomor Baru'), h('div', { class: 'rgrid' }, lanjut.map(kartu))] : null,
     habis.length ? [h('h3', { class: 'subH' }, '🪦 Patah Semua'), h('div', { class: 'rgrid' }, habis.map(kartu))] : null);
   // Old entries from before the web have no date: show a dash instead of their setup note
   put($('vLog'), !d.adaTabPatah ? h('p', { class: 'muted' }, 'Tab "Ripstix Patah" belum ada di sheet.') : d.log.length ? h('div', { id: 'logList' }, d.log.map(x => h('div', { class: 'it' },
-    h('div', { class: 'nm' }, h('b', {}, 'No. ' + x.no + ' · ' + x.stik + ' stik'), h('small', {}, x.tgl ? [tgl(x.tgl), x.lokasi, x.ket].filter(Boolean).join(' · ') : '–'))))) : h('p', { class: 'muted' }, 'Belum ada yang patah. Semoga awet! 🥢'),
+    h('div', { class: 'nm' }, h('b', {}, 'No. ' + x.no + ' · ' + x.stik + ' stik'), h('small', {}, x.tgl ? [tgl(x.tgl), x.lokasi, x.ket].filter(Boolean).join(' · ') : '–'), patahSetelah(x))))) : h('p', { class: 'muted' }, 'Belum ada yang patah. Semoga awet! 🥢'),
     h('button', { type: 'button', class: 'rwMore', id: 'logMore', 'aria-label': 'Lihat catatan lainnya', hidden: true, onclick: () => $('logList').scrollBy({ top: $('logList').clientHeight * 0.8, behavior: 'smooth' }) },
       svgEl('<svg viewBox="0 0 34 20" aria-hidden="true"><path d="M7 6l10 9 10-9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')));
   batasLog();
   put($('vLogInfo'), d.pinjam30 || d.bawa30 || d.pro30 ? h('p', { class: 'muted', style: 'margin:10px 0 0;font-size:12.5px' }, '30 hari terakhir: ' + [d.pro30 ? d.pro30 + '× pakai ripstix Pro lain' : '', d.pinjam30 ? d.pinjam30 + '× pinjam ripstix orang' : '', d.bawa30 ? d.bawa30 + '× Sky Squad bawa sendiri' : ''].filter(Boolean).join(' · ')) : null);
+}
+/* ---------- Pembelian ----------
+   One purchase = pairs with the same price and condition. The server gives the next numbers and books the expense;
+   money already typed in Keuangan (d.beli.belanja) is linked instead, so it never counts twice. */
+const BL = { id: '', kunci: '', kondisi: '', bayar: '' };
+const tglT = s => tgl(s) + (/^\d{4}/.test(s || '') ? ' ' + s.slice(0, 4) : '');
+const kondisiTeks = k => k === 'Baru' ? '✨ Baru' : k === 'Bekas' ? '♻️ Bekas' : 'Stok lama';
+/** 31..54 → "31 sampai 54"; anything with gaps is listed */
+const rentang = a => a.length > 2 && a.every((x, i) => Number(x) === Number(a[0]) + i) ? a[0] + ' sampai ' + a[a.length - 1] : a.join(', ');
+const angka = id => $(id).value.replace(/\D/g, '');
+function patahSetelah(x) {
+  const k = S.d.kartu.find(y => y.no === x.no); // an older server sends no "ke" and no purchase: nothing extra then
+  const t = [x.ke != null ? 'setelah ' + x.ke + '× dipakai' : '', k && k.beli ? 'dibeli ' + k.beli.kondisi.toLowerCase() : ''].filter(Boolean).join(' · ');
+  return t ? h('small', {}, t) : null;
+}
+function beliTampil() {
+  const b = S.d.beli; // missing while the server is an older version
+  $('blBtn').hidden = $('pBeli').hidden = !b;
+  if (!b) return put($('blKabar'));
+  // Money logged in Keuangan in the last 45 days without numbers yet
+  const baru = b.belanja.filter(x => Date.now() - new Date(x.tgl) < 45 * 864e5);
+  put($('blKabar'), baru.map(x => h('div', { class: 'panel' }, h('p', { style: 'margin:0 0 10px;text-wrap:pretty' }, '📦 Beli ripstix ' + rp(x.total) + ' (' + [tgl(x.tgl), x.nama].filter(Boolean).join(' · ') + ') sudah ada di Keuangan, tapi nomornya belum dibuat.'),
+    h('button', { type: 'button', class: 'btn', style: 'width:100%', onclick: () => beliBuka(null, x.no) }, 'Buat Nomornya'))));
+  const umur = b.umur.map(u => h('p', {}, h('b', {}, kondisiTeks(u.kondisi) + ' · ' + u.pasang + ' pasang'), h('br'),
+    u.kali == null ? 'Belum ada yang patah.' : 'Rata-rata patah setelah ' + u.kali + '× dipakai' + (u.hari != null ? ' (' + (u.hari >= 60 ? Math.round(u.hari / 30) + ' bulan' : u.hari + ' hari') + ' sejak dibeli)' : '') + '. Yang pernah patah ' + u.patah + ' pasang.' + (u.kondisi ? '' : ' Dihitung sejak tercatat di web.')));
+  put($('gBeli'), b.list.map(x => h('button', { type: 'button', class: 'it pj', onclick: () => beliDetail(x) },
+    h('div', { class: 'nm' }, h('b', {}, x.pasang + ' pasang · ' + kondisiTeks(x.kondisi)), h('small', {}, [tglT(x.tgl), x.dari].filter(Boolean).join(' · ')), h('small', {}, 'no. ' + rentang(x.nomor))),
+    h('div', { class: 'r' }, h('b', {}, x.total ? rp(x.total) : 'Gratis'), x.harga ? h('small', {}, rp(x.harga) + '/pasang') : null))),
+    !b.list.length ? h('p', { class: 'muted', style: 'margin:0' }, 'Belum ada catatan. Tekan Tambah Ripstix setiap habis beli.') : null,
+    umur.length ? [h('h3', { class: 'subH', style: 'margin-top:16px' }, '⏳ Awet Berapa Lama'), h('div', { class: 'umur' }, umur)] : null);
+}
+function pilihSeg(id, kunci, v) { document.querySelectorAll('#' + id + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset[kunci] === v))); }
+const beliTrx = () => BL.id ? null : S.d.beli.belanja.find(x => x.no === $('blTrx').value);
+/** x = a purchase to correct; no = money in Keuangan to link */
+function beliBuka(x, no) {
+  const b = S.d.beli;
+  BL.id = x ? x.id : ''; BL.x = x || null; BL.kunci = Date.now() + '-' + Math.random().toString(36).slice(2);
+  $('blT').textContent = x ? '✏️ Ubah Pembelian' : '📦 Tambah Ripstix'; $('blPetunjuk').hidden = !!x;
+  $('blTrxWrap').hidden = !!x || !b.belanja.length;
+  $('blTrx').replaceChildren(...b.belanja.map(t => h('option', { value: t.no }, 'Sudah, ' + rp(t.total) + ' (' + tgl(t.tgl) + ')')), h('option', { value: '' }, 'Belum, catat sekarang'));
+  $('blTrx').value = no || '';
+  BL.kondisi = x ? x.kondisi : ''; BL.bayar = x ? x.bayar : '';
+  $('blPasang').value = x ? x.pasang : ''; $('blPasang').disabled = !!x;
+  $('blTgl').max = hariIni(); $('blTgl').value = x ? x.tgl : hariIni();
+  $('blHarga').value = x ? x.harga.toLocaleString('id-ID') : '';
+  $('blDari').value = x ? x.dari : ''; $('blMerk').value = x ? x.merk : ''; $('blKet').value = x ? x.ket : ''; $('blErr').hidden = true;
+  if (no) beliIsiTrx();
+  pilihSeg('blKondisi', 'k', BL.kondisi); pilihSeg('blBayar', 'b', BL.bayar); beliHitung(); $('blDlg').showModal();
+}
+/** Fills in what the Keuangan note already says, e.g. "Ripstix Second 24 Pairs". Ninette can still change it. */
+function beliIsiTrx() {
+  const t = beliTrx(); if (!t) return;
+  const n = /(\d+)\s*(pairs?|pasang|pcs|set)\b/i.exec(t.ket);
+  $('blTgl').value = t.tgl; if (t.nama) $('blDari').value = t.nama; if (n && Number(n[1]) <= 60) $('blPasang').value = n[1];
+  if (/second|bekas|preloved/i.test(t.ket)) { BL.kondisi = 'Bekas'; pilihSeg('blKondisi', 'k', 'Bekas'); }
+}
+function beliHitung() {
+  $('blErr').hidden = true;
+  const t = beliTrx(), x = BL.x, luar = !!t || !!(x && x.trx && x.trx !== x.id), n = Number(angka('blPasang')), harga = Number(angka('blHarga'));
+  $('blHargaWrap').hidden = luar; $('blBayarWrap').hidden = luar || angka('blHarga') === '0';
+  const total = t ? t.total : luar ? x.total : n * harga;
+  const akhir = Math.max(0, ...S.d.kartu.map(k => Number(k.no) || 0)), no = x ? x.nomor : Array.from({ length: Math.min(n, 60) }, (_, i) => String(akhir + 1 + i));
+  put($('blHitung'), n && total ? h('div', { class: 'total' }, h('span', {}, luar ? rp(total) + ' ÷ ' + n + ' pasang' : n + ' pasang × ' + rp(harga)), h('b', {}, luar ? rp(total / n) + '/pasang' : rp(total))) : null,
+    luar ? h('p', { class: 'info' }, '💰 Uangnya sudah ada di Keuangan, jadi tidak dicatat dua kali.') : null,
+    no.length && !x ? h('p', { class: 'info' }, '🏷️ Nomor barunya: ', h('b', {}, rentang(no))) : null);
+}
+$('blBtn').onclick = () => beliBuka(null, (S.d.beli.belanja[0] || {}).no);
+$('blTrx').onchange = () => { beliIsiTrx(); beliHitung(); };
+$('blPasang').oninput = beliHitung;
+$('blHarga').oninput = () => { const v = angka('blHarga'); $('blHarga').value = v ? Number(v).toLocaleString('id-ID') : ''; beliHitung(); };
+document.querySelectorAll('#blKondisi button').forEach(b => { b.onclick = () => { BL.kondisi = b.dataset.k; pilihSeg('blKondisi', 'k', BL.kondisi); beliHitung(); }; });
+document.querySelectorAll('#blBayar button').forEach(b => { b.onclick = () => { BL.bayar = b.dataset.b; pilihSeg('blBayar', 'b', BL.bayar); beliHitung(); }; });
+$('blSimpan').onclick = () => {
+  const salah = m => { $('blErr').hidden = false; $('blErr').textContent = m; }, t = beliTrx(), harga = angka('blHarga'), n = Number(angka('blPasang'));
+  const uang = !$('blHargaWrap').hidden;
+  if (!BL.kondisi) return salah('Pilih ripstixnya baru atau bekas.');
+  if (!(n >= 1 && n <= 60)) return salah('Isi jumlah pasangnya (1 sampai 60).');
+  if (!$('blTgl').value) return salah('Isi tanggal belinya.');
+  if (uang && !harga) return salah('Isi harga per pasangnya (tulis 0 kalau gratis).');
+  if (uang && Number(harga) && !['Uang pribadi', 'Transfer', 'Cash'].includes(BL.bayar)) return salah('Pilih dibayar pakai apa.');
+  const ubah = !!BL.id, sebelum = S.d;
+  pinjamKirim($('blSimpan'), $('blErr'), $('blDlg'), 'adminRipstixBeli', { id: BL.id, kunci: BL.kunci, tgl: $('blTgl').value, kondisi: BL.kondisi, pasang: n, harga: uang ? Number(harga) : '',
+    bayar: BL.bayar, dari: $('blDari').value, merk: $('blMerk').value, ket: $('blKet').value, trx: t ? t.no : '' }).then(() => {
+    if (S.d === sebelum || ubah) return; // not saved, or only corrected
+    const x = S.d.beli.list.find(y => y.id === S.d.beliId); if (x) beliTempel(x, true);
+  });
+};
+/** The numbers to write on the sticks; tapping one ticks it off */
+function beliTempel(x, baru) {
+  put($('bdIsi'), h('h2', { id: 'bdT' }, baru ? '🎉 ' + x.pasang + ' Pasang Tersimpan' : '🏷️ Nomor Untuk Ditempel'),
+    h('p', { style: 'margin:0 0 10px;text-wrap:pretty' }, 'Tempel nomor ini di ripstix ' + x.kondisi.toLowerCase() + (x.dari ? ' dari ' + x.dari : '') + '. Satu nomor untuk satu pasang, tulis nomor yang sama di kedua stiknya.'),
+    h('div', { class: 'nogrid tempel' }, x.nomor.map(n => h('button', { type: 'button', 'aria-pressed': 'false', onclick: e => e.currentTarget.setAttribute('aria-pressed', String(e.currentTarget.getAttribute('aria-pressed') !== 'true')) }, n))),
+    h('p', { class: 'muted', style: 'margin:10px 0 0;font-size:12.5px' }, 'Tekan nomor yang sudah ditempel supaya tidak ada yang terlewat.'),
+    h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:14px', onclick: () => $('bdDlg').close() }, 'Selesai'));
+  if (!$('bdDlg').open) $('bdDlg').showModal();
+}
+function beliDetail(x) {
+  const baris = (l, v) => v ? h('div', { class: 'dr' }, h('span', {}, l), h('b', {}, v)) : null, err = h('div', { class: 'err', hidden: '' });
+  const milik = S.d.kartu.filter(k => x.nomor.includes(k.no)), pakai = milik.reduce((a, k) => a + k.pakai, 0), patah = milik.filter(k => k.patah.length);
+  const hapus = h('button', { type: 'button', class: 'btn ghost', style: 'width:100%;margin-top:8px', onclick: () => {
+    if (confirm('Hapus pembelian ini? Nomor ' + rentang(x.nomor) + (x.trx === x.id ? ' dan uangnya di Keuangan' : '') + ' ikut dihapus.')) pinjamKirim(hapus, err, $('bdDlg'), 'adminRipstixBeliHapus', x.id);
+  } }, '🗑️ Salah Catat? Hapus');
+  put($('bdIsi'), h('h2', { id: 'bdT' }, '📦 ' + x.pasang + ' Pasang Ripstix'), baris('Kondisi saat dibeli', kondisiTeks(x.kondisi)), baris('Tanggal beli', tglT(x.tgl)), baris('Beli dari', x.dari), baris('Warna', x.merk),
+    baris('Harga per pasang', x.harga ? rp(x.harga) : 'Gratis'), baris('Total', x.total ? rp(x.total) : ''), baris('Dibayar pakai', { Transfer: 'Kas, transfer', Cash: 'Kas, tunai', Gratis: '' }[x.bayar] ?? x.bayar), baris('Nomor', rentang(x.nomor)), baris('Catatan', x.ket),
+    baris('Sudah dipakai', pakai + '× semuanya'), baris('Pernah patah', patah.length ? patah.length + ' pasang (no. ' + patah.map(k => k.no).join(', ') + ')' : 'belum ada'), err,
+    h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:14px', onclick: () => beliTempel(x) }, '🏷️ Lihat Nomor Untuk Ditempel'),
+    h('button', { type: 'button', class: 'btn ghost', style: 'width:100%;margin-top:8px', onclick: () => { $('bdDlg').close(); beliBuka(x); } }, '✏️ Ubah'),
+    pakai || patah.length ? null : hapus,
+    h('button', { type: 'button', class: 'btn ghost', style: 'width:100%;margin-top:8px', onclick: () => $('bdDlg').close() }, 'Tutup'));
+  $('bdDlg').showModal();
 }
 /* ---------- Dipinjam orang ----------
    Ninette's pairs lent to someone else, logged once they are back. Money goes to Keuangan when it is received. */
