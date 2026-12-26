@@ -1,0 +1,32 @@
+# Tiap jam: perbarui sampul link event kalau Ninette membuat atau mengubah event
+name: Sampul Event
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/awal.py', '.github/workflows/awal.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency: sampul-event
+jobs:
+  sampul:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/awal.py
+      - name: Simpan kalau berubah
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add event/awal.json
+          if git diff --cached --quiet; then echo "Tidak ada perubahan"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sampul event diperbarui otomatis"
+          git pull --rebase
+          git push
+          # Commit dari Actions tidak memicu GitHub Pages sendiri
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
