@@ -1154,13 +1154,15 @@ function kartu(k, lewat) {
           : h('button', { type: 'button', class: 'btn small', onclick: () => bukaEd('kelas', k, 'ubah') }, '✏️ Ubah'),
         !mati ? h('a', { class: 'btn small ghost', href: '../poster/?kelas=' + encodeURIComponent(k.id) }, '🖼️ Poster') : null,
         !mati && !lewat && k.status === 'Buka' ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => salinLink(k) }, '🔗 Link Daftar') : null,
+        !mati && !lewat && k.status === 'Buka' && (k.jenis === 'Event' || (k.pro || []).length > 1) ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => salinLink(k, true) }, '🎟️ Link Event') : null,
         kuota && pct >= 80 && !mati && !lewat ? h('button', { type: 'button', class: 'btn small' + (pct >= 100 ? '' : ' ghost'), onclick: () => bukaSlot(k) }, '＋ Slot Tambahan') : null,
         rutin && !mati && !lewat ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => bukaLibur(k) }, '🌴 Libur') : null,
         k.status === 'Libur' ? null : lebih)));
 }
-function salinLink(k) {
-  const url = FORM + '?kelas=' + encodeURIComponent(k.id);
-  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => ok('Link daftar ' + (k.nama || k.lokasi) + ' disalin ✓ Tempel di WA atau bio IG.'), () => { prompt('Salin link ini:', url); });
+/** event = true: the neutral page with only this event (poster, every Pro), to share with other Pros' poses */
+function salinLink(k, event) {
+  const url = (event ? FORM.replace('/daftar/', '/event/') + '?id=' : FORM + '?kelas=') + encodeURIComponent(k.id);
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => ok((event ? 'Link event ' : 'Link daftar ') + (k.nama || k.lokasi) + ' disalin ✓ ' + (event ? 'Isinya hanya event ini. Bagikan ke semua Pro.' : 'Tempel di WA atau bio IG.')), () => { prompt('Salin link ini:', url); });
 }
 function ubahStatus(k, status, sel) {
   if (status === 'Batal' && !confirm('Batalkan kelas ' + (k.nama || k.lokasi) + ' (' + tglTeks(k.tgl) + ')?' + (k.terdaftar ? ' Ada ' + k.terdaftar + ' pendaftar.' : ''))) { sel.value = k.status; return; }

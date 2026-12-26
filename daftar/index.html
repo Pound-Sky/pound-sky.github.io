@@ -250,6 +250,22 @@ body.wz main>header,body.wz:not(.wzKelas) .fabMember{display:none!important}
 .wzJudul{font:400 29px/1.1 Anton,sans-serif;text-transform:uppercase;margin:16px 0 2px}
 .wzJudul em{font-style:normal;color:var(--accent)}
 .wzSub{margin:0 0 12px;font-size:14px;font-weight:500}
+/* Halaman event (/event/?id=): poster, info singkat, kartu Pro yang semuanya sama */
+.evKecil{margin:4px 0 0;font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--accent)}
+.evPoster{display:block;width:100%;border-radius:18px;box-shadow:0 8px 24px rgba(20,30,40,.18);margin:10px 0 12px}
+.hal .evInfo .hg{display:flex;align-items:baseline;gap:8px;margin:10px 0 0;font-size:13px;color:#5e6c78}
+.hal .evInfo .hg b{font:400 25px/1.1 Anton,sans-serif;color:#1d3d5c}
+.evH{font:400 21px/1.15 Anton,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:20px 0 10px}
+.evPro{display:grid;gap:10px;margin-bottom:12px}
+.hal .evPro .panel{margin:0;display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center}
+.evPro .ft{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#eef6fc;display:grid;place-items:center;font:400 30px Anton,sans-serif;color:#2f7fc1}
+.evPro h3{font:400 20px/1.15 Anton,sans-serif;text-transform:uppercase;margin:0}
+.evPro p{margin:3px 0 0;font-size:13px;line-height:1.4}
+.evPro .br{font-weight:800;color:#2f7fc1}
+.evPro .kt{font-style:italic}
+.evPro a{color:inherit;font-weight:700}
+.evPro .gy{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.evPro .gy span{background:#eef6fc;border-radius:99px;padding:3px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
 /* 2 Info */
 .iTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .iTop .btn{flex:none;padding:9px 12px;font-size:13px;text-decoration:none}
@@ -875,6 +891,43 @@ applyTheme('Biru Langit');
 // Link Spot Khusus (page /spot/#t=TOKEN): a place Ninette gives to one poses, so the form shows only that class, for that number
 const SPOT = (() => { const m = /^#t=([a-f0-9]{40})$/.exec(location.hash); return m ? m[1] : ''; })();
 if (/\/spot\/$/.test(location.pathname) && !SPOT) location.replace('/daftar/');
+// Link Pendaftaran Event (page /event/?id=KELAS): shared by every Pro of the event, so the form shows only that event and
+// never looks like one Pro's own page (no Pound.Sky header, schedule, member button, loyalty card or Sky Squad invite)
+const EVENT = /\/event\/$/.test(location.pathname) ? new URLSearchParams(location.search).get('id') || '-' : '';
+if (EVENT) $('fabMember').remove();
+function eventSiap(data) {
+  const c = data.classes.find(x => x.id === EVENT);
+  if (!c) return $('cards').replaceChildren(h('div', { class: 'notice', id: 'eventSalah' }, '🎟️', h('span', {}, 'Pendaftaran event ini belum dibuka atau sudah ditutup.')));
+  data.classes = [c]; data.libur = []; data.segera = []; S.event = c; document.title = 'Daftar ' + className(c);
+  const wa = txt(data.waAdmin).replace(/\D/g, '').replace(/^62/, '').replace(/^0/, '');
+  $('foot').replaceChildren(...(wa ? ['Ada pertanyaan? ', h('a', { href: 'https://wa.me/62' + wa + '?text=' + encodeURIComponent('Halo Admin! Aku mau tanya soal ' + className(c) + '.'), target: '_blank', rel: 'noopener' }, 'Chat Admin Pendaftaran')] : []));
+  // Same order for everyone: by name
+  W.pros = (c.pro || []).slice().sort((a, b) => txt(a.nama).localeCompare(txt(b.nama)));
+  gambar(null);
+  W.pros.forEach((p, i) => api('proProfil', p.id).then(x => { W.pros[i] = Object.assign({}, p, x); if (W.key === 'kelas' && !W.selesai) gambar(null); }).catch(() => {}));
+}
+function kartuPro(p) {
+  const ig = txt(p.ig).replace(/^@/, '');
+  return h('div', { class: 'panel' }, p.foto ? h('img', { class: 'ft', src: p.foto, alt: 'Foto ' + txt(p.nama) }) : h('span', { class: 'ft' }, txt(p.nama).replace(/^pro\s+/i, '').charAt(0)),
+    h('div', {}, h('h3', {}, txt(p.nama)), p.brand ? h('p', { class: 'br' }, txt(p.brand)) : null,
+      p.kalimat ? h('p', { class: 'kt' }, '“' + txt(p.kalimat) + '”') : null,
+      p.sejak ? h('p', {}, '🥁 Pound Pro sejak ' + txt(p.sejak)) : null,
+      p.ngajar ? h('p', {}, '📍 ' + txt(p.ngajar)) : null,
+      ig ? h('p', {}, '📷 ', h('a', { href: 'https://instagram.com/' + encodeURIComponent(ig), target: '_blank', rel: 'noopener' }, '@' + ig)) : null,
+      p.gaya && p.gaya.length ? h('div', { class: 'gy' }, p.gaya.map(g => h('span', {}, g))) : null));
+}
+function halEvent() {
+  const c = S.event; if (!c) return [h('p', { class: 'evKecil' }, 'FORM PENDAFTARAN'), W.cards];
+  if (!W.poster && c.poster) { W.poster = h('img', { class: 'evPoster', src: c.poster + '=w1000', alt: 'Poster ' + className(c) }); W.poster.onerror = () => { W.poster.hidden = true; }; }
+  return [h('p', { class: 'evKecil' }, 'FORM PENDAFTARAN'), h('h1', { class: 'wzJudul', style: 'margin-top:2px' }, className(c)), W.poster,
+    h('div', { class: 'panel info evInfo' },
+      h('p', { class: 'brs' }, svgIk('kal'), h('span', {}, tglPendek(c) + ', ' + txt(c.jam) + ' WIB')),
+      h('p', { class: 'brs' }, svgIk('pin'), c.maps ? h('a', { href: c.maps, target: '_blank', rel: 'noopener' }, txt(c.lokasi) + ' ↗') : h('span', {}, txt(c.lokasi))),
+      c.dc ? h('p', { class: 'brs' }, '👕', h('span', {}, 'Dress code: ' + txt(c.dc))) : null,
+      h('p', { class: 'hg' }, h('b', {}, k(c.harga)), 'per orang', c.sisa > 0 && c.sisa <= 10 ? h('span', {}, '· Sisa ' + c.sisa + ' Slot') : null)),
+    ...(W.pros.length ? [h('h2', { class: 'evH' }, W.pros.length > 1 ? 'Kenalan Sama Para Pro' : 'Kenalan Sama Pro'), h('div', { class: 'evPro' }, W.pros.map(kartuPro))] : []),
+    W.foot];
+}
 function spotSiap(data) {
   const sp = data.spot, c = sp && !sp.salah && data.classes.find(x => x.id === sp.kelasId);
   if (!c) throw new Error('SPOT:' + (sp && sp.salah || (data.spot === undefined ? 'Link ini belum aktif. Coba lagi nanti ya.' : 'Kelas untuk link ini tidak ditemukan. Chat Pro Ninette ya.')));
@@ -884,6 +937,7 @@ function spotSiap(data) {
 api('getFormData', ...(SPOT ? [SPOT] : [])).then(data => {
   if (SPOT) spotSiap(data);
   S.data = data;
+  if (EVENT) return eventSiap(data);
   $('tagline').textContent = txt(data.tagline);
   const wa = txt(data.waAdmin).replace(/\D/g, '').replace(/^0/, '');
   $('foot').replaceChildren('Info: ', h('a', { href: 'https://wa.me/62' + wa, target: '_blank', rel: 'noopener' }, 'Pro Ninette'),
@@ -998,7 +1052,7 @@ function pickClass(c) {
 }
 function updateKet() {
   const kode = txt(S.kelas.lokasi).split(' ')[0];
-  $('ketTf').textContent = 'Tulis "' + (S.mode === 2 ? 'Nama1_Nama2_' : 'Nama_') + kode + '" di keterangan transfer. Contoh: Ninette_' + kode;
+  $('ketTf').textContent = 'Tulis "' + (S.mode === 2 ? 'Nama1_Nama2_' : 'Nama_') + kode + '" di keterangan transfer. Contoh: ' + (EVENT ? 'Sinta_' : 'Ninette_') + kode;
 }
 
 /* ---------- People ---------- */
@@ -1032,7 +1086,8 @@ function field(i, f) {
   const inp = h('input', { type: F.type, id: f + i, autocomplete: i ? 'off' : F.ac, value: txt(st[f]), max: f === 'lahir' ? new Date().toISOString().slice(0, 10) : null });
   inp.addEventListener('input', () => { st[f] = inp.value; inp.classList.remove('invalid'); });
   const hint = f === 'nama' && st.lookup && st.lookup.status === 'found'
-    ? 'Nama kamu di data kami belum lengkap. Tulis sesuai KTP ya. Kalau di KTP memang satu kata, tulis satu kata saja.' : F.hint;
+    ? 'Nama kamu di data kami belum lengkap. Tulis sesuai KTP ya. Kalau di KTP memang satu kata, tulis satu kata saja.'
+    : EVENT && f === 'lahir' ? 'Untuk data peserta, disimpan admin pendaftaran (Pound.Sky). Tidak ditampilkan ke orang lain.' : F.hint;
   return h('div', {}, h('label', { class: 'req', for: f + i }, F.label), inp, hint ? h('p', { class: 'hint' }, hint) : null);
 }
 
@@ -1106,6 +1161,7 @@ const W = { // keadaan form: halaman sekarang, pesan salah, sedang menunggu serv
 const KIRI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const DATA_BARU = ['nama', 'panggilan', 'ig', 'lahir', 'email'];
 const logoSrc = document.querySelector('header .logo').src;
+if (EVENT) document.querySelector('main>header').remove();
 const tglPendek = c => { const p = dParts(c.tanggal); return p.hari + ', ' + p.d + ' ' + p.m.charAt(0) + p.m.slice(1).toLowerCase(); };
 
 /** Selalu 4 halaman. Data poses baru dan orang kedua memanjang di halaman Data. */
@@ -1118,7 +1174,7 @@ function pergi(key, mundur) {
 }
 function geser(n) { if (n < 0) return history.back(); const l = halamanList(), j = l.indexOf(W.key) + 1; if (l[j]) pergi(l[j]); }
 addEventListener('popstate', e => {
-  if (W.selesai) return location.replace(S.spot ? '/daftar/' : location.pathname); // setelah mendaftar: mulai form baru
+  if (W.selesai) return location.replace(S.spot ? '/daftar/' : location.pathname + (EVENT ? location.search : '')); // setelah mendaftar: mulai form baru
   if (W.kirim) return history.pushState({ wz: W.key }, '');  // sedang mengirim: jangan pindah
   const l = halamanList(), key = S.kelas && e.state && l.includes(e.state.wz) ? e.state.wz : 'kelas';
   if (key === W.key) return;
@@ -1130,6 +1186,7 @@ function keData() { pergi('data'); if (S.spot) { if (!S.people[0].lookup) cekNom
 
 function sambut(i) {
   const L = S.people[i].lookup;
+  if (EVENT) return h('div', { class: 'member' }, L.tamu ? h('span', { class: 'tamu' }, '💙 Tim Sky') : null, h('b', {}, L.status === 'new' ? 'Yuk, Lengkapi Datamu!' : 'Halo, ' + (txt(L.panggilan) || 'Kamu') + '! 👋'), h('span', {}, L.status === 'new' ? 'Isi sekali saja untuk pendaftaran ini.' : 'Nomor kamu sudah dikenali.'));
   if (L.status === 'new') return h('div', { class: 'member' }, h('small', {}, 'SKY SQUAD BARU ☁️'), h('b', {}, 'Selamat Datang Di Sky Squad!'), h('span', {}, 'Isi sekali saja. Berikutnya cukup Nomor Member.'));
   return h('div', { class: 'member' }, L.tamu ? h('span', { class: 'tamu' }, '💙 Tim Sky') : null, h('small', {}, 'SKY SQUAD ✓'), h('b', {}, 'Halo, ' + (txt(L.panggilan) || 'Sky Squad') + '! 👋'), h('span', {}, 'Selamat datang kembali.'));
 }
@@ -1139,15 +1196,17 @@ function orang(i) {
   const inp = h('input', { type: 'tel', id: 'wa' + i, inputmode: 'tel', autocomplete: i ? 'off' : 'tel', placeholder: '08xxxxxxxxxx', value: txt(st.wa), readonly: S.spot ? '' : null });
   inp.oninput = () => { st.wa = inp.value; if (st.lookup) { st.lookup = null; gambar(null); } };
   inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); cekNomor(i); } };
-  out.push(h('label', { class: 'req', for: 'wa' + i }, '🎫 Nomor Member'), h('div', { class: 'row' }, inp, h('button', { type: 'button', class: 'btn', disabled: W.cekI === i, onclick: () => cekNomor(i) }, W.cekI === i ? h('span', { class: 'spin' }) : L ? '✓' : 'Cek')),
-    h('p', { class: 'hint' }, S.spot ? '💌 Spot khusus dari Pro Ninette untuk nomor ini.' : 'Nomor Member adalah nomor WhatsApp kamu.'));
+  out.push(h('label', { class: 'req', for: 'wa' + i }, EVENT ? '📱 Nomor WhatsApp' : '🎫 Nomor Member'), h('div', { class: 'row' }, inp, h('button', { type: 'button', class: 'btn', disabled: W.cekI === i, onclick: () => cekNomor(i) }, W.cekI === i ? h('span', { class: 'spin' }) : L ? '✓' : 'Cek')),
+    h('p', { class: 'hint' }, S.spot ? '💌 Spot khusus dari Pro Ninette untuk nomor ini.' : EVENT ? 'Untuk info dan konfirmasi event ini.' : 'Nomor Member adalah nomor WhatsApp kamu.'));
+  if (!L && EVENT) return out;
   if (!L) return out.concat(h('div', { class: 'notice' }, '✨', h('span', {}, 'Baru pertama ikut? Masukkan nomor WhatsApp, otomatis jadi member!')),
     !i && !ME && !S.spot ? h('div', { class: 'msk' }, h('span', { class: 'atau' }, 'atau'), h('a', { class: 'btn garis', id: 'mskMember', href: 'member/?ke=daftar',
       onclick: () => { try { localStorage.setItem('psLanjut', JSON.stringify({ kelas: c.id, mode: S.mode, t: Date.now() })); } catch (e) { /* private mode */ } } }, 'Masuk Member'), h('p', { class: 'hint' }, 'Nomor kamu langsung terisi setelah masuk.')) : null);
   out.push(sambut(i));
   if (L.loyalty) out.push(h('div', { class: 'loyal' }, '🎁 Kelas ini jadi kelas ke-' + L.loyalty.ke + ' di loyalty card kamu: ' +
     (L.loyalty.hadiah === 'FREE POUND' ? 'FREE POUND! Harga kelasnya gratis.' : 'diskon 50% untuk harga kelasnya!')));
-  if (L.status === 'new') {
+  if (EVENT && L.status === 'new') st.pernahIkut = false; // question about Pound.Sky classes: not asked here
+  else if (L.status === 'new') {
     const r = (v, s) => { const x = h('input', { type: 'radio', name: 'pn' + i, id: v ? null : 'pernah' + i, checked: st.pernahIkut === v }); x.onchange = () => { st.pernahIkut = v; }; return h('label', { class: 'choice' }, x, s); };
     out.push(h('p', { class: 'sub2' }, 'Sebelumnya pernah ikut Pound.Sky?'), h('div', { class: 'toggle', style: 'margin-top:0' }, r(false, 'Belum, ini pertama kali'), r(true, 'Pernah, tapi beda nomor')));
   } else if (L.missing.length) out.push(h('p', { class: 'hint', style: 'margin-top:12px' }, 'Lengkapi data ini sekali saja ya.'));
@@ -1182,6 +1241,7 @@ function cekNomor(i) {
 const siapa = i => S.mode === 2 ? ' orang ' + (i + 1) : '';
 const HAL = {
   kelas() {
+    if (EVENT) return halEvent();
     return [h('div', { class: 'wzHead' }, h('img', { class: 'logo', src: logoSrc, alt: 'Logo Pound.Sky' }),
         h('div', { class: 't' }, h('p', { class: 'brand' }, 'POUND.SKY'), h('p', { class: 'tagline' }, txt(S.data && S.data.tagline) || 'Sky High, Rock Harder!'))),
       h('a', { class: 'proSkyLink', href: 'pro-sky/' }, '✦ Kenalan Sama Pro Sky →'),
@@ -1214,7 +1274,7 @@ const HAL = {
   bayar() { updateKet(); renderBill(); W.pay.hidden = false; return W.pay; }
 };
 function gambar(mundur) {
-  const nm = W.key, kini = halamanList().indexOf(nm), akhir = nm === 'bayar', geseran = mundur === null && $('wiz').querySelector('.wzIsi') ? $('wiz').querySelector('.wzIsi').scrollTop : 0;
+  const nm = W.key, sampul = !!EVENT && nm === 'kelas', kini = halamanList().indexOf(nm), akhir = nm === 'bayar', geseran = mundur === null && $('wiz').querySelector('.wzIsi') ? $('wiz').querySelector('.wzIsi').scrollTop : 0;
   // Isian yang sedang diketik tetap aktif walau halaman digambar ulang (mis. cek nomor selesai)
   const fok = mundur === null && document.activeElement && document.activeElement.id && $('wiz').contains(document.activeElement) && document.activeElement.tagName === 'INPUT' ? document.activeElement : null;
   const kur = fok && /^(text|tel)$/.test(fok.type) ? fok.selectionStart : null;
@@ -1223,14 +1283,14 @@ function gambar(mundur) {
   const back = h('button', { type: 'button', class: 'wzBack', 'aria-label': 'Kembali', onclick: () => geser(-1) }); back.innerHTML = KIRI;
   const hal = h('div', { class: 'hal', 'data-hal': W.key }); hal.append(...[HAL[nm]()].flat().filter(Boolean));
   if (mundur === null) hal.style.animation = 'none';
-  const teks = W.cek ? [h('span', { class: 'spin' }), akhir ? ' Mengirim…' : ' Mengecek…'] : nm === 'info' ? 'Setuju & Lanjut' : akhir ? 'Daftar Sekarang' : 'Lanjut';
+  const teks = W.cek ? [h('span', { class: 'spin' }), akhir ? ' Mengirim…' : ' Mengecek…'] : nm === 'info' ? 'Setuju & Lanjut' : akhir ? 'Daftar Sekarang' : sampul ? (S.event && S.event.sisa === 0 ? 'Pendaftaran Penuh' : 'Daftar Sekarang') : 'Lanjut';
   put($('wiz'), nm === 'kelas' ? null : h('div', { class: 'wzTop' }, back, h('div', { class: 'wzLk', role: 'img', 'aria-label': 'Langkah ' + (kini + 1) + ' dari 4' },
-      ['Kelas', 'Info', 'Data', 'Bayar'].map((t, j) => { const u = h('u'); u.style.width = j <= kini ? '100%' : '0'; return h('span', { class: j <= kini ? 'on' : '' }, h('i', {}, u), t); }))),
+      [EVENT ? 'Event' : 'Kelas', 'Info', 'Data', 'Bayar'].map((t, j) => { const u = h('u'); u.style.width = j <= kini ? '100%' : '0'; return h('span', { class: j <= kini ? 'on' : '' }, h('i', {}, u), t); }))),
     h('div', { class: 'wzIsi' + (mundur ? ' mundur' : '') }, hal),
-    nm === 'kelas' ? null : h('div', { class: 'wzKaki' },
-      h('button', { type: 'button', id: 'wzTurun', class: 'hilang', onclick: () => { const b = $('wiz').querySelector('.wzIsi'); b.scrollTo({ top: Math.min(b.scrollTop + b.clientHeight * .75, b.scrollHeight - b.clientHeight), behavior: 'smooth' }); } }, (nm === 'info' ? 'Info' : 'Isian') + ' Lainnya', h('i', {}, '↓')), W.err ? h('div', { class: 'err', role: 'alert' }, W.err) : null,
+    nm === 'kelas' && !(sampul && S.event) ? null : h('div', { class: 'wzKaki' },
+      h('button', { type: 'button', id: 'wzTurun', class: 'hilang', onclick: () => { const b = $('wiz').querySelector('.wzIsi'); b.scrollTo({ top: Math.min(b.scrollTop + b.clientHeight * .75, b.scrollHeight - b.clientHeight), behavior: 'smooth' }); } }, (nm === 'info' || sampul ? 'Info' : 'Isian') + ' Lainnya', h('i', {}, '↓')), W.err ? h('div', { class: 'err', role: 'alert' }, W.err) : null,
       nm === 'info' ? h('p', { class: 'pol' }, 'Dengan lanjut, kamu setuju ', h('strong', { class: 'nw' }, txt(S.data.kebijakan))) : null,
-      h('button', { type: 'button', class: 'btn big', id: 'wzLanjut', disabled: W.cek, onclick: lanjut }, teks)));
+      h('button', { type: 'button', class: 'btn big', id: 'wzLanjut', disabled: W.cek || sampul && S.event.sisa === 0, onclick: lanjut }, teks)));
   if (fok && $(fok.id) && !$(fok.id).disabled) { const e = $(fok.id); e.focus({ preventScroll: true }); if (kur != null) e.setSelectionRange(kur, kur); }
   if (geseran) $('wiz').querySelector('.wzIsi').scrollTop = geseran;
   $('wiz').querySelector('.wzIsi').addEventListener('scroll', tandaBawah, { passive: true }); tandaBawah();
@@ -1257,6 +1317,7 @@ function salah(msg, el) { W.err = msg; W.cek = false; gambar(null); const e = el
 function lanjut() {
   if (W.cek) return;
   const nm = W.key; W.err = '';
+  if (nm === 'kelas') return S.event && pickClass(S.event);
   if (nm === 'info') return keData(); // tombolnya "Setuju & Lanjut": menyetujui kebijakan
   if (nm === 'data') for (let i = 0; i < S.mode; i++) {
     const st = S.people[i], w = siapa(i);
@@ -1324,14 +1385,14 @@ function done(r) {
       h('p', { class: 'r' }, h('span', {}, '⏰'), h('span', {}, txt(c.jam) + ' WIB')),
       h('p', { class: 'r' }, h('span', {}, '📍'), lokasi),
       h('p', { class: 'r m' }, h('span', {}, '🪪'), h('span', {}, 'Jangan lupa bawa KTP/SIM ya!')),
-      h('a', { class: 'b2', href: r.calendarUrl, target: '_blank', rel: 'noopener' }, '📅 Simpan Ke Calendar')),
-    h('div', { class: 'dc1 lcT' }, mini, h('b', {}, 'Loyalty Card'),
+      h('a', { class: 'b2', href: EVENT ? txt(r.calendarUrl).replace('%20%C2%B7%20Pound.Sky', '') : r.calendarUrl, target: '_blank', rel: 'noopener' }, '📅 Simpan Ke Calendar')),
+    EVENT ? '' : h('div', { class: 'dc1 lcT' }, mini, h('b', {}, 'Loyalty Card'),
       h('span', { class: 'ts' }, n === null ? 'Stempel bertambah setiap kamu hadir'
         : n + '/10 stempel · ' + (n < 5 ? (5 - n) + ' lagi ke 50% OFF' : n < 10 ? (10 - n) + ' lagi ke FREE POUND' : 'FREE POUND!')),
       // After registering, not before: the member page is a separate page
       h('a', { class: 'b1', href: 'https://pound-sky.github.io/member/' }, 'Lihat Loyalty Card Kamu')),
     // Sky Squad WhatsApp group: a chat to Pro Ninette, who adds them by hand (a group link can be reset)
-    waSquad ? h('a', { class: 'sq', href: waSquad, target: '_blank', rel: 'noopener' }, '💬 Gabung Grup Sky Squad') : '');
+    waSquad && !EVENT ? h('a', { class: 'sq', href: waSquad, target: '_blank', rel: 'noopener' }, '💬 Gabung Grup Sky Squad') : '');
   try { localStorage.setItem('psWa', norm(S.people[0].wa)); } catch (e) { /* private mode */ }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
