@@ -1089,7 +1089,8 @@ function card(p) {
     p.tamuEvent ? h('span', { class: 'tag ots' }, '🎟️ Tamu Event') : p.baru ? h('span', { class: 'tag ots' }, '🎉 Member baru') : null].filter(Boolean);
   if (tags.length) isi.push(h('div', { class: 'tags' }, tags));
   if (p.akun === false && !p.tamuEvent && p.pid && !p.pro) isi.push(h('button', { type: 'button', class: 'btn ghost small', style: 'width:100%;margin:6px 0', onclick: () => { S.linkTerkirim.add(p.pid); psLinkMember(api, p.pid); } }, '📲 Kirim link member (belum punya akun)'));
-  if (p.tamu || p.pro || p.statusBayar === 'Diatur Ninette') isi.push(tamuBox(p));
+  // A class of several Pros shares its income: Tim Sky pays the normal price there
+  if ((p.tamu && !S.data.bersama) || p.pro || p.statusBayar === 'Diatur Ninette') isi.push(tamuBox(p));
   const bayar = h('select', { 'aria-label': 'Status bayar ' + nama });
   ['Menunggu cek', 'Lunas', 'Belum bayar', 'Pakai credit', 'Harga khusus'].concat(p.statusBayar === 'Diatur Ninette' ? ['Diatur Ninette'] : [])
     .forEach(s => bayar.append(h('option', { selected: p.statusBayar === s }, s)));

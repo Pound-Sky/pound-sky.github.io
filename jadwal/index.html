@@ -667,6 +667,7 @@ input,textarea,select,option{text-wrap:wrap}
   <div class="dlg">
     <h2 id="terimaT">Email Terima Kasih</h2>
     <p class="muted" id="terimaSub" style="margin:0"></p>
+    <div class="err" id="terimaErr" role="alert" hidden></div>
     <div id="terimaIsi"></div>
     <button class="btn ghost" type="button" style="width:100%;margin-top:12px" onclick="this.closest('dialog').close()">Tutup</button>
   </div>
@@ -1771,16 +1772,41 @@ function aksiRefund(o, aksi, b, a) {
 function bukaTerima(k) {
   $('terimaSub').textContent = k.nama + ' · ' + tglTeks(k.tgl);
   $('terimaIsi').replaceChildren(h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat…'));
-  $('terimaDlg').showModal();
+  $('terimaErr').hidden = true; $('terimaDlg').showModal();
   api('adminTerimaKasih', k.id, false).then(d => tampilTerima(k, d)).catch(e => $('terimaIsi').replaceChildren(h('div', { class: 'err' }, e.message)));
+}
+/** Errors inside the dialog (the page's own message bar sits behind it) */
+function salahTerima(m) { const e = $('terimaErr'); e.hidden = !m; e.textContent = m || ''; if (m) e.scrollIntoView({ block: 'center' }); }
+/** Box for the photographer's link: goes into the email and the member page's Riwayat */
+function kotakFoto(k, d) {
+  const f = d.foto || { url: '', sampai: '' };
+  const url = h('input', { type: 'text', id: 'fotoUrl', inputmode: 'url', placeholder: 'https://drive.google.com/…', value: f.url, autocomplete: 'off' });
+  const smp = h('input', { type: 'date', id: 'fotoSampai', value: f.sampai, min: S.d.hariIni });
+  const tambah = n => { const x = tglObj(S.d.hariIni); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  const chips = h('div', { class: 'chipPilih', style: 'margin-bottom:6px' }), P = [['7 Hari', tambah(7)], ['15 Hari', tambah(15)], ['30 Hari', tambah(30)], ['Tidak Dihapus', '']];
+  const cat = () => chips.replaceChildren(...P.map(([t, v]) => h('button', { type: 'button', 'aria-pressed': String(smp.value === v), onclick: () => { smp.value = v; cat(); } }, t)));
+  smp.onchange = cat; cat();
+  const simpan = h('button', { type: 'button', class: 'btn small', style: 'margin-top:10px', onclick: () => {
+    simpan.disabled = true; simpan.textContent = 'Menyimpan…';
+    api('adminFotoLink', k.id, url.value.trim(), url.value.trim() ? smp.value : '').then(r => { tampilTerima(k, r); ok(r.foto.url ? 'Link foto disimpan ✓ Contoh email sudah diperbarui.' : 'Link foto dihapus ✓'); })
+      .catch(e => { simpan.disabled = false; simpan.textContent = 'Simpan Link Foto'; salahTerima(e.message); });
+  } }, 'Simpan Link Foto');
+  return h('div', { class: 'ringkas', style: 'margin-top:10px' }, h('b', {}, '📸 Foto Dari Fotografer'),
+    h('div', { class: 'field' }, h('label', { for: 'fotoUrl' }, 'Link Google Drive'), url),
+    h('div', { class: 'field' }, h('label', { for: 'fotoSampai' }, 'Foto Dihapus Setelah'), chips, smp),
+    h('p', { class: 'hint' }, 'Dihitung dari hari ini, atau pilih tanggalnya sendiri. Pastikan link bisa dibuka siapa saja.'),
+    d.fotoHabis ? h('p', { class: 'hint' }, '⌛ Masa foto sudah habis, jadi link tidak tampil lagi di email dan halaman member.') : null, simpan);
 }
 function tampilTerima(k, d) {
   const b = d.belum ? h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:10px', onclick: () => {
+    if ($('fotoUrl').value.trim() !== (d.foto ? d.foto.url : '') || $('fotoUrl').value.trim() && $('fotoSampai').value !== d.foto.sampai) return salahTerima('Link foto belum disimpan. Ketuk Simpan Link Foto dulu ya.');
+    if (!(d.foto && d.foto.url) && !confirm('Link foto dari fotografer belum diisi. Email hanya dikirim sekali. Tetap kirim tanpa foto?')) return;
     if (!confirm('Kirim email ini ke ' + d.belum + ' peserta yang hadir? Pastikan semua Pro sudah setuju isinya.')) return;
     b.disabled = true; b.textContent = 'Mengirim…';
-    api('adminTerimaKasih', k.id, true).then(r => { tampilTerima(k, r); ok('💌 Email terkirim ke ' + r.terkirim + ' peserta ✓'); }).catch(e => { b.disabled = false; b.textContent = '💌 Coba Kirim Lagi'; alertErr(e); });
+    api('adminTerimaKasih', k.id, true).then(r => { tampilTerima(k, r); ok('💌 Email terkirim ke ' + r.terkirim + ' peserta ✓'); }).catch(e => { b.disabled = false; b.textContent = '💌 Coba Kirim Lagi'; salahTerima(e.message); });
   } }, '💌 Kirim Ke ' + d.belum + ' Peserta') : h('p', { style: 'font-weight:700;margin:10px 0 0' }, d.sudah ? '✓ Sudah terkirim ke ' + d.sudah + ' peserta' : 'Belum ada peserta hadir yang punya email. Isi absen dulu di menu Kelas.');
-  $('terimaIsi').replaceChildren(h('iframe', { title: 'Contoh email', sandbox: '', srcdoc: d.contoh, style: 'width:100%;height:380px;border:1.5px solid #dfe8ef;border-radius:12px;margin-top:10px;background:#fff' }),
+  salahTerima('');
+  $('terimaIsi').replaceChildren(kotakFoto(k, d), h('p', { class: 'hint', style: 'margin:12px 0 0' }, 'Contoh email:'), h('iframe', { title: 'Contoh email', sandbox: '', srcdoc: d.contoh, style: 'width:100%;height:380px;border:1.5px solid #dfe8ef;border-radius:12px;margin-top:10px;background:#fff' }),
     ...[d.kosong.length ? h('p', { class: 'hint' }, '⚠️ Profil belum lengkap (tempat ngajar atau Instagram): ' + d.kosong.join(', ') + '.') : null, b,
       d.tanpa.length ? h('p', { class: 'hint' }, 'Tanpa email: ' + d.tanpa.join(', ') + '.') : null].filter(Boolean));
 }

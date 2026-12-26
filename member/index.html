@@ -461,6 +461,8 @@ input[type=date]::-webkit-calendar-picker-indicator{margin:0;opacity:.6}
 .rwFoto:active{transform:translateY(2px);box-shadow:0 1px 0 #f0cf6e}
 .rwFoto:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
 .rwFoto.kosong{background:none;border:1.5px dashed #d8e0e7;color:#9aa8b4;font-weight:600;box-shadow:none;cursor:default}
+a.rwFoto{text-decoration:none}
+.rwBatas{font-size:11.5px;font-weight:700;color:#8a5a00}
 .rwFoto.kosong span{opacity:.6}
 .pill{display:flex;align-items:center;justify-content:center;gap:4px;height:26px;width:100%;padding:0 8px;border-radius:99px;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;border:0;box-sizing:border-box;margin:0}
 .pill.foto{background:#fff4d6;color:#8a5a00;cursor:pointer}
@@ -903,6 +905,7 @@ window.LoyaltyCard = (function () {
   <div class="dlg"><h2 id="kenT">📸 Kenangan Kelas</h2><p class="muted" id="kenSub" style="margin:-2px 0 10px"></p>
     <div class="galeri" id="kenList"></div>
     <button type="button" class="btn" id="kenSemua" hidden style="margin-top:12px">⬇️ Simpan Semua Foto</button>
+    <a class="btn ghost" id="kenLink" hidden target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:8px"></a>
     <p class="muted" id="kenProg" hidden style="text-align:center;margin:8px 0 0"></p></div>
 </dialog>
 <dialog id="lihatDlg" class="lihat" aria-label="Foto">
@@ -1612,8 +1615,11 @@ function tampil(d) {
     h('div', { class: 'rwL' },
       h('div', { class: 'rwT' }, h('b', {}, tgl(x.tgl)),
         x.hadir === 'Ngajar' ? h('span', { class: 'st pro' }, '✦ Ngajar') : x.hadir === 'Ya' ? h('span', { class: 'st ok' }, '✓ Hadir') : x.hadir === 'Tidak' ? h('span', { class: 'st no' }, 'Tidak hadir') : h('span', { class: 'st abu' }, 'Belum dicatat')),
-      h('div', { class: 'muted ell' }, x.lokasi)),
+      h('div', { class: 'muted ell' }, x.lokasi),
+      linkFoto(x) && x.link.sampai ? h('div', { class: 'rwBatas' }, '⏳ Simpan foto sebelum ' + tgl(x.link.sampai)) : null),
     x.foto ? h('button', { type: 'button', class: 'rwFoto', 'aria-label': 'Lihat foto kelas ' + tgl(x.tgl), onclick: () => bukaKenangan(x) }, h('span', { 'aria-hidden': 'true' }, '📸'), 'Lihat foto')
+      : linkFoto(x) ? h('a', { class: 'rwFoto', href: x.link.url, target: '_blank', rel: 'noopener', 'aria-label': 'Buka foto kelas ' + tgl(x.tgl) + ' dari fotografer' }, h('span', { 'aria-hidden': 'true' }, '📸'), 'Lihat foto')
+      : linkHabis(x) ? h('span', { class: 'rwFoto kosong', title: 'Masa simpan foto dari fotografer sudah habis' }, h('span', { 'aria-hidden': 'true' }, '⌛'), 'Masa habis')
       : h('span', { class: 'rwFoto kosong' }, h('span', { 'aria-hidden': 'true' }, '📷'), 'Belum ada')))
     : [h('li', { class: 'muted' }, pro ? 'Belum ada kelas yang kamu ajar.' : 'Belum ada riwayat kelas.')]));
   batasRiwayat();
@@ -1759,10 +1765,15 @@ function fotoImg(id, w, attrs) {
   };
   return img;
 }
+/** The photographer's link of this class, while it still works */
+const linkHabis = x => !!(x.link && (x.link.habis || x.link.sampai && x.link.sampai < new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10))); // also right on saved (offline) data
+const linkFoto = x => !!(x.link && !linkHabis(x) && /^https:\/\//.test(x.link.url || ''));
 let LIHAT = { ids: [], i: 0 };
 function bukaKenangan(x) {
   $('kenSub').textContent = tgl(x.tgl) + ' · ' + x.lokasi;
   $('kenList').replaceChildren(h('p', { class: 'muted', style: 'grid-column:1/-1' }, h('span', { class: 'spin' }), ' Memuat foto…'));
+  $('kenLink').hidden = !linkFoto(x);
+  if (linkFoto(x)) { $('kenLink').href = x.link.url; $('kenLink').textContent = '📁 Semua Foto Dari Fotografer' + (x.link.sampai ? ' (Sampai ' + tgl(x.link.sampai) + ')' : ''); }
   $('kenDlg').showModal();
   $('kenSemua').hidden = true; $('kenProg').hidden = true;
   api('memberKenangan', S.token, x.tgl, x.lokasi).then(ids => {

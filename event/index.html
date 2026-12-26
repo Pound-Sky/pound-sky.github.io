@@ -1263,6 +1263,7 @@ function orang(i) {
     const r = (v, s) => { const x = h('input', { type: 'radio', name: 'pn' + i, id: v ? null : 'pernah' + i, checked: st.pernahIkut === v }); x.onchange = () => { st.pernahIkut = v; }; return h('label', { class: 'choice' }, x, s); };
     out.push(h('p', { class: 'sub2' }, 'Sebelumnya pernah ikut Pound.Sky?'), h('div', { class: 'toggle', style: 'margin-top:0' }, r(false, 'Belum, ini pertama kali'), r(true, 'Pernah, tapi beda nomor')));
   } else if (L.missing.length) out.push(h('p', { class: 'hint', style: 'margin-top:12px' }, 'Lengkapi data ini sekali saja ya.'));
+  if (L.tamuBayar) out.push(h('div', { class: 'notice' }, '💙', h('span', {}, 'Kelas ini diadakan bareng Pro lain, jadi Tim Sky ikut bayar seperti biasa ya. Makasih!')));
   if (L.simpan) out.push(h('div', { class: 'loyal' }, '🎁 Hadiah ' + L.simpan + ' di loyalty card kamu tetap aman! Kelas ini diadakan bareng Pro lain, jadi hadiahnya disimpan untuk kelas reguler Pound.Sky berikutnya.'));
   isianDiri(i).forEach(f => out.push(field(i, f)));
   if (c.minuman.length) out.push(h('p', { class: 'sub2 req', id: 'minum' + i }, 'Minuman'), h('div', { class: 'chips' }, c.minuman.map(m => {
