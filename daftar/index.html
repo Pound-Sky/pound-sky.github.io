@@ -250,22 +250,48 @@ body.wz main>header,body.wz:not(.wzKelas) .fabMember{display:none!important}
 .wzJudul{font:400 29px/1.1 Anton,sans-serif;text-transform:uppercase;margin:16px 0 2px}
 .wzJudul em{font-style:normal;color:var(--accent)}
 .wzSub{margin:0 0 12px;font-size:14px;font-weight:500}
-/* Halaman event (/event/?id=): poster, info singkat, kartu Pro yang semuanya sama */
-.evKecil{margin:4px 0 0;font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--accent)}
-.evPoster{display:block;width:100%;border-radius:18px;box-shadow:0 8px 24px rgba(20,30,40,.18);margin:10px 0 12px}
-.hal .evInfo .hg{display:flex;align-items:baseline;gap:8px;margin:10px 0 0;font-size:13px;color:#5e6c78}
-.hal .evInfo .hg b{font:400 25px/1.1 Anton,sans-serif;color:#1d3d5c}
-.evH{font:400 21px/1.15 Anton,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:20px 0 10px}
-.evPro{display:grid;gap:10px;margin-bottom:12px}
-.hal .evPro .panel{margin:0;display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center}
-.evPro .ft{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#eef6fc;display:grid;place-items:center;font:400 30px Anton,sans-serif;color:#2f7fc1}
-.evPro h3{font:400 20px/1.15 Anton,sans-serif;text-transform:uppercase;margin:0}
-.evPro p{margin:3px 0 0;font-size:13px;line-height:1.4}
-.evPro .br{font-weight:800;color:#2f7fc1}
-.evPro .kt{font-style:italic}
-.evPro a{color:inherit;font-weight:700}
-.evPro .gy{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-.evPro .gy span{background:#eef6fc;border-radius:99px;padding:3px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
+/* Halaman event (/event/?id=): poster, bulatan Pro yang semuanya sama (ketuk = info), tiket. Latar = warna poster itu sendiri */
+#evLatar{position:fixed;inset:-40px;filter:blur(14px);z-index:0;background:#141414 center/cover no-repeat;pointer-events:none}
+#evLatar::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,14,26,.62),rgba(10,14,26,.4) 45%,rgba(10,14,26,.72))}
+body.evSampul main{position:relative;z-index:1}
+body.evSampul{background:#141a28;color:#fff}
+body.evSampul .wzKaki{background:none}
+body.evSampul .wzKaki::before{display:none}
+body.evSampul #foot{color:#fff;margin-top:14px}
+body.evSampul #wzTurun{display:none} /* tiketnya sudah kelihatan, tombol ini hanya menutupinya */
+body.evSampul .cname{white-space:normal;overflow:visible;text-wrap:balance}
+body.evSampul .cpro{display:none} /* Pro sudah tampil sebagai bulatan */
+body.evSampul .card .isi::before,body.evSampul .card .isi::after{background:#262c3b;box-shadow:none}
+.evAtas{display:grid;justify-items:center}
+.evPoster{all:unset;display:block;cursor:zoom-in;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1.5px rgba(255,255,255,.28)}
+.evPoster:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.evPoster img{display:block;max-width:100%;max-height:43vh;max-height:43svh;min-height:200px;object-fit:contain}
+.hal .evH{font:400 19px/1.15 Anton,sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:16px 0 10px;text-align:center}
+.evPro{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 0;margin:0 auto 16px}
+.evPro.dua{max-width:250px}
+.evPro button{all:unset;box-sizing:border-box;width:33.33%;padding:0 4px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.evPro.dua button{width:50%}
+.evPro .ft,.evKartu .ft{box-sizing:border-box;width:88px;height:88px;border-radius:50%;object-fit:cover;background:#eef6fc;display:grid;place-items:center;font:400 34px Anton,sans-serif;color:#2f7fc1;margin:0 auto;border:3px solid #fff;box-shadow:0 0 0 3px var(--ev,#ffd76a),0 8px 20px rgba(0,0,0,.3)}
+.evPro button:active .ft{transform:scale(.95)}
+.evPro button:focus-visible .ft{outline:3px solid #f0a500;outline-offset:5px}
+.evPro b{display:block;margin-top:9px;font-size:14px;line-height:1.25}
+.evPro small{display:block;font-size:12px;line-height:1.3;opacity:.85}
+#evDlg{box-sizing:border-box;width:min(340px,calc(100% - 32px));max-height:86vh;overflow:auto;border:0;border-radius:24px;padding:24px 18px 20px;text-align:center;color:#1d3d5c;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#evDlg::backdrop{background:rgba(10,14,26,.66)}
+#evDlg.gbr{width:auto;max-width:calc(100% - 16px);padding:0;background:none;box-shadow:none;border-radius:14px}
+#evDlg.gbr img{display:block;max-width:100%;max-height:86vh}
+#evDlg .x{all:unset;position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;font-weight:800;font-size:15px;color:#1d3d5c;background:#eef6fc}
+#evDlg .x:focus-visible{outline:3px solid #f0a500}
+.evKartu .ft{width:116px;height:116px}
+.evKartu h2{font:400 25px/1.15 Anton,sans-serif;text-transform:uppercase;margin:15px 0 0}
+.evKartu .br{margin:2px 0 0;font-weight:800;color:#2f7fc1}
+.evKartu .kt{margin:9px 0 0;font-style:italic}
+.evKartu .gy{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:11px}
+.evKartu .gy span{background:#eef6fc;border-radius:99px;padding:4px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+.evKartu dl{margin:14px 0 0;text-align:left;background:#f4f9fd;border-radius:14px;padding:4px 14px}
+.evKartu dl div{padding:8px 0}.evKartu dl div+div{border-top:1px solid #e0ebf4}
+.evKartu dt{font-size:11.5px;font-weight:600;color:#5e7489}.evKartu dd{margin:1px 0 0;font-size:14px;font-weight:700}
+.evKartu .ig{display:block;margin-top:14px;border-radius:12px;padding:11px;font-weight:800;text-decoration:none;color:#fff;background:#2f7fc1}
 /* 2 Info */
 .iTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .iTop .btn{flex:none;padding:9px 12px;font-size:13px;text-decoration:none}
@@ -906,27 +932,46 @@ function eventSiap(data) {
   gambar(null);
   W.pros.forEach((p, i) => api('proProfil', p.id).then(x => { W.pros[i] = Object.assign({}, p, x); if (W.key === 'kelas' && !W.selesai) gambar(null); }).catch(() => {}));
 }
+const evFoto = p => p.foto ? h('img', { class: 'ft', src: p.foto, alt: 'Foto ' + txt(p.nama) }) : h('span', { class: 'ft' }, txt(p.nama).replace(/^pro\s+/i, '').charAt(0));
+/** Pop-up on the event page: a Pro's info, or the poster in full (gbr) */
+function evBuka(isi, gbr) {
+  let d = $('evDlg');
+  if (!d) { d = h('dialog', { id: 'evDlg' }); d.onclick = e => { if (e.target === d || d.classList.contains('gbr')) d.close(); }; document.body.append(d); }
+  d.className = gbr ? 'gbr' : '';
+  d.replaceChildren(h('button', { type: 'button', class: 'x', 'aria-label': 'Tutup', onclick: () => d.close() }, '✕'), isi); d.showModal(); d.scrollTop = 0;
+}
+/** Every Pro gets the same card; where to find each one's own classes is their "Ngajar di" and Instagram */
 function kartuPro(p) {
-  const ig = txt(p.ig).replace(/^@/, '');
-  return h('div', { class: 'panel' }, p.foto ? h('img', { class: 'ft', src: p.foto, alt: 'Foto ' + txt(p.nama) }) : h('span', { class: 'ft' }, txt(p.nama).replace(/^pro\s+/i, '').charAt(0)),
-    h('div', {}, h('h3', {}, txt(p.nama)), p.brand ? h('p', { class: 'br' }, txt(p.brand)) : null,
-      p.kalimat ? h('p', { class: 'kt' }, '“' + txt(p.kalimat) + '”') : null,
-      p.sejak ? h('p', {}, '🥁 Pound Pro sejak ' + txt(p.sejak)) : null,
-      p.ngajar ? h('p', {}, '📍 ' + txt(p.ngajar)) : null,
-      ig ? h('p', {}, '📷 ', h('a', { href: 'https://instagram.com/' + encodeURIComponent(ig), target: '_blank', rel: 'noopener' }, '@' + ig)) : null,
-      p.gaya && p.gaya.length ? h('div', { class: 'gy' }, p.gaya.map(g => h('span', {}, g))) : null));
+  const ig = txt(p.ig).replace(/^@/, ''), brs = [['📍 Ngajar di', p.ngajar], ['🥁 Pound Pro sejak', p.sejak], ['🎵 Lagu andalan', p.lagu]].filter(x => x[1]);
+  return h('div', { class: 'evKartu' }, evFoto(p), h('h2', {}, txt(p.nama)), p.brand ? h('p', { class: 'br' }, txt(p.brand)) : null,
+    p.kalimat ? h('p', { class: 'kt' }, '“' + txt(p.kalimat) + '”') : null,
+    p.gaya && p.gaya.length ? h('div', { class: 'gy' }, p.gaya.map(x => h('span', {}, x))) : null,
+    brs.length ? h('dl', {}, brs.map(x => h('div', {}, h('dt', {}, x[0]), h('dd', {}, txt(x[1]))))) : null,
+    ig ? h('a', { class: 'ig', href: 'https://instagram.com/' + encodeURIComponent(ig), target: '_blank', rel: 'noopener' }, '📷 @' + ig) : null);
 }
 function halEvent() {
-  const c = S.event; if (!c) return [h('p', { class: 'evKecil' }, 'FORM PENDAFTARAN'), W.cards];
-  if (!W.poster && c.poster) { W.poster = h('img', { class: 'evPoster', src: c.poster + '=w1000', alt: 'Poster ' + className(c) }); W.poster.onerror = () => { W.poster.hidden = true; }; }
-  return [h('p', { class: 'evKecil' }, 'FORM PENDAFTARAN'), h('h1', { class: 'wzJudul', style: 'margin-top:2px' }, className(c)), W.poster,
-    h('div', { class: 'panel info evInfo' },
-      h('p', { class: 'brs' }, svgIk('kal'), h('span', {}, tglPendek(c) + ', ' + txt(c.jam) + ' WIB')),
-      h('p', { class: 'brs' }, svgIk('pin'), c.maps ? h('a', { href: c.maps, target: '_blank', rel: 'noopener' }, txt(c.lokasi) + ' ↗') : h('span', {}, txt(c.lokasi))),
-      c.dc ? h('p', { class: 'brs' }, '👕', h('span', {}, 'Dress code: ' + txt(c.dc))) : null,
-      h('p', { class: 'hg' }, h('b', {}, k(c.harga)), 'per orang', c.sisa > 0 && c.sisa <= 10 ? h('span', {}, '· Sisa ' + c.sisa + ' Slot') : null)),
-    ...(W.pros.length ? [h('h2', { class: 'evH' }, W.pros.length > 1 ? 'Kenalan Sama Para Pro' : 'Kenalan Sama Pro'), h('div', { class: 'evPro' }, W.pros.map(kartuPro))] : []),
-    W.foot];
+  const c = S.event; if (!c) return [W.cards];
+  const nama = className(c);
+  if (!W.poster && c.poster) {
+    const g = h('img', { src: c.poster + '=w1000', alt: 'Poster ' + nama });
+    W.poster = h('button', { type: 'button', class: 'evPoster', 'aria-label': 'Perbesar poster ' + nama, onclick: () => evBuka(h('img', { src: g.src, alt: 'Poster ' + nama }), true) }, g);
+    g.onerror = () => { W.poster = null; c.poster = ''; if (W.key === 'kelas' && !W.selesai) gambar(null); };
+  }
+  if (!W.cards.querySelector('.card')) renderCards();
+  return [h('div', { class: 'evAtas' }, W.poster || h('h1', { class: 'wzJudul', style: 'text-align:center' }, nama)),
+    ...(W.pros.length ? [h('h2', { class: 'evH' }, W.pros.length > 1 ? 'Kenalan Sama Para Pro' : 'Kenalan Sama Pro'),
+      // At most 3 in a row: 5 = 3 + 2, 4 = 2 + 2
+      h('div', { class: 'evPro' + (W.pros.length === 4 || W.pros.length === 2 ? ' dua' : '') }, W.pros.map((p, i) => h('button', { type: 'button', 'aria-label': 'Info ' + txt(p.nama), onclick: () => evBuka(kartuPro(W.pros[i])) }, evFoto(p), h('b', {}, txt(p.nama)), h('small', {}, txt(p.brand)))))] : []),
+    W.cards, W.foot];
+}
+/** Behind the event's first page: the poster itself, tiny, stretched and blurred, under a dark veil */
+function evLatar(on) {
+  let l = $('evLatar');
+  if (!l && on) { const c = S.event, th = theme(c.tema); l = h('div', { id: 'evLatar', 'aria-hidden': 'true' }); if (c.poster) l.style.backgroundImage = 'url("' + c.poster + '=w64")'; else l.style.background = th.dark; document.body.prepend(l); }
+  if (l) l.hidden = !on;
+  document.body.classList.toggle('evSampul', on);
+  if (on && S.event.desain === 'vip') document.body.style.setProperty('--ev', '#e3c271');
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#141a28' : '#dff0fb';
 }
 function spotSiap(data) {
   const sp = data.spot, c = sp && !sp.salah && data.classes.find(x => x.id === sp.kelasId);
@@ -1260,6 +1305,7 @@ const HAL = {
       h('p', { class: 'brs' }, svgIk('pin'), c.maps ? h('a', { href: c.maps, target: '_blank', rel: 'noopener' }, txt(c.lokasi) + ' ↗') : h('span', {}, txt(c.lokasi))),
       perks.length ? h('div', { class: 'perks' }, h('h3', {}, 'Bonus Ikut Kelas Ini'), h('p', { class: 'lead' }, 'Sudah termasuk harga kelas ' + k(c.harga)),
         perks.map(p => h('div', { class: 'perk' }, ikonEl(p[0]), h('span', {}, p[1], p[2] ? h('small', {}, p[2].split(', ').map((x, j, l) => [h('span', { class: 'nw' }, x + (j < l.length - 1 ? ',' : '')), ' ']).flat()) : null)))) : null,
+      EVENT && c.dc ? h('p', { class: 'brs' }, '👕', h('span', {}, 'Dress code: ' + txt(c.dc))) : null,
       c.catatan ? h('div', { class: 'bag' }, h('h3', {}, 'Catatan Kelas'), h('p', {}, txt(c.catatan))) : null,
       h('div', { class: 'bag' }, h('h3', {}, 'Wajib Dibawa'), daftar(S.data.wajib)),
       h('div', { class: 'bag' }, h('h3', {}, 'Disarankan Bawa'), daftar([c.matras ? 'Matras pribadi, atau sewa ' + k(c.matras) : null, ...S.data.saran.filter(x => !(c.matras && /matras/i.test(x)))].filter(Boolean))));
@@ -1279,6 +1325,7 @@ function gambar(mundur) {
   const fok = mundur === null && document.activeElement && document.activeElement.id && $('wiz').contains(document.activeElement) && document.activeElement.tagName === 'INPUT' ? document.activeElement : null;
   const kur = fok && /^(text|tel)$/.test(fok.type) ? fok.selectionStart : null;
   $('gudang').append(W.cards, W.pay, W.foot);
+  if (EVENT) evLatar(sampul && !!S.event);
   document.body.classList.toggle('wzKelas', nm === 'kelas');
   const back = h('button', { type: 'button', class: 'wzBack', 'aria-label': 'Kembali', onclick: () => geser(-1) }); back.innerHTML = KIRI;
   const hal = h('div', { class: 'hal', 'data-hal': W.key }); hal.append(...[HAL[nm]()].flat().filter(Boolean));
