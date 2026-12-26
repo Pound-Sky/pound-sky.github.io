@@ -278,15 +278,16 @@ body.evSampul .card .isi::before,body.evSampul .card .isi::after{background:#262
 /* Ada sponsor: poster sedikit lebih kecil supaya bagian sponsornya sudah mengintip di layar pertama */
 .evAtas.spon .evPoster img{max-height:35vh;max-height:35svh}
 .evAtas.spon~.evPro{margin:15px auto 13px}
-/* Sponsor event: logo melayang di kotak putih (logo gelap tetap terbaca di latar poster) */
+/* Sponsor event: logo kecil melayang tanpa kotak, seperti di halaman utama. Kecil saja: ini acara para Pro, bukan acara sponsor */
 .evSpon{margin:14px 0 4px;text-align:center}
-.evSpon h3{margin:16px 0 0}.evSpon h3:first-child{margin-top:0}
-.evSpon h3{font-size:13px;font-weight:800;line-height:1.3;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
-.evSpon .br{display:flex;justify-content:center;gap:10px;margin-top:12px}
-.evSpon .lg{box-sizing:border-box;width:var(--l);height:calc(var(--l)*.64);padding:calc(var(--l)*.075);border-radius:calc(var(--l)*.13);background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.3);animation:evTerbang calc(3.6s + var(--i)*.23s) ease-in-out calc(var(--i)*-.9s) infinite alternate}
-.evSpon img{display:block;width:100%;height:100%;object-fit:contain}
-@keyframes evTerbang{from{transform:translateY(3px) rotate(-.6deg)}to{transform:translateY(-5px) rotate(.6deg)}}
-@media(prefers-reduced-motion:reduce){.evSpon .lg{animation:none}}
+.evSpon h3{margin:0;font-size:11.5px;font-weight:700;line-height:1.3;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.evSpon .br{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:11px}
+.evSpon img{display:block;flex:0 1 auto;min-width:0;max-width:84px;height:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.22));animation:evTerbang calc(3.6s + var(--i)*.23s) ease-in-out calc(var(--i)*-.9s) infinite alternate}
+.evSpon img.penuh{border-radius:7px}
+.evSpon img.terang{filter:drop-shadow(0 0 .7px #fff) drop-shadow(0 0 .7px #fff) drop-shadow(0 0 5px rgba(255,255,255,.55))}
+.evSpon img.gelap{filter:drop-shadow(0 0 .7px rgba(0,0,0,.75)) drop-shadow(0 1px 4px rgba(0,0,0,.45))}
+@keyframes evTerbang{from{transform:translateY(2px) rotate(-.6deg)}to{transform:translateY(-3px) rotate(.6deg)}}
+@media(prefers-reduced-motion:reduce){.evSpon img{animation:none}}
 #evDlg{box-sizing:border-box;width:min(340px,calc(100% - 32px));max-height:86vh;overflow:auto;border:0;border-radius:24px;padding:24px 18px 20px;text-align:center;color:#1d3d5c;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 #evDlg::backdrop{background:rgba(10,14,26,.66)}
 #evDlg.gbr{width:auto;max-width:calc(100% - 16px);padding:0;background:none;box-shadow:none;border-radius:14px}
@@ -984,23 +985,51 @@ function kartuPro(p) {
     brs.length ? h('dl', {}, brs.map(x => h('div', {}, h('dt', {}, x[0]), h('dd', {}, txt(x[1]))))) : null,
     ig ? h('a', { class: 'ig', href: 'https://instagram.com/' + encodeURIComponent(ig), target: '_blank', rel: 'noopener' }, '📷 @' + ig) : null);
 }
-/** The sponsors of this event only, with the same tiers as Detail Event on the member page. Nothing is drawn when there are none. */
-function evSponsor(list) {
-  list = (list || []).filter(x => x.logo); if (!list.length) return null;
-  const kotak = h('section', { class: 'evSpon', 'aria-label': 'Sponsor event' }); let i = 0;
-  const baris = (isi, lebar, maks) => { // rows as even as possible: 4 = 2 + 2, 5 = 3 + 2
-    const n = Math.ceil(isi.length / maks), out = []; let a = 0;
-    for (let r = 0; r < n; r++) { const q = Math.ceil((isi.length - a) / (n - r)); out.push(isi.slice(a, a += q)); }
-    return out.map(b => h('div', { class: 'br' }, b.map(x => {
-      const im = h('img', { alt: txt(x.nama) }), el = h('div', { class: 'lg', style: '--l:' + lebar + 'px;--i:' + i++ }, im), asli = txt(x.logo);
-      im.onerror = () => { if (im.src !== asli) { im.src = asli; return; } const br = el.parentNode; el.remove(); if (br && !br.children.length) br.remove(); if (!kotak.querySelector('img')) kotak.remove(); };
-      im.src = asli.replace(/=[sw]\d+$/, '=w480-rw'); return el; })));
-  };
-  const t = k => list.filter(x => x.t === k), bagian = (judul, ...b) => { b = b.flat(); if (b.length) kotak.append(h('h3', {}, judul), ...b); };
-  bagian('Dipersembahkan Oleh', baris(t('1'), 148, 2));
-  bagian('Didukung Oleh', baris(t('2'), 102, 3), baris(t('3'), 84, 3));
-  bagian('Sponsor', baris(t('fb'), 74, 4));
+/**
+ * The sponsors of this event only: small logos without a box under one heading, Tingkat 1 first and slightly bigger.
+ * Nothing is drawn when there are none. gelap = the page behind them is dark.
+ */
+function evSponsor(list, gelap) {
+  const T = { 1: 38, 2: 31, 3: 28, fb: 26 }, ur = Object.keys(T);
+  list = (list || []).filter(x => x.logo).map(x => Object.assign({}, x, { t: T[x.t] ? String(x.t) : '2' })).sort((a, b) => ur.indexOf(a.t) - ur.indexOf(b.t));
+  if (!list.length) return null;
+  const kotak = h('section', { class: 'evSpon', 'aria-label': 'Sponsor event' }, h('h3', {}, 'Didukung Oleh')), n = Math.ceil(list.length / 4);
+  for (let r = 0, a = 0; r < n; r++) { // at most 4 in a row, rows as even as possible: 5 = 3 + 2
+    const q = Math.ceil((list.length - a) / (n - r));
+    kotak.append(h('div', { class: 'br' }, list.slice(a, a + q).map((x, j) => {
+      const im = h('img', { alt: txt(x.nama), style: '--i:' + (a + j) }), asli = txt(x.logo), L = T[x.t]; let siap = false;
+      im.onload = () => { // same area for every shape, so a long wordmark is not bigger than a square logo
+        const k = im.naturalWidth / im.naturalHeight || 1; im.style.width = Math.round(Math.min(L, L * Math.sqrt(1.6 / k)) * k) + 'px'; // the height follows, also when a full row shrinks
+        if (!siap) { siap = true; logoRapi(im, gelap); } };
+      im.onerror = () => { if (im.crossOrigin) { im.removeAttribute('crossorigin'); im.src = asli; return; }
+        const br = im.parentNode; im.remove(); if (br && !br.children.length) br.remove(); if (!kotak.querySelector('img')) kotak.remove(); };
+      im.crossOrigin = 'anonymous'; im.src = asli.replace(/=[sw]\d+$/, '=w480-rw'); return im; })));
+    a += q;
+  }
   return kotak;
+}
+/** Takes a white background (it would look like a box) and empty space off a logo, and gives a logo that is too close to the page's colour a thin glow. */
+function logoRapi(im, gelap) {
+  try {
+    const s = Math.min(1, 480 / im.naturalWidth), w = Math.max(1, Math.round(im.naturalWidth * s)), t = Math.max(1, Math.round(im.naturalHeight * s));
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = t; x.drawImage(im, 0, 0, w, t);
+    const g = x.getImageData(0, 0, w, t), d = g.data, putih = i => d[i + 3] > 200 && d[i] > 236 && d[i + 1] > 236 && d[i + 2] > 236;
+    const pojok = [0, w - 1, (t - 1) * w, t * w - 1].map(i => i * 4), padat = pojok.every(i => d[i + 3] > 250);
+    if (pojok.every(putih)) {
+      const antre = []; for (let i = 0; i < w; i++) antre.push(i, (t - 1) * w + i); for (let i = 0; i < t; i++) antre.push(i * w, i * w + w - 1);
+      while (antre.length) { const p = antre.pop(); if (!putih(p * 4)) continue; d[p * 4 + 3] = 0; const k = p % w;
+        if (k) antre.push(p - 1); if (k < w - 1) antre.push(p + 1); if (p >= w) antre.push(p - w); if (p < (t - 1) * w) antre.push(p + w); }
+      x.putImageData(g, 0, 0);
+    } else if (padat) { im.classList.add('penuh'); return; } // its own coloured background belongs to the brand
+    // Empty space around a logo would make it look smaller than the others
+    let a = w, b = -1, e = t, f = -1;
+    for (let i = 0; i < w * t; i++) if (d[i * 4 + 3] > 16) { const k = i % w, l = (i - k) / w; if (k < a) a = k; if (k > b) b = k; if (l < e) e = l; if (l > f) f = l; }
+    if (b < 0) return;
+    const o = document.createElement('canvas'); o.width = b - a + 1; o.height = f - e + 1; o.getContext('2d').drawImage(c, -a, -e); im.src = o.toDataURL();
+    let n = 0, mirip = 0;
+    for (let i = 0; i < d.length; i += 16) if (d[i + 3] > 128) { const l = .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]; n++; if (gelap ? l < 95 : l > 205) mirip++; }
+    if (mirip > n * .3) im.classList.add(gelap ? 'terang' : 'gelap');
+  } catch (e) { if (gelap) im.classList.add('terang'); }
 }
 function halEvent() {
   const c = S.event; if (!c) return [W.cards];
@@ -1016,7 +1045,7 @@ function halEvent() {
     ...(W.pros.length ? [
       // At most 3 in a row: 5 = 3 + 2, 4 = 2 + 2
       h('div', { class: 'evPro' + (W.pros.length === 4 || W.pros.length === 2 ? ' dua' : '') }, W.pros.map((p, i) => h('button', { type: 'button', 'aria-label': 'Info ' + txt(p.nama), onclick: () => evBuka(kartuPro(W.pros[i])) }, evFoto(p), h('b', {}, txt(p.nama)), h('small', {}, txt(p.brand)))))] : []),
-    W.cards, evSponsor(c.sponsor), W.foot];
+    W.cards, evSponsor(c.sponsor, true), W.foot];
 }
 /** The event form wears the theme Ninette picked in Jadwal Kelas: page colour, text, buttons. (The normal form stays Biru Langit.) */
 const EV_HAL = { 'Biru Langit': '#dff0fb', 'Hijau': '#3f7a46', 'Ungu': '#e4ddf9', 'Kuning-Hitam': '#141414', 'Pink Peach': '#ffdde1', 'Toska': '#1f7f74', 'Navy Lime': '#1b2946', 'Oranye Senja': '#ffd3a6' };
@@ -1499,7 +1528,7 @@ function done(r) {
       h('p', { class: 'r' }, h('span', {}, '📍'), lokasi),
       h('p', { class: 'r m' }, h('span', {}, '🪪'), h('span', {}, 'Jangan lupa bawa KTP/SIM ya!')),
       h('a', { class: 'b2', href: EVENT ? txt(r.calendarUrl).replace('%20%C2%B7%20Pound.Sky', '') : r.calendarUrl, target: '_blank', rel: 'noopener' }, '📅 Simpan Ke Calendar')),
-    c.jenis === 'Event' && evSponsor(c.sponsor) || '',
+    c.jenis === 'Event' && evSponsor(c.sponsor, EVENT && ['Kuning-Hitam', 'Navy Lime', 'Hijau', 'Toska'].includes(c.tema)) || '',
     EVENT ? '' : h('div', { class: 'dc1 lcT' }, mini, h('b', {}, 'Loyalty Card'),
       h('span', { class: 'ts' }, n === null ? 'Stempel bertambah setiap kamu hadir'
         : n + '/10 stempel · ' + (n < 5 ? (5 - n) + ' lagi ke 50% OFF' : n < 10 ? (10 - n) + ' lagi ke FREE POUND' : 'FREE POUND!')),
