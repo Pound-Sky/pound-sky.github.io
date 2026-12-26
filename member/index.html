@@ -1601,6 +1601,7 @@ function tampil(d) {
   const b = d.berikut;
   $('reward').hidden = !(b && b.hadiah);
   if (b && b.hadiah) $('reward').textContent = '🎁 ' + (d.nanti.length ? 'Kelas berikutnya (' + tgl(d.nanti[0].tgl) + ')' : 'Kelas berikutnya yang kamu ikuti') + ' adalah kelas ke-' + b.ke + ' di kartumu: ' + b.hadiah + '!';
+  else if (b && b.simpan) { $('reward').hidden = false; $('reward').textContent = '🎁 Hadiah ' + b.simpan + ' kamu aman! Kelas ' + tgl(d.nanti[0].tgl) + ' diadakan bareng Pro lain, jadi hadiahnya disimpan untuk kelas reguler Pound.Sky berikutnya.'; }
   S.me = d; lkKartu(d); renderBuka(); renderKomunitas();
   if (!document.querySelector('.tabp[data-tab=kelas]').hidden) setTimeout(muatCuplikan, 0);
   $('myAv').replaceChildren(avatar(pro ? pro.foto : d.profil && d.profil.foto, pro ? pro.nama.replace(/^pro\s+/i, '') : d.panggilan || d.nama, 84));

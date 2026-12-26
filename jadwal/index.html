@@ -663,6 +663,14 @@ input,textarea,select,option{text-wrap:wrap}
 </dialog>
 
 <!-- Tell the registered poses about a change -->
+<dialog id="terimaDlg" aria-labelledby="terimaT">
+  <div class="dlg">
+    <h2 id="terimaT">Email Terima Kasih</h2>
+    <p class="muted" id="terimaSub" style="margin:0"></p>
+    <div id="terimaIsi"></div>
+    <button class="btn ghost" type="button" style="width:100%;margin-top:12px" onclick="this.closest('dialog').close()">Tutup</button>
+  </div>
+</dialog>
 <dialog id="kabarDlg" aria-labelledby="kabarT">
   <div class="dlg">
     <h2 id="kabarT">Kabari Pendaftar</h2>
@@ -1155,6 +1163,7 @@ function kartu(k, lewat) {
         !mati ? h('a', { class: 'btn small ghost', href: '../poster/?kelas=' + encodeURIComponent(k.id) }, '🖼️ Poster') : null,
         !mati && !lewat && k.status === 'Buka' ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => salinLink(k) }, '🔗 Link Daftar') : null,
         !mati && !lewat && k.status === 'Buka' && (k.jenis === 'Event' || (k.pro || []).length > 1) ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => salinLink(k, true) }, '🎟️ Link Event') : null,
+        lewat && !mati && k.jenis === 'Event' && (k.pro || []).length > 1 ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => bukaTerima(k) }, '💌 Email Terima Kasih') : null,
         kuota && pct >= 80 && !mati && !lewat ? h('button', { type: 'button', class: 'btn small' + (pct >= 100 ? '' : ' ghost'), onclick: () => bukaSlot(k) }, '＋ Slot Tambahan') : null,
         rutin && !mati && !lewat ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => bukaLibur(k) }, '🌴 Libur') : null,
         k.status === 'Libur' ? null : lebih)));
@@ -1756,6 +1765,24 @@ function aksiRefund(o, aksi, b, a) {
     tampilRefund(d); ok(aksi === 'refund' ? 'Refund ' + o.nama + ' dicatat ✓' : o.nama + ' dipindah ke ' + tglTeks(a.tgl) + ' ✓');
     api('adminJadwal').then(x => { S.d = x; render(); }).catch(() => {});
   }).catch(e => { b.disabled = false; alertErr(e); });
+}
+
+/* ---------- Thank-you email after an Event of several Pros: preview first, sent only by this button ---------- */
+function bukaTerima(k) {
+  $('terimaSub').textContent = k.nama + ' · ' + tglTeks(k.tgl);
+  $('terimaIsi').replaceChildren(h('p', { class: 'muted' }, h('span', { class: 'spin' }), ' Memuat…'));
+  $('terimaDlg').showModal();
+  api('adminTerimaKasih', k.id, false).then(d => tampilTerima(k, d)).catch(e => $('terimaIsi').replaceChildren(h('div', { class: 'err' }, e.message)));
+}
+function tampilTerima(k, d) {
+  const b = d.belum ? h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:10px', onclick: () => {
+    if (!confirm('Kirim email ini ke ' + d.belum + ' peserta yang hadir? Pastikan semua Pro sudah setuju isinya.')) return;
+    b.disabled = true; b.textContent = 'Mengirim…';
+    api('adminTerimaKasih', k.id, true).then(r => { tampilTerima(k, r); ok('💌 Email terkirim ke ' + r.terkirim + ' peserta ✓'); }).catch(e => { b.disabled = false; b.textContent = '💌 Coba Kirim Lagi'; alertErr(e); });
+  } }, '💌 Kirim Ke ' + d.belum + ' Peserta') : h('p', { style: 'font-weight:700;margin:10px 0 0' }, d.sudah ? '✓ Sudah terkirim ke ' + d.sudah + ' peserta' : 'Belum ada peserta hadir yang punya email. Isi absen dulu di menu Kelas.');
+  $('terimaIsi').replaceChildren(h('iframe', { title: 'Contoh email', sandbox: '', srcdoc: d.contoh, style: 'width:100%;height:380px;border:1.5px solid #dfe8ef;border-radius:12px;margin-top:10px;background:#fff' }),
+    ...[d.kosong.length ? h('p', { class: 'hint' }, '⚠️ Profil belum lengkap (tempat ngajar atau Instagram): ' + d.kosong.join(', ') + '.') : null, b,
+      d.tanpa.length ? h('p', { class: 'hint' }, 'Tanpa email: ' + d.tanpa.join(', ') + '.') : null].filter(Boolean));
 }
 
 /* ---------- Tell registered poses (WhatsApp, one by one) ---------- */

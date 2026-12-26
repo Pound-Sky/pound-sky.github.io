@@ -708,7 +708,8 @@ const FILTERS = [
   ['baru', 'Baru 1x ikut', p => p.baru],
   ['setia', 'Setia (5x+)', p => p.hadir >= 5],
   ['tamu', '💙 Tim Sky', p => p.tamu],
-  ['akun', '📱 Belum punya akun member', p => p.akun === false && p.hadir > 0]
+  ['akun', '📱 Belum punya akun member', p => p.akun === false && p.hadir > 0 && !p.tamuEvent],
+  ['tevent', '🎟️ Tamu Event', p => p.tamuEvent]
 ];
 function render() {
   const ultahMinggu = S.list.filter(p => p.ultah === 'minggu').length;
@@ -748,6 +749,7 @@ function card(p) {
       p.ultah ? h('span', { class: 'tag bday' }, '🎂 ' + tgl(p.lahir, false) + (p.ultah === 'minggu' ? ' · minggu ini' : '')) : null,
       p.baru ? h('span', { class: 'tag new' }, 'Baru') : null,
       p.tamu ? h('span', { class: 'tag', style: 'background:#e3f0fb;color:#1d5a8f' }, '💙 Tim Sky') : null,
+      p.tamuEvent ? h('span', { class: 'tag', style: 'background:#fff3d6;color:#7a4b00' }, '🎟️ Tamu Event') : null,
       p.akun ? h('span', { class: 'tag', style: 'background:#eef0fb;color:#3b3f8f' }, '📱 Member') : null,
       p.terakhir ? h('span', { class: 'tag' + (p.lama ? ' warn' : '') }, (p.terakhir > S.today ? 'Sudah daftar ' : 'Terakhir ') + tgl(p.terakhir) + (p.lama ? ' · ' + p.absen + ' hari' : '')) : null,
       null));

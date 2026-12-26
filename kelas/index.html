@@ -991,7 +991,7 @@ function render() {
 S.linkTerkirim = new Set();
 function renderAkun() {
   const box = $('akunbox');
-  const list = S.data.people.filter(p => p.akun === false && p.pid && !p.pro && p.hadir === 'Ya' && /^08/.test(String(p.wa).replace(/\D/g, '')))
+  const list = S.data.people.filter(p => p.akun === false && !p.tamuEvent && p.pid && !p.pro && p.hadir === 'Ya' && /^08/.test(String(p.wa).replace(/\D/g, '')))
     .sort((a, b) => txt(a.panggilan || a.nama).localeCompare(txt(b.panggilan || b.nama)));
   box.hidden = !list.length;
   if (!list.length) return 0;
@@ -1085,9 +1085,10 @@ function card(p) {
     p.loyalty && p.loyalty.hadiah ? h('span', { class: 'tag reward' }, '🎁 Kelas ke-' + p.loyalty.ke + ' · ' + p.loyalty.hadiah) : null,
     p.pro ? h('span', { class: 'tag pro' }, '✦ ' + p.pro.nama + ' · ' + p.pro.brand) : null,
     p.tamu ? h('span', { class: 'tag tamu' }, '💙 Tim Sky') : null,
-    p.baru ? h('span', { class: 'tag ots' }, '🎉 Member baru') : null].filter(Boolean);
+    p.loyalty && p.loyalty.simpan ? h('span', { class: 'tag reward' }, '🎁 ' + p.loyalty.simpan + ' disimpan untuk kelas reguler berikutnya') : null,
+    p.tamuEvent ? h('span', { class: 'tag ots' }, '🎟️ Tamu Event') : p.baru ? h('span', { class: 'tag ots' }, '🎉 Member baru') : null].filter(Boolean);
   if (tags.length) isi.push(h('div', { class: 'tags' }, tags));
-  if (p.akun === false && p.pid && !p.pro) isi.push(h('button', { type: 'button', class: 'btn ghost small', style: 'width:100%;margin:6px 0', onclick: () => { S.linkTerkirim.add(p.pid); psLinkMember(api, p.pid); } }, '📲 Kirim link member (belum punya akun)'));
+  if (p.akun === false && !p.tamuEvent && p.pid && !p.pro) isi.push(h('button', { type: 'button', class: 'btn ghost small', style: 'width:100%;margin:6px 0', onclick: () => { S.linkTerkirim.add(p.pid); psLinkMember(api, p.pid); } }, '📲 Kirim link member (belum punya akun)'));
   if (p.tamu || p.pro || p.statusBayar === 'Diatur Ninette') isi.push(tamuBox(p));
   const bayar = h('select', { 'aria-label': 'Status bayar ' + nama });
   ['Menunggu cek', 'Lunas', 'Belum bayar', 'Pakai credit', 'Harga khusus'].concat(p.statusBayar === 'Diatur Ninette' ? ['Diatur Ninette'] : [])
@@ -1361,7 +1362,7 @@ $('oCek').onclick = () => {
     S.found = r.status === 'found';
     $('oFound').hidden = !S.found; $('oNew').hidden = S.found;
     S.loyalty = S.found ? r.loyalty || null : null;
-    if (S.found) $('oFound').textContent = '✓ Member: ' + r.panggilan + (S.loyalty ? ' · 🎁 kelas ke-' + S.loyalty.ke + ' (' + S.loyalty.hadiah + ')' : '');
+    if (S.found) $('oFound').textContent = '✓ Member: ' + r.panggilan + (S.loyalty ? ' · 🎁 kelas ke-' + S.loyalty.ke + ' (' + S.loyalty.hadiah + ')' : r.simpan ? ' · 🎁 ' + r.simpan + ' disimpan untuk kelas reguler berikutnya' : '');
     otsTotal();
     $('oMore').hidden = false; $('oSimpan').disabled = false;
     if (!S.found) $('oNama').focus();

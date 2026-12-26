@@ -171,9 +171,9 @@ input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px color-
 .done .dc1 .k{margin:10px 0 8px;font-weight:800;font-size:18px}
 .done .dc1 .r{display:flex;gap:8px;align-items:baseline;margin:5px 0 0;font-size:14px;color:#34495a}
 .done .dc1 .r.m{color:#6b7b89;font-size:13.5px}
-.done .dc1 .lok{color:#2f7fc1;text-decoration:none;display:inline-flex;gap:5px;align-items:baseline}
+.done .dc1 .lok{color:var(--deep);text-decoration:none;display:inline-flex;gap:5px;align-items:baseline}
 .done .dc1 .lok .nm{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}.done .dc1 .lok .up{font-size:12px}
-.done .dc1 .b2{display:block;text-align:center;margin-top:14px;border:2px solid #2f7fc1;color:#2f7fc1;font-weight:800;font-size:14.5px;border-radius:14px;padding:11px;text-decoration:none}
+.done .dc1 .b2{display:block;text-align:center;margin-top:14px;border:2px solid var(--deep);color:var(--deep);font-weight:800;font-size:14.5px;border-radius:14px;padding:11px;text-decoration:none}
 .done .lcT{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:18px 16px 16px}
 .done .lcT>b{font-size:15px}.done .lcT .ts{font-size:12.5px;color:#6b7b89}
 .done .lcT .b1{display:block;align-self:stretch;margin-top:14px;background:#2f7fc1;color:#fff;font-weight:800;font-size:14.5px;border-radius:14px;padding:12px;text-decoration:none}
@@ -213,7 +213,7 @@ input,textarea,select,option{text-wrap:wrap}
 .nw{white-space:nowrap}
 /* FORM PER HALAMAN */
 /* Satu warna rata dari atas sampai bawah: bilah browser, kepala, isi, dan kaki menyatu tanpa garis */
-html,body.wz,body.wzs{background:#dff0fb}
+html,body.wz,body.wzs{background:var(--hal,#dff0fb)}
 html{overscroll-behavior:none}
 .wzIsi.muat{overflow:hidden;touch-action:none} /* isinya muat satu layar: tidak bisa digeser */
 /* Layar dikunci (fixed): hanya .wzIsi yang bisa digeser, halamannya sendiri tidak pernah ikut turun */
@@ -266,8 +266,7 @@ body.evSampul .card .isi::before,body.evSampul .card .isi::after{background:#262
 .evPoster{all:unset;display:block;cursor:zoom-in;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1.5px rgba(255,255,255,.28)}
 .evPoster:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
 .evPoster img{display:block;max-width:100%;max-height:43vh;max-height:43svh;min-height:200px;object-fit:contain}
-.hal .evH{font:400 19px/1.15 Anton,sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:16px 0 10px;text-align:center}
-.evPro{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 0;margin:0 auto 16px}
+.evPro{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 0;margin:20px auto 18px}
 .evPro.dua{max-width:250px}
 .evPro button{all:unset;box-sizing:border-box;width:33.33%;padding:0 4px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .evPro.dua button{width:50%}
@@ -284,14 +283,16 @@ body.evSampul .card .isi::before,body.evSampul .card .isi::after{background:#262
 #evDlg .x:focus-visible{outline:3px solid #f0a500}
 .evKartu .ft{width:116px;height:116px}
 .evKartu h2{font:400 25px/1.15 Anton,sans-serif;text-transform:uppercase;margin:15px 0 0}
-.evKartu .br{margin:2px 0 0;font-weight:800;color:#2f7fc1}
+.evKartu .br{margin:2px 0 0;font-weight:800;color:var(--script)}
 .evKartu .kt{margin:9px 0 0;font-style:italic}
 .evKartu .gy{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:11px}
 .evKartu .gy span{background:#eef6fc;border-radius:99px;padding:4px 11px;font-size:12px;font-weight:700;white-space:nowrap}
 .evKartu dl{margin:14px 0 0;text-align:left;background:#f4f9fd;border-radius:14px;padding:4px 14px}
 .evKartu dl div{padding:8px 0}.evKartu dl div+div{border-top:1px solid #e0ebf4}
 .evKartu dt{font-size:11.5px;font-weight:600;color:#5e7489}.evKartu dd{margin:1px 0 0;font-size:14px;font-weight:700}
-.evKartu .ig{display:block;margin-top:14px;border-radius:12px;padding:11px;font-weight:800;text-decoration:none;color:#fff;background:#2f7fc1}
+.evKartu .ig{display:block;margin-top:14px;border-radius:12px;padding:11px;font-weight:800;text-decoration:none;color:var(--primary-ink);background:var(--primary)}
+body.evHal #wzTurun{background:var(--primary);color:var(--primary-ink)}
+.evForm{margin:12px 6px 4px;text-align:center;font-size:12.5px;line-height:1.45;opacity:.85}
 /* 2 Info */
 .iTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .iTop .btn{flex:none;padding:9px 12px;font-size:13px;text-decoration:none}
@@ -439,12 +440,12 @@ body.wzs header .brand,body.wzs header .tagline{white-space:nowrap}
 .hal #foot{margin-top:18px}
 body.wzs .done .dc1 .r.m{font-size:14px;color:#34495a}
 /* Isi yang digeser memudar ke warna latar (bukan mask: di iPhone mask membuat area geser blur/kosong) */
-.wzTop{position:relative;z-index:2;background:#dff0fb;padding-bottom:6px}
+.wzTop{position:relative;z-index:2;background:var(--hal,#dff0fb);padding-bottom:6px}
 .wzTop::after,.wzKaki::before{content:"";position:absolute;left:0;right:0;height:14px;pointer-events:none}
-.wzTop::after{top:100%;background:linear-gradient(#dff0fb,rgba(223,240,251,0))}
-.wzKaki{z-index:2;background:#dff0fb}
+.wzTop::after{top:100%;background:linear-gradient(var(--hal,#dff0fb),color-mix(in srgb,var(--hal,#dff0fb) 0%,transparent))}
+.wzKaki{z-index:2;background:var(--hal,#dff0fb)}
 .wzTop,.wzKaki{touch-action:none}
-.wzKaki::before{bottom:100%;background:linear-gradient(rgba(223,240,251,0),#dff0fb)}
+.wzKaki::before{bottom:100%;background:linear-gradient(color-mix(in srgb,var(--hal,#dff0fb) 0%,transparent),var(--hal,#dff0fb))}
 .wz .hal .panel{box-shadow:0 2px 10px rgba(20,60,100,.07)}
 </style>
 <style>@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}</style>
@@ -924,7 +925,7 @@ if (EVENT) $('fabMember').remove();
 function eventSiap(data) {
   const c = data.classes.find(x => x.id === EVENT);
   if (!c) return $('cards').replaceChildren(h('div', { class: 'notice', id: 'eventSalah' }, '🎟️', h('span', {}, 'Pendaftaran event ini belum dibuka atau sudah ditutup.')));
-  data.classes = [c]; data.libur = []; data.segera = []; S.event = c; document.title = 'Daftar ' + className(c);
+  data.classes = [c]; data.libur = []; data.segera = []; S.event = c; evTema(c.tema); document.title = 'Daftar ' + className(c);
   const wa = txt(data.waAdmin).replace(/\D/g, '').replace(/^62/, '').replace(/^0/, '');
   $('foot').replaceChildren(...(wa ? ['Ada pertanyaan? ', h('a', { href: 'https://wa.me/62' + wa + '?text=' + encodeURIComponent('Halo Admin! Aku mau tanya soal ' + className(c) + '.'), target: '_blank', rel: 'noopener' }, 'Chat Admin Pendaftaran')] : []));
   // Same order for everyone: by name
@@ -959,10 +960,16 @@ function halEvent() {
   }
   if (!W.cards.querySelector('.card')) renderCards();
   return [h('div', { class: 'evAtas' }, W.poster || h('h1', { class: 'wzJudul', style: 'text-align:center' }, nama)),
-    ...(W.pros.length ? [h('h2', { class: 'evH' }, W.pros.length > 1 ? 'Kenalan Sama Para Pro' : 'Kenalan Sama Pro'),
+    ...(W.pros.length ? [
       // At most 3 in a row: 5 = 3 + 2, 4 = 2 + 2
       h('div', { class: 'evPro' + (W.pros.length === 4 || W.pros.length === 2 ? ' dua' : '') }, W.pros.map((p, i) => h('button', { type: 'button', 'aria-label': 'Info ' + txt(p.nama), onclick: () => evBuka(kartuPro(W.pros[i])) }, evFoto(p), h('b', {}, txt(p.nama)), h('small', {}, txt(p.brand)))))] : []),
     W.cards, W.foot];
+}
+/** The event form wears the theme Ninette picked in Jadwal Kelas: page colour, text, buttons. (The normal form stays Biru Langit.) */
+const EV_HAL = { 'Biru Langit': '#dff0fb', 'Hijau': '#3f7a46', 'Ungu': '#e4ddf9', 'Kuning-Hitam': '#141414', 'Pink Peach': '#ffdde1', 'Toska': '#1f7f74', 'Navy Lime': '#1b2946', 'Oranye Senja': '#ffd3a6' };
+function evTema(nama) {
+  if (!EV_HAL[nama]) nama = 'Biru Langit';
+  applyTheme(nama); document.documentElement.style.setProperty('--hal', EV_HAL[nama]); W.halWarna = EV_HAL[nama]; document.body.classList.add('evHal');
 }
 /** Behind the event's first page: the poster itself, tiny, stretched and blurred, under a dark veil */
 function evLatar(on) {
@@ -971,7 +978,7 @@ function evLatar(on) {
   if (l) l.hidden = !on;
   document.body.classList.toggle('evSampul', on);
   if (on && S.event.desain === 'vip') document.body.style.setProperty('--ev', '#e3c271');
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#141a28' : '#dff0fb';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#141a28' : W.halWarna;
 }
 function spotSiap(data) {
   const sp = data.spot, c = sp && !sp.salah && data.classes.find(x => x.id === sp.kelasId);
@@ -1132,7 +1139,7 @@ function field(i, f) {
   inp.addEventListener('input', () => { st[f] = inp.value; inp.classList.remove('invalid'); });
   const hint = f === 'nama' && st.lookup && st.lookup.status === 'found'
     ? 'Nama kamu di data kami belum lengkap. Tulis sesuai KTP ya. Kalau di KTP memang satu kata, tulis satu kata saja.'
-    : EVENT && f === 'lahir' ? 'Untuk data peserta, disimpan admin pendaftaran (Pound.Sky). Tidak ditampilkan ke orang lain.' : F.hint;
+    : EVENT && f === 'lahir' ? 'Untuk data peserta. Tidak ditampilkan ke orang lain.' : F.hint;
   return h('div', {}, h('label', { class: 'req', for: f + i }, F.label), inp, hint ? h('p', { class: 'hint' }, hint) : null);
 }
 
@@ -1255,6 +1262,7 @@ function orang(i) {
     const r = (v, s) => { const x = h('input', { type: 'radio', name: 'pn' + i, id: v ? null : 'pernah' + i, checked: st.pernahIkut === v }); x.onchange = () => { st.pernahIkut = v; }; return h('label', { class: 'choice' }, x, s); };
     out.push(h('p', { class: 'sub2' }, 'Sebelumnya pernah ikut Pound.Sky?'), h('div', { class: 'toggle', style: 'margin-top:0' }, r(false, 'Belum, ini pertama kali'), r(true, 'Pernah, tapi beda nomor')));
   } else if (L.missing.length) out.push(h('p', { class: 'hint', style: 'margin-top:12px' }, 'Lengkapi data ini sekali saja ya.'));
+  if (L.simpan) out.push(h('div', { class: 'loyal' }, '🎁 Hadiah ' + L.simpan + ' di loyalty card kamu tetap aman! Kelas ini diadakan bareng Pro lain, jadi hadiahnya disimpan untuk kelas reguler Pound.Sky berikutnya.'));
   isianDiri(i).forEach(f => out.push(field(i, f)));
   if (c.minuman.length) out.push(h('p', { class: 'sub2 req', id: 'minum' + i }, 'Minuman'), h('div', { class: 'chips' }, c.minuman.map(m => {
     const r = h('input', { type: 'radio', name: 'mn' + i, checked: st.minuman === m.nama }); r.onchange = () => { st.minuman = m.nama; renderBill(); };
@@ -1314,8 +1322,9 @@ const HAL = {
     const c = S.kelas;
     const mode = n => { const r = h('input', { type: 'radio', name: 'md', checked: S.mode === n }); r.onchange = () => { S.mode = n; gambar(null); }; return h('label', { class: 'choice' }, r, h('span', { class: 'big' }, k(n === 1 ? c.harga : c.hargaBerdua)), n === 1 ? 'Sendiri' : 'Berdua'); };
     const kepala = [h('h2', {}, 'Data Peserta'), h('p', { class: 'ket' }, className(c) + ' · ' + tglPendek(c)), c.hargaBerdua ? h('div', { class: 'toggle' }, mode(1), mode(2)) : null];
-    if (S.mode === 1) return h('div', { class: 'panel' }, kepala, orang(0));
-    return [h('div', { class: 'panel' }, kepala), h('div', { class: 'panel' }, h('h2', {}, 'Orang 1'), orang(0)), h('div', { class: 'panel' }, h('h2', {}, 'Orang 2'), orang(1))];
+    const ket = EVENT ? h('p', { class: 'evForm' }, 'Formulir oleh Pound.Sky. Datamu hanya dipakai untuk event ini.') : null;
+    if (S.mode === 1) return [h('div', { class: 'panel' }, kepala, orang(0)), ket];
+    return [h('div', { class: 'panel' }, kepala), h('div', { class: 'panel' }, h('h2', {}, 'Orang 1'), orang(0)), h('div', { class: 'panel' }, h('h2', {}, 'Orang 2'), orang(1)), ket];
   },
   bayar() { updateKet(); renderBill(); W.pay.hidden = false; return W.pay; }
 };
